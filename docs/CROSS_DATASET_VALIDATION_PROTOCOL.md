@@ -1,0 +1,29 @@
+# Cross-Dataset Validation and Mapping Audit
+
+## Scope from the approved synopsis
+
+The approved synopsis names UNSW-NB15 as primary, ToN-IoT as an external heterogeneous dataset, and BoT-IoT as an additional network/IoT dataset. It says to use BoT-IoT for robustness **where feature and label compatibility permits**, and says incompatible label spaces must not be forced into common labels. Therefore BoT-IoT is in the optional/conditional robustness scope, not a mandatory primary benchmark. Both `data/datasets/bot_iot/raw.zip` and the separately supplied `Ground Truth.zip` are now present; their existence does not prove full upstream completeness (the payload CRCs/source release hash have not been verified). Do not extract over them, join their rows without a verified key, or treat BoT labels as a shared severity target. The UNSW research pages describe UNSW-NB15 as Argus/Bro-derived 49-feature flow data and ToN-IoT as heterogeneous sources with network CSV/log data collected using Zeek/Bro; that provenance supports caution about name-based equivalence ([UNSW-NB15](https://research.unsw.edu.au/projects/unsw-nb15-dataset), [ToN-IoT](https://research.unsw.edu.au/projects/toniot-datasets), [BoT-IoT](https://research.unsw.edu.au/projects/bot-iot-dataset)).
+
+## Label-direction audit
+
+`configs/cross_dataset_mapping_v2.json` records the explicit label contract: binary `label=0` means the dataset's Normal category and `label=1` means a non-Normal attack category. `scripts/validate_cross_dataset_mapping.py` checks every row against `attack_cat` for UNSW and `type` for ToN-IoT. The read-only audit has run on 175,341 UNSW rows and 211,043 ToN-IoT rows. Both cross-tabs have zero inconsistencies. Positive-class fractions differ: 0.6806 in UNSW and 0.7631 in ToN-IoT. The poor transfer result is **not explained by an accidental binary-label reversal**; do not flip predictions after observing performance.
+
+## Feature mapping decision
+
+The corrected audit leaves six numerical features as *candidate* mappings only: `dur` → `duration`, `spkts` → `src_pkts`, `dpkts` → `dst_pkts`, `sbytes` → `src_bytes`, `dbytes` → `dst_bytes`, and `response_body_len` → `http_response_body_len`. The local UNSW feature dictionary describes duration as record total duration, directional packet/byte counters, and response body length as actual uncompressed HTTP content. ToN-IoT's feature schema comes from a different Zeek/Bro collection. Units, flow orientation, payload/header accounting, filtering, and aggregation must be verified before any mapping is called equivalent.
+
+The local distributions show substantial shift. For example, duration p99 is about 45.35 in UNSW versus 117.90 in ToN-IoT, and ToN-IoT contains a maximum duration around 93,516.93 while UNSW's maximum is about 60. The HTTP response-length field is zero in 93.56% of UNSW rows and 99.87% of ToN-IoT rows. `trans_depth` → `http_trans_depth` is excluded from the primary numeric mapping: the ToN-IoT source field is stored as text and `pd.to_numeric(errors='coerce')` makes 210,740 of 211,043 rows (99.86%) missing. The historical nine-feature diagnostic imputed this field after numeric coercion. `proto` and `service` have the same column names but materially different vocabularies; retain them only as separately documented secondary candidates.
+
+The detailed read-only output is `results/cross_dataset_mapping_audit_v2/mapping_audit.json` and `feature_distribution_comparison.csv`. It preserves historical outputs under `results/cross_dataset/`.
+
+## Existing poor transfer results
+
+The saved six-feature UNSW-to-ToN-IoT experiment reports accuracy 0.2399, balanced accuracy 0.3472, macro-F1 0.2395, attack recall 0.1432, and ROC-AUC 0.3079. A separate nine-feature diagnostic reports accuracy 0.2547, macro-F1 0.2510, and ROC-AUC 0.2278. The model code indexes class-1 probabilities and both datasets' label cross-tabs confirm class 1 is attack. Thus there is no evidenced label flip. The low and partly anti-correlated ranking scores, large class-prevalence difference, severe feature-distribution differences, heterogeneous feature extraction and HTTP-field sparsity indicate domain/measurement shift as plausible causes; the audit does not identify one causal mechanism.
+
+These historical scores remain useful as a failure-case diagnostic, not as evidence of generalization. No corrected transfer model was retrained. The next defensible experiment requires source-level feature-definition verification, a frozen mapping that excludes unsupported fields, explicit preprocessing for categorical values, training-only source data, and a locked target evaluation set. Report target class balance, per-class metrics, and confusion matrices. Do not use target labels to pick features, transformations, or thresholds.
+
+## Reproducible validation
+
+Run `python scripts/validate_cross_dataset_mapping.py`. It reads the two CSVs, verifies label/category alignment, computes dtype/coercion/missingness/zero/quantile summaries for each mapped feature, and writes only to `results/cross_dataset_mapping_audit_v2/`. It refuses a non-empty output folder and never fits a classifier. Its `primary_transfer_claim_ready=false` field is intentional: a numeric schema check cannot prove semantic feature equivalence.
+
+A second read-only compatibility checker, `scripts/validate_cross_dataset_feature_compatibility.py`, audits all six features used in the historical transfer experiment against the local UNSW dictionary and ToN-IoT headers/dtypes. Its candidate mapping, unit-evidence gaps, preprocessing and label-direction result are documented in `docs/CROSS_DATASET_FEATURE_COMPATIBILITY.md` and `results/cross_dataset_compatibility_v1/`. It confirms binary label direction only; semantic equivalence and unit compatibility remain unvalidated. No corrected transfer model has been trained.

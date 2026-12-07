@@ -1,0 +1,13 @@
+{
+  "experiment_id": "unsw_shap_additivity_diagnostic_v4",
+  "source_config": "configs/shap_v3.json",
+  "model": "models/unsw_nb15_multiclass/random_forest.joblib",
+  "training_data": "data/datasets/unsw_nb15/UNSW_NB15_training-set.csv",
+  "official_test_data": "data/datasets/unsw_nb15/UNSW_NB15_testing-set.csv",
+  "sample_indices_source": "results/shap_v3/shap_diagnostic.json",
+  "selected_test_sample_positions": [0, 9, 18],
+  "background_training_rows": 10,
+  "background_selection": "first 10 training rows; diagnostic only, not for published explanations",
+  "required_additivity_tolerance": 0.00001,
+  "output_directory": "results/shap_v4"
+}

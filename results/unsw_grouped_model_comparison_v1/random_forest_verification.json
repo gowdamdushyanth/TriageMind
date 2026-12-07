@@ -1,0 +1,16 @@
+{
+  "recomputed_matches_saved_pooled_metrics": true,
+  "pooled_metric_absolute_differences": {
+    "n": 0.0,
+    "accuracy": 0.0,
+    "balanced_accuracy": 0.0,
+    "precision_macro": 0.0,
+    "recall_macro": 0.0,
+    "f1_macro": 0.0,
+    "precision_weighted": 0.0,
+    "recall_weighted": 0.0,
+    "f1_weighted": 0.0
+  },
+  "all_five_saved_fold_metrics_match": true,
+  "row_order_labels_and_fingerprints_match_source": true
+}

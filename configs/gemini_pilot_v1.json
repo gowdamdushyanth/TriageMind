@@ -1,0 +1,56 @@
+{
+  "experiment_id": "gemini_three_arm_synthetic_pilot_v1",
+  "status": "PREPARED_NOT_AUTHORIZED_OR_RUN",
+  "model_id_from_application_source": "gemini-3.8-flash",
+  "sdk": "google-genai",
+  "locally_installed_sdk_version": "2.29.0",
+  "case_file": "data/grounding/gemini_pilot_v1/cases.jsonl",
+  "case_count": 10,
+  "conditions": {
+    "llm_only": "One generation on the original synthetic log with no ATT&CK retrieval context; preserve raw output only in restricted evaluation storage.",
+    "rag": "One generation on the same log with frozen local ATT&CK retrieval context; preserve raw output only in restricted evaluation storage.",
+    "rag_plus_verifier": "Apply grounding_verifier_v2 locally to the exact same RAG generation; no additional generation call. User-facing result remains REVIEW_REQUIRED or REJECTED."
+  },
+  "external_generation_calls": 20,
+  "calls_per_condition": {
+    "llm_only": 10,
+    "rag": 10,
+    "rag_plus_verifier": 0
+  },
+  "retries": 0,
+  "parallel_requests": 1,
+  "retrieval": {
+    "corpus": "MITRE ATT&CK Enterprise 19.2 local corpus",
+    "method": "semantic",
+    "top_k": 5,
+    "corpus_sha256": "DC1639CAA5501D720E280CF1CBD8F8BE009884A0C9B3E6E9ED9D0C25166C3D8F4"
+  },
+  "generation_controls_to_freeze_in_pilot_harness": {
+    "temperature": 0,
+    "max_output_tokens": 2048,
+    "response_mime_type": "application/json",
+    "thinking_level": "low",
+    "note": "The existing production client currently leaves these at SDK defaults. Do not claim this pilot configuration was exercised until the dedicated harness records and enforces these values."
+  },
+  "cost_ceiling_assumptions": {
+    "max_input_tokens_per_generation": 12000,
+    "max_output_tokens_per_generation": 2048,
+    "max_input_tokens_all_generations": 240000,
+    "max_output_tokens_all_generations": 40960,
+    "maximum_paid_cost_usd_through_2026_12_31_at_standard_rates": 0.3336,
+    "maximum_paid_cost_usd_from_2027_01_01_at_standard_rates": 0.6672,
+    "requested_hard_account_or_project_spend_cap_usd": 2.0,
+    "not_included": ["taxes", "currency conversion", "price changes", "over-budget request prevention outside the dedicated runner"],
+    "note": "Upper-bound arithmetic assumes all 20 requests use the stated per-request token ceilings. Actual token counts and billed cost must be recorded from API usage metadata. If any prompt exceeds its cap, skip it rather than truncate silently. No Google Search grounding, caching, Flex, or Priority tier is used."
+  },
+  "human_evaluation": {
+    "independent_review_required": true,
+    "reviewer_count": 2,
+    "adjudication_required": true,
+    "severity_labels": "not collected; not part of this pilot",
+    "status": "PENDING"
+  },
+  "live_api_calls_made": 0,
+  "secrets_read": false,
+  "authorized_data_sent": false
+}

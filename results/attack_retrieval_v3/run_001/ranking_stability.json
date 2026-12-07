@@ -1,0 +1,14 @@
+{
+  "development": {
+    "method_pair_case_comparisons": 150,
+    "mean_pairwise_top10_jaccard": 0.35108552839202994,
+    "pairwise_top1_agreement": 0.35333333333333333,
+    "definition": "Cross-method ranking overlap/agreement, not repeat-run stochasticity."
+  },
+  "evaluation": {
+    "method_pair_case_comparisons": 150,
+    "mean_pairwise_top10_jaccard": 0.35615788981114055,
+    "pairwise_top1_agreement": 0.5266666666666666,
+    "definition": "Cross-method ranking overlap/agreement, not repeat-run stochasticity."
+  }
+}

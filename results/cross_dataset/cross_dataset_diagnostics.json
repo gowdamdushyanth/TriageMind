@@ -1,0 +1,47 @@
+{
+  "original_model_unsw_training_data": {
+    "dataset": "UNSW-NB15 training data, original 42-feature model",
+    "rows": 175341,
+    "label_counts": {
+      "0": 56000,
+      "1": 119341
+    },
+    "mean_probability_normal": 0.03468507099824944,
+    "mean_probability_attack": 0.9832519940458989,
+    "predicted_normal": 55911,
+    "predicted_attack": 119430,
+    "roc_auc": 0.9999699806796131,
+    "roc_auc_inverted": 3.0019320386839338e-05
+  },
+  "shared_feature_model_ton_iot": {
+    "dataset": "ToN-IoT, separate 9-feature model trained on UNSW",
+    "rows": 211043,
+    "label_counts": {
+      "0": 50000,
+      "1": 161043
+    },
+    "mean_probability_normal": 0.596792592164123,
+    "mean_probability_attack": 0.3118746751389196,
+    "predicted_normal": 146039,
+    "predicted_attack": 65004,
+    "roc_auc": 0.22779841396397232,
+    "roc_auc_inverted": 0.7722015867811702
+  },
+  "feature_mapping": {
+    "proto": "proto",
+    "service": "service",
+    "dur": "duration",
+    "spkts": "src_pkts",
+    "dpkts": "dst_pkts",
+    "sbytes": "src_bytes",
+    "dbytes": "dst_bytes",
+    "trans_depth": "http_trans_depth",
+    "response_body_len": "http_response_body_len"
+  },
+  "limitations": [
+    "UNSW training-set scores are not independent evaluation.",
+    "The shared-feature model is newly trained and does not modify the saved model.",
+    "Feature units and collection methods may differ across datasets.",
+    "ToN-IoT is evaluated without training on its labels."
+  ]
+}

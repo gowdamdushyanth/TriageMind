@@ -1,0 +1,24 @@
+{
+  "experiment_id": "unsw_shap_interventional_probability_v4",
+  "status": "frozen_after_small_additivity_pilot",
+  "training_data": "data/datasets/unsw_nb15/UNSW_NB15_training-set.csv",
+  "official_test_data": "data/datasets/unsw_nb15/UNSW_NB15_testing-set.csv",
+  "model": "models/unsw_nb15_multiclass/random_forest.joblib",
+  "output_directory": "results/shap_v4/full_explanations_v1",
+  "report": "docs/SHAP_EXPLAINABILITY_REPORT_V4.md",
+  "selection_policy": "Reuse the v3 policy: first three unique exact-vector test groups per true attack_cat in official test order, excluding exact predictor vectors seen in training.",
+  "background": {
+    "size": 100,
+    "seed": 42,
+    "selection": "uniform without replacement from the training CSV using NumPy default_rng(42); training split only"
+  },
+  "explainer": {
+    "class": "shap.TreeExplainer",
+    "feature_perturbation": "interventional",
+    "model_output": "probability",
+    "approximate": false,
+    "additivity_tolerance": 0.00001
+  },
+  "never_tune_from_explanations": true,
+  "do_not_interpret_as_severity": true
+}

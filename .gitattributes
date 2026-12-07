@@ -1,0 +1,6 @@
+# Markdown uses two trailing spaces for intentional hard line breaks.
+*.md whitespace=-blank-at-eol,-blank-at-eof
+
+# Preserve legacy harmless extra terminal blank lines without editing files.
+*.py whitespace=cr-at-eol,-blank-at-eof
+*.txt whitespace=-blank-at-eof

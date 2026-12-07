@@ -1,0 +1,36 @@
+{
+  "experiment": "unsw_nb15_rf_probability_calibration_and_selective_prediction",
+  "status": "protocol_only_not_executed",
+  "seed": 42,
+  "data": {
+    "training_csv": "data/datasets/unsw_nb15/UNSW_NB15_training-set.csv",
+    "official_test_csv": "data/datasets/unsw_nb15/UNSW_NB15_testing-set.csv",
+    "target": "attack_cat",
+    "excluded_columns": ["id", "label", "attack_cat"],
+    "training_partition": "StratifiedGroupKFold 5 folds over exact 42-feature vectors; three folds fit the classifier, one calibrates, and one selects the abstention threshold.",
+    "official_test_usage": "Final evaluation only; no model, calibration-method, or threshold selection. Report known repeated-feature-vector limitation."
+  },
+  "estimator": {
+    "factory": "scripts/train_unsw_multiclass.py::build_model",
+    "family": "random_forest",
+    "configuration": "balanced",
+    "n_estimators": 200,
+    "min_samples_leaf": 2,
+    "random_state": 42
+  },
+  "calibration_methods": ["sigmoid", "isotonic", "temperature"],
+  "calibration_method_selection": "Lowest multiclass Brier score on validation partition; tie order temperature, sigmoid, isotonic.",
+  "metrics": {
+    "probability": ["multiclass_brier_score", "top_label_ece", "classwise_ece", "reliability_bins"],
+    "classification": ["accuracy", "balanced_accuracy", "macro_f1", "per_class_metrics", "confusion_matrix"],
+    "selective": ["coverage", "selective_risk", "risk_coverage_curve"]
+  },
+  "abstention": {
+    "selection_partition": "validation only",
+    "minimum_coverage": 0.8,
+    "objective": "Minimize 1 - accuracy among predictions above the confidence threshold, subject to minimum coverage.",
+    "test_threshold": "Locked validation-selected threshold"
+  },
+  "output_directory": "results/unsw_nb15_calibration_abstention_v1",
+  "refuse_nonempty_output_directory": true
+}

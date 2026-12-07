@@ -1,0 +1,97 @@
+{
+  "experiment": "unsw_ton_feature_compatibility_audit_v1",
+  "status": "schema_and_provenance_audit_only",
+  "paths": {
+    "unsw_csv": "data/datasets/unsw_nb15/UNSW_NB15_training-set.csv",
+    "unsw_dictionary": "data/datasets/unsw_nb15/NUSW-NB15_features.csv",
+    "ton_iot_csv": "data/datasets/ton_iot/train_test_network.csv",
+    "data_provenance": "docs/DATA_PROVENANCE.md"
+  },
+  "labels": {
+    "unsw_binary_column": "label",
+    "unsw_category_column": "attack_cat",
+    "unsw_normal_category": "Normal",
+    "ton_binary_column": "label",
+    "ton_category_column": "type",
+    "ton_normal_category": "normal",
+    "expected_mapping": {"0": "normal", "1": "attack"}
+  },
+  "preprocessing": {
+    "numeric_conversion": "pandas.to_numeric(errors='coerce')",
+    "nonfinite_handling": "replace positive/negative infinity with missing",
+    "imputation": "SimpleImputer(strategy='median'), fit on UNSW training data only",
+    "scaling": "none",
+    "model": "RandomForestClassifier(n_estimators=200, random_state=42, n_jobs=-1, class_weight='balanced', min_samples_leaf=2)"
+  },
+  "mappings": [
+    {
+      "unsw_column": "dur",
+      "unsw_dictionary_name": "dur",
+      "unsw_dictionary_row": 7,
+      "ton_iot_column": "duration",
+      "unsw_definition": "Record total duration.",
+      "ton_iot_definition": "No feature dictionary is present locally; the CSV header is the only local definition evidence.",
+      "units": "Not stated in the local UNSW dictionary; no ToN-IoT unit documentation is present locally.",
+      "compatibility_assessment": "Candidate only. Both are duration-like numeric fields, but extractor, aggregation and units are unverified.",
+      "evidence_sources": ["data/datasets/unsw_nb15/NUSW-NB15_features.csv row 7", "data/datasets/ton_iot/train_test_network.csv header", "docs/DATA_PROVENANCE.md"]
+    },
+    {
+      "unsw_column": "spkts",
+      "unsw_dictionary_name": "Spkts",
+      "unsw_dictionary_row": 17,
+      "ton_iot_column": "src_pkts",
+      "unsw_definition": "Source-to-destination packet count.",
+      "ton_iot_definition": "No feature dictionary is present locally; source-packet meaning is inferred from the field name only.",
+      "units": "Packet count is the UNSW dictionary concept; exact ToN-IoT flow orientation is not documented locally.",
+      "compatibility_assessment": "Candidate only. Packet count and source direction may differ by flow orientation and collection semantics.",
+      "evidence_sources": ["data/datasets/unsw_nb15/NUSW-NB15_features.csv row 17", "data/datasets/ton_iot/train_test_network.csv header"]
+    },
+    {
+      "unsw_column": "dpkts",
+      "unsw_dictionary_name": "Dpkts",
+      "unsw_dictionary_row": 18,
+      "ton_iot_column": "dst_pkts",
+      "unsw_definition": "Destination-to-source packet count.",
+      "ton_iot_definition": "No feature dictionary is present locally; destination-packet meaning is inferred from the field name only.",
+      "units": "Packet count is the UNSW dictionary concept; exact ToN-IoT flow orientation is not documented locally.",
+      "compatibility_assessment": "Candidate only. Packet count and destination direction may differ by flow orientation and collection semantics.",
+      "evidence_sources": ["data/datasets/unsw_nb15/NUSW-NB15_features.csv row 18", "data/datasets/ton_iot/train_test_network.csv header"]
+    },
+    {
+      "unsw_column": "sbytes",
+      "unsw_dictionary_name": "sbytes",
+      "unsw_dictionary_row": 8,
+      "ton_iot_column": "src_bytes",
+      "unsw_definition": "Source-to-destination transaction bytes.",
+      "ton_iot_definition": "No feature dictionary is present locally; the CSV header is the only local definition evidence.",
+      "units": "Bytes in the UNSW dictionary/name; header/payload accounting and ToN-IoT units are not documented locally.",
+      "compatibility_assessment": "Candidate only. Direction is similar by name; transaction, header, payload and aggregation semantics are unverified.",
+      "evidence_sources": ["data/datasets/unsw_nb15/NUSW-NB15_features.csv row 8", "data/datasets/ton_iot/train_test_network.csv header"]
+    },
+    {
+      "unsw_column": "dbytes",
+      "unsw_dictionary_name": "dbytes",
+      "unsw_dictionary_row": 9,
+      "ton_iot_column": "dst_bytes",
+      "unsw_definition": "Destination-to-source transaction bytes.",
+      "ton_iot_definition": "No feature dictionary is present locally; the CSV header is the only local definition evidence.",
+      "units": "Bytes in the UNSW dictionary/name; header/payload accounting and ToN-IoT units are not documented locally.",
+      "compatibility_assessment": "Candidate only. Direction is similar by name; transaction, header, payload and aggregation semantics are unverified.",
+      "evidence_sources": ["data/datasets/unsw_nb15/NUSW-NB15_features.csv row 9", "data/datasets/ton_iot/train_test_network.csv header"]
+    },
+    {
+      "unsw_column": "response_body_len",
+      "unsw_dictionary_name": "res_bdy_len",
+      "unsw_dictionary_row": 26,
+      "ton_iot_column": "http_response_body_len",
+      "unsw_definition": "Actual uncompressed content size transferred from the server HTTP service. The dictionary calls the feature `res_bdy_len`; the local UNSW CSV column is `response_body_len`.",
+      "ton_iot_definition": "No feature dictionary is present locally; HTTP response-body semantics are inferred from the header only.",
+      "units": "Length/bytes implied by UNSW description; ToN-IoT units and content accounting are undocumented locally.",
+      "compatibility_assessment": "Candidate only, with severe sparsity difference: 93.56% zero in UNSW and 99.87% zero in ToN-IoT. Protocol filters and extraction rules are unverified.",
+      "evidence_sources": ["data/datasets/unsw_nb15/NUSW-NB15_features.csv row 26", "data/datasets/unsw_nb15/UNSW_NB15_training-set.csv header", "data/datasets/ton_iot/train_test_network.csv header"]
+    }
+  ],
+  "output_directory": "results/cross_dataset_compatibility_v1",
+  "model_training": false,
+  "semantic_equivalence_claim": false
+}

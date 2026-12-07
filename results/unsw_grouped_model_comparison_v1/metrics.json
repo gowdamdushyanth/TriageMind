@@ -1,0 +1,208 @@
+{
+  "experiment": "unsw_nb15_grouped_random_forest_vs_decision_tree_v1",
+  "status": "completed",
+  "status_label": "VERIFIED PAIRED GROUPED COMPARISON",
+  "run_started_utc": "2026-12-07T09:06:55.052101+00:00",
+  "training_csv": "data/datasets/unsw_nb15/UNSW_NB15_training-set.csv",
+  "training_csv_sha256": "bec7dd5ec88dc2a0ccc7a07879d338395ed7421750f675fd0339e07dfe0648fa",
+  "official_test_csv_used": false,
+  "target_column": "attack_cat",
+  "excluded_columns": [
+    "id",
+    "label",
+    "attack_cat"
+  ],
+  "predictor_count": 42,
+  "feature_columns": [
+    "dur",
+    "proto",
+    "service",
+    "state",
+    "spkts",
+    "dpkts",
+    "sbytes",
+    "dbytes",
+    "rate",
+    "sttl",
+    "dttl",
+    "sload",
+    "dload",
+    "sloss",
+    "dloss",
+    "sinpkt",
+    "dinpkt",
+    "sjit",
+    "djit",
+    "swin",
+    "stcpb",
+    "dtcpb",
+    "dwin",
+    "tcprtt",
+    "synack",
+    "ackdat",
+    "smean",
+    "dmean",
+    "trans_depth",
+    "response_body_len",
+    "ct_srv_src",
+    "ct_state_ttl",
+    "ct_dst_ltm",
+    "ct_src_dport_ltm",
+    "ct_dst_sport_ltm",
+    "ct_dst_src_ltm",
+    "is_ftp_login",
+    "ct_ftp_cmd",
+    "ct_flw_http_mthd",
+    "ct_src_ltm",
+    "ct_srv_dst",
+    "is_sm_ips_ports"
+  ],
+  "classes": [
+    "Analysis",
+    "Backdoor",
+    "DoS",
+    "Exploits",
+    "Fuzzers",
+    "Generic",
+    "Normal",
+    "Reconnaissance",
+    "Shellcode",
+    "Worms"
+  ],
+  "row_count": 175341,
+  "group_count": 101040,
+  "groups_crossing_folds": 0,
+  "fold_sizes": {
+    "1": 35068,
+    "2": 35069,
+    "3": 35068,
+    "4": 35068,
+    "5": 35068
+  },
+  "fold_assignment_source": "results/unsw_nb15_group_disjoint/oof_predictions.csv",
+  "preprocessing": "Reuse scripts/train_unsw_multiclass.py build_model pipeline: OneHotEncoder(handle_unknown='ignore') fit within each training fold for proto/service/state; numeric columns passed through; no global preprocessing fit.",
+  "frozen_models": {
+    "random_forest": {
+      "source": "Existing verified grouped OOF result; not retrained.",
+      "n_estimators": 200,
+      "min_samples_leaf": 2,
+      "class_weight": "balanced",
+      "random_state_by_fold": [
+        42,
+        43,
+        44,
+        45,
+        46
+      ],
+      "n_jobs": -1
+    },
+    "decision_tree": {
+      "selection_source": "Existing training-only UNSW validation selected the default class-weight setting; no held-out grouped fold is used for tuning.",
+      "criterion": "gini",
+      "splitter": "best",
+      "max_depth": null,
+      "min_samples_leaf": 1,
+      "min_samples_split": 2,
+      "class_weight": null,
+      "random_state_by_fold": [
+        42,
+        43,
+        44,
+        45,
+        46
+      ]
+    }
+  },
+  "pooled_metrics": {
+    "random_forest": {
+      "n": 175341,
+      "accuracy": 0.7659303870743295,
+      "balanced_accuracy": 0.6903928096129814,
+      "precision_macro": 0.5887137828385017,
+      "recall_macro": 0.6903928096129814,
+      "f1_macro": 0.5979638190561338,
+      "precision_weighted": 0.8595233025863135,
+      "recall_weighted": 0.7659303870743295,
+      "f1_weighted": 0.7959668332646721
+    },
+    "decision_tree": {
+      "n": 175341,
+      "accuracy": 0.808920902698171,
+      "balanced_accuracy": 0.5923758965650647,
+      "precision_macro": 0.622215634872731,
+      "recall_macro": 0.5923758965650647,
+      "f1_macro": 0.6046658143188148,
+      "precision_weighted": 0.8097999198090385,
+      "recall_weighted": 0.808920902698171,
+      "f1_weighted": 0.8081474856794857
+    }
+  },
+  "fold_summary": {
+    "random_forest": {
+      "f1_macro_mean": 0.5988157990880447,
+      "f1_macro_sd": 0.009771612510512836,
+      "balanced_accuracy_mean": 0.6903924562066891,
+      "balanced_accuracy_sd": 0.00510105650421736,
+      "accuracy_mean": 0.7659304022658675,
+      "accuracy_sd": 0.0015283983669949056
+    },
+    "decision_tree": {
+      "f1_macro_mean": 0.6048525657813572,
+      "f1_macro_sd": 0.01837539940393277,
+      "balanced_accuracy_mean": 0.5923751158077953,
+      "balanced_accuracy_sd": 0.016064278636979817,
+      "accuracy_mean": 0.8089208901834724,
+      "accuracy_sd": 0.0032810733715461483
+    }
+  },
+  "rf_verification": {
+    "recomputed_matches_saved_pooled_metrics": true,
+    "pooled_metric_absolute_differences": {
+      "n": 0.0,
+      "accuracy": 0.0,
+      "balanced_accuracy": 0.0,
+      "precision_macro": 0.0,
+      "recall_macro": 0.0,
+      "f1_macro": 0.0,
+      "precision_weighted": 0.0,
+      "recall_weighted": 0.0,
+      "f1_weighted": 0.0
+    },
+    "all_five_saved_fold_metrics_match": true,
+    "row_order_labels_and_fingerprints_match_source": true
+  },
+  "environment": {
+    "python": "3.13.14",
+    "numpy": "2.5.3",
+    "pandas": "3.0.6",
+    "scikit_learn": "1.9.1"
+  },
+  "runtime_seconds": 148.504,
+  "resource_preflight": {
+    "available_ram_at_process_start_bytes": 7429632000,
+    "available_ram_before_training_bytes": 7209050112,
+    "available_ram_after_run_bytes": 7233855488,
+    "available_disk_before_outputs_bytes": 313142771712,
+    "available_disk_after_outputs_bytes": 313127882752,
+    "training_frame_deep_bytes": 65831331,
+    "fold1_transformed_train_bytes": 46266564,
+    "fold1_transformed_heldout_bytes": 11564624,
+    "transformed_feature_count": 193,
+    "dense_fit_matrix_upper_bound_bytes": 216581512,
+    "dense_heldout_matrix_upper_bound_bytes": 54144992,
+    "max_decision_tree_nodes_from_sample_count": 280545,
+    "decision_tree_node_array_upper_bound_bytes": 40398480,
+    "estimated_working_memory_bytes": 688081299,
+    "os_process_reserve_bytes": 1073741824,
+    "conservative_required_bytes": 1761823123,
+    "conservative_required_gib": 1.6408256469294429,
+    "peak_process_working_set_bytes": null
+  },
+  "limitations": [
+    "Exact-vector grouping does not guarantee source-, host-, session-, campaign-, or time-disjoint evaluation.",
+    "This is grouped cross-validation within the official training file, not the official test or external validation.",
+    "The RF and DT use their previously selected model-specific class-weight settings; the five grouped folds are not used to tune model settings.",
+    "Five folds alone do not establish statistical significance.",
+    "Rare classes, especially Worms and Shellcode, have low support and noisy class-wise estimates."
+  ]
+}

@@ -1,0 +1,290 @@
+{
+  "experiment": "ton_iot_source_ip_grouped_5fold_v1",
+  "status": "VERIFIED EXPERIMENT",
+  "training_performed": true,
+  "training_csv": "data/datasets/ton_iot/train_test_network.csv",
+  "training_csv_sha256": "26ddc513552de36de6428b2e578efaed2b57504c716dfba847cc0109a64e1974",
+  "rows": 211043,
+  "exact_complete_duplicate_rows_retained": 20569,
+  "source_ip_group_count": 51,
+  "label_counts": {
+    "0": 50000,
+    "1": 161043
+  },
+  "feature_count": 32,
+  "official_test_used": false,
+  "splitter": {
+    "class": "StratifiedGroupKFold",
+    "n_splits": 5,
+    "shuffle": true,
+    "random_state": 42
+  },
+  "model": {
+    "class": "RandomForestClassifier",
+    "n_estimators": 200,
+    "min_samples_leaf": 2,
+    "class_weight": "balanced",
+    "random_state": 42,
+    "n_jobs": -1
+  },
+  "preprocessing_fitted_inside_each_fold": true,
+  "folds": [
+    {
+      "n": 68593,
+      "accuracy": 0.9960200020410246,
+      "balanced_accuracy": 0.9888669606624987,
+      "macro_precision": 0.9894241605008107,
+      "macro_recall": 0.9888669606624987,
+      "macro_f1": 0.9891453554582551,
+      "weighted_f1": 0.9960188686084158,
+      "per_class": {
+        "0": {
+          "precision": 0.9811374678479565,
+          "recall": 0.9798772655915513,
+          "f1": 0.9805069617993574,
+          "support": 7007
+        },
+        "1": {
+          "precision": 0.997710853153665,
+          "recall": 0.997856655733446,
+          "f1": 0.9977837491171528,
+          "support": 61586
+        }
+      },
+      "confusion_matrix": [
+        [
+          6866,
+          141
+        ],
+        [
+          132,
+          61454
+        ]
+      ],
+      "fold": 1,
+      "fit_rows": 142450,
+      "fit_groups": 44,
+      "heldout_rows": 68593,
+      "heldout_groups": 7,
+      "group_crossings": 0,
+      "categorical_feature_count": 16,
+      "numeric_feature_count": 16
+    },
+    {
+      "n": 37331,
+      "accuracy": 0.9088157295545257,
+      "balanced_accuracy": 0.7612395132094636,
+      "macro_precision": 0.9378511665744875,
+      "macro_recall": 0.7612395132094636,
+      "macro_f1": 0.8148147183095422,
+      "weighted_f1": 0.8974707189858001,
+      "per_class": {
+        "0": {
+          "precision": 0.9742158426368953,
+          "recall": 0.5256741250717154,
+          "f1": 0.6828768399478293,
+          "support": 6972
+        },
+        "1": {
+          "precision": 0.9014864905120796,
+          "recall": 0.9968049013472117,
+          "f1": 0.9467525966712551,
+          "support": 30359
+        }
+      },
+      "confusion_matrix": [
+        [
+          3665,
+          3307
+        ],
+        [
+          97,
+          30262
+        ]
+      ],
+      "fold": 2,
+      "fit_rows": 173712,
+      "fit_groups": 43,
+      "heldout_rows": 37331,
+      "heldout_groups": 8,
+      "group_crossings": 0,
+      "categorical_feature_count": 16,
+      "numeric_feature_count": 16
+    },
+    {
+      "n": 34214,
+      "accuracy": 0.9902963699070556,
+      "balanced_accuracy": 0.9772459533741146,
+      "macro_precision": 0.9928940289355037,
+      "macro_recall": 0.9772459533741146,
+      "macro_f1": 0.9848300952202846,
+      "weighted_f1": 0.9902181205761612,
+      "per_class": {
+        "0": {
+          "precision": 0.9971603646689583,
+          "recall": 0.9551896921975662,
+          "f1": 0.9757238958759872,
+          "support": 6985
+        },
+        "1": {
+          "precision": 0.9886276932020492,
+          "recall": 0.9993022145506629,
+          "f1": 0.9939362945645821,
+          "support": 27229
+        }
+      },
+      "confusion_matrix": [
+        [
+          6672,
+          313
+        ],
+        [
+          19,
+          27210
+        ]
+      ],
+      "fold": 3,
+      "fit_rows": 176829,
+      "fit_groups": 43,
+      "heldout_rows": 34214,
+      "heldout_groups": 8,
+      "group_crossings": 0,
+      "categorical_feature_count": 16,
+      "numeric_feature_count": 16
+    },
+    {
+      "n": 40707,
+      "accuracy": 0.9058638563392045,
+      "balanced_accuracy": 0.9118558195684743,
+      "macro_precision": 0.9133485468983875,
+      "macro_recall": 0.9118558195684743,
+      "macro_f1": 0.9058535940698114,
+      "weighted_f1": 0.9057793435324367,
+      "per_class": {
+        "0": {
+          "precision": 0.9909738459028873,
+          "recall": 0.8325339180485131,
+          "f1": 0.9048706618340698,
+          "support": 21891
+        },
+        "1": {
+          "precision": 0.8357232478938877,
+          "recall": 0.9911777210884354,
+          "f1": 0.9068365263055529,
+          "support": 18816
+        }
+      },
+      "confusion_matrix": [
+        [
+          18225,
+          3666
+        ],
+        [
+          166,
+          18650
+        ]
+      ],
+      "fold": 4,
+      "fit_rows": 170336,
+      "fit_groups": 42,
+      "heldout_rows": 40707,
+      "heldout_groups": 9,
+      "group_crossings": 0,
+      "categorical_feature_count": 16,
+      "numeric_feature_count": 16
+    },
+    {
+      "n": 30198,
+      "accuracy": 0.991820650374197,
+      "balanced_accuracy": 0.9903932724229927,
+      "macro_precision": 0.9870682741491895,
+      "macro_recall": 0.9903932724229927,
+      "macro_f1": 0.9887175789195373,
+      "weighted_f1": 0.9918345619782433,
+      "per_class": {
+        "0": {
+          "precision": 0.9779656319290465,
+          "recall": 0.9876836948915325,
+          "f1": 0.982800640623912,
+          "support": 7145
+        },
+        "1": {
+          "precision": 0.9961709163693325,
+          "recall": 0.9931028499544527,
+          "f1": 0.9946345172151624,
+          "support": 23053
+        }
+      },
+      "confusion_matrix": [
+        [
+          7057,
+          88
+        ],
+        [
+          159,
+          22894
+        ]
+      ],
+      "fold": 5,
+      "fit_rows": 180845,
+      "fit_groups": 32,
+      "heldout_rows": 30198,
+      "heldout_groups": 19,
+      "group_crossings": 0,
+      "categorical_feature_count": 16,
+      "numeric_feature_count": 16
+    }
+  ],
+  "pooled_oof_metrics": {
+    "n": 211043,
+    "accuracy": 0.9616760565382411,
+    "balanced_accuracy": 0.923070972038524,
+    "macro_precision": 0.9709781156390864,
+    "macro_recall": 0.923070972038524,
+    "macro_f1": 0.9442524838111592,
+    "weighted_f1": 0.9606508885773019,
+    "per_class": {
+      "0": {
+        "precision": 0.986692368433276,
+        "recall": 0.8497,
+        "f1": 0.9130864622063659,
+        "support": 50000
+      },
+      "1": {
+        "precision": 0.9552638628448968,
+        "recall": 0.9964419440770478,
+        "f1": 0.9754185054159524,
+        "support": 161043
+      }
+    },
+    "confusion_matrix": [
+      [
+        42485,
+        7515
+      ],
+      [
+        573,
+        160470
+      ]
+    ]
+  },
+  "class_distribution_note": "Source-IP group sizes are highly unequal; fold row and class distributions are reported without reassigning groups based on model results.",
+  "environment": {
+    "python": "3.13.14",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "pandas": "3.0.6",
+    "numpy": "2.5.3",
+    "scikit_learn": "1.9.1",
+    "logical_cpu_count": 16
+  },
+  "elapsed_seconds": 55.573,
+  "script_sha256": "02c1066207bafd090e29eda0e0854368e21a33d8f5b78bb6006c014e3e21247d",
+  "limitations": [
+    "This is source-IP-disjoint cross-validation on the local ToN-IoT network table, not external validation.",
+    "The 51 source-IP groups are highly unequal in size, so fold row counts and class proportions vary.",
+    "Exact duplicate complete rows were retained; because src_ip is part of a complete row, identical complete rows remain in one source-IP fold.",
+    "Other forms of dependence, such as destination host, campaign, time window, or shared underlying capture, are not blocked by source-IP grouping.",
+    "The data are attack-dominated (label 1 is the majority); high accuracy alone is not evidence of strong generalization.",
+    "Feature/label provenance and compatibility with UNSW remain separate limitations."
+  ]
+}

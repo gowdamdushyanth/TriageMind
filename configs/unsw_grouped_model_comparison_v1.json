@@ -1,0 +1,64 @@
+{
+  "experiment": "unsw_nb15_grouped_random_forest_vs_decision_tree_v1",
+  "status": "frozen_before_run",
+  "training_csv": "data/datasets/unsw_nb15/UNSW_NB15_training-set.csv",
+  "expected_training_csv_sha256": "bec7dd5ec88dc2a0ccc7a07879d338395ed7421750f675fd0339e07dfe0648fa",
+  "official_test_csv_used": false,
+  "target_column": "attack_cat",
+  "excluded_columns": ["id", "label", "attack_cat"],
+  "expected_predictor_count": 42,
+  "categorical_columns": ["proto", "service", "state"],
+  "group_definition": "Exact tuple of all 42 predictor values, represented by the collision-checked saved RF fingerprint; all identical vectors remain in one fold.",
+  "fold_assignment_source": "results/unsw_nb15_group_disjoint/oof_predictions.csv",
+  "rf_oof_predictions_csv": "results/unsw_nb15_group_disjoint/oof_predictions.csv",
+  "rf_metrics_json": "results/unsw_nb15_group_disjoint/metrics.json",
+  "rf_fold_metrics_csv": "results/unsw_nb15_group_disjoint/fold_metrics.csv",
+  "splitter": {
+    "class": "StratifiedGroupKFold",
+    "n_splits": 5,
+    "shuffle": true,
+    "random_state": 42,
+    "note": "Existing exact assignments are reused verbatim; they are not regenerated."
+  },
+  "folds": [1, 2, 3, 4, 5],
+  "estimator_seeds": [42, 43, 44, 45, 46],
+  "models": {
+    "random_forest": {
+      "source": "Existing verified grouped OOF result; not retrained.",
+      "n_estimators": 200,
+      "min_samples_leaf": 2,
+      "class_weight": "balanced",
+      "random_state_by_fold": [42, 43, 44, 45, 46],
+      "n_jobs": -1
+    },
+    "decision_tree": {
+      "selection_source": "Existing training-only UNSW validation selected the default class-weight setting; no held-out grouped fold is used for tuning.",
+      "criterion": "gini",
+      "splitter": "best",
+      "max_depth": null,
+      "min_samples_leaf": 1,
+      "min_samples_split": 2,
+      "class_weight": null,
+      "random_state_by_fold": [42, 43, 44, 45, 46]
+    }
+  },
+  "preprocessing": "Reuse scripts/train_unsw_multiclass.py build_model pipeline: OneHotEncoder(handle_unknown='ignore') fit within each training fold for proto/service/state; numeric columns passed through; no global preprocessing fit.",
+  "primary_metric": "macro_f1",
+  "secondary_metric": "balanced_accuracy",
+  "additional_metrics": ["accuracy", "per_class_precision", "per_class_recall", "per_class_f1", "class_support", "confusion_matrix"],
+  "memory_preflight": {
+    "method": "Use actual training-frame memory and fold-fitted transformed matrix size; bound dense matrix allocation and maximum Decision Tree nodes; require the estimate plus a 1 GiB OS/process reserve.",
+    "minimum_available_ram_gb": null,
+    "note": "No BoT-IoT-specific fixed RAM threshold is applied."
+  },
+  "output_directory": "results/unsw_grouped_model_comparison_v1",
+  "report_path": "docs/UNSW_GROUPED_MODEL_COMPARISON_V1.md",
+  "refuse_nonempty_output_directory": true,
+  "limitations": [
+    "Exact-vector grouping does not guarantee source-, host-, session-, campaign-, or time-disjoint evaluation.",
+    "This is grouped cross-validation within the official training file, not the official test or external validation.",
+    "The RF and DT use their previously selected model-specific class-weight settings; the five grouped folds are not used to tune model settings.",
+    "Five folds alone do not establish statistical significance.",
+    "Rare classes, especially Worms and Shellcode, have low support and noisy class-wise estimates."
+  ]
+}

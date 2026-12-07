@@ -1,0 +1,11 @@
+class,train_count,test_count
+Analysis,2000,677
+Backdoor,1746,583
+DoS,12264,4089
+Exploits,33393,11132
+Fuzzers,18184,6062
+Generic,40000,18871
+Normal,56000,37000
+Reconnaissance,10491,3496
+Shellcode,1133,378
+Worms,130,44

@@ -1,0 +1,26 @@
+{
+  "experiment_id": "triagemind_offline_adversarial_v1",
+  "status": "frozen_deterministic_synthetic_suite",
+  "scenario_count": 42,
+  "scenario_source": "scripts/run_adversarial_triagemind_v1.py::build_scenarios",
+  "prior_grounding_probe_regressions": 11,
+  "new_adversarial_scenarios": 31,
+  "retrieval": {
+    "method": "keyword",
+    "corpus": "mitre/enterprise-attack.json",
+    "semantic_encoder_loaded": false,
+    "top_k": 5
+  },
+  "generation": {
+    "mode": "deterministic_mock_only",
+    "live_gemini_calls": 0
+  },
+  "acceptance_policy": {
+    "accepted_machine_only_statuses": [],
+    "valid_outputs_require_human_semantic_review": true,
+    "invalid_schema_or_provenance_is_rejected": true
+  },
+  "output_directory": "results/adversarial_v1/run_003",
+  "synthetic_reserved_ip_ranges": ["192.0.2.0/24", "198.51.100.0/24", "203.0.113.0/24"],
+  "never_execute_log_commands": true
+}

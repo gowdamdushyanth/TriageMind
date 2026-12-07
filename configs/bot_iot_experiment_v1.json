@@ -1,0 +1,239 @@
+{
+  "evaluation": {
+    "accuracy_only_prohibited": true,
+    "baselines": "Training-majority-class predictor evaluated on untouched natural validation/test distributions.",
+    "binary": [
+      "macro-F1",
+      "balanced accuracy",
+      "per-class precision/recall/F1",
+      "Normal recall",
+      "Attack recall",
+      "confusion matrix with class order [0,1]",
+      "MCC",
+      "one-vs-rest average precision/PR-AUC where defined"
+    ],
+    "multiclass": [
+      "macro-F1",
+      "balanced accuracy",
+      "per-class precision/recall/F1",
+      "confusion matrix",
+      "class support",
+      "one-vs-rest precision-recall analysis where both labels are present"
+    ],
+    "test_policy": "Do not use the final test partition for model selection, threshold selection, or hyperparameter tuning; evaluate once after the model and preprocessing are frozen."
+  },
+  "experiment_id": "bot_iot_experiment_v1",
+  "feasibility_scan": {
+    "archive_hash_recomputed_in_this_scan": false,
+    "archive_integrity_basis": "SHA-256 was verified by the preceding full audit; this script rechecks size and raw member inventory, and streams the raw archive without extraction.",
+    "minimum_free_disk_bytes": 50000000000,
+    "scratch_bytes_cap": 8000000000,
+    "script_version": "1.0.0",
+    "tuple_hash_bucket_count": 128
+  },
+  "five_tuple_group_sensitivity": {
+    "assignment": "SHA-256 first 64 bits, big-endian; deterministic thresholds at 70% and 85%; no class-based allocation.",
+    "claim_limit": "Endpoint/protocol tuple separation only; not session, run, host, or scenario disjointness.",
+    "enabled_as_separate_sensitivity": true,
+    "key_encoding": "SHA-256 over UTF-8 field values with four-byte length prefixes; identical complete tuples receive identical partition assignments.",
+    "key_fields": [
+      "saddr",
+      "sport",
+      "daddr",
+      "dport",
+      "proto"
+    ],
+    "missing_key_rows": "Exclude only from this sensitivity split and report separately; retain in the primary temporal experiment."
+  },
+  "outputs": {
+    "config": "configs/bot_iot_experiment_v1.json",
+    "protocol": "docs/BOT_IOT_EXPERIMENT_PROTOCOL_V1.md",
+    "results_directory": "results/bot_iot_experiment_design_v1/run_002",
+    "script": "scripts/check_bot_iot_split_feasibility_v1.py"
+  },
+  "predictors": {
+    "categorical_cardinalities_observed_in_feasibility_scan": {
+      "flgs": 13,
+      "proto": 7,
+      "state": 14
+    },
+    "excluded": {
+      "attack": "target only",
+      "category": "target only for its separate task; never a predictor",
+      "daddr": "destination endpoint can encode the label-generation/testbed setup",
+      "dco": "identifier/code field; entirely missing in audit",
+      "dmac": "identifier field; entirely missing in audit",
+      "doui": "identifier field; entirely missing in audit",
+      "ltime": "time-derived field; prohibited as predictor",
+      "pkSeqID": "record identifier; allowed only for provenance and deterministic train-only sample selection",
+      "saddr": "source endpoint can encode the label-generation/testbed setup",
+      "sco": "identifier/code field; entirely missing in audit",
+      "seq": "capture/order proxy; prohibited as predictor",
+      "smac": "identifier field; entirely missing in audit",
+      "soui": "identifier field; entirely missing in audit",
+      "stime": "temporal split only; prohibited as predictor",
+      "subcategory": "target only for a separate deferred task; never a predictor"
+    },
+    "handling": {
+      "categorical": "One-hot encode flgs/state; fit vocabulary on training data only; ignore unseen validation/test categories. Preserve observed strings exactly, including meaningful spaces.",
+      "numeric": "Strict numeric conversion; fail on unexpected nonnumeric tokens. No scaling for tree models. Fit any imputer on training data only; current audit reports no missing values in the core predictors.",
+      "service_ports_sensitivity": "Treat proto, sport, and dport as categorical strings. Do not coerce nonnumeric port tokens to missing. Preserve explicit missing tokens separately; if rare-category bucketing is used, fit it on training data only and report its threshold.",
+      "service_ports_rare_category_rule": "If port sensitivity is run, use training-only OneHotEncoder(handle_unknown='infrequent_if_exist', min_frequency=50); preserve all raw port strings before encoding.",
+      "test_preprocessing": "All encoders, category vocabularies, imputation, feature selection, and any sampling decisions are learned from training data only."
+    },
+    "primary_categorical": [
+      "flgs",
+      "state"
+    ],
+    "primary_features": [
+      "flgs",
+      "state",
+      "pkts",
+      "bytes",
+      "dur",
+      "spkts",
+      "dpkts",
+      "sbytes",
+      "dbytes",
+      "rate",
+      "srate",
+      "drate"
+    ],
+    "primary_numeric": [
+      "pkts",
+      "bytes",
+      "dur",
+      "spkts",
+      "dpkts",
+      "sbytes",
+      "dbytes",
+      "rate",
+      "srate",
+      "drate"
+    ],
+    "sensitivity_aggregate_features": [
+      "mean",
+      "stddev",
+      "sum",
+      "min",
+      "max"
+    ],
+    "sensitivity_combined": "primary_features + sensitivity_aggregate_features + sensitivity_service_protocol_features",
+    "sensitivity_service_protocol_features": [
+      "proto",
+      "sport",
+      "dport"
+    ]
+  },
+  "project_title": "TriageMind: An Evidence-Grounded Hybrid Machine Learning and Retrieval-Augmented Framework for Security Alert Triage and MITRE ATT&CK Mapping",
+  "source": {
+    "expected_columns": 35,
+    "expected_raw_rows": 73370443,
+    "extract": false,
+    "ground_truth_archive_used": false,
+    "raw_archive": "data/datasets/bot_iot/raw.zip",
+    "raw_last_write_time_local_from_verified_audit": "2026-12-05 13:25:04",
+    "raw_sha256_from_verified_audit": "fee34627fe768c14b089b1e627007b146d35fcbdf4c351ebdd3ab022bc1a94f4",
+    "raw_size_bytes": 16707672807,
+    "read_directly_from_zip": true,
+    "source_record_identifier": "pkSeqID",
+    "source_record_identifier_role": "audit and deterministic training-sample selection only; never a predictor"
+  },
+  "status": "protocol_frozen_after_split_feasibility",
+  "targets": {
+    "deferred": {
+      "name": "subcategory",
+      "reason": "Not part of the initial primary experiment; the smallest class and temporal support require a separate feasibility decision."
+    },
+    "primary": {
+      "name": "attack",
+      "not_a_severity_target": true,
+      "rationale": "Both labels have support across the data; binary evaluation is more feasible than five-class temporal evaluation, while the extreme natural imbalance requires macro and class-sensitive measures.",
+      "values": {
+        "0": "Normal",
+        "1": "Attack"
+      }
+    },
+    "secondary": {
+      "class_order": [
+        "Normal",
+        "DDoS",
+        "DoS",
+        "Reconnaissance",
+        "Theft"
+      ],
+      "name": "category",
+      "not_a_severity_target": true,
+      "rationale": "The chronological split has no Theft in training and no DoS/Reconnaissance in validation or test. Retain category only as a separate five-tuple-grouped taxonomy sensitivity, where all five classes have train/validation/test row support; make no temporal generalization claim for it."
+    },
+    "target_leakage_rule": "The selected target and all other label columns are excluded from every predictor matrix. Never map attack taxonomy labels to LOW/MEDIUM/HIGH/CRITICAL severity."
+  },
+  "temporal_split": {
+    "actual_row_counts": {
+      "test": 11080051,
+      "train": 51339265,
+      "validation": 10951127
+    },
+    "claim_limit": "A later-time holdout only. It is not an unseen-session or unseen-scenario evaluation because no authoritative session/run-to-record mapping is verified.",
+    "cutoff_selection": "Choose the whole-second boundaries whose cumulative row counts are nearest to 70% and 85% of all raw rows; ties select the earlier boundary. No boundary is selected using model results.",
+    "membership": "train: floor(stime) < cutoff1_exclusive_epoch_second; validation: cutoff1_exclusive_epoch_second <= floor(stime) < cutoff2_exclusive_epoch_second; test: floor(stime) >= cutoff2_exclusive_epoch_second",
+    "ordering_field": "stime",
+    "primary_generalization_split": true,
+    "resolved_cutoffs_exclusive_epoch_seconds": [
+      1528097774,
+      1528099882
+    ],
+    "resolved_cutoffs_exclusive_ist": [
+      "2018-06-04T13:06:14+05:30",
+      "2018-06-04T13:41:22+05:30"
+    ],
+    "resolved_cutoffs_exclusive_utc": [
+      "2018-06-04T07:36:14+00:00",
+      "2018-06-04T08:11:22+00:00"
+    ],
+    "support_is_recorded_in": "results/bot_iot_experiment_design_v1/run_002/split_feasibility_summary.json",
+    "target_row_proportions": {
+      "test": 0.15,
+      "train": 0.7,
+      "validation": 0.15
+    },
+    "timestamp_resolution_for_boundary_selection": "whole epoch seconds; assign all rows in one second to the same partition",
+    "verified_timestamp_epoch_second_bounds_from_full_audit": {
+      "maximum": 1529381833,
+      "minimum": 1526344031
+    }
+  },
+  "training_plan_not_run": {
+    "binary_training_sample_max_rows": 500000,
+    "class_imbalance": "Use class_weight='balanced' as a prespecified tree-model treatment; do not synthesize or rebalance validation/test rows.",
+    "binary_probability_threshold": 0.5,
+    "models": {
+      "decision_tree": {
+        "class_weight": "balanced",
+        "max_depth": 20,
+        "min_samples_leaf": 5,
+        "random_state": 42
+      },
+      "random_forest": {
+        "class_weight": "balanced",
+        "max_depth": 20,
+        "max_features": "sqrt",
+        "min_samples_leaf": 5,
+        "n_estimators": 100,
+        "n_jobs": 2,
+        "random_state": 42
+      }
+    },
+    "resource_guard": {
+      "evaluation_batch_rows": 100000,
+      "minimum_available_ram_gb_before_fit": 6,
+      "reason": "Avoid materializing the complete validation or test matrix and bound the sampled training fit."
+    },
+    "sampling": "Use temporal training partition only; retain all 8,576 Normal rows; select 491,424 Attack rows with a deterministic SHA-256 bottom-k sample over pkSeqID to reach 500,000 total. No sampling from validation or test.",
+    "sampling_hash": "SHA-256(UTF-8 bytes of 'TriageMind-BoT-IoT-TrainSample-v1|seed=42' + one 0x00 byte + raw pkSeqID UTF-8 bytes); sort Attack training rows by digest bytes ascending and keep the first 491424.",
+    "sampling_seed": 42,
+    "sampling_limit": "A uniform deterministic record sample may underrepresent short time windows; report this limitation and compare time-bin coverage before fitting.",
+    "sampling_time_stratified": false,
+    "training_status": "NOT RUN"
+  }
+}

@@ -1,0 +1,111 @@
+TRIAGEMIND STRUCTURE (2026-12-05 refreshed; archive moves completed)
+Snapshot basis: actual tree and current implementation inspected 2026-12-05. Large collections use exact existing paths and file groups; raw data and research results remain preserved.
+
+TriageMind/
+|-- README.md                         Project entry point, setup, app and experiment guide
+|-- .env                              Local secret/config; preserve in place, never expose
+|-- .env.example                      Blank environment-variable template
+|-- .gitignore                        Existing ignore rules; preserve pending separate Git-policy approval
+|-- requirements.txt                  Direct dependency pins
+|-- requirements-lock-win-py313.txt   Windows/Python 3.13 full environment snapshot
+|-- test_gemini.py                    Keep at current path for now; manual live API script, path-sensitive
+|-- .venv/                            Preserve at root; 47,180 files, about 1.49 GB
+|-- __pycache__/                      Existing generated cache; preserve during this organization
+|-- app/
+|   |-- app.py, styles.py, __init__.py
+|   `-- views/
+|       |-- dashboard_view.py
+|       |-- new_incident_view.py
+|       |-- network_flow_view.py
+|       |-- analysis_view.py
+|       |-- history_view.py
+|       |-- prototypes_view.py
+|       `-- severity_framework_view.py
+|-- src/
+|   |-- ai/                            Gemini client/response validation/trace archiving
+|   |-- database/                      SQLite manager
+|   |-- datasets/                      Read-only source-specific loaders for six datasets
+|   |-- evidence/                      Traceable source evidence packet adapters
+|   |-- risk/                          Risk scoring and abstention
+|   |-- severity/                      Rubric and paired human-review evaluation
+|   `-- triage/                        Parser, IOCs, ATT&CK, network model inference
+|-- configs/                            Nine JSON experiment/config files; paths unchanged
+|-- data/
+|   |-- datasets/                       Preserve original source layout and files
+|   |   |-- bot_iot/
+|   |   |   |-- raw.zip                 76-member archive; preserve unchanged
+|   |   |   `-- Ground Truth.zip         10-member archive; preserve unchanged
+|   |   |-- guide/GUIDE_Train.csv
+|   |   |-- ton_iot/train_test_network.csv
+|   |   |-- unsw_nb15/
+|   |   |   |-- UNSW_NB15_training-set.csv
+|   |   |   |-- UNSW_NB15_testing-set.csv
+|   |   |   `-- NUSW-NB15_features.csv
+|   |   |-- vcdb/raw/VCDB-master.zip     Preserve archive and bundled repository files
+|   |   `-- WitFoo_Precinct6/raw/         Preserve complete repository layout; local README identifies release 2.1.0
+|   |       |-- README.md, .gitattributes, build/*.json
+|   |       |-- graph/*.jsonl, *.parquet, *.graphml
+|   |       |-- graph/incidents_graphml/*.graphml
+|   |       `-- .cache/                   Hugging Face cache; preserve with the dataset
+|   |       [signals/, incident_signals/, graph/nodes.parquet and other expected assets present at refresh]
+|   |-- grounding/                       Retrieval and Gemini claim annotation templates/data
+|   |-- risk_assessment/                 Severity review, synthetic labels and private audit material
+|   |   |-- guide_synopsis_alert_review_v1/ Primary 400 selected GUIDE alert anchors; key stays under private/
+|   |   |-- severity_review_v2/            Supplementary VCDB/WitFoo pilot, normalized evidence table and manifest
+|   |   `-- private/                     Source keys and audit data; never distribute
+|   |-- benchmark/                       Synthetic benchmark fixture
+|   `-- triage_mind.db                   Preserve user incident database
+|-- mitre/enterprise-attack.json         Fixed local ATT&CK STIX corpus; path stays unchanged
+|-- models/                              Thirteen serialized estimators, grouped by task/run
+|   |-- ton_iot/
+|   |-- unsw_nb15/
+|   |-- unsw_nb15_multiclass/
+|   `-- unsw_model_comparison_v1/
+|-- results/                             108 historical artifacts in 19 experiment groups; preserve all
+|   |-- ablation_framework_v1/
+|   |-- cross_dataset/ and cross_dataset_compatibility_v1/
+|   |-- cross_dataset_mapping_audit_v2/
+|   |-- mitre_retrieval/ and mitre_retrieval_alpha_audit*/
+|   |-- performance_benchmark*/ and performance_concurrency_v1/
+|   |-- risk_assessment/ and ton_iot/
+|   `-- unsw_nb15*/, unsw_model_comparison_v1/
+|-- scripts/                             35 research, training, audit and evaluation Python scripts
+|-- tests/                               19 unit/evaluator test modules
+|-- docs/                                Project, research, rubric, dataset and organization documentation
+|   |-- PROJECT_AUDIT.md
+|   |-- PROPOSED_PROJECT_STRUCTURE.txt
+|   |-- ORGANIZATION_PLAN.md
+|   |-- DATASET_INVENTORY.md
+|   |-- IMPLEMENTATION_ROADMAP.md
+|   |-- SEVERITY_FRAMEWORK.md, SEVERITY_EVIDENCE_METHODOLOGY.md
+|   |-- REVIEWER_ANNOTATION_GUIDE.md, ADJUDICATION_PROTOCOL.md
+|   |-- DATASET_INTEGRATION_GUIDE.md, DATA_PROVENANCE.md
+|   |-- ML_EXPERIMENT_PROTOCOL.md
+|   |-- RAG_GROUNDING_METHODOLOGY.md, ATTACK_MAPPING_METHODOLOGY.md
+|   |-- TESTING_AND_VALIDATION_REPORT.md
+|   `-- ARCHIVE_MOVEMENT_MANIFEST.json    Hash-verified log of completed historical moves
+|-- knowledge_base/                      Empty today; retain, do not populate with guessed resources
+|-- notebooks/                           Empty today; retain
+`-- archive/                             Historical-only files moved under authorized plan; contents hash-verified
+    |-- snapshots/
+    |   |-- backup_2026-12-01/            Full 96-file snapshot with internal paths unchanged
+    |   `-- tree_listing_2026-10-13.txt    Stale inventory snapshot, renamed to date it
+    |-- legacy_source/
+    |   |-- app/app_backup_before_stage1.py
+    |   |-- app/views/new_incident_view_before_gemini.py
+    |   `-- src/triage/mitre_enrichment_before_dataset.py
+    `-- share_exports/_share/             Five concatenated source-code text exports
+
+DIRECTORY PURPOSES
+- app/: user-facing Streamlit UI; active paths stay fixed.
+- src/: importable application logic; no package refactor is proposed in this organization pass.
+- configs/: reproducible paths and run parameters.
+- data/datasets/: original, processed, and archived dataset resources, each kept in its current source-specific folder.
+- data/grounding/ and data/risk_assessment/: research annotation inputs/outputs; private records remain private.
+- models/ and results/: distinct model tasks and experiment runs; duplicate bytes do not imply duplicate provenance.
+- scripts/ and tests/: research automation and verification code.
+- docs/: project specifications, status, protocols, inventory, and organization decisions.
+- mitre/: source corpus required by hard-coded runtime paths.
+- archive/: historical snapshots/exports only; no active data/model/result moves.
+- .venv/, .env, database, raw datasets, trained models, and experiment results remain at their original paths. WitFoo's local dataset card identifies release 2.1.0; the separately reported `huggingface_hub` 1.33.0 is the download-client version, not the dataset release.
+

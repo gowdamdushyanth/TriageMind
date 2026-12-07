@@ -1,0 +1,96 @@
+{
+  "status": "PROVISIONAL_RETRIEVAL_EVALUATION_COMPLETE; HUMAN_MAPPING_REVIEW_PENDING",
+  "scenario_count": 50,
+  "development_count": 25,
+  "evaluation_count": 25,
+  "family_crossings": 0,
+  "mapping_origin": "researcher curated; provisional; not independent ground truth",
+  "corpus_version": "19.2",
+  "corpus_sha256": "DC1639CAA5501D720E280CF1CBD8FBE009884A0C9B3E6E9ED9D0C25166C3D8F4",
+  "embedding_model": "sentence-transformers/all-MiniLM-L6-v2",
+  "embedding_model_revision": "1110a243fdf4706b3f48f1d95db1a4f5529b4d41",
+  "model_loaded_local_only": true,
+  "live_gemini_calls": 0,
+  "development_metrics": {
+    "keyword": {
+      "recall_at_1": 0.04,
+      "recall_at_3": 0.16,
+      "recall_at_5": 0.28,
+      "recall_at_10": 0.52,
+      "mrr": 0.16038095238095237,
+      "query_count": 25
+    },
+    "semantic": {
+      "recall_at_1": 0.36,
+      "recall_at_3": 0.76,
+      "recall_at_5": 0.84,
+      "recall_at_10": 0.92,
+      "mrr": 0.5461587301587301,
+      "query_count": 25
+    },
+    "hybrid": {
+      "recall_at_1": 0.32,
+      "recall_at_3": 0.68,
+      "recall_at_5": 0.84,
+      "recall_at_10": 0.92,
+      "mrr": 0.525,
+      "query_count": 25
+    },
+    "rrf": {
+      "recall_at_1": 0.32,
+      "recall_at_3": 0.64,
+      "recall_at_5": 0.8,
+      "recall_at_10": 0.88,
+      "mrr": 0.5136666666666667,
+      "query_count": 25
+    }
+  },
+  "evaluation_metrics": {
+    "keyword": {
+      "recall_at_1": 0.36,
+      "recall_at_3": 0.56,
+      "recall_at_5": 0.6,
+      "recall_at_10": 0.68,
+      "mrr": 0.4623809523809524,
+      "query_count": 25
+    },
+    "semantic": {
+      "recall_at_1": 0.64,
+      "recall_at_3": 0.8,
+      "recall_at_5": 0.92,
+      "recall_at_10": 0.96,
+      "mrr": 0.7566666666666666,
+      "query_count": 25
+    },
+    "hybrid": {
+      "recall_at_1": 0.56,
+      "recall_at_3": 0.72,
+      "recall_at_5": 0.8,
+      "recall_at_10": 0.84,
+      "mrr": 0.664,
+      "query_count": 25
+    },
+    "rrf": {
+      "recall_at_1": 0.64,
+      "recall_at_3": 0.88,
+      "recall_at_5": 0.88,
+      "recall_at_10": 1.0,
+      "mrr": 0.7507142857142857,
+      "query_count": 25
+    }
+  },
+  "ranking_stability": {
+    "development": {
+      "method_pair_case_comparisons": 150,
+      "mean_pairwise_top10_jaccard": 0.35108552839202994,
+      "pairwise_top1_agreement": 0.35333333333333333,
+      "definition": "Cross-method ranking overlap/agreement, not repeat-run stochasticity."
+    },
+    "evaluation": {
+      "method_pair_case_comparisons": 150,
+      "mean_pairwise_top10_jaccard": 0.35615788981114055,
+      "pairwise_top1_agreement": 0.5266666666666666,
+      "definition": "Cross-method ranking overlap/agreement, not repeat-run stochasticity."
+    }
+  }
+}

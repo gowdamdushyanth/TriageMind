@@ -1,0 +1,25 @@
+{
+  "model": "random_forest",
+  "train_seconds": 28.359,
+  "model_path": "results\\bot_iot_binary_v1\\run_001\\models\\random_forest.joblib",
+  "model_size_bytes": 5389490,
+  "model_sha256": "a728263211a706ef8afdb3caef02e623d99747e9822a0f0ed51e0471bff7f6b8",
+  "training_rows": 500000,
+  "training_class_support": {
+    "0": 8576,
+    "1": 491424
+  },
+  "parameters": {
+    "class_weight": "balanced",
+    "max_depth": 20,
+    "max_features": "sqrt",
+    "min_samples_leaf": 5,
+    "n_estimators": 100,
+    "n_jobs": 2,
+    "random_state": 42
+  },
+  "classes": [
+    0,
+    1
+  ]
+}

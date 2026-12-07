@@ -1,0 +1,9 @@
+{
+  "schema_version": "triagemind_pipeline_e2e_v3",
+  "application_entrypoint": "app/app.py",
+  "flow": "Streamlit app -> Network Flow Classifier -> saved UNSW model prediction",
+  "input": "one in-memory row from official UNSW test data with target/id fields excluded",
+  "gemini": "not invoked; dotenv loader replaced with a no-op before app imports",
+  "database": "all app DatabaseManager construction redirected to temporary test SQLite; production DB checked only in read-only immutable mode",
+  "output_directory": "results/pipeline_e2e_v3"
+}

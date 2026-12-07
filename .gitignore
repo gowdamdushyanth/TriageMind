@@ -1,0 +1,108 @@
+﻿# SECRETS
+.env
+.env.*
+!.env.example
+
+# PYTHON
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# DATABASES
+*.db
+*.sqlite
+*.sqlite3
+
+# RAW DATASETS
+data/datasets/
+
+# PRIVATE RESEARCH DATA
+data/risk_assessment/private/
+data/grounding/private/
+data/grounding/authorized_generation_runs/
+data/grounding/shadow_evaluation_v2/
+
+# HISTORICAL BACKUPS
+archive/
+
+# LARGE MODELS
+models/unsw_model_comparison_v1/random_forest.joblib
+models/unsw_nb15_multiclass/random_forest.joblib
+models/unsw_nb15/random_forest.joblib
+
+# LARGE BOT-IOT OUTPUTS
+results/bot_iot_full_audit_v1/ground_truth_reconciliation_exceptions.csv.gz
+results/bot_iot_full_audit_v1/duplicate_groups.csv
+results/bot_iot_binary_v1/run_001/predictions_validation.parquet
+results/bot_iot_binary_v1/run_001/predictions_test.parquet
+results/bot_iot_binary_v1/run_001/scores_*.npy
+
+# LARGE GENERATED DATA
+*.parquet
+*.npy
+*.npz
+*.csv.gz
+*.zip
+*.7z
+*.tar
+*.gz
+
+# ALL LOCAL DATA AND HUMAN REVIEW MATERIAL
+# Dataset sources, derived evidence packets, reviewer forms, private keys and
+# annotation outputs stay local; only reviewed aggregate results may be staged.
+/data/
+
+# PRESERVED HISTORICAL ARCHIVE, LOCAL ATT&CK CORPUS, AND MODEL ARTIFACTS
+/archive/
+/mitre/
+/models/
+*.joblib
+*.pickle
+*.pkl
+*.onnx
+*.pt
+*.pth
+*.h5
+
+# DATABASE SIDE FILES AND TEMPORARY OUTPUTS
+*.db-wal
+*.db-shm
+*.sqlite-wal
+*.sqlite-shm
+*.log
+*.tmp
+*.temp
+*.bak
+*.orig
+*~
+
+# RECORD-LEVEL AND INTERMEDIATE EXPERIMENT OUTPUTS
+results/bot_iot_full_audit_v1/
+results/**/_work/
+results/**/*predictions*.csv
+results/**/*predictions*.parquet
+results/**/*oof_predictions*.csv
+results/**/*fold_assignments*.csv
+results/**/*membership*.csv
+results/**/*scores*.npy
+results/**/*scores*.npz
+results/**/*shard*
+results/**/*chunk*
+results/**/sampled_training_data.*
+results/cross_dataset/feature_mapping_report.json
+results/performance_benchmark_v2/benchmark_summary.json
+
+# UPLOAD-SPECIFIC PRIVACY AND LIVE-API SAFEGUARDS
+/TriageMind_Revised_Research_Project_Synopsis_2026_27.docx
+/test_gemini.py
+/docs/ARCHIVE_MOVEMENT_MANIFEST.json
+/docs/MASTER_IMPLEMENTATION_COMPLETION_REPORT.md
+/docs/RESEARCH_PROGRESS_REPORT_STAGES_1_TO_4.md
+/configs/shap_v3.json
+
+# TEMPORARY BOT-IOT AUDIT WORK FILES
+results/bot_iot_full_audit_v1/_work/

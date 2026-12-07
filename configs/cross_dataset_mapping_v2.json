@@ -1,0 +1,39 @@
+{
+  "experiment": "unsw_nb15_to_ton_iot_mapping_audit_v2",
+  "status": "audit_specification_not_a_transfer_model",
+  "paths": {
+    "unsw": "data/datasets/unsw_nb15/UNSW_NB15_training-set.csv",
+    "ton_iot": "data/datasets/ton_iot/train_test_network.csv"
+  },
+  "labels": {
+    "unsw_binary_column": "label",
+    "unsw_category_column": "attack_cat",
+    "unsw_normal_category": "Normal",
+    "ton_binary_column": "label",
+    "ton_category_column": "type",
+    "ton_normal_category": "normal",
+    "binary_semantics": {"0": "normal", "1": "attack"},
+    "positive_class": 1
+  },
+  "feature_mappings": [
+    {"unsw": "dur", "ton_iot": "duration", "kind": "numeric", "role": "primary_candidate", "semantic_status": "similar duration concept; extractor, aggregation and units require source-level verification", "current_local_observation": "UNSW local max 59.999989; ToN-IoT local max 93516.92917; strong distribution shift"},
+    {"unsw": "spkts", "ton_iot": "src_pkts", "kind": "numeric", "role": "primary_candidate", "semantic_status": "directional source packet count appears similar; Argus/Zeek collection definitions and flow orientation require verification"},
+    {"unsw": "dpkts", "ton_iot": "dst_pkts", "kind": "numeric", "role": "primary_candidate", "semantic_status": "directional destination packet count appears similar; Argus/Zeek collection definitions and flow orientation require verification"},
+    {"unsw": "sbytes", "ton_iot": "src_bytes", "kind": "numeric", "role": "primary_candidate", "semantic_status": "source-to-destination transaction bytes vs Zeek source bytes; payload/accounting definitions require verification"},
+    {"unsw": "dbytes", "ton_iot": "dst_bytes", "kind": "numeric", "role": "primary_candidate", "semantic_status": "destination-to-source transaction bytes vs Zeek destination bytes; payload/accounting definitions require verification"},
+    {"unsw": "response_body_len", "ton_iot": "http_response_body_len", "kind": "numeric", "role": "primary_candidate_with_http_sparsity_caveat", "semantic_status": "HTTP response body size appears conceptually similar; protocol filtering and content-length semantics require verification"},
+    {"unsw": "trans_depth", "ton_iot": "http_trans_depth", "kind": "numeric_after_coercion", "role": "exclude_from_primary_mapping", "semantic_status": "UNSW is numeric; ToN-IoT is stored as text and almost entirely nonnumeric after coercion in the local combined file"},
+    {"unsw": "proto", "ton_iot": "proto", "kind": "categorical", "role": "secondary_only", "semantic_status": "same column name but vocabularies differ; exact categories and collection definitions must be checked"},
+    {"unsw": "service", "ton_iot": "service", "kind": "categorical", "role": "secondary_only", "semantic_status": "same column name but service vocabularies and detection sources differ"}
+  ],
+  "label_safety": {
+    "rule": "Require label 0 to agree with the dataset-specific Normal category; require every non-Normal category to have label 1. Never infer a flip from model performance.",
+    "output": "results/cross_dataset_mapping_audit_v2"
+  },
+  "historical_results_policy": "Do not alter results/cross_dataset; corrected audit and any future corrected transfer experiment use a new directory.",
+  "bot_iot": {
+    "synopsis_status": "additional robustness dataset; use where feature and label compatibility permits",
+    "local_data_present": false,
+    "download_authorized": false
+  }
+}

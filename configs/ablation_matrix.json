@@ -1,0 +1,76 @@
+{
+  "study_id": "triagemind_a1_a5_protocol_v1",
+  "status": "protocol_only_not_executed",
+  "random_seed": 42,
+  "interpretation_rule": "The application has separate network-flow and incident-log paths. Report task-specific metrics; do not create one aggregate score or compare numbers across incompatible tasks.",
+  "shared_evaluation_contracts": {
+    "network_flow": {
+      "dataset": "UNSW-NB15",
+      "training_csv": "data/datasets/unsw_nb15/UNSW_NB15_training-set.csv",
+      "test_csv": "data/datasets/unsw_nb15/UNSW_NB15_testing-set.csv",
+      "target": "attack_cat",
+      "excluded_columns": ["id", "label", "attack_cat"],
+      "split_policy": "Keep the official test file locked; fit/model selection uses training data only. Report group-disjoint vector results separately.",
+      "metrics": ["accuracy", "balanced_accuracy", "macro_precision", "macro_recall", "macro_f1", "weighted_f1", "per_class_metrics", "confusion_matrix"]
+    },
+    "retrieval": {
+      "query_template": "data/grounding/retrieval_evaluation_template.csv",
+      "minimum_adjudicated_queries": 50,
+      "split_policy": "Development selects alpha; test families are disjoint and evaluated once.",
+      "metrics": ["precision_at_k", "recall_at_k", "hit_at_k", "mrr"]
+    },
+    "generation": {
+      "annotation_template": "data/grounding/generation_claim_annotation_template.csv",
+      "split_policy": "Partition by incident/source family before generating outputs; use identical authorized inputs across variants.",
+      "api_calls": "disabled_until_explicit_approval",
+      "metrics": ["grounded_claim_rate", "unsupported_claim_rate", "unsupported_action_rate", "attack_technique_mapping_accuracy", "citation_correctness_rate", "fabricated_id_rate", "uncertainty_handling_rate"]
+    }
+  },
+  "arms": [
+    {
+      "id": "A1",
+      "name": "Full supported TriageMind system",
+      "structured_flow_path": {"classifier": "UNSW balanced Random Forest", "contextual_representation": true, "retrieval": "development_selected_alpha_weighted", "gemini": false},
+      "incident_log_path": {"offline_ioc_extraction": true, "retrieval": "development_selected_alpha_weighted", "gemini": true, "identifier_corpus_gate": true, "log_quote_gate": true},
+      "purpose": "Measure the existing paths at their native tasks; this is not one single end-to-end fused model.",
+      "api_execution": "requires_explicit_approval_and_authorized_input"
+    },
+    {
+      "id": "A2",
+      "name": "ML-only flow classification",
+      "structured_flow_path": {"classifier": "same UNSW balanced Random Forest", "contextual_representation": false, "retrieval": false, "gemini": false},
+      "purpose": "Establish the attack-category classification baseline on the same flow rows.",
+      "api_execution": "not_applicable"
+    },
+    {
+      "id": "A3",
+      "name": "Retrieval-only behavior mapping",
+      "structured_flow_path": {"classifier": false, "retrieval": true, "gemini": false},
+      "retrieval_methods": ["keyword", "semantic", "rrf", "development_selected_alpha_weighted"],
+      "purpose": "Measure candidate ranking without generation; use the adjudicated retrieval query set.",
+      "api_execution": "not_applicable"
+    },
+    {
+      "id": "A4",
+      "name": "RAG without semantic retrieval",
+      "incident_log_path": {"offline_ioc_extraction": true, "retrieval": "keyword_only", "gemini": true, "identifier_corpus_gate": true, "log_quote_gate": true},
+      "purpose": "Isolate the contribution of semantic retrieval while keeping prompts, input incidents, model configuration and verification fixed.",
+      "api_execution": "requires_explicit_approval_and_authorized_input"
+    },
+    {
+      "id": "A5",
+      "name": "RAG without post-generation verifier (shadow analysis only)",
+      "incident_log_path": {"offline_ioc_extraction": true, "retrieval": "development_selected_alpha_weighted", "gemini": true, "identifier_corpus_gate": false, "log_quote_gate": false},
+      "purpose": "Estimate how local identifier/quote checks change accepted output quality on the same raw generations.",
+      "safety_scope": "Do not display unverified output as accepted guidance or trigger actions; compare archived raw and verified outputs offline.",
+      "api_execution": "requires_explicit_approval_and_authorized_input"
+    }
+  ],
+  "fair_comparison_rules": [
+    "Only compare arms that share the same input records, task labels, split, and metric.",
+    "Do not aggregate classification, retrieval, and claim-grounding metrics into one score.",
+    "Freeze model, prompt, corpus, alpha, code revision, and run settings before test evaluation.",
+    "Use test data once; do not choose alpha, thresholds, prompts, or variants from test results.",
+    "Record that Gemini may be nondeterministic; capture every run and do not assume a fixed random seed controls generation."
+  ]
+}

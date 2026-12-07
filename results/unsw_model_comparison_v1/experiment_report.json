@@ -1,0 +1,191 @@
+{
+  "experiment": "unsw_nb15_group_validated_model_comparison_v1",
+  "status": "executed",
+  "seed": 42,
+  "training_sha256": "bec7dd5ec88dc2a0ccc7a07879d338395ed7421750f675fd0339e07dfe0648fa",
+  "official_test_sha256": "734fe6642edf758f7c94d7d9149426b49d202fe8e7bf0bef47392489c3c0a559",
+  "config_sha256": "73a2e8b3ea64acfb68faa17de619b50da94698e35df2f3d9efcfb8aac9ff3a93",
+  "environment": {
+    "python": "3.13.14",
+    "scikit_learn": "1.9.1",
+    "pandas": "3.0.6",
+    "numpy": "2.5.3"
+  },
+  "features": {
+    "predictor_count": 42,
+    "predictor_columns": [
+      "dur",
+      "proto",
+      "service",
+      "state",
+      "spkts",
+      "dpkts",
+      "sbytes",
+      "dbytes",
+      "rate",
+      "sttl",
+      "dttl",
+      "sload",
+      "dload",
+      "sloss",
+      "dloss",
+      "sinpkt",
+      "dinpkt",
+      "sjit",
+      "djit",
+      "swin",
+      "stcpb",
+      "dtcpb",
+      "dwin",
+      "tcprtt",
+      "synack",
+      "ackdat",
+      "smean",
+      "dmean",
+      "trans_depth",
+      "response_body_len",
+      "ct_srv_src",
+      "ct_state_ttl",
+      "ct_dst_ltm",
+      "ct_src_dport_ltm",
+      "ct_dst_sport_ltm",
+      "ct_dst_src_ltm",
+      "is_ftp_login",
+      "ct_ftp_cmd",
+      "ct_flw_http_mthd",
+      "ct_src_ltm",
+      "ct_srv_dst",
+      "is_sm_ips_ports"
+    ],
+    "excluded_columns": [
+      "id",
+      "label",
+      "attack_cat"
+    ]
+  },
+  "validation": {
+    "policy": "One stratified group fold from training file; exact feature vectors kept in one partition.",
+    "selected_fold": 0,
+    "fit_rows": 140273,
+    "validation_rows": 35068,
+    "fit_validation_group_overlap": 0,
+    "selected_class_weight_by_model": {
+      "logistic_regression": "default",
+      "decision_tree": "default",
+      "random_forest": "balanced",
+      "hist_gradient_boosting": "balanced"
+    },
+    "selection_metric": "validation macro F1; ties prefer unweighted class losses"
+  },
+  "official_test": {
+    "rows": 82332,
+    "feature_vector_overlap_rows_with_training": 8541,
+    "note": "Each selected model was evaluated once on the official test. Exact-vector overlap and conflicting labels mean this is an official-split benchmark, not a previously-unseen-vector estimate."
+  },
+  "models": {
+    "logistic_regression": {
+      "selected_class_weight": "default",
+      "model_file": "models\\unsw_model_comparison_v1\\logistic_regression.joblib",
+      "model_sha256": "d5937532e52b9e86418403dd2ee711de477e96fc0226ec31b4403572f5ea432d",
+      "parameters": {
+        "C": 1.0,
+        "class_weight": null,
+        "dual": false,
+        "fit_intercept": true,
+        "intercept_scaling": 1,
+        "l1_ratio": 0.0,
+        "max_iter": 1000,
+        "n_jobs": null,
+        "penalty": "deprecated",
+        "random_state": 42,
+        "solver": "lbfgs",
+        "tol": 0.0001,
+        "verbose": 0,
+        "warm_start": false
+      }
+    },
+    "decision_tree": {
+      "selected_class_weight": "default",
+      "model_file": "models\\unsw_model_comparison_v1\\decision_tree.joblib",
+      "model_sha256": "facc369215f7175508773886aa9c31db6305cf2ff8a96baec43c73f6a01bc276",
+      "parameters": {
+        "ccp_alpha": 0.0,
+        "class_weight": null,
+        "criterion": "gini",
+        "max_depth": null,
+        "max_features": null,
+        "max_leaf_nodes": null,
+        "min_impurity_decrease": 0.0,
+        "min_samples_leaf": 1,
+        "min_samples_split": 2,
+        "min_weight_fraction_leaf": 0.0,
+        "monotonic_cst": null,
+        "random_state": 42,
+        "splitter": "best"
+      }
+    },
+    "random_forest": {
+      "selected_class_weight": "balanced",
+      "model_file": "models\\unsw_model_comparison_v1\\random_forest.joblib",
+      "model_sha256": "e4ad7220f970b6fbecfd0a5d41531eb458cc7865ecb8034741f32d7c299fea35",
+      "parameters": {
+        "bootstrap": true,
+        "ccp_alpha": 0.0,
+        "class_weight": "balanced",
+        "criterion": "gini",
+        "max_depth": null,
+        "max_features": "sqrt",
+        "max_leaf_nodes": null,
+        "max_samples": null,
+        "min_impurity_decrease": 0.0,
+        "min_samples_leaf": 2,
+        "min_samples_split": 2,
+        "min_weight_fraction_leaf": 0.0,
+        "monotonic_cst": null,
+        "n_estimators": 200,
+        "n_jobs": -1,
+        "oob_score": false,
+        "random_state": 42,
+        "verbose": 0,
+        "warm_start": false
+      }
+    },
+    "hist_gradient_boosting": {
+      "selected_class_weight": "balanced",
+      "model_file": "models\\unsw_model_comparison_v1\\hist_gradient_boosting.joblib",
+      "model_sha256": "58a88806cfb7cc7e63f64279b3e4bf6b1e6e04b10351e48a02a14979afa157d2",
+      "parameters": {
+        "categorical_features": "from_dtype",
+        "class_weight": null,
+        "early_stopping": false,
+        "interaction_cst": null,
+        "l2_regularization": 1.0,
+        "learning_rate": 0.1,
+        "loss": "log_loss",
+        "max_bins": 255,
+        "max_depth": null,
+        "max_features": 1.0,
+        "max_iter": 100,
+        "max_leaf_nodes": 31,
+        "min_samples_leaf": 20,
+        "monotonic_cst": null,
+        "n_iter_no_change": 10,
+        "random_state": 42,
+        "scoring": "loss",
+        "tol": 1e-07,
+        "validation_fraction": 0.1,
+        "verbose": 0,
+        "warm_start": false
+      }
+    }
+  },
+  "limitations": [
+    "The official test split contains exact feature-vector overlap and conflicting labels with training, so results must be interpreted with the documented overlap caveat.",
+    "The group validation fold prevents identical predictor vectors crossing the training/validation boundary; it is one split and not a confidence interval.",
+    "HistGradientBoosting uses a fixed 100 iterations without early stopping, avoiding row-wise internal validation leakage; this is a reproducible baseline, not a tuned optimum.",
+    "Class-weight setting selection is based only on grouped validation macro F1; official test scores do not select a winner."
+  ],
+  "config_snapshot_path": "config_used.json",
+  "current_config_sha256": "a895265cefae397b02bceb3dc486bbe3af9845d8a363fbbed238a76267caf2c6",
+  "config_note": "config_used.json is the byte-exact configuration loaded for this run. The top-level configs/ file now differs only by lifecycle status=executed; model/data settings are unchanged."
+}

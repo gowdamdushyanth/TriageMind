@@ -1,0 +1,31 @@
+{
+  "status": "completed",
+  "phase": "complete",
+  "execution_id": "bot_iot_binary_v1_run_001",
+  "started_utc": "2026-12-07T09:50:22.754733+00:00",
+  "training_started": true,
+  "files_written": [],
+  "rows_scanned": 73370443,
+  "train_attack_rows_seen": 51330689,
+  "last_progress_utc": "2026-12-07T10:06:31.272117+00:00",
+  "normal_rows_collected": 8576,
+  "attack_candidates_collected": 491612,
+  "current_model": null,
+  "available_ram_before_model_fit_bytes": 6823497728,
+  "models_trained": [
+    "random_forest",
+    "decision_tree"
+  ],
+  "validation_rows_scored": 10951127,
+  "test_rows_scored": 11080051,
+  "finished_utc": "2026-12-07T10:06:40.976471+00:00",
+  "evaluation_completed": true,
+  "report_path": "docs\\BOT_IOT_BINARY_CLASSIFICATION_REPORT_V2.md",
+  "metrics_path": "results\\bot_iot_binary_v1\\run_001\\metrics.json",
+  "progress_snapshot_before_final_count_reconciliation": {
+    "rows_scanned": 72341724,
+    "validation_rows_scored": 10951127,
+    "test_rows_scored": 10051332
+  },
+  "metadata_reconciled_from_final_metrics": true
+}

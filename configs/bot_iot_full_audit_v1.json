@@ -1,0 +1,49 @@
+{
+  "audit_version": "bot_iot_full_audit_v1",
+  "project_root": ".",
+  "inputs": {
+    "raw_archive": "data/datasets/bot_iot/raw.zip",
+    "raw_sha256": "fee34627fe768c14b089b1e627007b146d35fcbdf4c351ebdd3ab022bc1a94f4",
+    "raw_size_bytes": 16707672807,
+    "ground_truth_archive": "data/datasets/bot_iot/Ground Truth.zip",
+    "ground_truth_sha256": "8001444a7d0918cf91ec70b6a6a2151cb59ddbeb34a4f7bebd845663f735a000",
+    "ground_truth_size_bytes": 17874603553
+  },
+  "outputs": {
+    "directory": "results/bot_iot_full_audit_v1",
+    "report": "docs/BOT_IOT_DATA_QUALITY_REPORT_V1.md"
+  },
+  "processing": {
+    "extract_archives": false,
+    "train_models": false,
+    "strict_csv": true,
+    "encoding": "utf-8-sig",
+    "csv_field_size_limit": 1048576,
+    "progress_every_rows": 1000000,
+    "partition_count": 512,
+    "partition_buffer_bytes": 32768,
+    "max_temporary_bytes": 150000000000,
+    "minimum_free_bytes_after_temporary": 50000000000,
+    "missing_tokens_case_insensitive": ["", "na", "n/a", "nan", "null", "none"]
+  },
+  "schemas": {
+    "raw_shards_have_header": false,
+    "ground_truth_files_have_header": true,
+    "raw_feature_names_member": "Entire Dataset/UNSW_2018_IoT_Botnet_Dataset_Feature_Names.csv",
+    "raw_expected_columns": 35,
+    "ground_truth_expected_columns": 37,
+    "raw_header_normalization": {
+      "subcategory ": "subcategory"
+    },
+    "ground_truth_header_normalization": {
+      "subsubcategory": "subcategory"
+    },
+    "labels": ["attack", "category", "subcategory"],
+    "candidate_join_key": ["stime", "saddr", "sport", "daddr", "dport", "proto"],
+    "feature_vector_exclusions": ["pkSeqID", "attack", "category", "subcategory"]
+  },
+  "source_references": {
+    "official_dataset_page": "https://research.unsw.edu.au/projects/bot-iot-dataset",
+    "original_paper": "https://arxiv.org/html/1811.00701v1"
+  }
+}

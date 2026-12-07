@@ -1,0 +1,75 @@
+{
+  "experiment": "UNSW_NB15_train_ToN_IoT_test",
+  "training_dataset": "UNSW-NB15 training CSV",
+  "evaluation_dataset": "ToN-IoT network CSV",
+  "training_rows": 175341,
+  "evaluation_rows": 211043,
+  "training_label_counts": {
+    "0": 56000,
+    "1": 119341
+  },
+  "evaluation_label_counts": {
+    "0": 50000,
+    "1": 161043
+  },
+  "feature_mapping": {
+    "proto": "proto",
+    "service": "service",
+    "dur": "duration",
+    "spkts": "src_pkts",
+    "dpkts": "dst_pkts",
+    "sbytes": "src_bytes",
+    "dbytes": "dst_bytes",
+    "trans_depth": "http_trans_depth",
+    "response_body_len": "http_response_body_len"
+  },
+  "actual_unsw_response_body_column": "response_body_len",
+  "accuracy": 0.2547442938168999,
+  "balanced_accuracy": 0.30054099197108847,
+  "macro_f1": 0.25095831486837616,
+  "roc_auc": 0.2277984111696876,
+  "classification_report": {
+    "Normal": {
+      "precision": 0.13269743013852464,
+      "recall": 0.38758,
+      "f1-score": 0.197705558587832,
+      "support": 50000.0
+    },
+    "Attack": {
+      "precision": 0.5289366808196418,
+      "recall": 0.21350198394217693,
+      "f1-score": 0.3042110711489204,
+      "support": 161043.0
+    },
+    "accuracy": 0.2547442938168999,
+    "macro avg": {
+      "precision": 0.33081705547908324,
+      "recall": 0.30054099197108847,
+      "f1-score": 0.25095831486837616,
+      "support": 211043.0
+    },
+    "weighted avg": {
+      "precision": 0.435060255000942,
+      "recall": 0.2547442938168999,
+      "f1-score": 0.27897794032698164,
+      "support": 211043.0
+    }
+  },
+  "confusion_matrix": [
+    [
+      19379,
+      30621
+    ],
+    [
+      126660,
+      34383
+    ]
+  ],
+  "limitations": [
+    "Feature definitions are similar but not proven fully equivalent.",
+    "Duration units and collection methods may differ.",
+    "Feature distributions may differ substantially between datasets.",
+    "HTTP features may be missing or inapplicable for many records.",
+    "This measures transfer across datasets, not within-dataset accuracy."
+  ]
+}

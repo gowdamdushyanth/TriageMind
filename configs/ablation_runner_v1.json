@@ -1,0 +1,17 @@
+{
+  "runner_id": "triagemind_ablation_runner_v1",
+  "matrix": "configs/ablation_matrix.json",
+  "seed": 42,
+  "executable_subset": "A2 official-split flow classification; report the identical A1 classifier component as a reference only",
+  "output_directory": "results/ablation_framework_v1",
+  "flow_data": {
+    "training_csv": "data/datasets/unsw_nb15/UNSW_NB15_training-set.csv",
+    "official_test_csv": "data/datasets/unsw_nb15/UNSW_NB15_testing-set.csv",
+    "target": "attack_cat",
+    "excluded_columns": ["id", "label", "attack_cat"]
+  },
+  "saved_classifier": "models/unsw_nb15_multiclass/random_forest.joblib",
+  "api_execution": "disabled",
+  "do_not_aggregate_task_metrics": true,
+  "refuse_nonempty_output_directory": true
+}

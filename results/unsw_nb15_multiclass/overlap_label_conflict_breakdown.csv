@@ -1,0 +1,47 @@
+training_label_set,test_label,test_rows
+Analysis,Reconnaissance,1
+Analysis | Backdoor,DoS,703
+Analysis | Backdoor,Exploits,621
+Analysis | Backdoor,Fuzzers,88
+Analysis | Backdoor,Reconnaissance,89
+Analysis | Backdoor | DoS | Exploits | Fuzzers | Reconnaissance,Generic,6
+Analysis | Backdoor | Exploits | Fuzzers | Reconnaissance,DoS,29
+Analysis | Backdoor | Exploits | Fuzzers | Reconnaissance,Generic,1
+Analysis | Backdoor | Fuzzers,DoS,42
+Analysis | Backdoor | Fuzzers,Exploits,70
+Analysis | Backdoor | Fuzzers,Reconnaissance,10
+Analysis | DoS | Exploits | Fuzzers | Reconnaissance,Generic,13
+Analysis | Fuzzers,DoS,18
+Analysis | Fuzzers,Exploits,33
+Analysis | Fuzzers,Reconnaissance,3
+Backdoor,Analysis,111
+Backdoor,DoS,888
+Backdoor,Exploits,777
+Backdoor,Fuzzers,111
+Backdoor,Reconnaissance,111
+Backdoor | DoS | Exploits | Fuzzers | Reconnaissance,Generic,1
+Backdoor | Exploits | Fuzzers | Reconnaissance,DoS,60
+Backdoor | Exploits | Fuzzers | Reconnaissance,Generic,1
+Backdoor | Fuzzers,DoS,49
+Backdoor | Fuzzers,Exploits,106
+Backdoor | Fuzzers,Generic,1
+Backdoor | Fuzzers,Reconnaissance,18
+Backdoor | Fuzzers | Reconnaissance,DoS,5
+Backdoor | Fuzzers | Reconnaissance,Exploits,8
+DoS,Exploits,1
+DoS,Reconnaissance,1
+DoS | Exploits,Generic,2
+Exploits,DoS,5
+Exploits,Fuzzers,1
+Exploits,Generic,2
+Fuzzers,Exploits,5
+Fuzzers,Normal,276
+Fuzzers,Reconnaissance,1
+Fuzzers | Shellcode,Normal,2
+Normal,Fuzzers,17
+Reconnaissance,DoS,2
+Reconnaissance,Exploits,1
+Shellcode,DoS,1
+Shellcode,Exploits,1
+Shellcode,Normal,1
+Worms,Exploits,1

@@ -1,0 +1,68 @@
+{
+  "experiment": "ton_iot_source_ip_grouped_5fold_v1",
+  "dataset": {
+    "path": "data/datasets/ton_iot/train_test_network.csv",
+    "sha256": "26ddc513552de36de6428b2e578efaed2b57504c716dfba847cc0109a64e1974",
+    "rows_expected": 211043,
+    "keep_exact_duplicate_rows": true
+  },
+  "target": {
+    "column": "label",
+    "classes": [0, 1],
+    "positive_class": 1
+  },
+  "group": {
+    "column": "src_ip",
+    "meaning": "source-IP-disjoint evaluation; the source address is excluded from predictors",
+    "hash_group_ids_in_outputs": true
+  },
+  "excluded_columns": [
+    "label",
+    "type",
+    "src_ip",
+    "dst_ip",
+    "dns_query",
+    "ssl_subject",
+    "ssl_issuer",
+    "http_uri",
+    "http_user_agent",
+    "http_orig_mime_types",
+    "http_resp_mime_types",
+    "weird_addl"
+  ],
+  "splitter": {
+    "class": "StratifiedGroupKFold",
+    "n_splits": 5,
+    "shuffle": true,
+    "random_state": 42
+  },
+  "model": {
+    "class": "RandomForestClassifier",
+    "n_estimators": 200,
+    "min_samples_leaf": 2,
+    "class_weight": "balanced",
+    "random_state": 42,
+    "n_jobs": -1
+  },
+  "preprocessing": {
+    "categorical_columns": "inferred from each fit partition",
+    "numeric_columns": "inferred from each fit partition; malformed numeric values coerce to missing",
+    "numeric_imputer": "median",
+    "categorical_imputer": "most_frequent",
+    "one_hot_encoder": {
+      "handle_unknown": "ignore",
+      "min_frequency": 10
+    },
+    "fit_inside_each_fold": true
+  },
+  "primary_metric": "macro_f1",
+  "secondary_metric": "balanced_accuracy",
+  "also_report": [
+    "accuracy",
+    "per_class_precision_recall_f1_support",
+    "confusion_matrix",
+    "fold_class_counts",
+    "fold_source_ip_group_counts"
+  ],
+  "output_directory": "results/ton_iot_grouped"
+}

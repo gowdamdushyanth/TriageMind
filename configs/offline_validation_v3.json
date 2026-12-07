@@ -1,0 +1,18 @@
+{
+  "schema_version": "triagemind_offline_validation_v3",
+  "live_api_calls": false,
+  "dotenv_loading": false,
+  "actual_local_retrieval": "MITRE Enterprise corpus keyword retrieval; no embedding model download or initialization",
+  "application_method": "AST-extracted GeminiTriageClient.analyze_logs method; Gemini constructor/module import deliberately avoided",
+  "mock_response_fixtures": true,
+  "synthetic_grounding_cases": [
+    "valid mapping", "invalid/unretrieved ATT&CK ID", "incorrect canonical name",
+    "quote absent from logs", "unsupported claim with literal quote",
+    "quote present but contradicted or misinterpreted", "contradictory logs",
+    "empty evidence", "empty retrieval", "low mapping confidence",
+    "malformed JSON", "recommendation beyond evidence", "missing response field",
+    "transient API exception and bounded retry", "permanent API exception"
+  ],
+  "gemini_output_directory": "results/gemini_offline_v3",
+  "grounding_output_directory": "results/grounding_abstention_v3"
+}

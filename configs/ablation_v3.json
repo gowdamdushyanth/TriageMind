@@ -1,0 +1,15 @@
+{
+  "audit_id": "triagemind_a1_a5_ablation_status_v3",
+  "arm_definitions_source": "configs/ablation_matrix.json",
+  "protocol_source": "docs/ABLATION_PROTOCOL.md",
+  "prior_flow_component_result": "results/ablation_framework_v1/arms/A2_flow_metrics.json",
+  "prior_run_manifest": "results/ablation_framework_v1/run_manifest.json",
+  "retrieval_annotation_template": "data/grounding/retrieval_evaluation_template.csv",
+  "provisional_retrieval_benchmark": "results/attack_retrieval_v2/benchmark_queries.jsonl",
+  "generation_annotation_template": "data/grounding/generation_claim_annotation_template.csv",
+  "authorized_generation_archive": "data/grounding/authorized_generation_runs",
+  "minimum_adjudicated_retrieval_queries": 50,
+  "official_test_reuse_policy": "reuse only the previously verified component output; do not rerun or tune",
+  "api_calls": false,
+  "output_directory": "results/ablation_v3"
+}

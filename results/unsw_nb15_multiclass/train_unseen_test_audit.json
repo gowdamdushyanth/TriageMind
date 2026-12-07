@@ -1,0 +1,178 @@
+{
+  "experiment": "saved UNSW-NB15 RF audit on test feature rows absent from training",
+  "model_file": "models\\unsw_nb15_multiclass\\random_forest.joblib",
+  "feature_columns": 42,
+  "fingerprint_method": "pandas hash_pandas_object over feature columns, index=False, followed by exact tuple equality",
+  "unique_training_feature_fingerprints": 101040,
+  "training_feature_fingerprints_with_multiple_labels": 1772,
+  "training_ambiguous_feature_fingerprint_percent": 1.7537608867775138,
+  "full_official_test": {
+    "n": 82332,
+    "accuracy": 0.6781324393917311,
+    "balanced_accuracy": 0.6001712156256025,
+    "macro_f1": 0.47645449556562036,
+    "weighted_f1": 0.7318480669688979,
+    "per_class": {
+      "Analysis": {
+        "precision": 0.013996889580093312,
+        "recall": 0.053175775480059084,
+        "f1-score": 0.0221606648199446,
+        "support": 677.0
+      },
+      "Backdoor": {
+        "precision": 0.04812509488386215,
+        "recall": 0.5437392795883362,
+        "f1-score": 0.08842398884239888,
+        "support": 583.0
+      },
+      "DoS": {
+        "precision": 0.3927077106993425,
+        "recall": 0.16067498165810712,
+        "f1-score": 0.2280458174245054,
+        "support": 4089.0
+      },
+      "Exploits": {
+        "precision": 0.8014533520862634,
+        "recall": 0.6142651814588573,
+        "f1-score": 0.6954841334418226,
+        "support": 11132.0
+      },
+      "Fuzzers": {
+        "precision": 0.2541620421753607,
+        "recall": 0.7177499175189707,
+        "f1-score": 0.37539364134420433,
+        "support": 6062.0
+      },
+      "Generic": {
+        "precision": 1.0,
+        "recall": 0.9623761326903715,
+        "f1-score": 0.9808273925253834,
+        "support": 18871.0
+      },
+      "Normal": {
+        "precision": 0.9952344557838421,
+        "recall": 0.5982972972972973,
+        "f1-score": 0.7473287983390443,
+        "support": 37000.0
+      },
+      "Reconnaissance": {
+        "precision": 0.8330522765598651,
+        "recall": 0.8478260869565217,
+        "f1-score": 0.8403742557414233,
+        "support": 3496.0
+      },
+      "Shellcode": {
+        "precision": 0.18945634266886327,
+        "recall": 0.9126984126984127,
+        "f1-score": 0.31377899045020463,
+        "support": 378.0
+      },
+      "Worms": {
+        "precision": 0.3939393939393939,
+        "recall": 0.5909090909090909,
+        "f1-score": 0.4727272727272727,
+        "support": 44.0
+      },
+      "accuracy": 0.6781324393917311,
+      "macro avg": {
+        "precision": 0.4922127558376886,
+        "recall": 0.6001712156256025,
+        "f1-score": 0.47645449556562036,
+        "support": 82332.0
+      },
+      "weighted avg": {
+        "precision": 0.8599547821311465,
+        "recall": 0.6781324393917311,
+        "f1-score": 0.7318480669688979,
+        "support": 82332.0
+      }
+    }
+  },
+  "test_rows_with_training_feature_fingerprint": 8541,
+  "test_rows_without_training_feature_fingerprint": 73791,
+  "overlap_test_rows_with_label_not_seen_for_same_feature_fingerprint": 4294,
+  "overlap_label_conflict_rate": 0.5027514342582836,
+  "train_unseen_feature_subset": {
+    "n": 73791,
+    "accuracy": 0.7089753492973397,
+    "balanced_accuracy": 0.6340171183265727,
+    "macro_f1": 0.5086256605259514,
+    "weighted_f1": 0.7546717235167658,
+    "per_class": {
+      "Analysis": {
+        "precision": 0.01486374896779521,
+        "recall": 0.06521739130434782,
+        "f1-score": 0.0242098184263618,
+        "support": 552.0
+      },
+      "Backdoor": {
+        "precision": 0.134739560912613,
+        "recall": 0.540587219343696,
+        "f1-score": 0.21571330117160578,
+        "support": 579.0
+      },
+      "DoS": {
+        "precision": 0.39421338155515373,
+        "recall": 0.31366906474820144,
+        "f1-score": 0.34935897435897434,
+        "support": 2085.0
+      },
+      "Exploits": {
+        "precision": 0.8019476710078611,
+        "recall": 0.732583065380493,
+        "f1-score": 0.7656976418529099,
+        "support": 9330.0
+      },
+      "Fuzzers": {
+        "precision": 0.26205602952743995,
+        "recall": 0.7465954145836925,
+        "f1-score": 0.38794338946614115,
+        "support": 5801.0
+      },
+      "Generic": {
+        "precision": 1.0,
+        "recall": 0.9602309172546504,
+        "f1-score": 0.9797120418848168,
+        "support": 17149.0
+      },
+      "Normal": {
+        "precision": 0.9954072546630425,
+        "recall": 0.5978383247016438,
+        "f1-score": 0.7470193085499244,
+        "support": 35528.0
+      },
+      "Reconnaissance": {
+        "precision": 0.7794833395731936,
+        "recall": 0.8829516539440203,
+        "f1-score": 0.8279976138397296,
+        "support": 2358.0
+      },
+      "Shellcode": {
+        "precision": 0.18475236505286588,
+        "recall": 0.9095890410958904,
+        "f1-score": 0.3071230342275671,
+        "support": 365.0
+      },
+      "Worms": {
+        "precision": 0.40625,
+        "recall": 0.5909090909090909,
+        "f1-score": 0.48148148148148145,
+        "support": 44.0
+      },
+      "accuracy": 0.7089753492973397,
+      "macro avg": {
+        "precision": 0.4973713351259964,
+        "recall": 0.6340171183265727,
+        "f1-score": 0.5086256605259514,
+        "support": 73791.0
+      },
+      "weighted avg": {
+        "precision": 0.8720260325129027,
+        "recall": 0.7089753492973397,
+        "f1-score": 0.7546717235167658,
+        "support": 73791.0
+      }
+    }
+  },
+  "interpretation_limit": "The train-unseen subset is an audit, not a replacement official score; excluding repeated feature rows changes the test distribution."
+}

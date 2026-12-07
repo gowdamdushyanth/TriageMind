@@ -1,0 +1,31 @@
+{
+  "experiment": "attack_retrieval_researcher_curated_provisional_v2",
+  "corpus_path": "mitre/enterprise-attack.json",
+  "corpus_expected_sha256": "DC1639CAA5501D720E280CF1CBD8FBE009884A0C9B3E6E9ED9D0C25166C3D8F4",
+  "corpus_version_expected": "19.2",
+  "expected_active_techniques": 697,
+  "embedding_model": "sentence-transformers/all-MiniLM-L6-v2",
+  "embedding_model_revision": "1110a243fdf4706b3f48f1d95db1a4f5529b4d41",
+  "embedding_similarity": "cosine similarity via normalized embeddings and FAISS IndexFlatIP",
+  "retrieval_methods": {
+    "keyword": "set(token overlap) / set(query tokens); zero-overlap documents omitted",
+    "semantic": "Sentence-BERT cosine similarity over name, description, and platform text",
+    "hybrid": "existing weighted fusion; alpha=0.5 semantic weight, keyword weight=0.5",
+    "rrf": "existing reciprocal-rank fusion; constant=60; top 10 from each component ranking"
+  },
+  "top_k": 10,
+  "metric_definitions": {
+    "relevance": "exact expected technique ID membership only; no broad tactic credit",
+    "recall_at_k": "number of expected IDs retrieved in first k divided by expected-ID set size",
+    "mrr": "reciprocal rank of the first exact expected ID; zero if none in top 10",
+    "aggregation": "macro mean over queries; category metrics are query means"
+  },
+  "query_split": {
+    "development_queries": 12,
+    "evaluation_queries": 12,
+    "split_basis": "one query per behavior category in each split; technique parent families do not cross splits",
+    "parameter_tuning": "none; implementation defaults were fixed before evaluation"
+  },
+  "mapping_status": "researcher-curated provisional; exact ID/name verified against local corpus; not independently human reviewed",
+  "output_directory": "results/attack_retrieval_v2"
+}

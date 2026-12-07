@@ -1,0 +1,282 @@
+{
+  "benchmark": "triagemind_master_connected_workflows_v1",
+  "status": "COMPLETED_OFFLINE_DESCRIPTIVE_BENCHMARK",
+  "started_utc": "2026-12-07T11:53:11Z",
+  "hardware": {
+    "platform": "Windows-11-10.0.26300-SP0",
+    "python": "3.13.14 (tags/v3.13.14:fd17997, Jun 10 2026, 13:03:48) [MSC v.1944 64 bit (AMD64)]",
+    "processor": "AMD64 Family 25 Model 117 Stepping 2, AuthenticAMD",
+    "logical_cpu_count": 16,
+    "total_ram_bytes": 14827769856,
+    "total_ram_source": "windows_GlobalMemoryStatusEx"
+  },
+  "available_ram_before_setup_bytes": 3991318528,
+  "available_ram_after_run_bytes": 3682373632,
+  "software": {
+    "python": "3.13.14 (tags/v3.13.14:fd17997, Jun 10 2026, 13:03:48) [MSC v.1944 64 bit (AMD64)]",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "packages": {
+      "numpy": "2.5.3",
+      "pandas": "3.0.6",
+      "scikit_learn": "1.9.1",
+      "streamlit": "1.65.0",
+      "sentence_transformers": "6.1.0",
+      "faiss": "1.15.1",
+      "torch": "2.14.1",
+      "psutil": null
+    }
+  },
+  "repetitions_per_stage": 30,
+  "warmups_per_stage": 1,
+  "cold_start_setup": {
+    "saved_classifier_load": {
+      "wall_seconds": 0.82386669999687,
+      "cpu_seconds": 0.78125,
+      "rss": {
+        "baseline_bytes": 480350208,
+        "peak_bytes": 1232891904,
+        "peak_delta_bytes": 752541696,
+        "method": "windows_psapi_working_set",
+        "available": true
+      }
+    },
+    "sentence_bert_retriever_and_index_setup": {
+      "wall_seconds": 21.780034600000363,
+      "cpu_seconds": 162.125,
+      "rss": {
+        "baseline_bytes": 1102663680,
+        "peak_bytes": 1299128320,
+        "peak_delta_bytes": 196464640,
+        "method": "windows_psapi_working_set",
+        "available": true
+      }
+    },
+    "setup_excluded_from_steady_state_measurements": true
+  },
+  "inputs": {
+    "flow_csv": {
+      "path": "data\\datasets\\unsw_nb15\\UNSW_NB15_testing-set.csv",
+      "sha256": "734fe6642edf758f7c94d7d9149426b49d202fe8e7bf0bef47392489c3c0a559",
+      "first_row_only": true,
+      "id_label_and_attack_cat_excluded_from_inference": true
+    },
+    "model": {
+      "path": "models\\unsw_nb15_multiclass\\random_forest.joblib",
+      "sha256": "e4ad7220f970b6fbecfd0a5d41531eb458cc7865ecb8034741f32d7c299fea35"
+    },
+    "attack_corpus": {
+      "path": "mitre\\enterprise-attack.json",
+      "sha256": "dc1639caa5501d720e280cf1cbd8fbe009884a0c9b3e6e9ed9d0c25166c3d8f4",
+      "version": "19.2",
+      "active_technique_count": 697
+    },
+    "log": {
+      "content": "2026-01-02T12:00:00Z host=ws-01 process=powershell.exe user=analyst event=process_start",
+      "synthetic": true
+    }
+  },
+  "mock_generation": {
+    "used_for_timing_only": true,
+    "status": "REVIEW_REQUIRED",
+    "user_facing_acceptance": false,
+    "semantic_entailment_verified": false,
+    "real_gemini_calls": 0
+  },
+  "temporary_database": {
+    "path": "results\\performance_master_v1\\benchmark.sqlite3",
+    "production_database_used": false
+  },
+  "measurements": [
+    {
+      "stage": "parser_latency",
+      "repetitions": 30,
+      "warmups": 1,
+      "median_seconds": 0.000271849998171092,
+      "mean_seconds": 0.000349139999889303,
+      "stddev_seconds": 0.00018356673014126876,
+      "empirical_p95_seconds": 0.0006821299997682216,
+      "min_seconds": 0.0002424000012979377,
+      "max_seconds": 0.0010851999977603555,
+      "mean_cpu_seconds": 0.0,
+      "max_sampled_process_rss_delta_bytes": 102400,
+      "max_python_allocation_peak_bytes": 3836
+    },
+    {
+      "stage": "ioc_extraction_latency",
+      "repetitions": 30,
+      "warmups": 1,
+      "median_seconds": 7.6450000051409e-05,
+      "mean_seconds": 9.008333302820878e-05,
+      "stddev_seconds": 2.8513288948681303e-05,
+      "empirical_p95_seconds": 0.00013321999977051744,
+      "min_seconds": 7.019999975454994e-05,
+      "max_seconds": 0.0001931000006152317,
+      "mean_cpu_seconds": 0.0,
+      "max_sampled_process_rss_delta_bytes": 32768,
+      "max_python_allocation_peak_bytes": 1325
+    },
+    {
+      "stage": "classifier_inference_latency",
+      "repetitions": 30,
+      "warmups": 1,
+      "median_seconds": 0.3026766499988298,
+      "mean_seconds": 0.31305423333324145,
+      "stddev_seconds": 0.03173783989046324,
+      "empirical_p95_seconds": 0.37562181499961295,
+      "min_seconds": 0.25666150000324706,
+      "max_seconds": 0.39419959999941057,
+      "mean_cpu_seconds": 0.3223958333333333,
+      "max_sampled_process_rss_delta_bytes": 3268608,
+      "max_python_allocation_peak_bytes": 416557
+    },
+    {
+      "stage": "keyword_retrieval_latency",
+      "repetitions": 30,
+      "warmups": 1,
+      "median_seconds": 0.21907194999948842,
+      "mean_seconds": 0.22184511666661516,
+      "stddev_seconds": 0.016591718730234614,
+      "empirical_p95_seconds": 0.24436193499896036,
+      "min_seconds": 0.20214729999861447,
+      "max_seconds": 0.2890843000022869,
+      "mean_cpu_seconds": 0.21927083333333333,
+      "max_sampled_process_rss_delta_bytes": 1380352,
+      "max_python_allocation_peak_bytes": 102219
+    },
+    {
+      "stage": "semantic_retrieval_latency",
+      "repetitions": 30,
+      "warmups": 1,
+      "median_seconds": 0.05525190000116709,
+      "mean_seconds": 0.05561872000010529,
+      "stddev_seconds": 0.005058754757549613,
+      "empirical_p95_seconds": 0.06464545000126236,
+      "min_seconds": 0.04866079999919748,
+      "max_seconds": 0.06650409999929252,
+      "mean_cpu_seconds": 0.4401041666666667,
+      "max_sampled_process_rss_delta_bytes": 806912,
+      "max_python_allocation_peak_bytes": 24549
+    },
+    {
+      "stage": "weighted_hybrid_retrieval_latency",
+      "repetitions": 30,
+      "warmups": 1,
+      "median_seconds": 0.3141420999982074,
+      "mean_seconds": 0.3132981566663754,
+      "stddev_seconds": 0.017810151371187452,
+      "empirical_p95_seconds": 0.333887144999062,
+      "min_seconds": 0.2865650999992795,
+      "max_seconds": 0.36679889999868465,
+      "mean_cpu_seconds": 1.9541666666666666,
+      "max_sampled_process_rss_delta_bytes": 2494464,
+      "max_python_allocation_peak_bytes": 294662
+    },
+    {
+      "stage": "rrf_retrieval_latency",
+      "repetitions": 30,
+      "warmups": 1,
+      "median_seconds": 0.29699164999874483,
+      "mean_seconds": 0.2963492599998669,
+      "stddev_seconds": 0.009368662655941938,
+      "empirical_p95_seconds": 0.3108166049989449,
+      "min_seconds": 0.2738682000017434,
+      "max_seconds": 0.3196075000014389,
+      "mean_cpu_seconds": 1.9411458333333333,
+      "max_sampled_process_rss_delta_bytes": 2547712,
+      "max_python_allocation_peak_bytes": 102099
+    },
+    {
+      "stage": "candidate_verification_latency",
+      "repetitions": 30,
+      "warmups": 1,
+      "median_seconds": 0.21153565000167873,
+      "mean_seconds": 0.21374078666691881,
+      "stddev_seconds": 0.01583097834360417,
+      "empirical_p95_seconds": 0.23847044999965875,
+      "min_seconds": 0.19486659999893163,
+      "max_seconds": 0.25896929999726126,
+      "mean_cpu_seconds": 0.24166666666666667,
+      "max_sampled_process_rss_delta_bytes": 2555904,
+      "max_python_allocation_peak_bytes": 136546
+    },
+    {
+      "stage": "grounding_verifier_latency",
+      "repetitions": 30,
+      "warmups": 1,
+      "median_seconds": 0.0007482000000891276,
+      "mean_seconds": 0.0008354566668761739,
+      "stddev_seconds": 0.00019706804802096828,
+      "empirical_p95_seconds": 0.0012679100002060291,
+      "min_seconds": 0.0006822000032116193,
+      "max_seconds": 0.0014350999990710989,
+      "mean_cpu_seconds": 0.0,
+      "max_sampled_process_rss_delta_bytes": 65536,
+      "max_python_allocation_peak_bytes": 4022
+    },
+    {
+      "stage": "abstention_latency",
+      "repetitions": 30,
+      "warmups": 1,
+      "median_seconds": 1.694999991741497e-05,
+      "mean_seconds": 1.8676666635049817e-05,
+      "stddev_seconds": 4.7646457575633234e-06,
+      "empirical_p95_seconds": 2.8765000388375482e-05,
+      "min_seconds": 1.4099998224992305e-05,
+      "max_seconds": 2.9299997549969703e-05,
+      "mean_cpu_seconds": 0.0,
+      "max_sampled_process_rss_delta_bytes": 32768,
+      "max_python_allocation_peak_bytes": 504
+    },
+    {
+      "stage": "temporary_database_persistence_latency",
+      "repetitions": 30,
+      "warmups": 1,
+      "median_seconds": 0.010577249999187188,
+      "mean_seconds": 0.011017646667217681,
+      "stddev_seconds": 0.0018149594091407895,
+      "empirical_p95_seconds": 0.013567545000296373,
+      "min_seconds": 0.009231200001522666,
+      "max_seconds": 0.018432400000165217,
+      "mean_cpu_seconds": 0.0026041666666666665,
+      "max_sampled_process_rss_delta_bytes": 94208,
+      "max_python_allocation_peak_bytes": 11306
+    },
+    {
+      "stage": "complete_offline_incident_workflow_latency",
+      "repetitions": 30,
+      "warmups": 1,
+      "median_seconds": 0.24711245000071358,
+      "mean_seconds": 0.23972603666673725,
+      "stddev_seconds": 0.01775701857567292,
+      "empirical_p95_seconds": 0.2597209350014964,
+      "min_seconds": 0.20609780000086175,
+      "max_seconds": 0.2661846999981208,
+      "mean_cpu_seconds": 0.20989583333333334,
+      "max_sampled_process_rss_delta_bytes": 2338816,
+      "max_python_allocation_peak_bytes": 92596
+    },
+    {
+      "stage": "complete_network_flow_workflow_latency",
+      "repetitions": 30,
+      "warmups": 1,
+      "median_seconds": 0.5723933000008401,
+      "mean_seconds": 0.5691974166667932,
+      "stddev_seconds": 0.07316371950346834,
+      "empirical_p95_seconds": 0.68470806500045,
+      "min_seconds": 0.45489810000071884,
+      "max_seconds": 0.7172877999983029,
+      "mean_cpu_seconds": 0.56875,
+      "max_sampled_process_rss_delta_bytes": 4067328,
+      "max_python_allocation_peak_bytes": 512120
+    }
+  ],
+  "memory_method": "Sampled process working set plus tracemalloc Python allocation peak; neither captures every native transient peak.",
+  "limitations": [
+    "Thirty repetitions support descriptive sample quantiles only; this is not a production p95 service-level estimate.",
+    "Single-row classifier and one synthetic log do not represent varied production workload or concurrency.",
+    "The complete incident path uses a deterministic mocked generation; it is not Gemini latency or response-quality evidence.",
+    "The existing concurrent SQLite benchmark is a separate synthetic thread-pool test, not a representative Streamlit load test.",
+    "Retrieval rankings and mock confidence are not probabilities, semantic truth, severity, or independent labels.",
+    "Cold-start values depend on this machine and local model cache."
+  ]
+}

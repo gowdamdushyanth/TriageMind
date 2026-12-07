@@ -1,0 +1,20 @@
+{
+  "status": "FROZEN_BEFORE_TEST_EVALUATION",
+  "selected_calibration_method": "isotonic",
+  "threshold": 0.499999421949917,
+  "selected_on": "validation partition only",
+  "validation_operating_point": {
+    "split": "validation",
+    "threshold_from_validation_confidence": 0.499999421949917,
+    "total_rows": 25049,
+    "accepted_rows": 20293,
+    "rejected_rows": 4756,
+    "coverage": 0.8101321410036328,
+    "accuracy_accepted": 0.9098703986596364,
+    "balanced_accuracy_accepted": 0.6710224409675514,
+    "macro_f1_accepted": 0.6706086755405734,
+    "selective_error": 0.09012960134036363
+  },
+  "minimum_validation_coverage": 0.8,
+  "no_test_labels_consulted": true
+}

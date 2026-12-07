@@ -1,0 +1,49 @@
+{
+  "available_ram_at_start_bytes": 7067533312,
+  "available_ram_before_first_fit_bytes": 6796230656,
+  "total_ram_bytes": null,
+  "available_disk_before_execution_bytes": 313121042432,
+  "sample_dataframe_deep_bytes": 131247254,
+  "preprocessed_training_matrix_shape": [
+    500000,
+    30
+  ],
+  "preprocessed_training_matrix_bytes": 120000000,
+  "preprocessing_probe_seconds": 0.68,
+  "transformed_column_count": 30,
+  "one_hot_categories_fit_on_training_sample": {
+    "flgs": [
+      "e",
+      "e    F",
+      "e   t",
+      "e &",
+      "e *",
+      "e d",
+      "e g",
+      "e r",
+      "e s",
+      "eU"
+    ],
+    "state": [
+      "ACC",
+      "CON",
+      "ECO",
+      "FIN",
+      "INT",
+      "NRS",
+      "PAR",
+      "REQ",
+      "RST",
+      "URP"
+    ]
+  },
+  "max_nodes_per_tree_bound": 199999,
+  "random_forest_tree_array_upper_bound_bytes": 1599992000,
+  "dense_training_matrix_upper_bound_bytes": 120000000,
+  "estimated_working_memory_bytes_before_1_gib_os_reserve": 1971239254,
+  "os_process_reserve_bytes": 1073741824,
+  "conservative_required_bytes": 3044981078,
+  "conservative_required_gib": 2.835859617218375,
+  "peak_process_working_set_bytes": 1472921600,
+  "available_ram_after_run_bytes": 6540619776
+}

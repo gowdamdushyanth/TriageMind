@@ -1,0 +1,28 @@
+{
+  "benchmark_id": "triagemind_local_performance_v2",
+  "status": "enhanced_component_benchmark",
+  "warmup_runs": 3,
+  "measured_repetitions": 30,
+  "percentile_method": "linear",
+  "flow_inference_max_rows": 1000,
+  "flow_inference_row_sizes": [100, 1000],
+  "log_size_multipliers": [1, 10, 100],
+  "seed_metadata": 42,
+  "synthetic_log_fixture": true,
+  "retrieval": {
+    "method": "semantic",
+    "top_k": 5,
+    "requires_local_embedding_model_cache": true,
+    "network_access": "disabled_by_default_for_benchmark_process"
+  },
+  "gemini_api": {
+    "enabled": false,
+    "measurement": "not included; requires explicit user approval and authorized input"
+  },
+  "memory": {
+    "python_peak_bytes": "tracemalloc peak per measured operation",
+    "process_peak_rss_bytes": "sampled with psutil if available, otherwise Windows PSAPI working-set API or /proc/self/statm; no package installation"
+  },
+  "output_directory": "results/performance_benchmark_v2",
+  "refuse_nonempty_output_directory": true
+}

@@ -1,0 +1,11 @@
+{
+  "benchmark_id": "triagemind_temporary_sqlite_concurrency_v1",
+  "seed": 42,
+  "worker_counts": [1, 2, 4, 8],
+  "operations_per_worker": 25,
+  "operation": "Create one synthetic TriageReport, save to a fresh temporary SQLite database, read back by ID, and verify the result.",
+  "database_scope": "Temporary directory only; never data/triage_mind.db.",
+  "gemini_api_calls": false,
+  "output_directory": "results/performance_concurrency_v1",
+  "refuse_nonempty_output_directory": true
+}

@@ -1,0 +1,73 @@
+
+{
+  "execution_id": "bot_iot_binary_v1_run_001",
+  "status": "frozen_before_training",
+  "frozen_protocol": "docs/BOT_IOT_EXPERIMENT_PROTOCOL_V1.md",
+  "frozen_source_config": "configs/bot_iot_experiment_v1.json",
+  "frozen_source_config_status": "protocol_frozen_after_split_feasibility",
+  "source_audit": {
+    "report": "docs/BOT_IOT_DATA_QUALITY_REPORT_V1.md",
+    "run_metadata": "results/bot_iot_full_audit_v1/run_metadata.json",
+    "raw_archive": "data/datasets/bot_iot/raw.zip",
+    "raw_archive_size_bytes": 16707672807,
+    "raw_archive_sha256_from_verified_full_audit": "fee34627fe768c14b089b1e627007b146d35fcbdf4c351ebdd3ab022bc1a94f4",
+    "ground_truth_archive_used": false,
+    "extract_archives": false
+  },
+  "execution": {
+    "output_directory": "results/bot_iot_binary_v1/run_001",
+    "report_path": "docs/BOT_IOT_BINARY_CLASSIFICATION_REPORT_V2.md",
+    "expected_predictors": ["flgs", "state", "pkts", "bytes", "dur", "spkts", "dpkts", "sbytes", "dbytes", "rate", "srate", "drate"],
+    "cutoffs_epoch_seconds": [1528097774, 1528099882],
+    "expected_sampling_hash_description": "SHA-256(UTF-8 bytes of 'TriageMind-BoT-IoT-TrainSample-v1|seed=42' + one 0x00 byte + raw pkSeqID UTF-8 bytes); sort Attack training rows by digest bytes ascending and keep the first 491424.",
+    "expected_total_rows": 73370443,
+    "expected_partition_counts": {
+      "train": {"rows": 51339265, "attack": {"0": 8576, "1": 51330689}},
+      "validation": {"rows": 10951127, "attack": {"0": 352, "1": 10950775}},
+      "test": {"rows": 11080051, "attack": {"0": 615, "1": 11079436}}
+    },
+    "sample_attack_rows": 491424,
+    "sample_all_normal_rows": 8576,
+    "sample_total_rows": 500000,
+    "sample_class_counts": {"0": 8576, "1": 491424},
+    "sampling_prefix": "TriageMind-BoT-IoT-TrainSample-v1|seed=42",
+    "sampling_separator_hex": "00"
+  },
+  "categorical_predictors": ["flgs", "state"],
+  "streaming": {
+    "pyarrow_block_size_bytes": 8388608,
+    "evaluation_max_rows_per_batch": 100000,
+    "progress_every_scanned_rows": 5000000,
+    "preserve_unknown_categorical_strings": true,
+    "strict_numeric_conversion": true
+  },
+  "sampling_implementation": {
+    "method": "Exact deterministic SHA-256 bottom-k sampling, implemented with a first-16-bit histogram cutoff followed by full-digest sorting within the cutoff prefix; this is equivalent to sorting all Attack training rows by full digest.",
+    "digest_prefix": "TriageMind-BoT-IoT-TrainSample-v1|seed=42",
+    "separator_hex": "00",
+    "sample_attack_rows": 491424,
+    "sample_all_normal_rows": 8576,
+    "row_order": "Normal rows in raw archive/member order, followed by selected Attack rows sorted by full SHA-256 digest bytes ascending; raw pkSeqID bytes break the extraordinarily unlikely exact digest tie.",
+    "time_bin_coverage": "Report full Attack training-row and selected Attack sample counts by UTC hour; sampling remains the frozen uniform hash sample and is not modified to force time strata."
+  },
+  "evaluation": {
+    "reporting_class_order": [0, 1],
+    "probability_threshold": 0.5,
+    "prediction_tie_policy": "argmax selects the first class in sorted model class order [0,1] on an exact tie.",
+    "save_row_level_predictions": true,
+    "prediction_format": "Parquet with Snappy compression, streamed row groups.",
+    "save_probability_memmaps_for_exact_average_precision": true
+  },
+  "resource_policy": {
+    "bot_iot_minimum_available_ram_gb_before_each_fit": 6,
+    "additional_estimated_memory_check": true,
+    "free_disk_minimum_bytes": 50000000000,
+    "never_materialize_full_dataset_matrix": true
+  },
+  "preservation": {
+    "refuse_existing_run_directory": true,
+    "original_raw_archive_modified": false,
+    "ground_truth_join_or_relabeling": false,
+    "historical_results_overwritten": false
+  }
+}

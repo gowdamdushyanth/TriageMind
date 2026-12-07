@@ -1,0 +1,592 @@
+{
+  "experiment_id": "bot_iot_binary_v1_run_001",
+  "status": "completed",
+  "status_label": "VERIFIED EXECUTED EXPERIMENT",
+  "started_utc": "2026-12-07T09:50:22.754733+00:00",
+  "completed_utc": "2026-12-07T10:06:40.369278+00:00",
+  "archive": {
+    "raw_path": "data/datasets/bot_iot/raw.zip",
+    "raw_size_bytes": 16707672807,
+    "raw_last_write_time_local": "2026-12-05 13:25:04",
+    "raw_sha256": "fee34627fe768c14b089b1e627007b146d35fcbdf4c351ebdd3ab022bc1a94f4",
+    "sha256_basis": "Verified by full audit; archive size and timestamp were rechecked immediately before execution.",
+    "ground_truth_opened": false,
+    "data_quality_audit_completed": "2026-12-06T23:46:57+05:30",
+    "full_audit_sha256_verified": true
+  },
+  "target": {
+    "column": "attack",
+    "values": {
+      "0": "Normal",
+      "1": "Attack"
+    },
+    "not_severity": true
+  },
+  "predictors": [
+    "flgs",
+    "state",
+    "pkts",
+    "bytes",
+    "dur",
+    "spkts",
+    "dpkts",
+    "sbytes",
+    "dbytes",
+    "rate",
+    "srate",
+    "drate"
+  ],
+  "excluded_predictors": {
+    "attack": "target only",
+    "category": "target only for its separate task; never a predictor",
+    "daddr": "destination endpoint can encode the label-generation/testbed setup",
+    "dco": "identifier/code field; entirely missing in audit",
+    "dmac": "identifier field; entirely missing in audit",
+    "doui": "identifier field; entirely missing in audit",
+    "ltime": "time-derived field; prohibited as predictor",
+    "pkSeqID": "record identifier; allowed only for provenance and deterministic train-only sample selection",
+    "saddr": "source endpoint can encode the label-generation/testbed setup",
+    "sco": "identifier/code field; entirely missing in audit",
+    "seq": "capture/order proxy; prohibited as predictor",
+    "smac": "identifier field; entirely missing in audit",
+    "soui": "identifier field; entirely missing in audit",
+    "stime": "temporal split only; prohibited as predictor",
+    "subcategory": "target only for a separate deferred task; never a predictor"
+  },
+  "cutoffs_epoch_seconds": [
+    1528097774,
+    1528099882
+  ],
+  "sample": {
+    "rows": 500000,
+    "normal_rows": 8576,
+    "attack_rows": 491424,
+    "class_counts": {
+      "0": 8576,
+      "1": 491424
+    },
+    "attack_hour_bins_covered": 25,
+    "attack_hour_bins_in_training": 26,
+    "digest_cutoff_full_sha256_hex": null,
+    "row_order": "Normal rows in raw archive/member order, followed by selected Attack rows sorted by full SHA-256 digest bytes ascending; raw pkSeqID bytes break the extraordinarily unlikely exact digest tie.",
+    "sampling_method": "Exact deterministic SHA-256 bottom-k sampling, implemented with a first-16-bit histogram cutoff followed by full-digest sorting within the cutoff prefix; this is equivalent to sorting all Attack training rows by full digest.",
+    "sample_data_sha256": "7424c1e503f63fa6e551251db602e8a5d3b146b3c35be17880d53a113bf9b5e0",
+    "sample_membership_sha256": "1cb086524b7ffe946654b970c85fc30844e17044a42281339b711883de2dd35f"
+  },
+  "sampling_cutoff": {
+    "raw_rows_scanned": 73370443,
+    "per_member_rows": {
+      "Entire Dataset/UNSW_2018_IoT_Botnet_Dataset_1.csv": 1000000,
+      "Entire Dataset/UNSW_2018_IoT_Botnet_Dataset_2.csv": 1000000,
+      "Entire Dataset/UNSW_2018_IoT_Botnet_Dataset_3.csv": 1000000,
+      "Entire Dataset/UNSW_2018_IoT_Botnet_Dataset_4.csv": 1000000,
+      "Entire Dataset/UNSW_2018_IoT_Botnet_Dataset_5.csv": 1000000,
+      "Entire Dataset/UNSW_2018_IoT_Botnet_Dataset_6.csv": 1000000,
+      "Entire Dataset/UNSW_2018_IoT_Botnet_Dataset_7.csv": 1000000,
+      "Entire Dataset/UNSW_2018_IoT_Botnet_Dataset_8.csv": 1000000,
+      "Entire Dataset/UNSW_2018_IoT_Botnet_Dataset_9.csv": 1000000,
+      "Entire Dataset/UNSW_2018_IoT_Botnet_Dataset_10.csv": 1000000,
+      "Entire Dataset/UNSW_2018_IoT_Botnet_Dataset_11.csv": 1000000,
+      "Entire Dataset/UNSW_2018_IoT_Botnet_Dataset_12.csv": 1000000,
+      "Entire Dataset/UNSW_2018_IoT_Botnet_Dataset_13.csv": 1000000,
+      "Entire Dataset/UNSW_2018_IoT_Botnet_Dataset_14.csv": 1000000,
+      "Entire Dataset/UNSW_2018_IoT_Botnet_Dataset_15.csv": 1000000,
+      "Entire Dataset/UNSW_2018_IoT_Botnet_Dataset_16.csv": 1000000,
+      "Entire Dataset/UNSW_2018_IoT_Botnet_Dataset_17.csv": 1000000,
+      "Entire Dataset/UNSW_2018_IoT_Botnet_Dataset_18.csv": 1000000,
+      "Entire Dataset/UNSW_2018_IoT_Botnet_Dataset_19.csv": 1000000,
+      "Entire Dataset/UNSW_2018_IoT_Botnet_Dataset_20.csv": 1000000,
+      "Entire Dataset/UNSW_2018_IoT_Botnet_Dataset_21.csv": 1000000,
+      "Entire Dataset/UNSW_2018_IoT_Botnet_Dataset_22.csv": 1000000,
+      "Entire Dataset/UNSW_2018_IoT_Botnet_Dataset_23.csv": 1000000,
+      "Entire Dataset/UNSW_2018_IoT_Botnet_Dataset_24.csv": 1000000,
+      "Entire Dataset/UNSW_2018_IoT_Botnet_Dataset_25.csv": 1000000,
+      "Entire Dataset/UNSW_2018_IoT_Botnet_Dataset_26.csv": 1000000,
+      "Entire Dataset/UNSW_2018_IoT_Botnet_Dataset_27.csv": 1000000,
+      "Entire Dataset/UNSW_2018_IoT_Botnet_Dataset_28.csv": 1000000,
+      "Entire Dataset/UNSW_2018_IoT_Botnet_Dataset_29.csv": 1000000,
+      "Entire Dataset/UNSW_2018_IoT_Botnet_Dataset_30.csv": 1000000,
+      "Entire Dataset/UNSW_2018_IoT_Botnet_Dataset_31.csv": 1000000,
+      "Entire Dataset/UNSW_2018_IoT_Botnet_Dataset_32.csv": 1000000,
+      "Entire Dataset/UNSW_2018_IoT_Botnet_Dataset_33.csv": 1000000,
+      "Entire Dataset/UNSW_2018_IoT_Botnet_Dataset_34.csv": 1000000,
+      "Entire Dataset/UNSW_2018_IoT_Botnet_Dataset_35.csv": 1000000,
+      "Entire Dataset/UNSW_2018_IoT_Botnet_Dataset_36.csv": 1000000,
+      "Entire Dataset/UNSW_2018_IoT_Botnet_Dataset_37.csv": 1000000,
+      "Entire Dataset/UNSW_2018_IoT_Botnet_Dataset_38.csv": 1000000,
+      "Entire Dataset/UNSW_2018_IoT_Botnet_Dataset_39.csv": 1000000,
+      "Entire Dataset/UNSW_2018_IoT_Botnet_Dataset_40.csv": 1000000,
+      "Entire Dataset/UNSW_2018_IoT_Botnet_Dataset_41.csv": 1000000,
+      "Entire Dataset/UNSW_2018_IoT_Botnet_Dataset_42.csv": 1000000,
+      "Entire Dataset/UNSW_2018_IoT_Botnet_Dataset_43.csv": 1000000,
+      "Entire Dataset/UNSW_2018_IoT_Botnet_Dataset_44.csv": 1000000,
+      "Entire Dataset/UNSW_2018_IoT_Botnet_Dataset_45.csv": 1000000,
+      "Entire Dataset/UNSW_2018_IoT_Botnet_Dataset_46.csv": 1000000,
+      "Entire Dataset/UNSW_2018_IoT_Botnet_Dataset_47.csv": 1000000,
+      "Entire Dataset/UNSW_2018_IoT_Botnet_Dataset_48.csv": 1000000,
+      "Entire Dataset/UNSW_2018_IoT_Botnet_Dataset_49.csv": 1000000,
+      "Entire Dataset/UNSW_2018_IoT_Botnet_Dataset_50.csv": 1000000,
+      "Entire Dataset/UNSW_2018_IoT_Botnet_Dataset_51.csv": 1000000,
+      "Entire Dataset/UNSW_2018_IoT_Botnet_Dataset_52.csv": 1000000,
+      "Entire Dataset/UNSW_2018_IoT_Botnet_Dataset_53.csv": 1000000,
+      "Entire Dataset/UNSW_2018_IoT_Botnet_Dataset_54.csv": 1000000,
+      "Entire Dataset/UNSW_2018_IoT_Botnet_Dataset_55.csv": 1000000,
+      "Entire Dataset/UNSW_2018_IoT_Botnet_Dataset_56.csv": 1000000,
+      "Entire Dataset/UNSW_2018_IoT_Botnet_Dataset_57.csv": 1000000,
+      "Entire Dataset/UNSW_2018_IoT_Botnet_Dataset_58.csv": 1000000,
+      "Entire Dataset/UNSW_2018_IoT_Botnet_Dataset_59.csv": 1000000,
+      "Entire Dataset/UNSW_2018_IoT_Botnet_Dataset_60.csv": 1000000,
+      "Entire Dataset/UNSW_2018_IoT_Botnet_Dataset_61.csv": 1000000,
+      "Entire Dataset/UNSW_2018_IoT_Botnet_Dataset_62.csv": 1000000,
+      "Entire Dataset/UNSW_2018_IoT_Botnet_Dataset_63.csv": 1000000,
+      "Entire Dataset/UNSW_2018_IoT_Botnet_Dataset_64.csv": 1000000,
+      "Entire Dataset/UNSW_2018_IoT_Botnet_Dataset_65.csv": 1000000,
+      "Entire Dataset/UNSW_2018_IoT_Botnet_Dataset_66.csv": 1000000,
+      "Entire Dataset/UNSW_2018_IoT_Botnet_Dataset_67.csv": 1000000,
+      "Entire Dataset/UNSW_2018_IoT_Botnet_Dataset_68.csv": 1000000,
+      "Entire Dataset/UNSW_2018_IoT_Botnet_Dataset_69.csv": 1000000,
+      "Entire Dataset/UNSW_2018_IoT_Botnet_Dataset_70.csv": 1000000,
+      "Entire Dataset/UNSW_2018_IoT_Botnet_Dataset_71.csv": 1000000,
+      "Entire Dataset/UNSW_2018_IoT_Botnet_Dataset_72.csv": 1000000,
+      "Entire Dataset/UNSW_2018_IoT_Botnet_Dataset_73.csv": 1000000,
+      "Entire Dataset/UNSW_2018_IoT_Botnet_Dataset_74.csv": 370443
+    },
+    "partition_rows": {
+      "train": 51339265,
+      "validation": 10951127,
+      "test": 11080051
+    },
+    "partition_attack_support": {
+      "train": {
+        "0": 8576,
+        "1": 51330689
+      },
+      "validation": {
+        "1": 10950775,
+        "0": 352
+      },
+      "test": {
+        "0": 615,
+        "1": 11079436
+      }
+    },
+    "train_attack_rows": 51330689,
+    "train_normal_rows": 8576,
+    "digest_prefix_bucket_count": 65536,
+    "selected_cutoff_first_16_digest_bits": 626,
+    "number_attack_digests_at_or_below_cutoff": 491612,
+    "number_attack_digests_strictly_below_cutoff": 490816,
+    "number_needed_from_cutoff_bucket": 608
+  },
+  "training": {
+    "rows_by_class": {
+      "0": 8576,
+      "1": 491424
+    },
+    "model_fit_seconds": {
+      "random_forest": 28.359,
+      "decision_tree": 6.287
+    },
+    "models": {
+      "random_forest": {
+        "model": "random_forest",
+        "train_seconds": 28.359,
+        "model_path": "results\\bot_iot_binary_v1\\run_001\\models\\random_forest.joblib",
+        "model_size_bytes": 5389490,
+        "model_sha256": "a728263211a706ef8afdb3caef02e623d99747e9822a0f0ed51e0471bff7f6b8",
+        "training_rows": 500000,
+        "training_class_support": {
+          "0": 8576,
+          "1": 491424
+        },
+        "parameters": {
+          "class_weight": "balanced",
+          "max_depth": 20,
+          "max_features": "sqrt",
+          "min_samples_leaf": 5,
+          "n_estimators": 100,
+          "n_jobs": 2,
+          "random_state": 42
+        },
+        "classes": [
+          0,
+          1
+        ]
+      },
+      "decision_tree": {
+        "model": "decision_tree",
+        "train_seconds": 6.287,
+        "model_path": "results\\bot_iot_binary_v1\\run_001\\models\\decision_tree.joblib",
+        "model_size_bytes": 17035,
+        "model_sha256": "78121bf5f04fde4c978c5e7f079c9b072e5585738b16843a3a3068a95c2fe039",
+        "training_rows": 500000,
+        "training_class_support": {
+          "0": 8576,
+          "1": 491424
+        },
+        "parameters": {
+          "class_weight": "balanced",
+          "max_depth": 20,
+          "min_samples_leaf": 5,
+          "random_state": 42
+        },
+        "classes": [
+          0,
+          1
+        ]
+      }
+    },
+    "preprocessing": "OneHotEncoder(handle_unknown='ignore') for flgs/state, numeric passthrough; each pipeline fit preprocessing on the same sampled training rows only.",
+    "threshold": 0.5
+  },
+  "evaluation": {
+    "streaming_elapsed_seconds": 199.0225481999987,
+    "rows_scanned": 73370443,
+    "partitions": {
+      "validation": {
+        "rows": 10951127,
+        "class_support": {
+          "1": 10950775,
+          "0": 352
+        },
+        "models": {
+          "random_forest": {
+            "n": 10951127,
+            "accuracy": 0.9999829241319181,
+            "macro_f1": 0.8950574592543694,
+            "balanced_accuracy": 0.9999914617915171,
+            "mcc": 0.808115135697892,
+            "confusion_matrix_class_order_0_1": [
+              [
+                352,
+                0
+              ],
+              [
+                187,
+                10950588
+              ]
+            ],
+            "per_class": {
+              "0_Normal": {
+                "precision": 0.6530612244897959,
+                "recall": 1.0,
+                "f1": 0.7901234567901235,
+                "support": 352
+              },
+              "1_Attack": {
+                "precision": 1.0,
+                "recall": 0.9999829235830341,
+                "f1": 0.9999914617186154,
+                "support": 10950775
+              }
+            },
+            "average_precision": {
+              "0_Normal": 0.9926850798071218,
+              "1_Attack": 0.9999999999911857
+            },
+            "threshold": 0.5,
+            "model_inference_seconds": 25.828884599999583
+          },
+          "decision_tree": {
+            "n": 10951127,
+            "accuracy": 0.9949476432882205,
+            "macro_f1": 0.5050156835317031,
+            "balanced_accuracy": 0.9974737404430281,
+            "mcc": 0.07930816417355473,
+            "confusion_matrix_class_order_0_1": [
+              [
+                352,
+                0
+              ],
+              [
+                55329,
+                10895446
+              ]
+            ],
+            "per_class": {
+              "0_Normal": {
+                "precision": 0.006321725543722275,
+                "recall": 1.0,
+                "f1": 0.012564024771117021,
+                "support": 352
+              },
+              "1_Attack": {
+                "precision": 1.0,
+                "recall": 0.994947480886056,
+                "f1": 0.9974673422922893,
+                "support": 10950775
+              }
+            },
+            "average_precision": {
+              "0_Normal": 0.7641777712508667,
+              "1_Attack": 0.999999999682964
+            },
+            "threshold": 0.5,
+            "model_inference_seconds": 7.666886899951351
+          }
+        },
+        "always_attack_baseline": {
+          "n": 10951127,
+          "accuracy": 0.9999678571894929,
+          "macro_f1": 0.4999919641682261,
+          "balanced_accuracy": 0.5,
+          "mcc": 0.0,
+          "confusion_matrix_class_order_0_1": [
+            [
+              0,
+              352
+            ],
+            [
+              0,
+              10950775
+            ]
+          ],
+          "per_class": {
+            "0_Normal": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "support": 352
+            },
+            "1_Attack": {
+              "precision": 0.9999678571894929,
+              "recall": 1.0,
+              "f1": 0.9999839283364522,
+              "support": 10950775
+            }
+          }
+        }
+      },
+      "test": {
+        "rows": 11080051,
+        "class_support": {
+          "0": 615,
+          "1": 11079436
+        },
+        "models": {
+          "random_forest": {
+            "n": 11080051,
+            "accuracy": 0.9998304159430313,
+            "macro_f1": 0.696990813144097,
+            "balanced_accuracy": 0.996663351259138,
+            "mcc": 0.4941010526042098,
+            "confusion_matrix_class_order_0_1": [
+              [
+                611,
+                4
+              ],
+              [
+                1875,
+                11077561
+              ]
+            ],
+            "per_class": {
+              "0_Normal": {
+                "precision": 0.24577634754625904,
+                "recall": 0.9934959349593496,
+                "f1": 0.39406643018381166,
+                "support": 615
+              },
+              "1_Attack": {
+                "precision": 0.9999996389098146,
+                "recall": 0.9998307675589263,
+                "f1": 0.9999151961043825,
+                "support": 11079436
+              }
+            },
+            "average_precision": {
+              "0_Normal": 0.9265430574608745,
+              "1_Attack": 0.9999999568371107
+            },
+            "threshold": 0.5,
+            "model_inference_seconds": 18.316587999961484
+          },
+          "decision_tree": {
+            "n": 11080051,
+            "accuracy": 0.9941863986005118,
+            "macro_f1": 0.5078510559843714,
+            "balanced_accuracy": 0.9938411859431417,
+            "mcc": 0.09633646424014511,
+            "confusion_matrix_class_order_0_1": [
+              [
+                611,
+                4
+              ],
+              [
+                64411,
+                11015025
+              ]
+            ],
+            "per_class": {
+              "0_Normal": {
+                "precision": 0.009396819538002522,
+                "recall": 0.9934959349593496,
+                "f1": 0.018617548029312737,
+                "support": 615
+              },
+              "1_Attack": {
+                "precision": 0.999999636859785,
+                "recall": 0.9941864369269339,
+                "f1": 0.9970845639394301,
+                "support": 11079436
+              }
+            },
+            "average_precision": {
+              "0_Normal": 0.6149718409236647,
+              "1_Attack": 0.9999996201324416
+            },
+            "threshold": 0.5,
+            "model_inference_seconds": 6.160559600037232
+          }
+        },
+        "always_attack_baseline": {
+          "n": 11080051,
+          "accuracy": 0.9999444948403216,
+          "macro_f1": 0.49998612332496684,
+          "balanced_accuracy": 0.5,
+          "mcc": 0.0,
+          "confusion_matrix_class_order_0_1": [
+            [
+              0,
+              615
+            ],
+            [
+              0,
+              11079436
+            ]
+          ],
+          "per_class": {
+            "0_Normal": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "support": 615
+            },
+            "1_Attack": {
+              "precision": 0.9999444948403216,
+              "recall": 1.0,
+              "f1": 0.9999722466499337,
+              "support": 11079436
+            }
+          }
+        }
+      }
+    }
+  },
+  "confusion_matrices": {
+    "validation": {
+      "random_forest": [
+        [
+          352,
+          0
+        ],
+        [
+          187,
+          10950588
+        ]
+      ],
+      "decision_tree": [
+        [
+          352,
+          0
+        ],
+        [
+          55329,
+          10895446
+        ]
+      ]
+    },
+    "test": {
+      "random_forest": [
+        [
+          611,
+          4
+        ],
+        [
+          1875,
+          11077561
+        ]
+      ],
+      "decision_tree": [
+        [
+          611,
+          4
+        ],
+        [
+          64411,
+          11015025
+        ]
+      ]
+    }
+  },
+  "resources": {
+    "available_ram_at_start_bytes": 7067533312,
+    "available_ram_before_first_fit_bytes": 6796230656,
+    "total_ram_bytes": null,
+    "available_disk_before_execution_bytes": 313121042432,
+    "sample_dataframe_deep_bytes": 131247254,
+    "preprocessed_training_matrix_shape": [
+      500000,
+      30
+    ],
+    "preprocessed_training_matrix_bytes": 120000000,
+    "preprocessing_probe_seconds": 0.68,
+    "transformed_column_count": 30,
+    "one_hot_categories_fit_on_training_sample": {
+      "flgs": [
+        "e",
+        "e    F",
+        "e   t",
+        "e &",
+        "e *",
+        "e d",
+        "e g",
+        "e r",
+        "e s",
+        "eU"
+      ],
+      "state": [
+        "ACC",
+        "CON",
+        "ECO",
+        "FIN",
+        "INT",
+        "NRS",
+        "PAR",
+        "REQ",
+        "RST",
+        "URP"
+      ]
+    },
+    "max_nodes_per_tree_bound": 199999,
+    "random_forest_tree_array_upper_bound_bytes": 1599992000,
+    "dense_training_matrix_upper_bound_bytes": 120000000,
+    "estimated_working_memory_bytes_before_1_gib_os_reserve": 1971239254,
+    "os_process_reserve_bytes": 1073741824,
+    "conservative_required_bytes": 3044981078,
+    "conservative_required_gib": 2.835859617218375,
+    "peak_process_working_set_bytes": 1472921600,
+    "available_ram_after_run_bytes": 6540619776
+  },
+  "environment": {
+    "python": "3.13.14",
+    "numpy": "2.5.3",
+    "pandas": "3.0.6",
+    "pyarrow": "25.0.1",
+    "scipy": "1.18.1",
+    "scikit_learn": "1.9.1"
+  },
+  "reproducibility": {
+    "execution_config_sha256": "817db16855c3e3ac03e5f1867a9fc49e5e27ef6c9a0378a6d748c39b45323faa",
+    "frozen_config_sha256": "8dd6c0004efe0b445d2a20550c0bf61dc5eeafb12d504c75e0b9e23307dddb36",
+    "script_sha256": "d9dfa85fa6a757dbdeb92bf74d8ed0db1229b83604c5bd523cf6be3815ac463b",
+    "training_sample_data_path": "sampled_training_data.parquet",
+    "sample_membership_path": "training_sample_membership.csv.gz"
+  },
+  "limitations": [
+    "Temporal holdout supports a later-time claim only; no authoritative run/session mapping was verified.",
+    "Uniform deterministic hash sampling is not time-stratified; hourly coverage is described but not forced.",
+    "Predictions and labels are for testbed network-flow records, not incident impact or severity.",
+    "No external dataset transfer or statistical significance test is performed."
+  ]
+}

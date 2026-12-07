@@ -1,0 +1,199 @@
+"""
+SQLite database manager for Triage Mind.
+
+Stores and retrieves incident reports locally.
+Uses Python's built-in sqlite3 module.
+"""
+
+import json
+import sqlite3
+from contextlib import contextmanager
+from pathlib import Path
+from typing import Any, Iterator
+
+from src.triage.models import TriageReport, ExtractedIOCs
+
+
+# Project root: derived from this file's location
+PROJECT_ROOT = Path(__file__).resolve().parents[2]
+
+# Database location: TriageMind/data/triage_mind.db
+DEFAULT_DB_PATH = PROJECT_ROOT / "data" / "triage_mind.db"
+
+
+class DatabaseManager:
+    """Handles persistent storage of incident triage reports."""
+
+    def __init__(self, db_path: str | Path | None = None) -> None:
+        self.db_path = Path(db_path) if db_path else DEFAULT_DB_PATH
+
+        # Create the parent directory if it does not exist.
+        self.db_path.parent.mkdir(parents=True, exist_ok=True)
+
+        self._initialize_db()
+
+    def _get_connection(self) -> sqlite3.Connection:
+        """Create a database connection with dictionary-like rows."""
+        connection = sqlite3.connect(self.db_path)
+        connection.row_factory = sqlite3.Row
+        return connection
+
+    @contextmanager
+    def _connection(self) -> Iterator[sqlite3.Connection]:
+        """Commit/roll back and always close a short-lived SQLite connection."""
+        connection = self._get_connection()
+        try:
+            with connection:
+                yield connection
+        finally:
+            connection.close()
+
+    def _initialize_db(self) -> None:
+        """Create the incidents table if it does not already exist."""
+
+        with self._connection() as connection:
+            connection.execute(
+                """
+                CREATE TABLE IF NOT EXISTS incidents (
+                    incident_id TEXT PRIMARY KEY,
+                    title TEXT NOT NULL,
+                    category TEXT NOT NULL,
+                    log_source TEXT NOT NULL,
+                    severity TEXT NOT NULL,
+                    confidence_score REAL NOT NULL,
+                    summary TEXT NOT NULL,
+                    observed_evidence TEXT NOT NULL,
+                    ai_hypotheses TEXT NOT NULL,
+                    mitre_mappings TEXT NOT NULL,
+                    recommended_actions TEXT NOT NULL,
+                    limitations TEXT NOT NULL,
+                    raw_logs TEXT NOT NULL,
+                    iocs TEXT NOT NULL,
+                    created_at TEXT NOT NULL,
+                    is_demo_mode INTEGER NOT NULL
+                )
+                """
+            )
+
+    def save_incident(self, report: TriageReport) -> bool:
+        """Save an incident report. Return False if saving fails."""
+
+        iocs_data = {
+            "ipv4_addresses": report.iocs.ipv4_addresses,
+            "domains": report.iocs.domains,
+            "file_hashes": report.iocs.file_hashes,
+            "commands": report.iocs.commands,
+        }
+
+        values = (
+            report.incident_id,
+            report.title,
+            report.category,
+            report.log_source,
+            report.severity,
+            report.confidence_score,
+            report.summary,
+            json.dumps(report.observed_evidence),
+            json.dumps(report.ai_hypotheses),
+            json.dumps(report.mitre_mappings),
+            json.dumps(report.recommended_actions),
+            json.dumps(report.limitations),
+            report.raw_logs,
+            json.dumps(iocs_data),
+            report.created_at,
+            int(report.is_demo_mode),
+        )
+
+        try:
+            with self._connection() as connection:
+                connection.execute(
+                    """
+                    INSERT OR REPLACE INTO incidents (
+                        incident_id, title, category, log_source,
+                        severity, confidence_score, summary,
+                        observed_evidence, ai_hypotheses,
+                        mitre_mappings, recommended_actions,
+                        limitations, raw_logs, iocs,
+                        created_at, is_demo_mode
+                    )
+                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                    """,
+                    values,
+                )
+
+            return True
+
+        except (sqlite3.Error, TypeError, ValueError) as error:
+            print(f"[DatabaseManager] Could not save incident: {error}")
+            return False
+
+    @staticmethod
+    def _deserialize_incident(row: sqlite3.Row) -> dict[str, Any]:
+        """Convert a database row into a Python dictionary."""
+
+        incident = dict(row)
+
+        json_fields = (
+            "observed_evidence",
+            "ai_hypotheses",
+            "mitre_mappings",
+            "recommended_actions",
+            "limitations",
+            "iocs",
+        )
+
+        for field_name in json_fields:
+            incident[field_name] = json.loads(incident[field_name])
+
+        incident["is_demo_mode"] = bool(incident["is_demo_mode"])
+
+        return incident
+
+    def get_all_incidents(self) -> list[dict[str, Any]]:
+        """Return all saved incidents, newest first."""
+
+        try:
+            with self._connection() as connection:
+                rows = connection.execute(
+                    "SELECT * FROM incidents ORDER BY created_at DESC"
+                ).fetchall()
+
+            return [self._deserialize_incident(row) for row in rows]
+
+        except (sqlite3.Error, json.JSONDecodeError, TypeError, ValueError) as error:
+            print(f"[DatabaseManager] Could not retrieve incidents: {error}")
+            return []
+
+    def get_incident_by_id(
+        self, incident_id: str
+    ) -> dict[str, Any] | None:
+        """Retrieve a single incident by its ID."""
+
+        try:
+            with self._connection() as connection:
+                row = connection.execute(
+                    "SELECT * FROM incidents WHERE incident_id = ?",
+                    (incident_id,),
+                ).fetchone()
+
+            return self._deserialize_incident(row) if row else None
+
+        except (sqlite3.Error, json.JSONDecodeError, TypeError, ValueError) as error:
+            print(f"[DatabaseManager] Could not retrieve incident: {error}")
+            return None
+
+    def delete_incident(self, incident_id: str) -> bool:
+        """Delete one incident by ID."""
+
+        try:
+            with self._connection() as connection:
+                cursor = connection.execute(
+                    "DELETE FROM incidents WHERE incident_id = ?",
+                    (incident_id,),
+                )
+
+            return cursor.rowcount > 0
+
+        except sqlite3.Error as error:
+            print(f"[DatabaseManager] Could not delete incident: {error}")
+            return False

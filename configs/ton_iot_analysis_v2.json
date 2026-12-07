@@ -1,0 +1,51 @@
+{
+  "experiment": "ton_iot_source_ip_robustness_sensitivity_v2",
+  "dataset": {
+    "path": "data/datasets/ton_iot/train_test_network.csv",
+    "sha256": "26ddc513552de36de6428b2e578efaed2b57504c716dfba847cc0109a64e1974",
+    "expected_rows": 211043,
+    "label_column": "label",
+    "group_column": "src_ip",
+    "classes": [0, 1],
+    "retain_exact_duplicate_rows": true
+  },
+  "existing_run": {
+    "configuration": "configs/ton_iot_grouped_cv_v1.json",
+    "results_directory": "results/ton_iot_grouped",
+    "splitter": "StratifiedGroupKFold",
+    "folds": 5,
+    "seed": 42
+  },
+  "sensitivity_run": {
+    "splitter": "StratifiedGroupKFold",
+    "folds": 5,
+    "shuffle": true,
+    "seed": 0,
+    "seed_selection_note": "A predeclared fixed alternate seed for allocation sensitivity; selected without viewing model predictions or performance. Seed 2026 was checked first and reproduced seed 42's exact group allocation, so it was not retrained. Seed 0 changes two of 51 group assignments."
+  },
+  "model": {
+    "class": "RandomForestClassifier",
+    "n_estimators": 200,
+    "min_samples_leaf": 2,
+    "class_weight": "balanced",
+    "random_state": 42,
+    "n_jobs": -1
+  },
+  "preprocessing": {
+    "numeric_imputer": "median",
+    "categorical_imputer": "most_frequent",
+    "one_hot_handle_unknown": "ignore",
+    "one_hot_min_frequency": 10,
+    "fit_within_each_training_fold": true
+  },
+  "excluded_columns": [
+    "label", "type", "src_ip", "dst_ip", "dns_query", "ssl_subject",
+    "ssl_issuer", "http_uri", "http_user_agent", "http_orig_mime_types",
+    "http_resp_mime_types", "weird_addl"
+  ],
+  "per_group_stability_flag": {
+    "minimum_support_per_present_class": 20,
+    "meaning": "descriptive stability flag only; not an inferential threshold"
+  },
+  "output_directory": "results/ton_iot_analysis_v2"
+}

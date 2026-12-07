@@ -1,0 +1,22 @@
+{
+  "model": "decision_tree",
+  "train_seconds": 6.287,
+  "model_path": "results\\bot_iot_binary_v1\\run_001\\models\\decision_tree.joblib",
+  "model_size_bytes": 17035,
+  "model_sha256": "78121bf5f04fde4c978c5e7f079c9b072e5585738b16843a3a3068a95c2fe039",
+  "training_rows": 500000,
+  "training_class_support": {
+    "0": 8576,
+    "1": 491424
+  },
+  "parameters": {
+    "class_weight": "balanced",
+    "max_depth": 20,
+    "min_samples_leaf": 5,
+    "random_state": 42
+  },
+  "classes": [
+    0,
+    1
+  ]
+}

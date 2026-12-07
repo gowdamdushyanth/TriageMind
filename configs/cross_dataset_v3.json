@@ -1,0 +1,24 @@
+{
+  "audit": "three_dataset_feature_and_label_compatibility_v3",
+  "unsw_feature_table_source": "results/cross_dataset_v2/feature_table.csv",
+  "unsw_header_source": "data/datasets/unsw_nb15/UNSW_NB15_training-set.csv",
+  "ton_iot_header_source": "data/datasets/ton_iot/train_test_network.csv",
+  "unsw_label_source": {
+    "path": "data/datasets/unsw_nb15/UNSW_NB15_training-set.csv",
+    "label": "label",
+    "category": "attack_cat",
+    "normal_category": "Normal"
+  },
+  "ton_iot_label_source": {
+    "path": "data/datasets/ton_iot/train_test_network.csv",
+    "label": "label",
+    "category": "type",
+    "normal_category": "normal"
+  },
+  "bot_iot": {
+    "processed_schema_available": false,
+    "restriction": "Do not open, list internally, hash, extract, stream, or process the protected ZIP archives."
+  },
+  "status_vocabulary": ["VERIFIED", "UNVERIFIED", "INCOMPATIBLE", "NOT_AVAILABLE"],
+  "output_directory": "results/cross_dataset_v3"
+}

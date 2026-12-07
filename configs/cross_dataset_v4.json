@@ -1,0 +1,15 @@
+{
+  "audit_id": "unsw_ton_iot_feature_compatibility_v4",
+  "status": "FEATURE_COMPATIBILITY_REMAINS_BLOCKED",
+  "unsw_feature_map_source": "results/cross_dataset_v3/feature_compatibility_matrix.csv",
+  "unsw_local_dictionary": "data/datasets/unsw_nb15/NUSW-NB15_features.csv",
+  "ton_iot_csv": "data/datasets/ton_iot/train_test_network.csv",
+  "ton_iot_expected_sha256": "26ddc513552de36de6428b2e578efaed2b57504c716dfba847cc0109a64e1974",
+  "official_provider_page": "https://research.unsw.edu.au/projects/toniot-datasets",
+  "provider_feature_guide_folder_name": "Description_stats_datasets",
+  "provider_feature_guide_access_status": "UNSW page identifies the folder and links a SharePoint download; link could not be inspected with the available browser; archive objects/formats/sizes remain unknown",
+  "do_not_download": true,
+  "verified_shared_predictor_requirement": "same meaning, units, direction/orientation, aggregation, and collection method must be source-supported",
+  "output_directory": "results/cross_dataset_compatibility_v4",
+  "refuse_existing_output_directory": true
+}

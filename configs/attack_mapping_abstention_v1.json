@@ -1,0 +1,21 @@
+{
+  "evaluation_id": "attack_mapping_confidence_abstention_v1",
+  "status": "PREPARED; REQUIRES COMPLETED INDEPENDENT ANNOTATIONS",
+  "input_template": "data/grounding/attack_mapping_abstention_template_v1.csv",
+  "confidence_semantics": "model-reported ATT&CK mapping confidence, not calibrated probability, classifier confidence, or severity",
+  "grouping": "source_family_id must not cross development and evaluation splits; the same case may appear in multiple conditions only within the same split",
+  "development_threshold_selection": {
+    "metric": "minimize accepted mapping error",
+    "minimum_coverage": 0.8,
+    "tie_break": ["higher coverage", "lower threshold"]
+  },
+  "reference_threshold": 0.7,
+  "reference_threshold_status": "PROVISIONAL UI ENGINEERING DEFAULT; NOT CALIBRATED",
+  "evaluation_split": "locked; evaluate once after all thresholds and code are frozen",
+  "success_definition": "adjudicated_sufficient_evidence=YES and adjudicated_mapping_supported=YES",
+  "insufficient_evidence_policy": "A generated mapping on an adjudicated insufficient-evidence case counts as an accepted mapping error; a held mapping is an appropriate abstention.",
+  "ece_bins": 15,
+  "output_directory": "results/attack_mapping_abstention_v1/run_001",
+  "refuse_existing_output_directory": true,
+  "no_severity_metrics": true
+}

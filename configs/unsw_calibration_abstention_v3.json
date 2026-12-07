@@ -1,0 +1,43 @@
+{
+  "experiment": "unsw_nb15_rf_probability_calibration_and_abstention_internal_group_test_v3",
+  "status": "frozen_pre_run_protocol",
+  "seed": 42,
+  "data": {
+    "source_csv": "data/datasets/unsw_nb15/UNSW_NB15_training-set.csv",
+    "target": "attack_cat",
+    "excluded_columns": ["id", "label", "attack_cat"],
+    "official_test_csv_used": false,
+    "partition_method": "StratifiedGroupKFold(n_splits=7, shuffle=true, random_state=42) over exact 42-feature vector groups",
+    "fold_roles": {
+      "fold_0": "calibration",
+      "fold_1": "validation_and_threshold_selection",
+      "fold_2": "locked_internal_group_test",
+      "folds_3_to_6": "model_fit"
+    },
+    "duplicate_policy": "retain every row; identical predictor vectors stay in one partition, including groups with conflicting target labels",
+    "test_policy": "evaluate the held-out internal group partition once after calibration-method and threshold freeze; do not use the official test CSV"
+  },
+  "estimator": {
+    "factory": "scripts/train_unsw_multiclass.py::build_model",
+    "family": "random_forest",
+    "configuration": "balanced",
+    "n_estimators": 200,
+    "min_samples_leaf": 2,
+    "random_state": 42
+  },
+  "calibration_methods": ["sigmoid", "isotonic", "temperature"],
+  "calibration_method_selection": "lowest multiclass Brier score on the validation partition; tie priority temperature, sigmoid, isotonic",
+  "abstention": {
+    "selection_partition": "validation only",
+    "minimum_coverage": 0.8,
+    "objective": "minimize selective error (1 - accepted accuracy), with ties preferring higher coverage and then lower threshold",
+    "test_threshold": "frozen once from validation; never changed using internal test labels"
+  },
+  "metrics": {
+    "probability": ["multiclass_brier_score", "top_label_ece_15_equal_width_bins", "macro_classwise_ece_15_equal_width_bins", "reliability_bins"],
+    "classification": ["accuracy", "balanced_accuracy", "macro_f1", "per_class_precision_recall_f1_support", "confusion_matrix"],
+    "selective": ["validation-derived coverage_accuracy_curve", "accepted_and_rejected_counts", "accepted_accuracy", "accepted_macro_f1", "selective_error"]
+  },
+  "output_directory": "results/unsw_calibration_abstention_v3",
+  "refuse_existing_output_directory": true
+}

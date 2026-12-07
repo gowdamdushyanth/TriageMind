@@ -1,0 +1,7 @@
+model,config,validation_macro_f1,seconds
+logistic_regression,default,0.41376292135032156,77.7
+logistic_regression,balanced,0.40814930961406154,90.8
+decision_tree,default,0.6064544474303375,28.4
+decision_tree,balanced,0.5658490193474154,31.8
+random_forest,default,0.5517493526326022,52.6
+random_forest,balanced,0.5670462321082459,46.8

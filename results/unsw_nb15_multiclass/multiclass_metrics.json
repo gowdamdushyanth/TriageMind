@@ -1,0 +1,119 @@
+{
+  "experiment": "UNSW-NB15 multi-class attack-category classification",
+  "classes": [
+    "Analysis",
+    "Backdoor",
+    "DoS",
+    "Exploits",
+    "Fuzzers",
+    "Generic",
+    "Normal",
+    "Reconnaissance",
+    "Shellcode",
+    "Worms"
+  ],
+  "features_used": 42,
+  "overlap_statistics": {
+    "train_rows": 175341,
+    "test_rows": 82332,
+    "exact_duplicate_feature_rows_in_train": 74301,
+    "test_rows_with_feature_vector_also_in_train": 8541,
+    "test_rows_overlap_percent": 10.374
+  },
+  "validation_split": "80/20 stratified split of the TRAINING file only",
+  "chosen_configuration": {
+    "logistic_regression": "default",
+    "decision_tree": "default",
+    "random_forest": "balanced"
+  },
+  "final_results_official_test_split": [
+    {
+      "accuracy": 0.44939999028324346,
+      "balanced_accuracy": 0.1,
+      "precision_macro": 0.044939999028324344,
+      "recall_macro": 0.1,
+      "f1_macro": 0.06201186605436933,
+      "f1_weighted": 0.2786813200227937,
+      "roc_auc_ovr_macro": 0.5,
+      "pr_auc_ovr_macro": 0.1,
+      "model": "majority_classifier",
+      "config": "default",
+      "seed": 42,
+      "training_seconds": 0.7
+    },
+    {
+      "accuracy": 0.698246125443327,
+      "balanced_accuracy": 0.3836593139073268,
+      "precision_macro": 0.3783675477896427,
+      "recall_macro": 0.3836593139073268,
+      "f1_macro": 0.3352005620273216,
+      "f1_weighted": 0.7058539665399136,
+      "roc_auc_ovr_macro": 0.9487404582733457,
+      "pr_auc_ovr_macro": 0.42481500154800644,
+      "model": "logistic_regression",
+      "config": "default",
+      "seed": 42,
+      "training_seconds": 108.2
+    },
+    {
+      "accuracy": 0.7347932760044698,
+      "balanced_accuracy": 0.5256398862687803,
+      "precision_macro": 0.4950148280855915,
+      "recall_macro": 0.5256398862687803,
+      "f1_macro": 0.4964349666329744,
+      "f1_weighted": 0.7635260738209064,
+      "roc_auc_ovr_macro": 0.8262156475577355,
+      "pr_auc_ovr_macro": 0.40542910812040905,
+      "model": "decision_tree",
+      "config": "default",
+      "seed": 42,
+      "training_seconds": 43.9
+    },
+    {
+      "accuracy": 0.6781324393917311,
+      "balanced_accuracy": 0.6001712156256025,
+      "precision_macro": 0.4922127558376886,
+      "recall_macro": 0.6001712156256025,
+      "f1_macro": 0.47645449556562036,
+      "f1_weighted": 0.7318480669688979,
+      "roc_auc_ovr_macro": 0.9486038747545272,
+      "pr_auc_ovr_macro": 0.5417032514100877,
+      "model": "random_forest",
+      "config": "balanced",
+      "seed": 42,
+      "training_seconds": 139.1
+    }
+  ],
+  "random_forest_five_seed_summary": {
+    "accuracy": {
+      "mean": 0.6776708934557645,
+      "std": 0.0004735361387945732
+    },
+    "balanced_accuracy": {
+      "mean": 0.6043683490709659,
+      "std": 0.005600638430606672
+    },
+    "f1_macro": {
+      "mean": 0.47811861953662405,
+      "std": 0.0023413093870786558
+    },
+    "f1_weighted": {
+      "mean": 0.7313543745356167,
+      "std": 0.0005199021991976182
+    }
+  },
+  "environment": {
+    "python": "3.13.14",
+    "scikit_learn": "1.9.1",
+    "pandas": "3.0.6",
+    "numpy": "2.5.3"
+  },
+  "limitations": [
+    "Final results come from the official UNSW-NB15 test split; this is not external validation.",
+    "The test file was used only for final evaluation, never for model or configuration selection.",
+    "Classes with very few records (for example Worms) give noisy per-class estimates.",
+    "Seeds change only the model's randomness, not the data split, so the reported spread underestimates real uncertainty.",
+    "Reported overlap statistics show how many test records have an identical feature vector in the training file."
+  ],
+  "total_minutes": 22.86
+}

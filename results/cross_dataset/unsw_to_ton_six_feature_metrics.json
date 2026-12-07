@@ -1,0 +1,90 @@
+{
+  "experiment": "UNSW-NB15 to ToN-IoT transfer",
+  "model": "RandomForestClassifier",
+  "features_used": [
+    "dur",
+    "spkts",
+    "dpkts",
+    "sbytes",
+    "dbytes",
+    "response_body_len"
+  ],
+  "feature_mapping": {
+    "dur": "duration",
+    "spkts": "src_pkts",
+    "dpkts": "dst_pkts",
+    "sbytes": "src_bytes",
+    "dbytes": "dst_bytes",
+    "response_body_len": "http_response_body_len"
+  },
+  "training_dataset": "UNSW-NB15 training set",
+  "evaluation_dataset": "ToN-IoT network dataset",
+  "training_rows": 175341,
+  "evaluation_rows": 211043,
+  "training_label_counts": {
+    "0": 56000,
+    "1": 119341
+  },
+  "evaluation_label_counts": {
+    "0": 50000,
+    "1": 161043
+  },
+  "metrics": {
+    "accuracy": 0.2398800244499936,
+    "balanced_accuracy": 0.3471906230634054,
+    "macro_f1": 0.23953596302166874,
+    "weighted_f1": 0.2310250222363097,
+    "attack_precision": 0.5068664718419723,
+    "attack_recall": 0.14324124612681086,
+    "attack_f1": 0.2233604771633568,
+    "roc_auc": 0.30793910595306845,
+    "average_precision": 0.6454410347137186,
+    "predicted_normal": 165532,
+    "predicted_attack": 45511
+  },
+  "confusion_matrix": [
+    [
+      27557,
+      22443
+    ],
+    [
+      137975,
+      23068
+    ]
+  ],
+  "classification_report": {
+    "Normal": {
+      "precision": 0.16647536428001836,
+      "recall": 0.55114,
+      "f1-score": 0.2557114488799807,
+      "support": 50000.0
+    },
+    "Attack": {
+      "precision": 0.5068664718419723,
+      "recall": 0.14324124612681086,
+      "f1-score": 0.2233604771633568,
+      "support": 161043.0
+    },
+    "accuracy": 0.2398800244499936,
+    "macro avg": {
+      "precision": 0.33667091806099536,
+      "recall": 0.3471906230634054,
+      "f1-score": 0.23953596302166874,
+      "support": 211043.0
+    },
+    "weighted avg": {
+      "precision": 0.4262215067017037,
+      "recall": 0.2398800244499936,
+      "f1-score": 0.2310250222363097,
+      "support": 211043.0
+    }
+  },
+  "elapsed_seconds": 7.61,
+  "limitations": [
+    "UNSW training data is used to fit the model; its training performance is not independent evaluation.",
+    "ToN-IoT labels are used only for evaluation, not training.",
+    "The feature mappings are candidates and may not have identical definitions, units, or collection methods.",
+    "The six-feature model is a diagnostic experiment, not a replacement for the full UNSW model.",
+    "Results on this ToN-IoT file alone do not establish generalization to other datasets or real deployments."
+  ]
+}
