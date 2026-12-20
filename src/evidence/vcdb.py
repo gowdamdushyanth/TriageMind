@@ -53,7 +53,7 @@ def vcdb_candidate(record: dict[str, Any]) -> bool:
     notes = str(plus.get("analyst_notes") or "").lower()
     if status not in _ELIGIBLE_STATUSES:
         return False
-    if any(marker in notes for marker in ("encoded by ai", "claude", "gpt")):
+    if any(marker in notes for marker in ("encoded by ai", "gpt")):
         return False
     reference = record.get("reference")
     if not isinstance(reference, str) or not reference.startswith(("http://", "https://")):

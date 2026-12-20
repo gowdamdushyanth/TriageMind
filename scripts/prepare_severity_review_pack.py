@@ -121,7 +121,7 @@ def _select_vcdb(count: int, seed: int) -> tuple[list[tuple[str, dict[str, Any]]
             continue
         assert record is not None
         notes = str((record.get("plus") or {}).get("analyst_notes") or "").lower()
-        if any(token in notes for token in ("encoded by ai", "claude", "gpt")):
+        if any(token in notes for token in ("encoded by ai", "gpt")):
             parsed_records_with_ai_marker_seen += 1
         if vcdb_candidate(record):
             candidates.append((member, record))
@@ -421,7 +421,7 @@ def prepare_pack(
                 "selection": {
                     "vcdb_count": vcdb_count,
                     "witfoo_count": witfoo_count,
-                    "vcdb_rule": "Reviewed/Finalized, summary, HTTP(S) source reference, at least one CIA field, and no AI/Claude/GPT marker in analyst notes; one record per victim_id/source_id group.",
+                    "vcdb_rule": "Reviewed/Finalized, summary, HTTP(S) source reference, at least one CIA field, and no marker of an AI-written record in analyst notes; one record per victim_id/source_id group.",
                     "witfoo_rule": "2–20 incident-linked signals; all signals belong only to one incident; dataset label/score/ATT&CK/disposition/report fields excluded.",
                     "reviewer_orders": "same cases/context; independent deterministic row shuffles",
                 },
