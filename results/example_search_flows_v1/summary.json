@@ -1,0 +1,184 @@
+{
+  "experiment": "example_search_flows_v1",
+  "plan": "Do real attack examples also help to find the technique of a network alert? (20 Dec 2026)\n\nPlan, fixed before the first run:\n- The 60 attack flows of the relevance study with the two reviewers' ratings (nothing is rated again).\n- App: the evidence card searched with Sentence-BERT. The reviewers rated this list completely.\n- Examples: the same card searched with the example search (configs/attack_example_search_v1.json).\n- Relevant, strict = both reviewers rated >= 1; lenient = either did. Techniques that nobody rated are counted once as\n  wrong (lower bound) and once as right (upper bound).\n- Rule: the app changes only if the lower bound of the strict MRR is at least the app's. If only the upper bound is\n  higher, the answer is open until people rate the new techniques. If the upper bound is lower too, examples do not help here.\n\nUsage: python scripts/evaluate_example_search_flows_v1.py    -> results/example_search_flows_v1/\n",
+  "flows": 60,
+  "results": {
+    "strict": {
+      "app": {
+        "lower": {
+          "recall_at_1": 0.5,
+          "recall_at_3": 0.5833333333333334,
+          "recall_at_5": 0.9166666666666666,
+          "mrr": 0.611111111111111,
+          "queries_scored": 36,
+          "queries_without_relevant_item": 0
+        },
+        "upper": {
+          "recall_at_1": 0.5,
+          "recall_at_3": 0.5833333333333334,
+          "recall_at_5": 0.9166666666666666,
+          "mrr": 0.611111111111111,
+          "queries_scored": 36,
+          "queries_without_relevant_item": 0
+        },
+        "condensed": {
+          "recall_at_1": 0.5,
+          "recall_at_3": 0.5833333333333334,
+          "recall_at_5": 0.9166666666666666,
+          "mrr": 0.611111111111111,
+          "queries_scored": 36,
+          "queries_without_relevant_item": 0
+        },
+        "judged_at_k": {
+          "judged_at_1": 1.0,
+          "judged_at_3": 1.0,
+          "judged_at_5": 1.0
+        }
+      },
+      "examples": {
+        "lower": {
+          "recall_at_1": 0.027777777777777776,
+          "recall_at_3": 0.1388888888888889,
+          "recall_at_5": 0.25,
+          "mrr": 0.09907407407407408,
+          "queries_scored": 36,
+          "queries_without_relevant_item": 0
+        },
+        "upper": {
+          "recall_at_1": 0.8333333333333334,
+          "recall_at_3": 1.0,
+          "recall_at_5": 1.0,
+          "mrr": 0.9120370370370369,
+          "queries_scored": 36,
+          "queries_without_relevant_item": 0
+        },
+        "condensed": {
+          "recall_at_1": 0.19444444444444445,
+          "recall_at_3": 0.25,
+          "recall_at_5": 0.25,
+          "mrr": 0.2222222222222222,
+          "queries_scored": 36,
+          "queries_without_relevant_item": 0
+        },
+        "judged_at_k": {
+          "judged_at_1": 0.26666666666666666,
+          "judged_at_3": 0.25,
+          "judged_at_5": 0.25333333333333335
+        }
+      },
+      "flows_scored": 36,
+      "examples_minus_app": {
+        "lower": {
+          "n": 36,
+          "mean_difference": -0.5120370370370371,
+          "ci95": [
+            -0.6601851851851852,
+            -0.3560069444444445
+          ],
+          "wilcoxon_statistic": 44.5,
+          "wilcoxon_p": 7.95942590854364e-06
+        },
+        "upper": {
+          "n": 36,
+          "mean_difference": 0.30092592592592593,
+          "ci95": [
+            0.14814814814814817,
+            0.43892361111111095
+          ],
+          "wilcoxon_statistic": 20.0,
+          "wilcoxon_p": 0.0008070611899863357
+        }
+      }
+    },
+    "lenient": {
+      "app": {
+        "lower": {
+          "recall_at_1": 0.46808510638297873,
+          "recall_at_3": 0.6595744680851063,
+          "recall_at_5": 0.9148936170212766,
+          "mrr": 0.6170212765957446,
+          "queries_scored": 47,
+          "queries_without_relevant_item": 0
+        },
+        "upper": {
+          "recall_at_1": 0.46808510638297873,
+          "recall_at_3": 0.6595744680851063,
+          "recall_at_5": 0.9148936170212766,
+          "mrr": 0.6170212765957446,
+          "queries_scored": 47,
+          "queries_without_relevant_item": 0
+        },
+        "condensed": {
+          "recall_at_1": 0.46808510638297873,
+          "recall_at_3": 0.6595744680851063,
+          "recall_at_5": 0.9148936170212766,
+          "mrr": 0.6170212765957446,
+          "queries_scored": 47,
+          "queries_without_relevant_item": 0
+        },
+        "judged_at_k": {
+          "judged_at_1": 1.0,
+          "judged_at_3": 1.0,
+          "judged_at_5": 1.0
+        }
+      },
+      "examples": {
+        "lower": {
+          "recall_at_1": 0.10638297872340426,
+          "recall_at_3": 0.2765957446808511,
+          "recall_at_5": 0.3404255319148936,
+          "mrr": 0.1875886524822695,
+          "queries_scored": 47,
+          "queries_without_relevant_item": 0
+        },
+        "upper": {
+          "recall_at_1": 0.7872340425531915,
+          "recall_at_3": 1.0,
+          "recall_at_5": 1.0,
+          "mrr": 0.8900709219858155,
+          "queries_scored": 47,
+          "queries_without_relevant_item": 0
+        },
+        "condensed": {
+          "recall_at_1": 0.2978723404255319,
+          "recall_at_3": 0.3404255319148936,
+          "recall_at_5": 0.3404255319148936,
+          "mrr": 0.3191489361702128,
+          "queries_scored": 47,
+          "queries_without_relevant_item": 0
+        },
+        "judged_at_k": {
+          "judged_at_1": 0.26666666666666666,
+          "judged_at_3": 0.25,
+          "judged_at_5": 0.25333333333333335
+        }
+      },
+      "flows_scored": 47,
+      "examples_minus_app": {
+        "lower": {
+          "n": 47,
+          "mean_difference": -0.42943262411347516,
+          "ci95": [
+            -0.5780230496453901,
+            -0.27765070921985824
+          ],
+          "wilcoxon_statistic": 136.5,
+          "wilcoxon_p": 2.487070915007064e-05
+        },
+        "upper": {
+          "n": 47,
+          "mean_difference": 0.2730496453900709,
+          "ci95": [
+            0.13617021276595745,
+            0.4053191489361702
+          ],
+          "wilcoxon_statistic": 35.0,
+          "wilcoxon_p": 0.0003120527883466968
+        }
+      }
+    }
+  },
+  "pairs_nobody_rated": 224,
+  "techniques_nobody_rated": 15,
+  "decision": "open: people would have to rate the new techniques"
+}

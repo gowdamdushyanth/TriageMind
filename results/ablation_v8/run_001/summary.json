@@ -1,0 +1,308 @@
+{
+  "experiment_id": "ablation_v8_same_input_pipeline_v4",
+  "status": "PARTIAL: machine-measurable metrics computed; human-judged grounding metrics pending",
+  "input_flows": 913,
+  "severity_review_overlap": {
+    "reviewed_flows_in_input_sample": 81,
+    "input_sample_size": 913,
+    "reviewer_labels_used_for_ablation_metrics": false,
+    "interpretation": "R(x) values are system outputs. No severity metric is computed against reviewer labels; overlapping rows must not be presented as independent severity validation."
+  },
+  "per_category_counts": {
+    "Analysis": 100,
+    "Fuzzers": 100,
+    "Reconnaissance": 100,
+    "DoS": 100,
+    "Shellcode": 100,
+    "Exploits": 100,
+    "Generic": 100,
+    "Normal": 100,
+    "Backdoor": 70,
+    "Worms": 43
+  },
+  "pipeline_load_seconds": 14.74,
+  "pipeline_version": "flow_triage_v4",
+  "A5_retrieval_method": "semantic",
+  "risk_config": "flow_risk_v4",
+  "severity_validation_status": "The level: Cross-validated on the 450 rated alerts, with the choice of model repeated inside: accuracy 0.78 (the formula alone 0.65), macro-F1 0.75 (0.63), serious alerts caught 85% (65%). High and Critical count as one level. This is not an independent test, because no unused ratings remain. Trained on one rating round and tested on the other it is weaker: macro-F1 0.63 and 0.59. Not checked on another data set",
+  "arms": {
+    "A1": {
+      "classification": {
+        "accuracy": 0.6506024096385542,
+        "balanced_accuracy": 0.647013289036545,
+        "macro_f1": 0.6540506944094364,
+        "weighted_f1": 0.6452011031566507
+      },
+      "latency_seconds": {
+        "n": 913,
+        "mean": 0.031766507338193375,
+        "p50": 0.03224849997786805,
+        "p95": 0.03705726003972813
+      }
+    },
+    "A2": {
+      "classification": "identical to A1 (same classifier)",
+      "latency_seconds_representation": {
+        "n": 913,
+        "mean": 0.0004655322005670326,
+        "p50": 0.00043319998076185584,
+        "p95": 0.0006577200023457408
+      }
+    },
+    "A3": {
+      "unique_techniques_in_top5": 17,
+      "latency_seconds_retrieval": {
+        "n": 913,
+        "mean": 0.03885000328545337,
+        "p50": 0.03823260002536699,
+        "p95": 0.04295647998806089
+      },
+      "retrieval_quality": "Human relevance study, the 36 of 60 attack flows with a technique both reviewers called relevant (results/flow_mapping_confidence_v2): Sentence-BERT over v4's evidence card has strict MRR 0.638 to 0.644 and Recall@5 0.889 to 0.917, depending on 17 candidates that nobody rated. v3's card, which the reviewers rated completely, has MRR 0.611 and Recall@5 0.917."
+    },
+    "A4": {
+      "status": "MACHINE_METRICS_COMPUTED",
+      "generation_run": "gemini_20261213_102830",
+      "model": "gemini-3.8-flash",
+      "flows": 60,
+      "human_judged": "Grounded Claim Rate and Unsupported Action Rate: AWAITING_HUMAN_ANNOTATION",
+      "note": "Measured on the 60 relevance-study flows, not on this ablation's input flows.",
+      "answers": 60,
+      "fabricated_id_rate_percent": 0.0,
+      "technique_ids_checked": 56,
+      "verifier_status_counts": {
+        "REVIEW_REQUIRED": 60
+      },
+      "latency_seconds_median": 18.223484300018754
+    },
+    "A5": {
+      "decision_distribution": {
+        "Human Analyst Review Required": 646,
+        "Recommendation": 180,
+        "No attack indicated": 87
+      },
+      "classifier_selective": {
+        "coverage": 0.7623220153340635,
+        "accepted_accuracy": 0.7787356321839081,
+        "selective_error": 0.22126436781609193,
+        "threshold": 0.5396012142204373
+      },
+      "technique_selected_fraction": 0.19715224534501644,
+      "selected_technique_by_predicted_category": {
+        "Analysis": {
+          "T1190": 0,
+          "T1499.001": 1,
+          "none": 15
+        },
+        "Backdoor": {
+          "T1190": 7,
+          "T1499.001": 0,
+          "none": 30
+        },
+        "DoS": {
+          "T1190": 0,
+          "T1499.001": 9,
+          "none": 43
+        },
+        "Exploits": {
+          "T1190": 148,
+          "T1499.001": 0,
+          "none": 123
+        },
+        "Fuzzers": {
+          "T1190": 0,
+          "T1499.001": 5,
+          "none": 118
+        },
+        "Generic": {
+          "T1190": 0,
+          "T1499.001": 0,
+          "none": 85
+        },
+        "Normal": {
+          "T1190": 0,
+          "T1499.001": 0,
+          "none": 101
+        },
+        "Reconnaissance": {
+          "T1190": 0,
+          "T1499.001": 0,
+          "none": 92
+        },
+        "Shellcode": {
+          "T1190": 1,
+          "T1499.001": 1,
+          "none": 105
+        },
+        "Worms": {
+          "T1190": 8,
+          "T1499.001": 0,
+          "none": 21
+        }
+      },
+      "selected_technique_by_dataset_category": {
+        "Analysis": {
+          "T1190": 2,
+          "T1499.001": 0,
+          "none": 98
+        },
+        "Backdoor": {
+          "T1190": 12,
+          "T1499.001": 0,
+          "none": 58
+        },
+        "DoS": {
+          "T1190": 36,
+          "T1499.001": 9,
+          "none": 55
+        },
+        "Exploits": {
+          "T1190": 77,
+          "T1499.001": 0,
+          "none": 23
+        },
+        "Fuzzers": {
+          "T1190": 2,
+          "T1499.001": 3,
+          "none": 95
+        },
+        "Generic": {
+          "T1190": 9,
+          "T1499.001": 1,
+          "none": 90
+        },
+        "Normal": {
+          "T1190": 0,
+          "T1499.001": 2,
+          "none": 98
+        },
+        "Reconnaissance": {
+          "T1190": 8,
+          "T1499.001": 0,
+          "none": 92
+        },
+        "Shellcode": {
+          "T1190": 1,
+          "T1499.001": 1,
+          "none": 98
+        },
+        "Worms": {
+          "T1190": 17,
+          "T1499.001": 0,
+          "none": 26
+        }
+      },
+      "mapping_confidence": {
+        "n": 913,
+        "mean": 0.30571051588170867,
+        "p50": 0.265494,
+        "p95": 0.6462832
+      },
+      "unique_techniques_in_top5": 17,
+      "top5_jaccard_with_vs_without_classifier_line": {
+        "n": 913,
+        "mean": 0.15433595855282606,
+        "p50": 0.1111111111111111,
+        "p95": 0.32142857142856734
+      },
+      "severity_distribution_provisional": {
+        "Low": 628,
+        "Medium": 191,
+        "High": 88,
+        "Critical": 6
+      },
+      "severity_by_dataset_category_provisional": {
+        "Analysis": {
+          "Critical": 0,
+          "High": 0,
+          "Low": 80,
+          "Medium": 20
+        },
+        "Backdoor": {
+          "Critical": 0,
+          "High": 2,
+          "Low": 53,
+          "Medium": 15
+        },
+        "DoS": {
+          "Critical": 4,
+          "High": 25,
+          "Low": 54,
+          "Medium": 17
+        },
+        "Exploits": {
+          "Critical": 0,
+          "High": 43,
+          "Low": 26,
+          "Medium": 31
+        },
+        "Fuzzers": {
+          "Critical": 0,
+          "High": 1,
+          "Low": 67,
+          "Medium": 32
+        },
+        "Generic": {
+          "Critical": 0,
+          "High": 9,
+          "Low": 41,
+          "Medium": 50
+        },
+        "Normal": {
+          "Critical": 0,
+          "High": 3,
+          "Low": 92,
+          "Medium": 5
+        },
+        "Reconnaissance": {
+          "Critical": 0,
+          "High": 0,
+          "Low": 91,
+          "Medium": 9
+        },
+        "Shellcode": {
+          "Critical": 0,
+          "High": 0,
+          "Low": 99,
+          "Medium": 1
+        },
+        "Worms": {
+          "Critical": 2,
+          "High": 5,
+          "Low": 25,
+          "Medium": 11
+        }
+      },
+      "latency_seconds_total": {
+        "n": 913,
+        "mean": 0.07722741182913472,
+        "p50": 0.077437,
+        "p95": 0.08574079999999999
+      },
+      "latency_seconds_retrieval": {
+        "n": 913,
+        "mean": 0.03880442497261775,
+        "p50": 0.038308,
+        "p95": 0.043164799999999996
+      },
+      "severity_quality": "The level comes from models/flow_severity_v4. Its agreement with 450 human labels is cross-validated in results/severity_model_v4, not here: this sample overlaps the rated flows, so it is not an independent severity test.",
+      "grounding": {
+        "status": "MACHINE_METRICS_COMPUTED",
+        "generation_run": "gemini_20261213_102830",
+        "model": "gemini-3.8-flash",
+        "flows": 60,
+        "human_judged": "Grounded Claim Rate and Unsupported Action Rate: AWAITING_HUMAN_ANNOTATION",
+        "note": "Measured on the 60 relevance-study flows, not on this ablation's input flows.",
+        "outputs_shown_to_analyst": 11,
+        "fabricated_id_rate_percent": 0.0,
+        "technique_ids_checked": 14
+      }
+    }
+  },
+  "process_peak_working_set_gib": 1.4824905395507812,
+  "environment": {
+    "python": "3.13.14",
+    "processor": "AMD64 Family 25 Model 117 Stepping 2, AuthenticAMD",
+    "cpu_count": 16
+  },
+  "note": "Severity counts come from flow_risk_v4 (The level: Cross-validated on the 450 rated alerts, with the choice of model repeated inside: accuracy 0.78 (the formula alone 0.65), macro-F1 0.75 (0.63), serious alerts caught 85% (65%). High and Critical count as one level. This is not an independent test, because no unused ratings remain. Trained on one rating round and tested on the other it is weaker: macro-F1 0.63 and 0.59. Not checked on another data set; provisional parts: severity_thresholds). They are descriptive system outputs only; 81 of the input flows map to cases in the main human severity review. No severity metric is computed against those reviewer labels, and overlapping flows are not an independent test."
+}

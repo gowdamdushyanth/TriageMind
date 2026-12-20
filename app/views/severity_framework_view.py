@@ -1,11 +1,38 @@
-"""Evidence-first severity framework used by the annotation study."""
+"""Severity framework: the model behind the level, the formula R(x) with a live calculator, and the reviewers' rubric."""
 
+from __future__ import annotations
+
+import altair as alt
+import pandas as pd
 import streamlit as st
 
+from src.pipeline.flow_triage import load_pipeline_config
+from src.risk.risk_model import RiskComponents, calculate_risk
 from src.severity.rubric import IMPACT_DIMENSIONS, SEVERITY_LABELS
 
+from . import data, ui
 
-_BAND_SUMMARIES = {
+COMPONENTS = ("P_A", "C_A", "E_X", "I_P", "T_I")
+PLAIN = {"P_A": ("Attack probability", "How sure the classifier is that this is an attack"),
+         "C_A": ("Category criticality", "How dangerous this kind of attack usually is"),
+         "E_X": ("Exploitability", "Signs that a service was reached: logins, commands, content returned"),
+         "I_P": ("Repetition and loss", "How often the same source or service appears nearby, and how many packets were resent or lost"),
+         "T_I": ("Traffic intensity", "How much data moved, and how fast, in both directions")}
+STARTING_CONFIG = "configs/flow_risk_v1.json"
+# The level table of the flow reviewers' guide (data/human_study_v1/severity_v2_main300/reviewer_*/main/REVIEWER_GUIDE.html).
+FLOW_LEVELS = [
+    ("Low", "Little or no consequence, even if malicious. Would be logged, not acted on.",
+     "Normal-looking traffic, or a single probe with no reply, no repetition and ordinary volumes."),
+    ("Medium", "Suspicious or malicious attempt with no sign of success and limited impact. Review when time permits.",
+     "Scanning, fuzzing or repeated probing; little or no data returned."),
+    ("High", "Likely malicious with a plausible path to harm. Investigate promptly.",
+     "An exploitation attempt against an important service that answered; payload delivered; or sustained unusual "
+     "volume that could disrupt a service."),
+    ("Critical", "Strong signs of compromise or severe impact. Respond immediately.",
+     "Exploitation or payload with a completed session and data returned on an important service; signs of spreading "
+     "to many machines; hidden access; or very intense traffic likely to cause an outage."),
+]
+_INCIDENT_BANDS = {
     "LOW": "Evidence supports a failed/prevented event or a narrow, contained low-consequence effect.",
     "MEDIUM": "Evidence supports a real but limited incident with bounded impact and recovery.",
     "HIGH": "Evidence supports substantial harm, such as meaningful sensitive-data exposure, serious compromise, or significant disruption.",
@@ -13,46 +40,167 @@ _BAND_SUMMARIES = {
 }
 
 
+def cut_points(risk: dict) -> tuple[float, float, float]:
+    cuts = risk["severity_thresholds"]
+    return float(cuts["low_medium"]), float(cuts["medium_high"]), float(cuts["high_critical"])
+
+
+def score_scale(score: float, cuts: tuple[float, float, float]) -> alt.LayerChart:
+    """The 0-1 score line with the four severity bands and a marker at the score."""
+    edges = [0.0, *cuts, 1.0]
+    bands = pd.DataFrame([{"severity": s, "from": edges[i], "to": edges[i + 1], "middle": (edges[i] + edges[i + 1]) / 2}
+                          for i, s in enumerate(ui.SEVERITIES)])
+    scale = alt.Scale(domain=[0, 1])
+    strip = alt.Chart(bands).mark_bar(height=14, cornerRadius=3, stroke=ui.SURFACE, strokeWidth=2).encode(
+        x=alt.X("from:Q", scale=scale, title=None, axis=None), x2="to:Q",
+        color=alt.Color("severity:N", scale=alt.Scale(domain=ui.SEVERITIES, range=list(ui.SEVERITY_COLORS.values())), legend=None),
+        tooltip=["severity", alt.Tooltip("from", format=".2f"), alt.Tooltip("to", format=".2f")], y=alt.value(44))
+    names = alt.Chart(bands).mark_text(color=ui.INK, fontSize=12).encode(x=alt.X("middle:Q", scale=scale), y=alt.value(66), text="severity:N")
+    marks = pd.DataFrame([{"at": e} for e in edges])
+    ticks = alt.Chart(marks).mark_text(color=ui.INK_2, fontSize=11).encode(x=alt.X("at:Q", scale=scale), y=alt.value(84), text=alt.Text("at:Q", format=".2f"))
+    at = pd.DataFrame({"score": [score]})
+    marker = alt.Chart(at).mark_point(shape="triangle-down", size=150, filled=True, color=ui.INK).encode(
+        x=alt.X("score:Q", scale=scale), y=alt.value(27), tooltip=[alt.Tooltip("score", format=".3f", title="R(x)")])
+    value = alt.Chart(at).mark_text(color=ui.INK, fontSize=14, fontWeight="bold").encode(
+        x=alt.X("score:Q", scale=scale), y=alt.value(10), text=alt.Text("score:Q", format=".2f"))
+    return alt.layer(strip, names, ticks, marker, value).properties(height=94)
+
+
+def _calculator(risk: dict) -> None:
+    st.header("Try the formula")
+    stored = st.session_state.get("integrated_report")
+    last = stored[1]["severity"]["components"] if stored else None
+    for name in COMPONENTS:
+        st.session_state.setdefault(f"sev_{name}", 0.5)
+
+    def fill() -> None:
+        for name in COMPONENTS:
+            st.session_state[f"sev_{name}"] = round(float(last[name]), 2)
+
+    left, right = st.columns([1, 1.25], gap="large")
+    with left:
+        values = {}
+        for name in COMPONENTS:
+            title, meaning = PLAIN[name]
+            values[name] = st.slider(f"{title} ({name})", 0.0, 1.0, step=0.01, key=f"sev_{name}", help=meaning)
+        st.button("Use the last alert I triaged", icon=":material/download:", disabled=last is None, on_click=fill,
+                  help="Run a triage on the Network Flow page first." if last is None else "Fills in that alert's five values.")
+    weights = {c: float(risk["weights"][c]) for c in COMPONENTS}
+    components = RiskComponents(*(values[c] for c in COMPONENTS))
+    result = calculate_risk(components, tuple(weights[c] for c in COMPONENTS), cut_points(risk))
+    with right, st.container(border=True, height="stretch"):
+        st.markdown(f"The formula calls this {ui.badge(result.severity)}", unsafe_allow_html=True)
+        ui.show(score_scale(result.score, cut_points(risk)))
+        parts = pd.DataFrame([{"part": f"{PLAIN[c][0]} × {weights[c]:.2f}", "adds": weights[c] * values[c]} for c in COMPONENTS])
+        ui.show(ui.bars(parts, "part", "adds", domain=(0, max(0.65, max(weights.values()) * 1.1)), title="adds to R(x)"), "Where the score comes from")
+        start = data.load(STARTING_CONFIG)
+        if start:
+            old = calculate_risk(components, tuple(float(start["weights"][c]) for c in COMPONENTS), cut_points(start))
+            st.markdown(f"With the synopsis's starting settings: {ui.badge(old.severity)} &nbsp;R(x) = {old.score:.2f}", unsafe_allow_html=True)
+
+
+LEVEL_MODEL = "results/severity_model_v4/summary.json"
+LEVEL_ROWS = (("chosen_inside", "Model in the app"), ("v3_as_the_app_had_it", "Formula R(x) alone"))
+
+
+def _level_model(critical_from: float) -> None:
+    """How the model that gives the level works and how it was checked."""
+    st.header("Where the level comes from")
+    result = data.load(LEVEL_MODEL)
+    steps = ("**People rated 450 alerts.** Two people rated each alert alone and a third settled the differences. Their ratings were used as given.",
+             "**A model learned from them.** For each alert it reads the five parts of R(x), the classifier's ten chances and the flow's own numbers. It never "
+             "sees the data set's attack type.",
+             "**It gives each level a chance** and the highest one wins. The Network Flow page shows what moved it there.",
+             f"**High becomes Critical** when R(x) is at least {critical_from:.2f}. This step is not validated, because people rated only 4 alerts Critical.")
+    left, right = st.columns([1.1, 1], gap="large")
+    with left:
+        st.markdown("\n".join(f"{i}. {step}" for i, step in enumerate(steps, 1)))
+    with right:
+        if result:
+            scores = result["cross_validated"]
+            rows = pd.DataFrame([{"severity from": name, "agrees with people": scores[key]["accuracy"]["mean"], "macro-F1": scores[key]["macro_f1"]["mean"],
+                                  "serious alerts caught": scores[key]["serious_caught"]["mean"]} for key, name in LEVEL_ROWS])
+            long = rows.melt("severity from", var_name="measure", value_name="score")
+            ui.show(ui.grouped_bars(long, "measure", "score", "severity from", [n for _, n in LEVEL_ROWS], fmt=".0%", domain=(0, 1)),
+                    "On alerts the model had not seen (cross-validation)")
+            ui.table(rows)
+    st.caption("High and Critical count as one level here. Cross-validation means that every alert was scored by a model trained without it. It is not a test on "
+               "new alerts, because all rated alerts are now used.")
+
+
 def render_severity_framework() -> None:
-    """Explain the human reference rubric without auto-labeling incidents."""
+    ui.page_header("Severity Framework", "Severity never comes from a language model. A model that learned from independent ratings made by people gives the level, and the "
+                                         "synopsis's open formula, R(x), is always shown next to it.")
+    try:
+        relative = load_pipeline_config()["artifacts"]["risk_config"]
+        risk = data.load(relative)
+        if risk is None:
+            raise FileNotFoundError(relative)
+    except Exception as error:  # Show a missing configuration in the page.
+        st.error(f"The risk configuration could not be read: {error}")
+        return
+    weights = risk["weights"]
+    level = risk.get("severity_level")
+    if level:
+        _level_model(cut_points(risk)[2])
+        st.header("The formula R(x)")
+        st.write("R(x) is the synopsis's severity formula. It is easy to check by hand, so every report shows it as a second opinion. Where the two differ, look at the "
+                 "alert yourself.")
+    st.latex(r"R(x) = " + " + ".join(f"{weights[c]:.2f}\\,{c.replace('_', '_{')}{'}'}" for c in COMPONENTS))
+    if float(weights.get("C_A", 1)) == 0:
+        st.caption("Category criticality got no weight when the weights were learned, so the attack type does not change R(x) by itself. It stays in the formula "
+                   "because the synopsis defines it.")
+    _calculator(risk)
 
-    st.title("Evidence-Based Severity Framework")
-    st.warning(
-        "This page explains the human research rubric. It does not assign a severity "
-        "label, calculate an incident risk score, or validate the rubric."
-    )
-    st.write(
-        "Reviewers assign one severity band only when the incident evidence supports it. "
-        "Missing information is not evidence of low impact. If the outcome or scope is "
-        "unclear, reviewers record insufficient evidence and leave severity blank."
-    )
-
-    for band in SEVERITY_LABELS:
-        with st.expander(band, expanded=(band == "LOW")):
-            st.write(_BAND_SUMMARIES[band])
-
-    with st.expander("Evidence dimensions"):
-        st.write(
-            "Each annotation considers technical, confidentiality, integrity, availability, "
-            "business, scope, privilege, exploitation, persistence, data exposure, asset "
-            "criticality, disruption, recovery, and regulatory/safety evidence."
-        )
-        st.dataframe(
-            [{"dimension": item.replace("_", " ")} for item in IMPACT_DIMENSIONS],
-            hide_index=True,
-            width="stretch",
-        )
-
-    st.subheader("Numeric risk index")
-    st.code("100 × (likelihood rating / 4) × (impact rating / 4)")
-    st.write(
-        "The research annotation index is computed only after a complete, sufficient "
-        "evidence review and cited numeric ratings. It is an unvalidated index, not a "
-        "probability or a severity label. The application's separate five-component "
-        "operational score is also provisional and is not shown to independent reviewers."
-    )
-    st.caption(
-        "The full rubric and reviewer procedure are in docs/SEVERITY_FRAMEWORK.md and "
-        "docs/REVIEWER_ANNOTATION_GUIDE.md. The current blank paired review files are "
-        "under data/risk_assessment/severity_review_v1/."
-    )
+    st.header("The details")
+    parts, levels, chosen, pilot = st.tabs(["The five parts", "What the levels mean", "How it was chosen", "Criticality table"])
+    with parts:
+        rows = []
+        for name in COMPONENTS:
+            spec = (risk.get("components") or {}).get(name, {})
+            rows.append({"part": name, "meaning": spec.get("meaning", ""), "weight": weights.get(name),
+                         "how it is measured": spec.get("definition", ""), "caution": spec.get("limitation", spec.get("note", "")).replace("; report this when interpreting fitted weights", "")})
+        ui.text_table(pd.DataFrame(rows))
+        st.caption("Every part runs from 0 to 1. " + (risk.get("normalisation") or {}).get("rule", ""))
+    with levels:
+        st.write("Reviewers used these levels. They rated each alert on its own, without seeing any TriageMind output, and were told that the "
+                 "dataset's attack type is not the severity.")
+        cuts = cut_points(risk)
+        ranges = [f"below {cuts[0]:.2f}", f"{cuts[0]:.2f} to {cuts[1]:.2f}", f"{cuts[1]:.2f} to {cuts[2]:.2f}", f"{cuts[2]:.2f} or more"]
+        for (name, meaning, picture), span in zip(FLOW_LEVELS, ranges):
+            with st.container(border=True):
+                st.markdown(f"{ui.badge(name)} &nbsp; R(x) {span}", unsafe_allow_html=True)
+                st.markdown(f"{meaning}  \n*Typical:* {picture}")
+        st.caption(data.REVIEWERS)
+        st.caption("Guide: data/human_study_v1/severity_v2_main300/reviewer_1/main/REVIEWER_GUIDE.html")
+    with chosen:
+        fitted = risk.get("fitted_from") or {}
+        st.write("People rated the alerts independently, and their ratings were never changed. To learn from them, the computer tried many settings and kept those "
+                 "whose levels agree best with the ratings.")
+        if level:
+            st.markdown("**The model that gives the level**")
+            st.markdown(f"- **Model:** {level['source']}\n- **It reads:** {level['inputs']}\n- **Ratings used:** {level['labels']}\n"
+                        f"- **High or Critical:** {level['critical_rule']}\n- **Chosen by:** {level['chosen_by']}")
+            st.info(level["validation_status"])
+            st.markdown("**The weights and cut-offs of R(x)**")
+        if fitted:
+            st.markdown(f"- **Ratings used:** {fitted.get('labels', '')}\n- **Procedure:** {fitted.get('procedure', '')}\n"
+                        f"- **Rule fixed before the run:** {fitted.get('selection_rule', '')}")
+        st.info(risk.get("formula_validation_status") or risk.get("validation_status", ""))
+        test = data.load(data.SEVERITY_TEST)
+        if test:
+            now = data.severity_test_rows(test).iloc[0]
+            st.success(f"The formula was tested on {test['flows']} new alerts before any of them was used for learning: {now['right']} right, macro-F1 "
+                       f"{now['macro-F1']:.2f} (95% interval {now['95% interval']}). More on the Research Results page.")
+        st.caption(f"Configuration: {relative}" + (f"; fitting run: {fitted.get('summary')}" if fitted.get("summary") else ""))
+    with pilot:
+        criticality = risk.get("category_criticality") or {}
+        values, rationale = criticality.get("values") or {}, criticality.get("rationale") or {}
+        st.write(criticality.get("status", ""))
+        st.dataframe(pd.DataFrame([{"category": c, "criticality": v, "reason": rationale.get(c, "")} for c, v in values.items()]),
+                     hide_index=True, width="stretch")
+        with st.expander("Earlier rubric for free-text incidents (not used for network alerts)"):
+            for band in SEVERITY_LABELS:
+                st.markdown(f"- **{band.title()}**: {_INCIDENT_BANDS[band]}")
+            st.caption("Impact dimensions: " + ", ".join(item.replace("_", " ") for item in IMPACT_DIMENSIONS))
+    ui.footer()

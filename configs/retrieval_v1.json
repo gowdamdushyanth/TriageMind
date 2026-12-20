@@ -1,0 +1,27 @@
+{
+  "config_id": "triagemind_retrieval_v1",
+  "purpose": "Single retrieval configuration shared by the Streamlit application, the integrated flow pipeline and the retrieval benchmarks.",
+  "corpus_path": "mitre/enterprise-attack.json",
+  "corpus_expected_sha256": "DC1639CAA5501D720E280CF1CBD8FBE009884A0C9B3E6E9ED9D0C25166C3D8F4",
+  "corpus_version_expected": "19.2",
+  "embedding_model": "sentence-transformers/all-MiniLM-L6-v2",
+  "embedding_model_revision": "1110a243fdf4706b3f48f1d95db1a4f5529b4d41",
+  "model_device": "cpu",
+  "local_files_only": true,
+  "default_method": "hybrid",
+  "lexical_scorer": "bm25",
+  "bm25_k1": 1.5,
+  "bm25_b": 0.75,
+  "fusion": "rank_normalised_weighted_sum",
+  "hybrid_alpha": 0.7,
+  "hybrid_alpha_provenance": {
+    "source": "results/attack_procedure_retrieval_v1/run_002/benchmark_summary.json",
+    "field": "selected_hybrid_alpha",
+    "selection_partition": "development (source-group split, seed 42); test partition not used",
+    "selection_metric": "development MRR, tie-break Recall@10, then lower alpha",
+    "label_provenance": "MITRE-authored procedure examples (corpus-derived), not human-adjudicated flow relevance",
+    "status": "PROVISIONAL for network-flow queries: alpha has not been re-selected on human-rated flow queries"
+  },
+  "rrf_constant": 60,
+  "top_k": 5
+}

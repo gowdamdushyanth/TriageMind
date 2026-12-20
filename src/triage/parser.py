@@ -26,6 +26,13 @@ class LogTriageParser:
     SHA256_PATTERN = r"\b[a-fA-F0-9]{64}\b"
     MD5_PATTERN = r"\b[a-fA-F0-9]{32}\b"
 
+    # A command line: a known interpreter or tool followed by its arguments, to the end of the log line.
+    COMMAND_PATTERN = (
+        r"(?i)(?:(?<=^)|(?<=[\s\"'=:\\/]))"
+        r"(?:(?:powershell|pwsh|cmd|wscript|cscript|mshta|rundll32|regsvr32|certutil|bitsadmin)(?:\.exe)?"
+        r"|/bin/(?:ba|da|z)?sh)\s+[-/][^\r\n]*"
+    )
+
     DOMAIN_PATTERN = (
         r"\b(?:[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?\.)+"
         r"[a-zA-Z]{2,63}\b"
@@ -93,7 +100,9 @@ class LogTriageParser:
             ipv4_addresses=sorted(filtered_ips),
             domains=sorted(filtered_domains),
             file_hashes=sorted(set(sha256_hashes + md5_hashes)),
-            commands=[],
+            commands=list(dict.fromkeys(
+                match.strip() for line in text.splitlines() for match in re.findall(cls.COMMAND_PATTERN, line)
+            )),
         )
 
     @classmethod
@@ -274,6 +283,11 @@ class LogTriageParser:
         if iocs.file_hashes:
             observed_evidence.append(
                 f"Extracted {len(iocs.file_hashes)} candidate file hash(es)."
+            )
+
+        if iocs.commands:
+            observed_evidence.append(
+                f"Extracted {len(iocs.commands)} command line(s)."
             )
 
         # Add candidate MITRE ATT&CK mappings from local enrichment rules.

@@ -59,6 +59,14 @@ def _decode_response(value: Any) -> dict[str, Any]:
     return value
 
 
+def decode_model_response(value: Any) -> dict[str, Any] | None:
+    """Public, non-raising decoder (accepts ```json fences); None when not a JSON object."""
+    try:
+        return _decode_response(value)
+    except (TypeError, ValueError, json.JSONDecodeError):
+        return None
+
+
 def _valid_score(value: Any) -> bool:
     return (
         not isinstance(value, bool)
@@ -253,7 +261,7 @@ def verify_grounded_response_v2(
     # There is deliberately no machine-only ACCEPTED state.
     flags.extend([
         "semantic_entailment_not_verified",
-        "model_severity_not_human_validated",
+        "model_severity_not_evaluated_against_adjudicated_human_ratings",
         "model_confidence_not_calibrated",
     ])
     unique_issues = list(dict.fromkeys(issues))

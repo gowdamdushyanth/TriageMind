@@ -1,0 +1,27 @@
+{
+  "type": "bundle",
+  "id": "bundle--11111111-1111-4111-8111-111111111111",
+  "objects": [
+    {
+      "type": "x-mitre-collection",
+      "id": "x-mitre-collection--11111111-1111-4111-8111-111111111111",
+      "name": "Enterprise ATT&CK",
+      "x_mitre_version": "19.2"
+    },
+    {
+      "type": "attack-pattern",
+      "id": "attack-pattern--11111111-1111-4111-8111-111111111111",
+      "name": "Synthetic Process Execution Technique",
+      "description": "Synthetic fixture only. Test words PowerShell process command, benign screen lock, and security incident exercise retrieval and grounding validators. This is not an ATT&CK record or ground-truth mapping.",
+      "x_mitre_domains": ["enterprise-attack"],
+      "x_mitre_platforms": ["Windows"],
+      "external_references": [
+        {
+          "source_name": "mitre-attack",
+          "external_id": "T9998",
+          "url": "synthetic-fixture://technique/T9998"
+        }
+      ]
+    }
+  ]
+}

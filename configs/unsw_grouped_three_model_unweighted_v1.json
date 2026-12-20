@@ -1,0 +1,32 @@
+{
+  "experiment": "unsw_nb15_grouped_rf_dt_hgb_matched_unweighted_v1",
+  "status": "frozen_configuration_not_executed",
+  "experiment_mode": "matched_weight_baseline",
+  "training_csv": "data/datasets/unsw_nb15/UNSW_NB15_training-set.csv",
+  "expected_training_csv_sha256": "bec7dd5ec88dc2a0ccc7a07879d338395ed7421750f675fd0339e07dfe0648fa",
+  "target_column": "attack_cat",
+  "excluded_columns": ["id", "label", "attack_cat"],
+  "expected_predictor_count": 42,
+  "expected_training_rows": 175341,
+  "expected_predictor_columns": ["dur", "proto", "service", "state", "spkts", "dpkts", "sbytes", "dbytes", "rate", "sttl", "dttl", "sload", "dload", "sloss", "dloss", "sinpkt", "dinpkt", "sjit", "djit", "swin", "stcpb", "dtcpb", "dwin", "tcprtt", "synack", "ackdat", "smean", "dmean", "trans_depth", "response_body_len", "ct_srv_src", "ct_state_ttl", "ct_dst_ltm", "ct_src_dport_ltm", "ct_dst_sport_ltm", "ct_dst_src_ltm", "is_ftp_login", "ct_ftp_cmd", "ct_flw_http_mthd", "ct_src_ltm", "ct_srv_dst", "is_sm_ips_ports"],
+  "categorical_columns": ["proto", "service", "state"],
+  "fold_manifest_csv": "results/unsw_nb15_group_disjoint/oof_predictions.csv",
+  "folds": [1, 2, 3, 4, 5],
+  "seed_by_fold": {"1": 42, "2": 43, "3": 44, "4": 45, "5": 46},
+  "weighting_condition": "unweighted",
+  "minimum_available_ram_gib": 6.0,
+  "minimum_free_disk_gib": 2.0,
+  "preprocessing": "Within each outer training fold, fit OneHotEncoder(handle_unknown='ignore') on proto/service/state; numeric predictors pass through. Dense output is forced so all three estimators receive the same transformed matrix and HistGradientBoosting can fit. No global transform is fitted.",
+  "models": {
+    "random_forest": {"n_estimators": 200, "min_samples_leaf": 2, "max_features": "sqrt", "n_jobs": 1},
+    "decision_tree": {"criterion": "gini", "splitter": "best", "max_depth": null, "min_samples_leaf": 1, "min_samples_split": 2},
+    "hist_gradient_boosting": {"learning_rate": 0.1, "max_iter": 100, "max_leaf_nodes": 31, "max_depth": null, "min_samples_leaf": 20, "l2_regularization": 0.0}
+  },
+  "output_directory": "results/unsw_grouped_three_model_v1/run_unweighted",
+  "limitations": [
+    "This is a fixed-parameter matched-weight baseline, not a model-specific tuned comparison.",
+    "Exact-vector folds do not establish source-, host-, session-, campaign-, or time-disjoint evaluation.",
+    "Do not compare its grouped OOF metrics directly with official test metrics.",
+    "The run must not begin unless at least 6 GiB physical RAM is available."
+  ]
+}

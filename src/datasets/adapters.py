@@ -7,7 +7,6 @@ converted to TriageMind's four-band severity.
 
 from __future__ import annotations
 
-import io
 import zipfile
 from collections.abc import Iterator
 from pathlib import Path

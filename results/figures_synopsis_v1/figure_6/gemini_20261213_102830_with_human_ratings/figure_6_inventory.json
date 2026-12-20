@@ -1,0 +1,7 @@
+{
+  "figure_6": "figure_6_grounding_reliability.png",
+  "synthetic": false,
+  "generation_run": "results\\generation_evaluation_v1\\gemini_20261213_102830",
+  "generation_summary_sha256": "b079ae4ed0e4ee411672dc189c013c78c215258b0ea4a2eb2b442c6278af615b",
+  "human_grounding_panel": "COMPUTED"
+}

@@ -1,0 +1,280 @@
+{
+  "experiment": "synopsis_evidence_v1",
+  "note": "Assembled from saved results; nothing was trained or rated here.",
+  "ablation": [
+    {
+      "configuration": "A1",
+      "components": "Classifier only (two Random Forests and XGBoost, averaged)",
+      "classification_macro_f1": 0.6540506944094364,
+      "severity_macro_f1_three_class": null,
+      "severity_high_recall": null,
+      "severity_critical_recall": null,
+      "recall_at_1": null,
+      "recall_at_3": null,
+      "recall_at_5": null,
+      "mrr": null,
+      "grounded_claim_rate_percent": null,
+      "unsupported_action_rate_percent": null,
+      "fabricated_id_rate_percent": null,
+      "offline_ms_per_flow": 32.24849997786805,
+      "gemini_seconds_per_call": null,
+      "decisions": null
+    },
+    {
+      "configuration": "A2",
+      "components": "A1 + contextual representation",
+      "classification_macro_f1": 0.6540506944094364,
+      "severity_macro_f1_three_class": null,
+      "severity_high_recall": null,
+      "severity_critical_recall": null,
+      "recall_at_1": null,
+      "recall_at_3": null,
+      "recall_at_5": null,
+      "mrr": null,
+      "grounded_claim_rate_percent": null,
+      "unsupported_action_rate_percent": null,
+      "fabricated_id_rate_percent": null,
+      "offline_ms_per_flow": 32.681699958629906,
+      "gemini_seconds_per_call": null,
+      "decisions": null
+    },
+    {
+      "configuration": "A3",
+      "components": "A2 + Sentence-BERT retrieval",
+      "classification_macro_f1": 0.6540506944094364,
+      "severity_macro_f1_three_class": null,
+      "severity_high_recall": null,
+      "severity_critical_recall": null,
+      "recall_at_1": 0.5555555555555556,
+      "recall_at_3": 0.6111111111111112,
+      "recall_at_5": 0.8888888888888888,
+      "mrr": 0.6384259259259258,
+      "grounded_claim_rate_percent": null,
+      "unsupported_action_rate_percent": null,
+      "fabricated_id_rate_percent": null,
+      "offline_ms_per_flow": 70.9142999839969,
+      "gemini_seconds_per_call": null,
+      "decisions": null
+    },
+    {
+      "configuration": "A4",
+      "components": "A3 + Gemini explanation (RAG)",
+      "classification_macro_f1": 0.6540506944094364,
+      "severity_macro_f1_three_class": null,
+      "severity_high_recall": null,
+      "severity_critical_recall": null,
+      "recall_at_1": 0.5555555555555556,
+      "recall_at_3": 0.6111111111111112,
+      "recall_at_5": 0.8888888888888888,
+      "mrr": 0.6384259259259258,
+      "grounded_claim_rate_percent": 97.07207207207207,
+      "unsupported_action_rate_percent": 1.6129032258064515,
+      "fabricated_id_rate_percent": 0.0,
+      "offline_ms_per_flow": 70.9142999839969,
+      "gemini_seconds_per_call": 18.223484300018754,
+      "decisions": null
+    },
+    {
+      "configuration": "A5 (as built)",
+      "components": "A4 + severity model + verifier + abstention, Sentence-BERT retrieval",
+      "classification_macro_f1": 0.6540506944094364,
+      "severity_macro_f1_three_class": 0.7532775664293838,
+      "severity_high_recall": 0.8377777777777776,
+      "severity_critical_recall": 0.25,
+      "recall_at_1": 0.5555555555555556,
+      "recall_at_3": 0.6111111111111112,
+      "recall_at_5": 0.8888888888888888,
+      "mrr": 0.6384259259259258,
+      "grounded_claim_rate_percent": 98.6842105263158,
+      "unsupported_action_rate_percent": 0.0,
+      "fabricated_id_rate_percent": 0.0,
+      "offline_ms_per_flow": 77.43700000000001,
+      "gemini_seconds_per_call": 18.223484300018754,
+      "decisions": {
+        "Human Analyst Review Required": 646,
+        "Recommendation": 180,
+        "No attack indicated": 87
+      }
+    },
+    {
+      "configuration": "A5 (synopsis)",
+      "components": "The same with hybrid retrieval and the starting severity settings",
+      "classification_macro_f1": 0.6540506944094364,
+      "severity_macro_f1_three_class": 0.23815347483640048,
+      "severity_high_recall": 0.8888888888888888,
+      "severity_critical_recall": 0.5,
+      "recall_at_1": 0.0,
+      "recall_at_3": 0.08333333333333333,
+      "recall_at_5": 0.2222222222222222,
+      "mrr": 0.06574074074074074,
+      "grounded_claim_rate_percent": null,
+      "unsupported_action_rate_percent": null,
+      "fabricated_id_rate_percent": null,
+      "offline_ms_per_flow": 124.744,
+      "gemini_seconds_per_call": null,
+      "decisions": {
+        "Human Analyst Review Required": 826,
+        "No attack indicated": 87
+      }
+    }
+  ],
+  "ablation_notes": [
+    "Classification is the same in every row because every configuration uses the same classifier. The 913 flows are balanced over the ten traffic types and have no identical copy in training; on the full official test file the macro-F1 is 0.53.",
+    "Severity comes from the 450 alerts rated by people. High and Critical are merged in the macro-F1. A5 (as built) is cross-validated: every alert is scored by a model trained without it. Only four alerts are Critical, so Critical recall says little.",
+    "Retrieval comes from the 36 of 60 rated flows with a technique both reviewers called relevant. The ratings were made with the earlier classifier's cards. A technique that only the new cards bring up, and that nobody rated, counts as wrong. Only the top five were rated, so Recall@10 exists only for the ATT&CK procedure benchmark (hybrid 0.69).",
+    "The Gemini run and its human ratings were made with the earlier classifier's cards (pipeline v3). The grounding rates of A5 (as built) rest on 11 answers.",
+    "A5 (synopsis) was run offline only, so it has no grounding rates. Its time was measured with an earlier, slower version of the code and cannot be compared with the rows above.",
+    "Offline times of A2 to A4 are sums of the median stage times."
+  ],
+  "effect_sizes": [
+    {
+      "comparison": "Random Forest minus Decision Tree",
+      "measure": "macro-F1, 5 grouped training folds, balanced class weights",
+      "difference": 0.018358187034874796,
+      "effect_size_name": "standardised paired difference (Hedges)",
+      "effect_size": 1.458776417698668,
+      "n": 5
+    },
+    {
+      "comparison": "Gradient boosting minus Random Forest",
+      "measure": "macro-F1, 5 grouped training folds, balanced class weights",
+      "difference": 0.02240434171691017,
+      "effect_size_name": "standardised paired difference (Hedges)",
+      "effect_size": 2.121044772919465,
+      "n": 5
+    },
+    {
+      "comparison": "The app's three averaged models minus its earlier Random Forest",
+      "measure": "accuracy, official test flows",
+      "difference": 0.013239080794830604,
+      "effect_size_name": "matched odds ratio",
+      "effect_size": 1.4678111587982832,
+      "n": 5750
+    },
+    {
+      "comparison": "Hybrid minus Sentence-BERT",
+      "measure": "reciprocal rank, ATT&CK procedure descriptions",
+      "difference": 0.05323971561691466,
+      "effect_size_name": "rank-biserial correlation",
+      "effect_size": 0.39868418696007785,
+      "n": 1373
+    },
+    {
+      "comparison": "Hybrid minus BM25",
+      "measure": "reciprocal rank, ATT&CK procedure descriptions",
+      "difference": 0.09158749652089548,
+      "effect_size_name": "rank-biserial correlation",
+      "effect_size": 0.4657535804515065,
+      "n": 1373
+    },
+    {
+      "comparison": "Search with real attacks minus hybrid",
+      "measure": "reciprocal rank, Splunk's detection rules",
+      "difference": 0.16749089314373392,
+      "effect_size_name": "rank-biserial correlation",
+      "effect_size": 0.6695275116932552,
+      "n": 841
+    },
+    {
+      "comparison": "Search with Sigma rules minus the search without them",
+      "measure": "reciprocal rank, Splunk's detection rules",
+      "difference": 0.05726779806092017,
+      "effect_size_name": "rank-biserial correlation",
+      "effect_size": 0.31584355275624176,
+      "n": 841
+    },
+    {
+      "comparison": "Sentence-BERT minus hybrid",
+      "measure": "reciprocal rank, network flows rated by two reviewers",
+      "difference": 0.5453703703703704,
+      "effect_size_name": "rank-biserial correlation",
+      "effect_size": 0.9243697478991597,
+      "n": 36
+    },
+    {
+      "comparison": "Severity model minus the formula R(x)",
+      "measure": "share of 450 rated alerts right, cross-validated",
+      "difference": 0.13,
+      "effect_size_name": "matched odds ratio",
+      "effect_size": 2.317567567567568,
+      "n": 147
+    },
+    {
+      "comparison": "Learned weights of R(x) minus the starting settings",
+      "measure": "share of 150 new alerts rated right",
+      "difference": 0.22000000000000003,
+      "effect_size_name": "matched odds ratio",
+      "effect_size": 2.03125,
+      "n": 97
+    },
+    {
+      "comparison": "Grounded claims: RAG minus LLM-only",
+      "measure": "share supported",
+      "effect_size_name": "Cohen's h",
+      "difference": -0.02471306923361709,
+      "effect_size": -0.20866564842661406,
+      "n": 882
+    },
+    {
+      "comparison": "Supported actions: RAG minus LLM-only",
+      "measure": "share supported",
+      "effect_size_name": "Cohen's h",
+      "difference": 0.007493014986030033,
+      "effect_size": 0.05392449972749125,
+      "n": 251
+    }
+  ],
+  "random_forest_seeds": {
+    "seeds": 5,
+    "test": "official UNSW-NB15 test file",
+    "accuracy": {
+      "mean": 0.6776708934557645,
+      "sd": 0.0004735361387945732
+    },
+    "balanced_accuracy": {
+      "mean": 0.6043683490709659,
+      "sd": 0.005600638430606672
+    },
+    "precision_macro": {
+      "mean": 0.49490066732612414,
+      "sd": 0.005371311682516943
+    },
+    "recall_macro": {
+      "mean": 0.6043683490709659,
+      "sd": 0.005600638430606672
+    },
+    "f1_macro": {
+      "mean": 0.47811861953662405,
+      "sd": 0.0023413093870786657
+    },
+    "f1_weighted": {
+      "mean": 0.7313543745356167,
+      "sd": 0.0005199021991976182
+    },
+    "roc_auc_ovr_macro": {
+      "mean": 0.9484711488500686,
+      "sd": 0.0006106944321223568
+    },
+    "pr_auc_ovr_macro": {
+      "mean": 0.5428371716639326,
+      "sd": 0.0023372939308136265
+    }
+  },
+  "sources": {
+    "ablation": "results/ablation_v8/run_001/summary.json",
+    "ablation_hybrid": "results/ablation_v5/run_001/summary.json",
+    "severity": "results/severity_settings_v1/summary.json",
+    "severity_cases": "results/human_study_v1/severity_fresh150/per_case.csv",
+    "relevance": "results/flow_mapping_confidence_v2/summary.json",
+    "relevance_v3": "results/human_study_v1/relevance/run_20261212_193333/summary.json",
+    "grounding": "results/human_study_v1/grounding/run_20261220_095937/summary.json",
+    "grounding_conditions": "results/grounding_conditions_v1/summary.json",
+    "generation": "results/generation_evaluation_v1/gemini_20261213_102830/summary.json",
+    "app_classifier": "results/unsw_normal_share_v1/summary.json",
+    "levels": "results/severity_model_v4/held_out_levels.csv",
+    "typed_search": "results/example_search_splunk_v1/per_rule.csv",
+    "folds": "results/unsw_grouped_three_model_v1/run_balanced/fold_metrics.csv",
+    "seeds": "results/unsw_nb15_multiclass/random_forest_seed_results.csv",
+    "procedure_queries": "results/attack_procedure_retrieval_v1/run_003_shared_module_parity/test_per_query_metrics.csv"
+  }
+}

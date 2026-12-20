@@ -1,0 +1,31 @@
+{
+  "experiment": "usefulness_review_v1",
+  "plan": "Are Gemini's explanations relevant and useful? A short review by two people (synopsis objective 2). 20 Dec 2026.\n\nThe grounding review asked whether each statement is supported. It did not ask whether an answer helps an analyst.\n\nPlan, fixed before anyone rates:\n- 30 of the 60 flows with saved answers, drawn at random within each attack type (seed 20261220). Both answers of a flow\n  are rated, the one written with ATT&CK evidence (RAG) and the one written without it: 60 answers. No new Gemini run.\n- Two people rate every answer alone, from 1 (poor) to 5 (very good), on\n    relevance   Is it about this connection, and not general advice that fits any alert?\n    usefulness  Does it help an analyst decide what to do next?\n- The page never says how an answer was written. Candidate numbers are removed from the text, and the answer's list of\n  limits is left out, because 13 of the RAG lists mention \"retrieved candidates\".\n- Result: mean of the two raters per answer; difference RAG minus no RAG over the 30 flows with a 95% interval (10,000\n  bootstrap samples of flows) and a Wilcoxon signed-rank test; agreement as quadratic weighted kappa.\n\n  python scripts/usefulness_review_v1.py                               build the two pages (never overwrites)\n  python scripts/usefulness_review_v1.py --receive FILE --reviewer 1   check a returned file and put it in place\n  python scripts/usefulness_review_v1.py --score                       after both are in\n\nNothing is ever filled in by this script.\n",
+  "flows": 30,
+  "answers": 60,
+  "raters": 2,
+  "results": {
+    "relevance": {
+      "rag": 4.383333333333334,
+      "llm_only": 4.483333333333333,
+      "difference": -0.1,
+      "ci95": [
+        -0.2833333333333333,
+        0.08333333333333333
+      ],
+      "wilcoxon_p": 0.3198710446933244,
+      "agreement_quadratic_kappa": 0.2909090909090909
+    },
+    "usefulness": {
+      "rag": 3.933333333333333,
+      "llm_only": 4.05,
+      "difference": -0.11666666666666667,
+      "ci95": [
+        -0.36666666666666664,
+        0.13333333333333333
+      ],
+      "wilcoxon_p": 0.4694664714144966,
+      "agreement_quadratic_kappa": 0.6674876847290641
+    }
+  }
+}

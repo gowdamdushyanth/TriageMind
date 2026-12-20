@@ -1,176 +1,78 @@
-"""
-Triage Mind — Application Styling
-
-Provides a dark cybersecurity dashboard theme for Streamlit.
-"""
+"""Look of the TriageMind interface. Base colours come from .streamlit/config.toml; this adds cards, navigation and badges."""
 
 
 def get_soc_css() -> str:
-    """Return the CSS used to style the Triage Mind interface."""
+    """CSS for the whole application. Status colours always appear together with a text label."""
 
     return """
-    <style>
+<style>
+:root {
+  --tm-card: #101a2c; --tm-line: #24344f; --tm-ink: #e8eef7; --tm-ink-2: #a3b3ca; --tm-accent: #338ced;
+  --tm-good: #0aac23; --tm-warning: #fbb315; --tm-serious: #f18a59; --tm-critical: #dc3c3d;
+}
+.stApp { background: radial-gradient(1100px 420px at 70% -160px, #14294a 0%, rgba(10,17,32,0) 70%), #0a1120; }
+[data-testid="stHeader"] { background: transparent; }
+.block-container { padding-top: 2.2rem; padding-bottom: 3rem; max-width: 1280px; }
+h1 { font-size: 2rem !important; letter-spacing: -0.02em; padding-bottom: 0 !important; }
+h2 { font-size: 1.35rem !important; letter-spacing: -0.01em; }
+h3 { font-size: 1.08rem !important; }
+[data-testid="stCaptionContainer"] { opacity: 1; }
+[data-testid="stCaptionContainer"] p { color: var(--tm-ink-2); }
 
-    /* Main application background */
-    .stApp {
-        background-color: #0b1120;
-        color: #e2e8f0;
-    }
+/* Sidebar and navigation: the radio group is drawn as a menu, and stays a real radio group for keyboard and screen reader */
+[data-testid="stSidebar"] { background: #070d19; border-right: 1px solid var(--tm-line); }
+[data-testid="stSidebar"] [data-testid="stRadio"] > label { display: none; }
+[data-testid="stSidebar"] [data-testid="stRadioGroup"] { gap: 2px; width: 100%; margin-top: 10px; }
+[data-testid="stSidebar"] [data-testid="stRadioGroup"] > div, [data-testid="stSidebar"] [data-testid="stRadio"] { width: 100%; }
+[data-testid="stSidebar"] [data-testid="stRadioOption"] { width: 100%; padding: 8px 10px; margin: 0; border-radius: 8px; cursor: pointer; transition: background .12s ease; }
+[data-testid="stSidebar"] [data-testid="stRadioOption"] > div > div:first-child:not([data-testid]) { display: none; }
+[data-testid="stSidebar"] [data-testid="stRadioOption"] p { color: var(--tm-ink-2); font-size: .94rem; }
+[data-testid="stSidebar"] [data-testid="stRadioOption"] p [role="img"] { margin-right: 6px; }
+[data-testid="stSidebar"] [data-testid="stRadioOption"]:hover { background: #111d33; }
+[data-testid="stSidebar"] [data-testid="stRadioOption"][data-selected="true"] { background: #16294a; box-shadow: inset 3px 0 0 var(--tm-accent); }
+[data-testid="stSidebar"] [data-testid="stRadioOption"][data-selected="true"] p { color: var(--tm-ink); font-weight: 600; }
+[data-testid="stSidebar"] [data-testid="stRadioOption"]:has(input:focus-visible) { outline: 2px solid var(--tm-accent); }
+.tm-brand { display: flex; align-items: center; gap: 10px; margin: -6px 0 2px; }
+.tm-brand svg { flex: none; }
+.tm-brand b { color: var(--tm-ink); font-size: 1.25rem; letter-spacing: -0.01em; }
+.tm-brand span { color: var(--tm-ink-2); font-size: .8rem; display: block; line-height: 1.2; }
+.tm-state { color: var(--tm-ink-2); font-size: .84rem; line-height: 1.75; }
+.tm-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 8px; background: var(--tm-good); }
+.tm-dot.off { background: #5b6b84; }
 
-    /* Main content spacing */
-    .block-container {
-        padding-top: 2rem;
-        padding-bottom: 3rem;
-        max-width: 1400px;
-    }
+/* Cards */
+.tm-grid { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(172px, 1fr)); margin: 4px 0 10px; }
+.tm-kpi { background: var(--tm-card); border: 1px solid var(--tm-line); border-radius: 12px; padding: 14px 16px 12px; }
+.tm-kpi .l { color: var(--tm-ink-2); font-size: .84rem; line-height: 1.3; }
+.tm-kpi .v { color: var(--tm-ink); font-size: 1.75rem; font-weight: 650; line-height: 1.25; letter-spacing: -0.01em; margin: 2px 0; overflow-wrap: anywhere; }
+.tm-kpi .n { color: var(--tm-ink-2); font-size: .8rem; line-height: 1.4; }
+.tm-lead { color: var(--tm-ink-2); font-size: 1.02rem; line-height: 1.55; max-width: 92ch; margin: 2px 0 12px; }
+[data-testid="stMetric"] { background: var(--tm-card); border: 1px solid var(--tm-line); border-radius: 12px; padding: 14px 16px; }
+[data-testid="stMetricValue"] { font-size: 1.75rem; font-weight: 600; }
+[data-testid="stTable"] { font-size: .9rem; }
+[data-testid="stExpander"] details { background: rgba(16,26,44,.6); border-color: var(--tm-line); }
+[data-testid="stVerticalBlockBorderWrapper"] { border-radius: 12px; }
 
-    /* Main headings */
-    h1, h2, h3 {
-        color: #f1f5f9;
-        font-weight: 700;
-        letter-spacing: -0.4px;
-    }
+/* Pipeline strip */
+.tm-flow { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin: 2px 0 16px; counter-reset: step; }
+.tm-flow > div { background: var(--tm-card); border: 1px solid var(--tm-line); border-radius: 10px; padding: 12px 14px; }
+.tm-flow b { display: block; color: var(--tm-ink); font-size: .95rem; margin-bottom: 2px; }
+.tm-flow span { color: var(--tm-ink-2); font-size: .82rem; line-height: 1.4; display: block; }
+@media (max-width: 900px) { .tm-flow { grid-template-columns: 1fr; } }
 
-    /* Paragraphs and general text */
-    p, label, .stMarkdown {
-        color: #cbd5e1;
-    }
+/* Severity and decision labels */
+.tm-badge { display: inline-flex; align-items: center; gap: 7px; border: 1px solid var(--tm-line); border-radius: 999px; padding: 2px 11px 2px 9px; font-size: .84rem; color: var(--tm-ink); background: #0d1728; white-space: nowrap; }
+.tm-badge i { width: 9px; height: 9px; border-radius: 50%; background: #5b6b84; }
+.tm-badge.low i { background: var(--tm-good); } .tm-badge.medium i { background: var(--tm-warning); }
+.tm-badge.high i { background: var(--tm-serious); } .tm-badge.critical i { background: var(--tm-critical); }
+.tm-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 2px 0 10px; }
+.tm-chips span { background: #0d1728; border: 1px solid var(--tm-line); border-radius: 6px; padding: 3px 9px; font-size: .84rem; color: var(--tm-ink-2); }
+.tm-chips b { color: var(--tm-ink); font-weight: 600; margin-left: 5px; }
 
-    /* Sidebar */
-    [data-testid="stSidebar"] {
-        background-color: #070c17;
-        border-right: 1px solid #1e293b;
-    }
-
-    [data-testid="stSidebar"] h1,
-    [data-testid="stSidebar"] h2,
-    [data-testid="stSidebar"] h3 {
-        color: #f8fafc;
-    }
-
-    /* Metric cards */
-    [data-testid="stMetric"] {
-        background-color: #111c2f;
-        border: 1px solid #263449;
-        padding: 18px;
-        border-radius: 12px;
-    }
-
-    [data-testid="stMetricLabel"] {
-        color: #94a3b8;
-    }
-
-    [data-testid="stMetricValue"] {
-        color: #f8fafc;
-    }
-
-    /* Buttons */
-    .stButton > button {
-        background-color: #16a34a;
-        color: #ffffff;
-        border: 1px solid #22c55e;
-        border-radius: 8px;
-        padding: 0.55rem 1.1rem;
-        font-weight: 600;
-        transition: 0.2s ease;
-    }
-
-    .stButton > button:hover {
-        background-color: #15803d;
-        border-color: #4ade80;
-        color: #ffffff;
-    }
-
-    /* Text input fields */
-    .stTextInput input,
-    .stTextArea textarea,
-    .stSelectbox div[data-baseweb="select"] {
-        background-color: #111c2f;
-        color: #f1f5f9;
-        border-color: #334155;
-        border-radius: 8px;
-    }
-
-    /* Containers and bordered panels */
-    [data-testid="stVerticalBlockBorderWrapper"] {
-        background-color: #0f192b;
-        border-color: #263449;
-        border-radius: 12px;
-    }
-
-    /* Data tables */
-    [data-testid="stDataFrame"] {
-        border: 1px solid #263449;
-        border-radius: 8px;
-    }
-
-    /* Expanders */
-    [data-testid="stExpander"] {
-        background-color: #0f192b;
-        border: 1px solid #263449;
-        border-radius: 8px;
-    }
-
-    /* Status colours */
-    .severity-critical {
-        color: #f87171;
-        font-weight: 700;
-    }
-
-    .severity-high {
-        color: #fb923c;
-        font-weight: 700;
-    }
-
-    .severity-medium {
-        color: #facc15;
-        font-weight: 700;
-    }
-
-    .severity-low {
-        color: #4ade80;
-        font-weight: 700;
-    }
-
-    /* Custom information panel */
-    .soc-card {
-        background-color: #111c2f;
-        border: 1px solid #263449;
-        border-radius: 12px;
-        padding: 20px;
-        margin-bottom: 16px;
-    }
-
-    /* Application branding */
-    .brand-title {
-        color: #4ade80;
-        font-size: 1.7rem;
-        font-weight: 800;
-        letter-spacing: 1px;
-    }
-
-    .brand-subtitle {
-        color: #94a3b8;
-        font-size: 0.85rem;
-    }
-
-    /* Divider */
-    hr {
-        border-color: #263449;
-    }
-
-    /* Alerts */
-    [data-testid="stAlert"] {
-        border-radius: 8px;
-    }
-
-    /* Footer */
-    .soc-footer {
-        color: #64748b;
-        font-size: 0.8rem;
-        text-align: center;
-        padding-top: 25px;
-    }
-
-    </style>
-    """
+/* Buttons */
+.stButton > button, .stDownloadButton > button, [data-testid="stFormSubmitButton"] > button { border-radius: 8px; font-weight: 600; }
+[data-testid="stFormSubmitButton"] > button { background: var(--tm-accent); border-color: var(--tm-accent); color: #fff; }
+.tm-foot { color: #7f90aa; font-size: .8rem; border-top: 1px solid var(--tm-line); margin-top: 28px; padding-top: 12px; }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+"""

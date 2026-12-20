@@ -1,0 +1,17 @@
+{
+  "purpose": "Settings of the example search (method 'examples'), used for typed incidents only. Network alerts keep the settings in retrieval_v1.json.",
+  "changes_from_v1": "Sigma's detection rules are searched as further examples, words and meaning count equally, and the four rankings are added up directly.",
+  "semantic_weight": 0.5,
+  "example_weight": 0.9,
+  "simple_sum": true,
+  "weights_selected_by": "choosing half of results/example_search_splunk_v1; system H; scored once on the other half",
+  "examples": "every ATT&CK procedure example that passes the benchmark's filters, each technique's own description, and, when the files are present, the Atomic Red Team commands and the Sigma rules below",
+  "commands_file": "data/datasets/atomic_red_team/index-a0e3f9bc69fe.yaml",
+  "commands_sha256": "afa92a2c9b95b77d6ff0a318ae8000d9df04fc63101f87a7ac9fc6feb1fdf6f6",
+  "commands_url": "https://raw.githubusercontent.com/redcanaryco/atomic-red-team/a0e3f9bc69fed2fd711bd1f1aa87a40c33482fe6/atomics/Indexes/index.yaml",
+  "commands_licence": "MIT, Red Canary",
+  "rules_file": "data/datasets/sigma/sigma-5ba74f214919.zip",
+  "rules_sha256": "629375dc7ec4601a468ac15cd44695c833498abd8ee32cda94277b04ebf30108",
+  "rules_url": "https://codeload.github.com/SigmaHQ/sigma/zip/5ba74f214919cf937f1f1c37ea0044940913eca0",
+  "rules_licence": "Detection Rule License 1.1, SigmaHQ and the author named with each rule"
+}

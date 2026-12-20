@@ -1,0 +1,99 @@
+{
+  "config_id": "flow_risk_v3_candidate",
+  "status": "CANDIDATE, NOT USED BY THE APP. Frozen before adjudication (0 adjudication rows filled) as a pre-registered confirmation of post hoc variant V; adopted only if the decision rule below holds on the adjudicated disagreement cases",
+  "frozen_local": "2026-12-13T15:43:33",
+  "compared_with": "configs/flow_risk_v2.json (adopted procedure B)",
+  "formula": "R(x) = w1*P_A + w2*C_A + w3*E_X + w4*I_P + w5*T_I (synopsis section 14)",
+  "difference_from_v2": "T_I counts traffic in both directions: the mean of the normalised rate, sload, dload, spkts, dpkts, sbytes, dbytes, ct_srv_src (v2: rate, sload, spkts, sbytes, ct_srv_src). Weights and the Low/Medium and Medium/High cut-offs are fitted for this T_I by the macro-F1 joint search (v2: balanced accuracy).",
+  "fitted_from": {
+    "summary": "results\\severity_objectives_cv_v1\\run_20261212_230600\\summary.json",
+    "summary_sha256": "b0690c980371bcda6d095575ce5e579887b63a415fd1530f362f54f1c0de9e49",
+    "per_case_components": "results\\severity_objectives_cv_v1\\run_20261212_230600\\per_case_components.csv",
+    "per_case_components_sha256": "73266be616dc8b6db47e74e2aca879be9fcec0da9614a44defea9ce6478102b1",
+    "labels": "the 237 main-round cases both reviewers labelled identically (the cases flow_risk_v2 was fitted on)",
+    "procedure": "V: joint search, macro-F1; weight step 0.1, threshold step 0.05",
+    "in_sample_development_macro_f1": 0.7939482052884115,
+    "cross_validated_estimate": {
+      "design": "stratified 5-fold, 10 repeats, seed 20261212",
+      "accuracy": 0.7763713080168776,
+      "macro_f1": 0.7784597704184535,
+      "cohen_kappa": 0.57310797893934,
+      "quadratic_weighted_kappa": 0.7282398432671704,
+      "high_recall": 0.8600000000000001,
+      "medium_recall": 0.5894736842105264,
+      "low_recall": 0.8652482269503545,
+      "high_precision": 0.882051282051282,
+      "note": "post hoc: V was proposed after reading the reviewers' reasons for the High cases"
+    },
+    "check": "refitting procedure B from the same components reproduces configs/flow_risk_v2.json"
+  },
+  "weights": {
+    "P_A": 0.1,
+    "C_A": 0.0,
+    "E_X": 0.1,
+    "I_P": 0.2,
+    "T_I": 0.6,
+    "status": "FITTED (procedure V); frozen candidate"
+  },
+  "severity_thresholds": {
+    "low_medium": 0.45,
+    "medium_high": 0.55,
+    "high_critical": 0.75,
+    "status": "low_medium and medium_high FITTED; high_critical PROVISIONAL as in v2 (no agreed case is Critical)"
+  },
+  "t_i_features": [
+    "rate",
+    "sload",
+    "dload",
+    "spkts",
+    "dpkts",
+    "sbytes",
+    "dbytes",
+    "ct_srv_src"
+  ],
+  "extra_bounds_training_only": {
+    "dload": 15795929.0,
+    "dpkts": 746.0,
+    "dbytes": 799644.52
+  },
+  "normalisation": {
+    "rule": "n(x) = clip(log1p(max(x, 0)) / log1p(B), 0, 1), where B is the 99th percentile of the strictly positive values of that feature in the official UNSW-NB15 training file",
+    "bounds_file": "results/flow_component_bounds_v1/bounds.json",
+    "data_used": "official training file only (no test rows)"
+  },
+  "category_criticality": {
+    "status": "PROVISIONAL DRAFT carried over unchanged from flow_risk_v1. The reviewers' agreed labels disagree with it for some categories (Shellcode: draft 0.8, reviewers 26 of 26 Low; Backdoor: draft 0.8, reviewers 22 of 23 Low); the team should review it (decision D2). A post hoc re-estimate from the labels is reported in fitted_from.summary (procedure C) as a candidate to confirm on the adjudicated flows; it is not adopted",
+    "category_description_source": "Moustafa, N. and Slay, J. (2015) UNSW-NB15: a comprehensive data set for network intrusion detection systems. MilCIS 2015. The numeric values below are NOT taken from that paper; they are a draft judgement.",
+    "values": {
+      "Normal": 0.0,
+      "Reconnaissance": 0.3,
+      "Analysis": 0.3,
+      "Fuzzers": 0.4,
+      "Generic": 0.5,
+      "DoS": 0.6,
+      "Exploits": 0.8,
+      "Backdoor": 0.8,
+      "Shellcode": 0.8,
+      "Worms": 0.9
+    },
+    "rationale": {
+      "Normal": "No attack.",
+      "Reconnaissance": "Information gathering; no direct compromise.",
+      "Analysis": "Port scans, spam and HTML-file penetration attempts; mostly probing.",
+      "Fuzzers": "Attempts to crash or suspend a service with malformed input.",
+      "Generic": "Attacks against block ciphers irrespective of implementation; confidentiality impact.",
+      "DoS": "Availability impact on the targeted service.",
+      "Exploits": "Exploitation of known vulnerabilities; possible code execution.",
+      "Backdoor": "Bypasses authentication to obtain covert access.",
+      "Shellcode": "Payload used to execute code on the target.",
+      "Worms": "Self-replicating propagation to other hosts."
+    }
+  },
+  "preregistration": {
+    "adjudication_file": "data\\human_study_v1\\severity_v2_main300\\adjudication_main.csv",
+    "adjudication_rows_filled_when_frozen": 0,
+    "evaluation": "python scripts/evaluate_flow_human_study_v1.py severity --phase main (after adjudication)",
+    "decision_rule": "The candidate replaces the adopted configuration if, on the adjudicated cases, (1) its macro-F1 is at least the adopted configuration's and (2) its High recall is at least 0.80. Condition 2 is judged on the adjudicated High cases when there are at least 5; with fewer, on the candidate's cross-validated High recall. Declared before adjudication; the adjudicated cases are used only for this check.",
+    "cross_validated_high_recall_for_the_rule": 0.8600000000000001
+  }
+}

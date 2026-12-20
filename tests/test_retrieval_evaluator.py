@@ -3,11 +3,13 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from scripts.evaluate_mitre_retrieval import DEFAULT_QUERY_FILE, load_queries, ranking_metrics
+from scripts.evaluate_mitre_retrieval import load_queries, ranking_metrics
 
 
 class TestSyntheticRetrievalEvaluator(unittest.TestCase):
     """Synthetic fixtures validate evaluator behavior, not retrieval quality."""
+
+    FIXTURE_TEMPLATE = Path(__file__).resolve().parent / "fixtures/retrieval_evaluation_template.csv"
 
     def _write_queries(self, rows):
         temp_dir = tempfile.TemporaryDirectory()
@@ -92,7 +94,7 @@ class TestSyntheticRetrievalEvaluator(unittest.TestCase):
 
     def test_blank_64_slot_template_has_no_research_queries(self):
         with self.assertRaisesRegex(ValueError, "No query rows"):
-            load_queries(DEFAULT_QUERY_FILE, {"T1110"}, False, True)
+            load_queries(self.FIXTURE_TEMPLATE, {"T1110"}, False, True)
 
 
 if __name__ == "__main__":

@@ -1,0 +1,265 @@
+{
+  "experiment": "example_search_sigma_v1",
+  "plan": "Does the example search also help on attacks that were not written by ATT&CK? (20 Dec 2026)\n\nThe procedure benchmark takes its questions from ATT&CK itself. This test uses Sigma detection rules instead: security\nengineers wrote them to catch real attacks in logs, and tagged each one with its ATT&CK technique.\n\nPlan, fixed before the first run:\n- Questions: Sigma rules (rules/, rules-emerging-threats/, rules-threat-hunting/) with at least one current technique tag.\n  \"form\" = the rule's title and the strings it looks for, as a person would fill in the New Incident page. \"log\" = the\n  strings only. Strings from filters (normal activity) and all technique IDs are left out.\n- Rules that mention Atomic Red Team are left out, because system D searches Atomic Red Team's commands.\n- Systems: A Sentence-BERT; B the hybrid used until now; C B plus ATT&CK's real examples (configs/attack_example_search_v1.json);\n  D the same as C plus the name and commands of every Atomic Red Team test, as further examples.\n- The rules are split in two halves by a hash of their ID. The first half only chooses between C and D (MRR on \"form\").\n  The second half is scored once for all four. No weight is changed.\n- A hit is one of the rule's own techniques, exactly. A softer count accepts the same parent technique.\n- 95% intervals: 1,000 bootstrap samples of techniques (rules of one technique stay together).\n\nUsage: python scripts/evaluate_example_search_sigma_v1.py [--download]    -> results/example_search_sigma_v1/\nSources at fixed versions: SigmaHQ/sigma (Detection Rule License) and redcanaryco/atomic-red-team (MIT).\n",
+  "systems": {
+    "A": "Sentence-BERT",
+    "B": "Hybrid (used until now)",
+    "C": "Hybrid + ATT&CK examples",
+    "D": "Hybrid + ATT&CK examples + attack commands"
+  },
+  "techniques": 697,
+  "rules": {
+    "all": 2719,
+    "choosing_half": 1379,
+    "test_half": 1340,
+    "different_techniques": 375
+  },
+  "attack_examples": 9184,
+  "attack_commands": 1950,
+  "choosing_half": {
+    "form": {
+      "A": {
+        "recall_at_1": 0.1747643219724438,
+        "recall_at_3": 0.27846265409717186,
+        "recall_at_5": 0.34082668600435095,
+        "recall_at_10": 0.4263959390862944,
+        "mrr": 0.2595914131173815
+      },
+      "B": {
+        "recall_at_1": 0.20739666424945613,
+        "recall_at_3": 0.3306744017403916,
+        "recall_at_5": 0.38651196519216824,
+        "recall_at_10": 0.467005076142132,
+        "mrr": 0.2967772166238518
+      },
+      "C": {
+        "recall_at_1": 0.2610587382160986,
+        "recall_at_3": 0.40464104423495284,
+        "recall_at_5": 0.4648295866569978,
+        "recall_at_10": 0.5620014503263234,
+        "mrr": 0.3638170834811217
+      },
+      "D": {
+        "recall_at_1": 0.30166787527193617,
+        "recall_at_3": 0.45757795503988397,
+        "recall_at_5": 0.5264684554024656,
+        "recall_at_10": 0.6229151559100797,
+        "mrr": 0.410169856180848
+      }
+    },
+    "log": {
+      "A": {
+        "recall_at_1": 0.09064539521392313,
+        "recall_at_3": 0.15808556925308195,
+        "recall_at_5": 0.2037708484408992,
+        "recall_at_10": 0.26903553299492383,
+        "mrr": 0.15392516740051468
+      },
+      "B": {
+        "recall_at_1": 0.11820159535895576,
+        "recall_at_3": 0.1885424220449601,
+        "recall_at_5": 0.22915155910079768,
+        "recall_at_10": 0.2893401015228426,
+        "mrr": 0.1780128292867991
+      },
+      "C": {
+        "recall_at_1": 0.14865844815083393,
+        "recall_at_3": 0.25380710659898476,
+        "recall_at_5": 0.29731689630166785,
+        "recall_at_10": 0.3756345177664975,
+        "mrr": 0.23048776282628708
+      },
+      "D": {
+        "recall_at_1": 0.18709209572153734,
+        "recall_at_3": 0.3161711385061639,
+        "recall_at_5": 0.3734590282813633,
+        "recall_at_10": 0.46410442349528647,
+        "mrr": 0.2820725018187035
+      }
+    }
+  },
+  "chosen": "D",
+  "test_half": {
+    "form": {
+      "A": {
+        "recall_at_1": 0.18358208955223881,
+        "recall_at_3": 0.2917910447761194,
+        "recall_at_5": 0.3455223880597015,
+        "recall_at_10": 0.42835820895522386,
+        "mrr": 0.26673629682418415
+      },
+      "B": {
+        "recall_at_1": 0.21119402985074626,
+        "recall_at_3": 0.32611940298507464,
+        "recall_at_5": 0.41119402985074627,
+        "recall_at_10": 0.48208955223880595,
+        "mrr": 0.30160058923258243
+      },
+      "C": {
+        "recall_at_1": 0.28134328358208954,
+        "recall_at_3": 0.40746268656716417,
+        "recall_at_5": 0.48582089552238805,
+        "recall_at_10": 0.5716417910447761,
+        "mrr": 0.3779302826933366
+      },
+      "D": {
+        "recall_at_1": 0.3291044776119403,
+        "recall_at_3": 0.4701492537313433,
+        "recall_at_5": 0.5328358208955224,
+        "recall_at_10": 0.6253731343283582,
+        "mrr": 0.42959001109789874
+      }
+    },
+    "log": {
+      "A": {
+        "recall_at_1": 0.08208955223880597,
+        "recall_at_3": 0.1626865671641791,
+        "recall_at_5": 0.20223880597014926,
+        "recall_at_10": 0.26417910447761195,
+        "mrr": 0.14956315823861424
+      },
+      "B": {
+        "recall_at_1": 0.11194029850746269,
+        "recall_at_3": 0.1880597014925373,
+        "recall_at_5": 0.2298507462686567,
+        "recall_at_10": 0.28955223880597014,
+        "mrr": 0.1742361643105176
+      },
+      "C": {
+        "recall_at_1": 0.13955223880597015,
+        "recall_at_3": 0.25298507462686565,
+        "recall_at_5": 0.3074626865671642,
+        "recall_at_10": 0.3805970149253731,
+        "mrr": 0.22705186886910433
+      },
+      "D": {
+        "recall_at_1": 0.1873134328358209,
+        "recall_at_3": 0.3074626865671642,
+        "recall_at_5": 0.3582089552238806,
+        "recall_at_10": 0.4544776119402985,
+        "mrr": 0.27951314592575816
+      }
+    }
+  },
+  "test_half_same_parent": {
+    "form": {
+      "A": {
+        "recall_at_1": 0.2992537313432836,
+        "recall_at_3": 0.4470149253731343,
+        "recall_at_5": 0.505223880597015,
+        "recall_at_10": 0.6029850746268657,
+        "mrr": 0.4006463963782717
+      },
+      "B": {
+        "recall_at_1": 0.3238805970149254,
+        "recall_at_3": 0.4828358208955224,
+        "recall_at_5": 0.5544776119402985,
+        "recall_at_10": 0.6388059701492538,
+        "mrr": 0.4326188256461839
+      },
+      "C": {
+        "recall_at_1": 0.3694029850746269,
+        "recall_at_3": 0.5358208955223881,
+        "recall_at_5": 0.6216417910447761,
+        "recall_at_10": 0.7164179104477612,
+        "mrr": 0.48720915925985897
+      },
+      "D": {
+        "recall_at_1": 0.41194029850746267,
+        "recall_at_3": 0.5798507462686567,
+        "recall_at_5": 0.6492537313432836,
+        "recall_at_10": 0.7477611940298508,
+        "mrr": 0.5252452781375981
+      }
+    },
+    "log": {
+      "A": {
+        "recall_at_1": 0.17164179104477612,
+        "recall_at_3": 0.29776119402985074,
+        "recall_at_5": 0.3649253731343284,
+        "recall_at_10": 0.45746268656716416,
+        "mrr": 0.26903792342394794
+      },
+      "B": {
+        "recall_at_1": 0.20970149253731343,
+        "recall_at_3": 0.32238805970149254,
+        "recall_at_5": 0.3917910447761194,
+        "recall_at_10": 0.4761194029850746,
+        "mrr": 0.2997457447394291
+      },
+      "C": {
+        "recall_at_1": 0.20671641791044776,
+        "recall_at_3": 0.3701492537313433,
+        "recall_at_5": 0.4462686567164179,
+        "recall_at_10": 0.5492537313432836,
+        "mrr": 0.3233310088244032
+      },
+      "D": {
+        "recall_at_1": 0.2537313432835821,
+        "recall_at_3": 0.4261194029850746,
+        "recall_at_5": 0.4962686567164179,
+        "recall_at_10": 0.5925373134328358,
+        "mrr": 0.3707025983913319
+      }
+    }
+  },
+  "test_half_differences": {
+    "form": {
+      "C - B": {
+        "difference": 0.07632969346075422,
+        "low": 0.03029000617761058,
+        "high": 0.11960564428479893
+      },
+      "D - B": {
+        "difference": 0.12798942186531634,
+        "low": 0.09408623234020552,
+        "high": 0.15981295508025717
+      },
+      "D - C": {
+        "difference": 0.05165972840456212,
+        "low": 0.019619382666103084,
+        "high": 0.08928172031476242
+      },
+      "C - A": {
+        "difference": 0.11119398586915247,
+        "low": 0.06042906907789818,
+        "high": 0.1554230534392049
+      }
+    },
+    "log": {
+      "C - B": {
+        "difference": 0.05281570455858676,
+        "low": 0.015379097691456548,
+        "high": 0.08635104801596753
+      },
+      "D - B": {
+        "difference": 0.10527698161524053,
+        "low": 0.07684279647342217,
+        "high": 0.13424034355239262
+      },
+      "D - C": {
+        "difference": 0.05246127705665377,
+        "low": 0.025292830729531413,
+        "high": 0.08258634964816447
+      },
+      "C - A": {
+        "difference": 0.07748871063049012,
+        "low": 0.04606354013122984,
+        "high": 0.10828284013472465
+      }
+    }
+  },
+  "sources": {
+    "sigma": {
+      "file": "data/datasets/sigma/sigma-5ba74f214919.zip",
+      "sha256": "629375dc7ec4601a468ac15cd44695c833498abd8ee32cda94277b04ebf30108",
+      "url": "https://codeload.github.com/SigmaHQ/sigma/zip/5ba74f214919cf937f1f1c37ea0044940913eca0"
+    },
+    "atomic": {
+      "file": "data/datasets/atomic_red_team/index-a0e3f9bc69fe.yaml",
+      "sha256": "afa92a2c9b95b77d6ff0a318ae8000d9df04fc63101f87a7ac9fc6feb1fdf6f6",
+      "url": "https://raw.githubusercontent.com/redcanaryco/atomic-red-team/a0e3f9bc69fed2fd711bd1f1aa87a40c33482fe6/atomics/Indexes/index.yaml"
+    }
+  },
+  "seconds": 293
+}

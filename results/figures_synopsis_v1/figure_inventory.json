@@ -1,0 +1,17 @@
+{
+  "figures": {
+    "figure_1_class_distribution.png": "results/unsw_nb15_multiclass/class_distribution.csv",
+    "figure_2_per_class_prf.png": "results/unsw_nb15_multiclass/per_class_metrics.csv",
+    "figure_3_confusion_matrix.png": "results/unsw_nb15_multiclass/random_forest_confusion_matrix_normalized.csv",
+    "figure_4_shap_importance.png": "results/shap_v5/full_explanations_v1/global_feature_ranking.csv",
+    "figure_5_retrieval.png": "results/attack_procedure_retrieval_v1/run_003_shared_module_parity/benchmark_summary.json"
+  },
+  "figure_6": "Made by scripts/generate_figure_6_v1.py: results/figures_synopsis_v1/figure_6/gemini_20261213_102830_with_human_ratings/",
+  "source_sha256": {
+    "class_distribution": "ee1b36742b0de853fe8d0e684c94adc28050e0d37f18653d644a7dd83a9a0319",
+    "per_class": "56f9d7f8ef8902b8f3b39c4888b9c97ffa0fba3456a790161602373efd500ce7",
+    "confusion": "6984e62b56ac6a5682efa0cd16abeaffd87300ee57671d3e239fa0b350ec8bb2",
+    "shap": "5f5039e39de11da6b9bd07c9d7e79d8d09c787da64492af00a1f65cd1be22ef9",
+    "retrieval": "63079aad9dd7806d1f0257a64040bd2fc9946b1da8dbf9568589ae278999e279"
+  }
+}

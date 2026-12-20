@@ -1,146 +1,118 @@
-"""
-Triage Mind — Dashboard View
+"""Dashboard: what TriageMind does, how well it was shown to work, and the incidents saved on this computer."""
 
-Displays incident statistics and recently analyzed incidents.
-"""
+from collections import Counter
 
 import pandas as pd
 import streamlit as st
 
 from src.database.db_manager import DatabaseManager
 
+from . import data, ui
+
+CLASSIFIER = "results/app_classifier_v4/summary.json"
+
+
+def _go(page: str) -> None:
+    st.session_state["nav"] = page
+
+
+def _headline_cards() -> None:
+    cards = []
+    rated = data.load(data.SEVERITY_SETTINGS)
+    if rated:
+        rows = data.severity_rows(rated).set_index("settings")
+        now, start = rows.loc[data.SEVERITY_NOW], rows.loc[data.SEVERITY_TEST_MODELS["initial"]]
+        cards.append(("Serious alerts caught", f"{now['serious alerts caught']} of {rated['serious_alerts']}", f"among {rated['alerts']} alerts rated by people, each scored by a "
+                      "model that had not seen it"))
+        cards.append(("Severity score (macro-F1)", f"{now['macro-F1']:.2f}", f"against {start['macro-F1']:.2f} with the synopsis's starting weights"))
+    study = data.grounding_study()
+    if study:
+        rag = study["rates"]["rag"]
+        cards.append(("Gemini claims backed by evidence", f"{rag['grounded_claim_rate_percent']:.1f}%",
+                      f"of {rag['claims']} claims judged by people"))
+    classifier = data.load(CLASSIFIER)
+    if classifier:
+        point = classifier["models"]["app"]
+        cards.append(("Attack type decided automatically", f"{point['coverage_at_threshold']:.0%}",
+                      f"of alerts, {1 - point['error_at_threshold']:.0%} of them right; the rest go to an analyst"))
+    speed = data.load(data.latest("results/flow_pipeline_efficiency_v1/run_*/summary.json"))
+    if speed:
+        cards.append(("Time per alert", f"{speed['per_stage_wall_seconds']['total']['median'] * 1000:.0f} ms", "median, offline, on the development computer"))
+    if cards:
+        ui.kpis(cards)
+
+
+def _severity_chart() -> None:
+    result = data.load(data.SEVERITY_SETTINGS)
+    if not result:
+        return
+    rows = data.severity_rows(result)
+    rows = rows[rows["settings"].isin([data.SEVERITY_NOW, data.SEVERITY_TEST_MODELS["v3"], data.SEVERITY_TEST_MODELS["initial"]])].reset_index(drop=True)
+    serious = result["serious_alerts"]
+    for column, title, top in (("serious alerts caught", f"Serious alerts caught (of {serious})", serious * 1.15), ("false High alerts", "False High alerts", 310)):
+        ui.show(ui.bars(rows, "settings", column, fmt="d", highlight=data.SEVERITY_NOW, domain=(0, top), title="alerts"), title)
+    st.caption(f"{result['alerts']} alerts labelled by independent reviewers. The starting weights catch every serious alert only by calling most alerts High. "
+               "Each alert was scored by a model trained without it.")
+
+
+def _deferral_chart() -> None:
+    curves, result = data.load_csv(f"{CLASSIFIER.rpartition('/')[0]}/risk_coverage.csv"), data.load(CLASSIFIER)
+    if curves is None or not result:
+        return
+    curve = curves[curves["model"] == "app"]
+    at = result["models"]["app"]["coverage_at_threshold"] * 100
+    share = st.slider("Share of alerts TriageMind answers on its own", 30, 100, int(round(at)), 1, format="%d%%", key="dash_coverage")
+    wrong = float(curve.loc[(curve["coverage"] * 100 - share).abs().idxmin(), "error_rate"]) * 100
+    st.markdown(f"Answering **{share}%** of alerts, **{wrong:.1f}%** of those answers are wrong. An analyst gets the other **{100 - share}%**.")
+    ui.show(ui.deferral(curve, share, wrong, height=210))
+    st.caption(f"The app uses {at:.0f}%, set on held-out training flows. The curve itself comes from the official test file.")
+
+
+def _incidents() -> None:
+    incidents = DatabaseManager().get_all_incidents()
+    st.header("Incidents saved on this computer")
+    if not incidents:
+        st.info("Nothing saved yet. Analyse a log on the New Incident page and it will appear here.")
+        return
+    severities = Counter(i["severity"] for i in incidents)
+    categories = Counter(i["category"] for i in incidents)
+    left, right = st.columns(2, gap="medium")
+    with left, st.container(border=True, height="stretch"):
+        ui.show(ui.severity_counts(severities), "By severity")
+    with right, st.container(border=True, height="stretch"):
+        frame = pd.DataFrame(categories.most_common(6), columns=["category", "incidents"])
+        ui.show(ui.bars(frame, "category", "incidents", fmt="d"), "By category")
+    frame = pd.DataFrame([{"severity": i["severity"], "title": i["title"], "category": i["category"],
+                           "confidence": i["confidence_score"], "created": i["created_at"], "ID": i["incident_id"]}
+                          for i in incidents[:8]])
+    st.markdown(f"**Latest {len(frame)} of {len(incidents)}**")
+    st.dataframe(frame, hide_index=True, width="stretch",
+                 column_config={"confidence": st.column_config.ProgressColumn("confidence", format="percent", min_value=0, max_value=1)})
+    st.caption("These come from free-text logs analysed on the New Incident page. Network-flow reports are kept for your session on the "
+               "Network Flow page and can be downloaded there.")
+
 
 def render_dashboard() -> None:
-    """Render the main incident-monitoring dashboard."""
+    ui.page_header("Dashboard", "TriageMind reads a network alert, says what kind of attack it looks like and how serious it is, links it to "
+                                "MITRE ATT&CK, and hands it to an analyst when it is not sure.")
+    one, two, three, _ = st.columns([1.25, 1.1, 1.1, 1.6])
+    one.button("Triage a network alert", type="primary", icon=":material/lan:", width="stretch", on_click=_go, args=("Network Flow Classifier",))
+    two.button("Analyse a log", icon=":material/add_circle:", width="stretch", on_click=_go, args=("New Incident",))
+    three.button("See all results", icon=":material/monitoring:", width="stretch", on_click=_go, args=("Research Results",))
 
-    st.title("🛡️ Triage Mind")
-    st.caption(
-        "AI-Assisted Cybersecurity Incident Triage and Analysis Platform"
-    )
+    _headline_cards()
+    st.markdown('<div class="tm-flow"><div><b>Classify</b><span>Two Random Forests and XGBoost together, 10 traffic types</span></div>'
+                '<div><b>Score severity</b><span>A model that learned from human ratings, with the formula R(x) next to it</span></div>'
+                '<div><b>Link to ATT&amp;CK</b><span>Sentence-BERT finds the closest techniques</span></div>'
+                '<div><b>Verify</b><span>Technique IDs and citations are checked</span></div>'
+                '<div><b>Decide or defer</b><span>Unsure cases go to an analyst</span></div></div>', unsafe_allow_html=True)
 
-    st.divider()
-
-    # Retrieve previously saved incidents from SQLite.
-    database = DatabaseManager()
-    incidents = database.get_all_incidents()
-
-    # Calculate dashboard statistics.
-    total_incidents = len(incidents)
-
-    critical_incidents = sum(
-        1 for incident in incidents
-        if incident["severity"] == "Critical"
-    )
-
-    high_incidents = sum(
-        1 for incident in incidents
-        if incident["severity"] == "High"
-    )
-
-    medium_incidents = sum(
-        1 for incident in incidents
-        if incident["severity"] == "Medium"
-    )
-
-    # Display the statistics.
-    st.subheader("Security Overview")
-
-    col1, col2, col3, col4 = st.columns(4)
-
-    with col1:
-        st.metric(
-            label="Total Incidents",
-            value=total_incidents,
-        )
-
-    with col2:
-        st.metric(
-            label="Critical Incidents",
-            value=critical_incidents,
-        )
-
-    with col3:
-        st.metric(
-            label="High-Severity Incidents",
-            value=high_incidents,
-        )
-
-    with col4:
-        st.metric(
-            label="Medium-Severity Incidents",
-            value=medium_incidents,
-        )
-
-    st.divider()
-
-    # Display recent incidents.
-    st.subheader("Recent Incidents")
-
-    if not incidents:
-        st.info(
-            "No incidents have been recorded yet. "
-            "Use the New Incident section to analyze your first security log."
-        )
-
-    else:
-        recent_incidents = incidents[:10]
-
-        table_data = []
-
-        for incident in recent_incidents:
-            table_data.append(
-                {
-                    "Incident ID": incident["incident_id"],
-                    "Title": incident["title"],
-                    "Category": incident["category"],
-                    "Severity": incident["severity"],
-                    "Confidence": (
-                        f"{incident['confidence_score'] * 100:.0f}%"
-                    ),
-                    "Created At": incident["created_at"],
-                }
-            )
-
-        dataframe = pd.DataFrame(table_data)
-
-        st.dataframe(
-            dataframe,
-            use_container_width=True,
-            hide_index=True,
-        )
-
-    st.divider()
-
-    # Explain the current processing mode.
-    st.subheader("Analysis Engine")
-
-    col1, col2 = st.columns(2)
-
-    with col1:
-        st.markdown("### 🖥️ Offline Analysis")
-        st.write(
-            "Uses local rules to inspect submitted security logs, "
-            "extract candidate indicators, and generate preliminary reports."
-        )
-        st.success("Available without an external AI API.")
-
-    with col2:
-        st.markdown("### 🤖 AI-Assisted Analysis")
-        st.write(
-            "Uses Google Gemini with retrieved MITRE ATT&CK evidence to "
-            "explain security events. Suggested technique IDs are checked "
-            "against the local ATT&CK corpus."
-        )
-        st.info(
-            "Requires an API key; logs are sent to Google's API."
-        )
-
-    st.markdown(
-        """
-        <div class="soc-footer">
-            Triage Mind | Educational Cybersecurity Project |
-            Findings require analyst validation.
-        </div>
-        """,
-        unsafe_allow_html=True,
-    )
+    left, right = st.columns(2, gap="medium")
+    with left, st.container(border=True, height="stretch"):
+        st.subheader("Finding the serious ones")
+        _severity_chart()
+    with right, st.container(border=True, height="stretch"):
+        st.subheader("Knowing when not to answer")
+        _deferral_chart()
+    _incidents()
+    ui.footer()

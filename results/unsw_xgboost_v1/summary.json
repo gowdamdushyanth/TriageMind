@@ -1,0 +1,179 @@
+{
+  "experiment": "unsw_xgboost_v1",
+  "plan": "XGBoost under the same rules as the other UNSW-NB15 models (20 Dec 2026).\n\nThe synopsis lists XGBoost as optional. The project used scikit-learn's histogram gradient boosting, which is the same\nkind of method, so this run checks whether the choice of package changes the result.\n\nPlan, fixed before the run:\n- Settings copied from the histogram gradient boosting runs: 100 rounds, learning rate 0.1, at most 31 leaves, no depth\n  limit, no early stopping; L2 penalty 1.0 on the official split and 0.0 on the grouped folds, as there. One setting has\n  no exact equivalent: scikit-learn needs 20 rows per leaf, XGBoost keeps its default minimum child weight of 1.\n- Same 42 fields and the same one-hot coding, fitted on training rows only.\n- Official split: equal or default class weights are chosen on the same grouped validation fold of the training file as\n  in results/unsw_model_comparison_v1; the model is then fitted on the whole training file and scored once on the test file.\n- Grouped five-fold: the saved folds of results/unsw_grouped_three_model_v1 (identical flows never cross folds), in\n  three conditions: equal weights, default weights, and tuned in inner folds over 100 or 200 rounds and both weightings,\n  the same choices histogram gradient boosting had.\n- XGBoost minus each other model is tested with the same corrected resampled t-test on the five folds.\n- The app's model does not change because of this run.\n\nUsage: python scripts/evaluate_unsw_xgboost_v1.py    -> results/unsw_xgboost_v1/ (refuses to overwrite)\n",
+  "xgboost": "3.4.1",
+  "settings": {
+    "n_estimators": 100,
+    "learning_rate": 0.1,
+    "max_leaves": 31,
+    "max_depth": 0,
+    "grow_policy": "lossguide",
+    "tree_method": "hist",
+    "reg_lambda": 1.0,
+    "random_state": 42,
+    "n_jobs": 4
+  },
+  "training_sha256": "bec7dd5ec88dc2a0ccc7a07879d338395ed7421750f675fd0339e07dfe0648fa",
+  "test_sha256": "734fe6642edf758f7c94d7d9149426b49d202fe8e7bf0bef47392489c3c0a559",
+  "official_test": {
+    "class_weight_choice": [
+      {
+        "class_weight": "default",
+        "validation_macro_f1": 0.6116470621958733
+      },
+      {
+        "class_weight": "balanced",
+        "validation_macro_f1": 0.6188575309574682
+      }
+    ],
+    "class_weight": "balanced",
+    "accuracy": 0.676553466452898,
+    "macro_f1": 0.5038184172878744,
+    "weighted_f1": 0.7320200347731632,
+    "balanced_accuracy": 0.6546116128975805,
+    "f1_per_class": {
+      "Analysis": 0.07275254865616311,
+      "Backdoor": 0.10058027079303675,
+      "DoS": 0.2522214627477785,
+      "Exploits": 0.6853139540963037,
+      "Fuzzers": 0.36932804916061807,
+      "Generic": 0.9842805320435308,
+      "Normal": 0.7445144507694127,
+      "Reconnaissance": 0.8531388531388532,
+      "Shellcode": 0.3435754189944134,
+      "Worms": 0.6324786324786325
+    }
+  },
+  "grouped_five_fold": {
+    "balanced": {
+      "mean_macro_f1": {
+        "xgboost": 0.6201128641740125,
+        "decision_tree": 0.5804576120531699,
+        "hist_gradient_boosting": 0.6212201408049549,
+        "random_forest": 0.5988157990880447
+      },
+      "xgboost_minus": {
+        "decision_tree": {
+          "mean": 0.03965525212084249,
+          "folds_where_xgboost_is_better": 5,
+          "t": 14.420899019770799,
+          "df": 4,
+          "p": 0.0001343960213568098,
+          "ci95": [
+            0.032020455531853724,
+            0.04729004870983126
+          ]
+        },
+        "hist_gradient_boosting": {
+          "mean": -0.0011072766309424774,
+          "folds_where_xgboost_is_better": 0,
+          "t": -2.846600592483486,
+          "df": 4,
+          "p": 0.0465555746107159,
+          "ci95": [
+            -0.002187264034232523,
+            -2.7289227652431847e-05
+          ]
+        },
+        "random_forest": {
+          "mean": 0.021297065085967692,
+          "folds_where_xgboost_is_better": 5,
+          "t": 3.758185334405355,
+          "df": 4,
+          "p": 0.019806000949931672,
+          "ci95": [
+            0.005563372664870055,
+            0.03703075750706533
+          ]
+        }
+      }
+    },
+    "unweighted": {
+      "mean_macro_f1": {
+        "xgboost": 0.6133461380061215,
+        "decision_tree": 0.6048525657813572,
+        "hist_gradient_boosting": 0.5044687027190627,
+        "random_forest": 0.5509458800435367
+      },
+      "xgboost_minus": {
+        "decision_tree": {
+          "mean": 0.008493572224764434,
+          "folds_where_xgboost_is_better": 3,
+          "t": 0.8435021273185398,
+          "df": 4,
+          "p": 0.44643670000872854,
+          "ci95": [
+            -0.019463603300159494,
+            0.03645074774968836
+          ]
+        },
+        "hist_gradient_boosting": {
+          "mean": 0.10887743528705884,
+          "folds_where_xgboost_is_better": 5,
+          "t": 10.86025163943868,
+          "df": 4,
+          "p": 0.00040797555329116856,
+          "ci95": [
+            0.08104270066898804,
+            0.13671216990512966
+          ]
+        },
+        "random_forest": {
+          "mean": 0.06240025796258475,
+          "folds_where_xgboost_is_better": 5,
+          "t": 55.33037715940877,
+          "df": 4,
+          "p": 6.387804155652058e-07,
+          "ci95": [
+            0.05926905048347872,
+            0.06553146544169078
+          ]
+        }
+      }
+    },
+    "tuned": {
+      "mean_macro_f1": {
+        "xgboost": 0.6255185037493182,
+        "decision_tree": 0.6058796902355267,
+        "hist_gradient_boosting": 0.5763941677065739,
+        "random_forest": 0.6007101199621263
+      },
+      "xgboost_minus": {
+        "decision_tree": {
+          "mean": 0.019638813513791507,
+          "folds_where_xgboost_is_better": 5,
+          "t": 2.133540712550872,
+          "df": 4,
+          "p": 0.09980971877740169,
+          "ci95": [
+            -0.005917805739593652,
+            0.04519543276717666
+          ]
+        },
+        "hist_gradient_boosting": {
+          "mean": 0.04912433604274422,
+          "folds_where_xgboost_is_better": 4,
+          "t": 0.7412111237405493,
+          "df": 4,
+          "p": 0.49972047870458325,
+          "ci95": [
+            -0.13488669399100164,
+            0.23313536607649007
+          ]
+        },
+        "random_forest": {
+          "mean": 0.024808383787191857,
+          "folds_where_xgboost_is_better": 5,
+          "t": 5.243255525953109,
+          "df": 4,
+          "p": 0.006326204141243794,
+          "ci95": [
+            0.011671675993173671,
+            0.03794509158121004
+          ]
+        }
+      }
+    }
+  },
+  "seconds": 3268
+}

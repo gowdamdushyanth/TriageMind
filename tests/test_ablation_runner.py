@@ -17,7 +17,7 @@ class TestAblationRunnerPlan(unittest.TestCase):
 
     def test_plan_marks_unlabelled_and_api_arms_blocked(self):
         matrix = load_and_validate_matrix(ROOT / "configs/ablation_matrix.json")
-        statuses = readiness_status(matrix, ROOT / "data/grounding/retrieval_evaluation_template.csv")
+        statuses = readiness_status(matrix, Path(__file__).resolve().parent / "fixtures/retrieval_evaluation_template.csv")
         self.assertEqual(statuses["A2"]["status"], "EXECUTABLE")
         self.assertEqual(statuses["A3"]["status"], "BLOCKED")
         self.assertEqual(statuses["A3"]["eligible_adjudicated_queries"], 0)

@@ -1,0 +1,7 @@
+configuration,components,classification_macro_f1,severity_macro_f1_three_class,severity_high_recall,severity_critical_recall,recall_at_1,recall_at_3,recall_at_5,mrr,grounded_claim_rate_percent,unsupported_action_rate_percent,fabricated_id_rate_percent,offline_ms_per_flow,gemini_seconds_per_call,decisions
+A1,"Classifier only (two Random Forests and XGBoost, averaged)",0.6540506944094364,,,,,,,,,,,32.24849997786805,,
+A2,A1 + contextual representation,0.6540506944094364,,,,,,,,,,,32.681699958629906,,
+A3,A2 + Sentence-BERT retrieval,0.6540506944094364,,,,0.5555555555555556,0.6111111111111112,0.8888888888888888,0.6384259259259258,,,,70.9142999839969,,
+A4,A3 + Gemini explanation (RAG),0.6540506944094364,,,,0.5555555555555556,0.6111111111111112,0.8888888888888888,0.6384259259259258,97.07207207207207,1.6129032258064515,0.0,70.9142999839969,18.223484300018754,
+A5 (as built),"A4 + severity model + verifier + abstention, Sentence-BERT retrieval",0.6540506944094364,0.7532775664293838,0.8377777777777776,0.25,0.5555555555555556,0.6111111111111112,0.8888888888888888,0.6384259259259258,98.6842105263158,0.0,0.0,77.43700000000001,18.223484300018754,"{'Human Analyst Review Required': 646, 'Recommendation': 180, 'No attack indicated': 87}"
+A5 (synopsis),The same with hybrid retrieval and the starting severity settings,0.6540506944094364,0.23815347483640048,0.8888888888888888,0.5,0.0,0.08333333333333333,0.2222222222222222,0.06574074074074074,,,,124.744,,"{'Human Analyst Review Required': 826, 'No attack indicated': 87}"

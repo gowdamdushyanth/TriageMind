@@ -6,7 +6,7 @@ from pathlib import Path
 from scripts.evaluate_grounding import evaluate
 
 
-TEMPLATE = Path(__file__).resolve().parents[1] / "data/grounding/generation_claim_annotation_template.csv"
+TEMPLATE = Path(__file__).resolve().parent / "fixtures/grounding_generation_claim_annotation_template.csv"
 
 
 def synthetic_row(item_id, item_type, *, supported, unsupported_info="", insufficient=False,

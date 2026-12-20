@@ -1,0 +1,346 @@
+{
+  "experiment": "severity_objectives_cv_v1",
+  "created_local": "2026-12-12T23:46:03",
+  "input": {
+    "path": "results\\severity_provisional_v1\\run_20261212_212732\\per_case.csv",
+    "sha256": "fb01724a14d9d2400c5791030098ec5fc5820706e3b173e4edf5effc1982c361"
+  },
+  "cases": 237,
+  "label_counts": {
+    "Low": 141,
+    "Medium": 76,
+    "High": 20
+  },
+  "procedures": {
+    "M": "joint search, macro-F1",
+    "B": "joint search, balanced accuracy (declared before the run)",
+    "V": "post hoc: M with T_I in both directions ('rate', 'sload', 'dload', 'spkts', 'dpkts', 'sbytes', 'dbytes', 'ct_srv_src')",
+    "C": "post hoc: M with the criticality table re-estimated on the training folds"
+  },
+  "new_bounds_training_only": {
+    "dload": 15795929.0,
+    "dpkts": 746.0,
+    "dbytes": 799644.52
+  },
+  "cross_validation": {
+    "design": "stratified 5-fold, 10 repeats, seed 20261212",
+    "per_procedure": {
+      "M": {
+        "accuracy": {
+          "mean": 0.7569620253164557,
+          "p2_5": 0.7468354430379747,
+          "p97_5": 0.7786919831223629,
+          "repeats": 10
+        },
+        "macro_f1_over_present_classes": {
+          "mean": 0.6895180569076242,
+          "p2_5": 0.6636682541078528,
+          "p97_5": 0.7378537957378619,
+          "repeats": 10
+        },
+        "cohen_kappa": {
+          "mean": 0.5155998626100434,
+          "p2_5": 0.49681493070965904,
+          "p97_5": 0.5557933768466256,
+          "repeats": 10
+        },
+        "quadratic_weighted_kappa": {
+          "mean": 0.6957711561964517,
+          "p2_5": 0.6792783979407812,
+          "p97_5": 0.7183122300654912,
+          "repeats": 10
+        },
+        "high_recall": {
+          "mean": 0.5700000000000001,
+          "p2_5": 0.5,
+          "p97_5": 0.65,
+          "repeats": 10
+        },
+        "medium_recall": {
+          "mean": 0.4855263157894737,
+          "p2_5": 0.46348684210526314,
+          "p97_5": 0.5101973684210527,
+          "repeats": 10
+        },
+        "low_recall": {
+          "mean": 0.9297872340425531,
+          "p2_5": 0.9219858156028369,
+          "p97_5": 0.9432624113475178,
+          "repeats": 10
+        }
+      },
+      "B": {
+        "accuracy": {
+          "mean": 0.7067510548523206,
+          "p2_5": 0.6821729957805908,
+          "p97_5": 0.7238396624472574,
+          "repeats": 10
+        },
+        "macro_f1_over_present_classes": {
+          "mean": 0.6571228974172765,
+          "p2_5": 0.6400876900125723,
+          "p97_5": 0.6774905255727114,
+          "repeats": 10
+        },
+        "cohen_kappa": {
+          "mean": 0.4779513655197313,
+          "p2_5": 0.4494149647717548,
+          "p97_5": 0.5054325295082274,
+          "repeats": 10
+        },
+        "quadratic_weighted_kappa": {
+          "mean": 0.641871430318931,
+          "p2_5": 0.5985991381743325,
+          "p97_5": 0.6638651274960266,
+          "repeats": 10
+        },
+        "high_recall": {
+          "mean": 0.97,
+          "p2_5": 0.91125,
+          "p97_5": 1.0,
+          "repeats": 10
+        },
+        "medium_recall": {
+          "mean": 0.4657894736842104,
+          "p2_5": 0.42105263157894735,
+          "p97_5": 0.5101973684210527,
+          "repeats": 10
+        },
+        "low_recall": {
+          "mean": 0.799290780141844,
+          "p2_5": 0.7393617021276596,
+          "p97_5": 0.8320921985815602,
+          "repeats": 10
+        }
+      },
+      "V": {
+        "accuracy": {
+          "mean": 0.7763713080168776,
+          "p2_5": 0.7552742616033755,
+          "p97_5": 0.7848101265822784,
+          "repeats": 10
+        },
+        "macro_f1_over_present_classes": {
+          "mean": 0.7784597704184535,
+          "p2_5": 0.7385706676609548,
+          "p97_5": 0.7939482052884115,
+          "repeats": 10
+        },
+        "cohen_kappa": {
+          "mean": 0.57310797893934,
+          "p2_5": 0.5225466698316975,
+          "p97_5": 0.5906458495614184,
+          "repeats": 10
+        },
+        "quadratic_weighted_kappa": {
+          "mean": 0.7282398432671704,
+          "p2_5": 0.6798990393730695,
+          "p97_5": 0.7430170380376994,
+          "repeats": 10
+        },
+        "high_recall": {
+          "mean": 0.8600000000000001,
+          "p2_5": 0.8,
+          "p97_5": 0.9,
+          "repeats": 10
+        },
+        "medium_recall": {
+          "mean": 0.5894736842105264,
+          "p2_5": 0.49736842105263157,
+          "p97_5": 0.6052631578947368,
+          "repeats": 10
+        },
+        "low_recall": {
+          "mean": 0.8652482269503545,
+          "p2_5": 0.8377659574468085,
+          "p97_5": 0.8927304964539007,
+          "repeats": 10
+        }
+      },
+      "C": {
+        "accuracy": {
+          "mean": 0.7341772151898734,
+          "p2_5": 0.7182489451476793,
+          "p97_5": 0.7501054852320675,
+          "repeats": 10
+        },
+        "macro_f1_over_present_classes": {
+          "mean": 0.6756211762745588,
+          "p2_5": 0.6345775510550491,
+          "p97_5": 0.7053970952590374,
+          "repeats": 10
+        },
+        "cohen_kappa": {
+          "mean": 0.5143547839314114,
+          "p2_5": 0.48300296211713256,
+          "p97_5": 0.5461216857016014,
+          "repeats": 10
+        },
+        "quadratic_weighted_kappa": {
+          "mean": 0.6622852221243395,
+          "p2_5": 0.6192037190607266,
+          "p97_5": 0.6945707386363636,
+          "repeats": 10
+        },
+        "high_recall": {
+          "mean": 0.5650000000000001,
+          "p2_5": 0.42250000000000004,
+          "p97_5": 0.73875,
+          "repeats": 10
+        },
+        "medium_recall": {
+          "mean": 0.6592105263157895,
+          "p2_5": 0.6009868421052631,
+          "p97_5": 0.6944078947368421,
+          "repeats": 10
+        },
+        "low_recall": {
+          "mean": 0.7985815602836879,
+          "p2_5": 0.7620567375886524,
+          "p97_5": 0.8297872340425532,
+          "repeats": 10
+        }
+      }
+    },
+    "confusion_summed_over_repeats_rows_truth_cols_predicted": {
+      "M": [
+        [
+          1311,
+          99,
+          0,
+          0
+        ],
+        [
+          356,
+          369,
+          35,
+          0
+        ],
+        [
+          0,
+          83,
+          114,
+          3
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ]
+      ],
+      "B": [
+        [
+          1127,
+          227,
+          56,
+          0
+        ],
+        [
+          245,
+          354,
+          160,
+          1
+        ],
+        [
+          0,
+          6,
+          194,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ]
+      ],
+      "V": [
+        [
+          1220,
+          188,
+          2,
+          0
+        ],
+        [
+          291,
+          448,
+          21,
+          0
+        ],
+        [
+          1,
+          25,
+          172,
+          2
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ]
+      ],
+      "C": [
+        [
+          1126,
+          270,
+          14,
+          0
+        ],
+        [
+          192,
+          501,
+          61,
+          6
+        ],
+        [
+          0,
+          79,
+          113,
+          8
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ]
+      ]
+    },
+    "labels": [
+      "Low",
+      "Medium",
+      "High",
+      "Critical"
+    ]
+  },
+  "decision": {
+    "rule": "B replaces M if CV High recall >= M + 0.10 and CV macro-F1 >= M - 0.05; V and C are post hoc",
+    "high_recall_gain_B_minus_M": 0.3999999999999999,
+    "macro_f1_loss_M_minus_B": 0.03239515949034777,
+    "adopted": "B",
+    "fit_on_all_agreed_cases": {
+      "weights": {
+        "P_A": 0.1,
+        "C_A": 0.1,
+        "E_X": 0.1,
+        "I_P": 0.6,
+        "T_I": 0.1
+      },
+      "thresholds": [
+        0.4,
+        0.55,
+        0.85
+      ],
+      "development_macro_f1": 0.6914326362609907,
+      "objective": "balanced_accuracy",
+      "development_objective": 0.7806395421177056,
+      "development_cases": 237,
+      "weight_step": 0.1,
+      "threshold_step": 0.05,
+      "search": "joint"
+    }
+  },
+  "runtime_seconds": 2402.8
+}

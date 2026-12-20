@@ -95,6 +95,13 @@ results/**/*chunk*
 results/**/sampled_training_data.*
 results/cross_dataset/feature_mapping_report.json
 results/performance_benchmark_v2/benchmark_summary.json
+results/earlier/performance_benchmark_v2/benchmark_summary.json
+results/ui_checks/
+
+# THE SYNOPSIS AND THE REPORT HOLD STUDENT DETAILS
+/docs/synopsis/*.pdf
+/docs/synopsis/*.docx
+/docs/report/
 
 # UPLOAD-SPECIFIC PRIVACY AND LIVE-API SAFEGUARDS
 /TriageMind_Revised_Research_Project_Synopsis_2026_27.docx
@@ -106,3 +113,8 @@ results/performance_benchmark_v2/benchmark_summary.json
 
 # TEMPORARY BOT-IOT AUDIT WORK FILES
 results/bot_iot_full_audit_v1/_work/
+
+# WORKING NOTES AND EDITOR SETTINGS
+/reports/
+/research_notes/
+/.vscode/

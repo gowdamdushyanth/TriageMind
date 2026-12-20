@@ -9,243 +9,243 @@ Supports:
 - SQLite incident storage
 """
 
+import pandas as pd
 import streamlit as st
 
 from src.database.db_manager import DatabaseManager
 from src.triage.parser import LogTriageParser
-from src.ai.gemini_client import GeminiTriageClient
 from src.risk.abstention import (
     ABSTENTION_MESSAGE,
     check_abstention,
     highest_mapping_confidence,
 )
 from src.risk.risk_assessment import assess_risk_components
-from src.ai.grounding_verifier_v2 import is_high_impact_action
+from src.ai.live_generator import gemini_configured
+from src.triage.mitre_retrieval import load_retrieval_config
+
+from . import data, ui
+from .incident import as_record, render_incident, review_notice
 
 
 CONFIDENCE_THRESHOLD = 0.70
+EXAMPLES = {
+    "Failed logins": ("Repeated SSH login failures", "Authentication", "Linux Authentication Logs",
+                      "Failed password for invalid user admin from 203.0.113.25 port 5222 ssh2\n"
+                      "Failed password for root from 203.0.113.25 port 5223 ssh2\n"
+                      "Authentication failure for user test"),
+    "Encoded PowerShell": ("Encoded PowerShell started by Word", "Suspicious Execution", "Endpoint Detection",
+                           "Process created: parent=WINWORD.EXE user=finance01\n"
+                           "CommandLine: powershell -enc SQBFAFgAIAAoAE4AZQB3AC0ATwBiAGoAZQBjAHQA\n"
+                           "Outbound connection to 198.51.100.7 (cdn.example.net)"),
+    "Beacon alert": ("Possible C2 beacon", "Malware", "Network Monitoring",
+                     "IDS alert: C2 beacon pattern, 60 s interval, 192.0.2.44 -> 198.51.100.23 (updates.example.org)\n"
+                     "File hash 44d88612fea8a8f36de82e1278abb02f written to C:\\Users\\Public"),
+}
+CATEGORIES = ["Authentication", "Malware", "Suspicious Execution", "Network Activity", "Phishing", "Other"]
+SOURCES = ["Linux Authentication Logs", "Windows Security Logs", "Firewall Logs", "Endpoint Detection", "Network Monitoring", "Other"]
+# None = automatic: Gemini is offered only when GEMINI_API_KEY is configured.
+# Tests may force True/False. Every live run also needs per-run user consent.
+LIVE_GEMINI_ENABLED = None
+
+
+def _live_gemini_available() -> bool:
+    if LIVE_GEMINI_ENABLED is not None:
+        return bool(LIVE_GEMINI_ENABLED)
+    return gemini_configured()
 
 
 @st.cache_resource
 def get_gemini_client():
     """Cache the Gemini client to avoid reloading the retrieval model."""
-    return GeminiTriageClient()
+    from src.ai.gemini_client import GeminiTriageClient  # slow to import; needed only for a Gemini run
+
+    return GeminiTriageClient(data.retriever())
 
 
-def _display_risk_assessment(logs, severity, confidence, category):
-    """Display the provisional risk assessment without replacing AI severity."""
+def _similar_attacks(title: str, logs: str) -> list[dict]:
+    """The five ATT&CK techniques whose descriptions and real examples are closest to the log. Nothing leaves this computer."""
+    from src.triage.mitre_retrieval import incident_query
 
-    st.markdown("---")
-    st.subheader("Provisional Operational Risk Assessment")
+    found = data.retriever().retrieve(incident_query(title, logs), top_k=5, method="examples")
+    return [{"technique_id": t["id"], "name": t["name"], "description": t["description"], "similar_example": t["similar_example"],
+             "retrieval_method": "examples", "status": "Candidate from search; analyst validation required"} for t in found]
 
+
+def _display_risk_assessment(logs, severity, confidence, category, category_criticality=None):
+    """Show the keyword-based risk score next to, never instead of, the analysis severity."""
+
+    if category_criticality is None:
+        st.warning("No risk score was calculated, because you did not give a category criticality (C_A). An unknown value is not treated as zero.")
+        return
     try:
-        assessment = assess_risk_components(
-            logs=logs,
-            severity=severity,
-            confidence=confidence,
-            category=category,
-        )
+        assessment = assess_risk_components(logs=logs, severity=severity, confidence=confidence, category=category,
+                                            category_criticality=category_criticality)
     except (ValueError, TypeError) as error:
         st.error(f"Risk assessment could not be calculated: {error}")
         return
-
-    result = assessment.result
-    components = assessment.components
-
-    st.warning(
-        "Research prototype: this score uses provisional keyword-based "
-        "heuristics and unvalidated weights. It is not a validated "
-        "probability of attack or a substitute for analyst judgment."
-    )
-
-    score_col, band_col = st.columns(2)
-
-    with score_col:
-        st.metric("Calculated Risk Score", f"{result.score * 100:.1f}/100")
-
-    with band_col:
-        st.metric("Calculated Risk Band", result.severity)
-
-    st.caption(
-        "This calculated risk band is separate from the AI/offline "
-        "analysis severity shown above."
-    )
-
-    st.markdown("### Risk Components")
-
-    component_rows = [
-        ("Attack probability proxy", components.attack_probability),
-        ("Consequence", components.consequence),
-        ("Exploitability", components.exploitability),
-        ("Impact", components.impact),
-        ("Threat intensity", components.threat_intensity),
-    ]
-
-    for label, value in component_rows:
-        st.progress(float(value), text=f"{label}: {value:.2f} / 1.00")
-
-    st.markdown("### Component Evidence")
-
-    for component_name, evidence_items in assessment.evidence.items():
-        with st.expander(component_name.replace("_", " ").title()):
-            for item in evidence_items:
+    result, components = assessment.result, assessment.components
+    left, right = st.columns(2)
+    left.metric("Calculated Risk Score", f"{result.score * 100:.1f}/100")
+    right.metric("Calculated Risk Band", result.severity)
+    st.caption("Separate from the analysis severity above. It uses simple keyword rules and the synopsis's starting weights, which were not "
+               "validated for logs. Network alerts use the tested score on the Network Flow page.")
+    values = (("Attack probability proxy", components.attack_probability), ("Category criticality (yours)", components.category_criticality),
+              ("Exploitability", components.exploitability), ("Persistence / impact proxy", components.impact),
+              ("Threat intensity", components.threat_intensity))
+    frame = pd.DataFrame([{"part": f"{name} × {weight:.2f}", "adds": value * weight, "value": value}
+                          for (name, value), weight in zip(values, result.weights)])
+    ui.show(ui.bars(frame, "part", "adds", title="adds to the score", tooltip=["part", "value", "adds"]))
+    with st.expander("Evidence behind each part"):
+        for name, items in assessment.evidence.items():
+            st.markdown(f"**{name.replace('_', ' ').capitalize()}**")
+            for item in items:
                 st.markdown(f"- {item}")
-
-    st.markdown("### Risk Model Details")
-
-    st.write(
-        "**Formula:** R(x) = 0.30Pₐ + 0.20Cₐ + 0.15Eₓ + "
-        "0.20Iₚ + 0.15Tᵢ"
-    )
-
-    st.write(f"**Weights:** {result.weights}")
-    st.write(f"**Provisional assessment:** {assessment.is_provisional}")
-
-    with st.expander("Risk Assessment Limitations"):
+    with st.expander("Limits of this score"):
         for limitation in assessment.limitations:
             st.markdown(f"- {limitation}")
+
+
+def _use_example() -> None:
+    chosen = st.session_state.get("incident_example")
+    if chosen:
+        title, category, source, logs = EXAMPLES[chosen]
+        st.session_state.update(incident_title=title, incident_category=category, incident_source=source, incident_logs=logs)
+
+
+def _render_result(result: dict) -> None:
+    incident, offline = result["incident"], bool(result["incident"]["is_demo_mode"])
+    st.header("Result")
+    if not offline:
+        st.warning("Gemini has answered. Human review is required before anyone acts on it.")
+    if result["saved"]:
+        st.success(f"Report saved successfully. Incident ID: {incident['incident_id']}")
+    else:
+        st.error("The analysis finished, but the report could not be saved to the database.")
+    iocs = incident["iocs"]
+    left, middle, right = st.columns(3)
+    left.metric("Analysis Severity" if offline else "Model Severity (unverified)", incident["severity"])
+    middle.metric("Confidence" if offline else "Model confidence (uncalibrated)", f"{incident['confidence_score']:.0%}")
+    right.metric("Indicators Found", sum(len(items) for items in iocs.values()))
+
+    review_notice(incident)
+    abstention = result["abstention"]
+    if abstention is None:
+        st.warning(f"**{ABSTENTION_MESSAGE}.** The suggested techniques carry no confidence value, so they cannot be cleared automatically.")
+    elif abstention.review_required:
+        st.warning(f"**{abstention.message}.** The highest mapping confidence ({result['mapping_confidence']:.0%}) is below the provisional "
+                   f"threshold ({abstention.threshold:.0%}). Check the evidence and the techniques before acting.")
+    else:
+        st.info(f"The model's own mapping confidence ({result['mapping_confidence']:.0%}) meets the provisional {abstention.threshold:.0%} "
+                "threshold. The threshold is not calibrated, so a person still has to review it.")
+    render_incident(incident, "new")
+    with st.expander("Risk score", expanded=result["criticality"] is not None):
+        _display_risk_assessment(logs=result["logs"], severity=incident["severity"], confidence=incident["confidence_score"],
+                                 category=result["category"], category_criticality=result["criticality"])
 
 
 def render_new_incident() -> None:
     """Render the incident-analysis form and results."""
 
-    st.title("🔎 Analyze a New Incident")
+    ui.page_header("New Incident", "Paste a security log and get a first reading: indicators, possible explanations, ATT&CK techniques and next steps. "
+                                   "The result is saved on this computer.")
+    live_available = _live_gemini_available()
+    retrieval_config = load_retrieval_config()
 
-    st.write(
-        "Submit security logs for preliminary analysis. "
-        "Choose local rule-based analysis or Gemini AI analysis."
-    )
+    # Outside the form, so choosing an example fills the form straight away.
+    st.pills("Start from an example", list(EXAMPLES), key="incident_example", on_change=_use_example)
 
-    st.info(
-        "Security logs sent to Gemini are processed by Google's API. "
-        "Do not submit sensitive production logs unless you are "
-        "authorized to share them with the external service."
-    )
-
-    st.divider()
-
-    # ---------------------------------------------------------
-    # INCIDENT INPUT FORM
-    # ---------------------------------------------------------
     with st.form("new_incident_form"):
-
-        title = st.text_input(
-            "Incident Title",
-            placeholder="Example: Suspicious SSH Login Attempts",
-        )
-
+        title = st.text_input("Incident Title", placeholder="Example: Suspicious SSH Login Attempts", key="incident_title")
         col1, col2 = st.columns(2)
-
-        with col1:
-            category = st.selectbox(
-                "Incident Category",
-                [
-                    "Authentication",
-                    "Malware",
-                    "Suspicious Execution",
-                    "Network Activity",
-                    "Phishing",
-                    "Other",
-                ],
-            )
-
-        with col2:
-            log_source = st.selectbox(
-                "Log Source",
-                [
-                    "Linux Authentication Logs",
-                    "Windows Security Logs",
-                    "Firewall Logs",
-                    "Endpoint Detection",
-                    "Network Monitoring",
-                    "Other",
-                ],
-            )
-
-        st.markdown("### Security Logs")
-
-        use_sample = st.checkbox(
-            "Load sample authentication logs",
-            value=False,
+        category = col1.selectbox("Incident Category", CATEGORIES, key="incident_category")
+        log_source = col2.selectbox("Log Source", SOURCES, key="incident_source")
+        logs = st.text_area("Paste your security logs here", height=200, placeholder="Paste one or more security log entries here...", key="incident_logs")
+        analysis_options = (
+            ["Offline Analysis", "Gemini AI Analysis"]
+            if live_available
+            else ["Offline Analysis"]
         )
-
-        sample_logs = (
-            "Failed password for invalid user admin "
-            "from 203.0.113.25 port 5222 ssh2\n"
-            "Failed password for root from 203.0.113.25 "
-            "port 5223 ssh2\n"
-            "Authentication failure for user test"
-        )
-
-        logs = st.text_area(
-            "Paste your security logs here",
-            value=sample_logs if use_sample else "",
-            height=220,
-            placeholder="Paste one or more security log entries here...",
-        )
-
         analysis_mode = st.radio(
             "Analysis Method",
-            options=[
-                "Offline Analysis",
-                "Gemini AI Analysis",
-            ],
+            options=analysis_options,
             index=0,
             horizontal=True,
             help=(
-                "Offline Analysis uses local rules. Gemini AI Analysis "
-                "sends the submitted logs to Google's Gemini API."
+                "Offline Analysis uses local rules on this machine. Gemini AI "
+                "Analysis sends the logs and retrieved ATT&CK passages to "
+                "Google's API."
             ),
         )
 
-        retrieval_labels = {
-            "Semantic (Sentence-BERT)": "semantic",
-            "Hybrid (alpha-weighted)": "hybrid",
-            "Hybrid (reciprocal-rank fusion)": "rrf",
-            "Lexical (keyword overlap)": "keyword",
-        }
-        retrieval_label = st.selectbox(
-            "MITRE ATT&CK retrieval method",
-            options=list(retrieval_labels),
-            index=0,
-            help=(
-                "Select how candidate techniques are retrieved. Alpha-weighted "
-                "fusion follows the synopsis; its default alpha is exploratory "
-                "until selected on a labelled validation set. This setting is "
-                "used only for Gemini AI Analysis."
-            ),
-        )
-        retrieval_alpha = st.slider(
-            "Semantic weight α for weighted hybrid",
-            min_value=0.0,
-            max_value=1.0,
-            value=0.5,
-            step=0.05,
-            help=(
-                "This exploratory setting is not calibrated or selected from "
-                "a held-out evaluation set. It applies only when weighted "
-                "hybrid retrieval is selected."
-            ),
-        )
+        criticality_options = ["Not specified"] + [f"{value / 10:.1f}" for value in range(11)]
+        with st.expander("Optional: risk score"):
+            category_criticality_selection = st.selectbox(
+                "Attack-category criticality (C_A), if known", options=criticality_options, index=0,
+                help="From 0.0 to 1.0, taken from your organisation's own rules. Do not guess it from the severity or the number of alerts. "
+                     "Without it, no score is calculated.")
+        with st.expander("Options for Gemini", expanded=False):
+            if live_available:
+                st.caption("Logs sent to Gemini are processed by Google and may cost money. Do not send logs you are not allowed to share.")
+            else:
+                st.caption("Gemini appears once GEMINI_API_KEY is set in the project's .env file.")
+            retrieval_labels = {
+                "Descriptions and real attack examples (best in our tests)": "examples",
+                "Hybrid (BM25 + Sentence-BERT on descriptions)": "hybrid",
+                "Semantic (Sentence-BERT)": "semantic",
+                "Hybrid (reciprocal-rank fusion)": "rrf",
+                "Lexical (keyword overlap)": "keyword",
+            }
+            retrieval_label = st.selectbox(
+                "MITRE ATT&CK retrieval method",
+                options=list(retrieval_labels),
+                index=0,
+                help=(
+                    "How candidate techniques are found. The first choice was best on "
+                    "841 detection rules that Splunk's security engineers wrote "
+                    "(results/example_search_splunk_v1). Offline Analysis always uses it."
+                ),
+            )
+            retrieval_alpha = st.slider(
+                "Semantic weight α for weighted hybrid",
+                min_value=0.0,
+                max_value=1.0,
+                value=float(retrieval_config["hybrid_alpha"]),
+                step=0.05,
+                help=(
+                    "Default selected on development-split MRR; other values are "
+                    "exploratory. Applies only when hybrid retrieval is selected."
+                ),
+            )
 
-        archive_research_trace = st.checkbox(
-            "Archive this Gemini run locally for research review",
-            value=False,
-            help=(
-                "When selected, the local archive includes the supplied logs, "
-                "full prompt, retrieved ATT&CK passages, raw response, and "
-                "validation outcome. This applies only to Gemini AI Analysis. "
-                "Use only with logs you are authorized to retain."
-            ),
-        )
+            archive_research_trace = st.checkbox(
+                "Archive this Gemini run locally for research review",
+                value=False,
+                help=(
+                    "When selected, the local archive includes the supplied logs, "
+                    "full prompt, retrieved ATT&CK passages, raw response, and "
+                    "validation outcome. This applies only to Gemini AI Analysis. "
+                    "Use only with logs you are authorized to retain."
+                ),
+            )
+
+            gemini_consent = st.checkbox(
+                "I approve sending these logs to the Gemini API (Gemini AI Analysis only)",
+                value=False,
+            )
 
         submitted = st.form_submit_button(
             "Analyze Incident",
-            use_container_width=True,
+            width="stretch",
+            type="primary",
         )
 
     if not submitted:
+        # Keep the last result on screen while the user reads tabs or downloads it.
+        if "incident_result" in st.session_state:
+            _render_result(st.session_state["incident_result"])
+        ui.footer()
         return
+    st.session_state.pop("incident_result", None)
 
     # ---------------------------------------------------------
     # INPUT VALIDATION
@@ -256,6 +256,13 @@ def render_new_incident() -> None:
 
     if not logs.strip():
         st.error("Please provide security logs for analysis.")
+        return
+
+    if analysis_mode != "Offline Analysis" and not gemini_consent:
+        st.warning(
+            "Open Options for Gemini and tick the approval box, or choose "
+            "Offline Analysis."
+        )
         return
 
     # ---------------------------------------------------------
@@ -270,6 +277,12 @@ def render_new_incident() -> None:
                     log_source=log_source,
                     logs=logs,
                 )
+            # The search adds to the keyword rules; without its model or the ATT&CK file the rules still work.
+            try:
+                with st.spinner("Searching ATT&CK and real attack examples. The first search on a computer takes a minute or two..."):
+                    report.mitre_mappings.extend(_similar_attacks(title.strip(), logs))
+            except Exception as error:
+                st.info(f"The ATT&CK search is not available here, so only the keyword rules were used ({type(error).__name__}).")
         else:
             with st.spinner(
                 "Analyzing logs with Gemini AI and retrieving "
@@ -290,10 +303,6 @@ def render_new_incident() -> None:
         # -----------------------------------------------------
         # CONFIDENCE-BASED HUMAN REVIEW
         # -----------------------------------------------------
-        confidence = float(
-            getattr(report, "confidence_score", 0.0)
-        )
-
         mappings = getattr(report, "mitre_mappings", None) or []
         mapping_confidence = highest_mapping_confidence(mappings)
         abstention = (
@@ -305,295 +314,12 @@ def render_new_incident() -> None:
             else None
         )
 
-        # -----------------------------------------------------
-        # SAVE INCIDENT — preserve existing database behavior
-        # -----------------------------------------------------
-        database = DatabaseManager()
-        saved = database.save_incident(report)
-
-        # -----------------------------------------------------
-        # ANALYSIS RESULTS
-        # -----------------------------------------------------
-        if getattr(report, "is_demo_mode", False):
-            st.success(f"{analysis_mode} completed successfully.")
-        else:
-            st.warning(
-                "Gemini output generated. Human review is required; the output "
-                "has not been semantically verified."
-            )
-
-        st.subheader("Analysis Results")
-
-        if getattr(report, "is_demo_mode", False):
-            st.caption("Analysis method: Offline rule-based analysis")
-        else:
-            st.caption("Analysis method: Gemini AI")
-
-        col1, col2, col3 = st.columns(3)
-
-        with col1:
-            st.metric(
-                "Analysis Severity" if getattr(report, "is_demo_mode", False) else "Model Severity (unverified)",
-                getattr(report, "severity", "Unknown"),
-            )
-
-        with col2:
-            st.metric(
-                "Confidence" if getattr(report, "is_demo_mode", False) else "Model confidence (uncalibrated)",
-                f"{confidence:.0%}",
-            )
-
-        with col3:
-            iocs = getattr(report, "iocs", None)
-
-            ipv4_addresses = (
-                getattr(iocs, "ipv4_addresses", []) or []
-            )
-            domains = getattr(iocs, "domains", []) or []
-            file_hashes = getattr(iocs, "file_hashes", []) or []
-
-            indicator_count = (
-                len(ipv4_addresses)
-                + len(domains)
-                + len(file_hashes)
-            )
-
-            st.metric("Indicators Found", indicator_count)
-
-        # -----------------------------------------------------
-        # HUMAN REVIEW STATUS
-        # -----------------------------------------------------
-        st.markdown("### Review Status")
-
-        if not getattr(report, "is_demo_mode", True):
-            st.error(
-                "**REVIEW REQUIRED — semantic support has not been verified.** "
-                "The system checks response structure and source-reference IDs; "
-                "it does not prove that claims follow from the evidence. Do not "
-                "treat the displayed severity as independently validated."
-            )
-
-        if abstention is None:
-            st.warning(
-                f"**{ABSTENTION_MESSAGE}**\n\n"
-                "No candidate technique has an explicit mapping-confidence "
-                "value, so this workflow cannot clear the MITRE mapping for "
-                "review. Retrieval similarity scores are rankings, not "
-                "probabilities."
-            )
-        elif abstention.review_required:
-            st.warning(
-                f"**{abstention.message}**\n\n"
-                f"Highest mapping confidence ({mapping_confidence:.0%}) is below the "
-                f"provisional threshold ({abstention.threshold:.0%}). "
-                "Verify the evidence and ATT&CK mappings "
-                "manually before taking consequential action."
-            )
-        else:
-            st.info(
-                f"The model-reported mapping confidence ({mapping_confidence:.0%}) "
-                f"meets the provisional {abstention.threshold:.0%} threshold. "
-                "This threshold is uncalibrated and does not clear the mandatory "
-                "semantic human review."
-            )
-
-        st.caption(
-            "Mapping confidence is model-reported and has not been calibrated "
-            "against an independently labelled validation set. It is not a "
-            "validated probability or an approval to take action."
-        )
-
-        # -----------------------------------------------------
-        # PROVISIONAL RISK ASSESSMENT
-        # -----------------------------------------------------
-        _display_risk_assessment(
-            logs=logs,
-            severity=getattr(report, "severity", "Informational"),
-            confidence=confidence,
-            category=category,
-        )
-
-        # -----------------------------------------------------
-        # INCIDENT SUMMARY
-        # -----------------------------------------------------
-        st.markdown("### Incident Summary")
-        st.write(
-            getattr(report, "summary", "")
-            or "No summary was returned."
-        )
-
-        # -----------------------------------------------------
-        # OBSERVED EVIDENCE
-        # -----------------------------------------------------
-        st.markdown("### Observed Evidence")
-        evidence_items = (
-            getattr(report, "observed_evidence", None) or []
-        )
-
-        if evidence_items:
-            for evidence in evidence_items:
-                st.markdown(f"- {evidence}")
-        else:
-            st.write("No evidence items were returned.")
-
-        # -----------------------------------------------------
-        # POSSIBLE EXPLANATIONS
-        # -----------------------------------------------------
-        st.markdown("### Possible Explanations")
-        hypotheses = getattr(report, "ai_hypotheses", None) or []
-
-        if hypotheses:
-            for hypothesis in hypotheses:
-                st.markdown(f"- {hypothesis}")
-        else:
-            st.write("No hypotheses were returned.")
-
-        # -----------------------------------------------------
-        # EXTRACTED INDICATORS
-        # -----------------------------------------------------
-        st.markdown("### Extracted Indicators")
-
-        ioc_col1, ioc_col2 = st.columns(2)
-
-        with ioc_col1:
-            st.write("**Candidate IP Addresses**")
-
-            if ipv4_addresses:
-                st.code("\n".join(map(str, ipv4_addresses)))
-            else:
-                st.write("None found.")
-
-            st.write("**Candidate Domains**")
-
-            if domains:
-                st.code("\n".join(map(str, domains)))
-            else:
-                st.write("None found.")
-
-        with ioc_col2:
-            st.write("**Candidate File Hashes**")
-
-            if file_hashes:
-                st.code("\n".join(map(str, file_hashes)))
-            else:
-                st.write("None found.")
-
-            st.write("**MITRE ATT&CK Candidate Mappings**")
-            mappings = getattr(report, "mitre_mappings", None) or []
-
-            if mappings:
-                for mapping in mappings:
-                    if isinstance(mapping, dict):
-                        technique_id = (
-                            mapping.get("technique_id")
-                            or mapping.get("id")
-                            or "Unknown ID"
-                        )
-                        technique_name = (
-                            mapping.get("name")
-                            or mapping.get("technique_name")
-                            or "Unknown technique"
-                        )
-                        evidence_text = (
-                            mapping.get("evidence")
-                            or mapping.get("description")
-                            or "Candidate technique; requires verification."
-                        )
-                        retrieval_score = mapping.get("retrieval_score")
-                        mapping_confidence_value = mapping.get("confidence")
-                        retrieval_method_value = mapping.get("retrieval_method")
-                        retrieval_alpha_value = mapping.get("retrieval_alpha")
-                    else:
-                        technique_id = getattr(
-                            mapping,
-                            "technique_id",
-                            getattr(mapping, "id", "Unknown ID"),
-                        )
-                        technique_name = getattr(
-                            mapping,
-                            "name",
-                            getattr(mapping, "technique_name", "Unknown technique"),
-                        )
-                        evidence_text = getattr(
-                            mapping,
-                            "evidence",
-                            "Candidate technique; requires verification.",
-                        )
-                        retrieval_score = getattr(mapping, "retrieval_score", None)
-                        mapping_confidence_value = getattr(mapping, "confidence", None)
-                        retrieval_method_value = getattr(mapping, "retrieval_method", None)
-                        retrieval_alpha_value = getattr(mapping, "retrieval_alpha", None)
-
-                    st.markdown(f"**{technique_id}** — {technique_name}")
-                    st.caption(str(evidence_text))
-
-                    if retrieval_method_value:
-                        st.caption(f"Retrieval method: {retrieval_method_value}")
-                    if isinstance(retrieval_alpha_value, (int, float)):
-                        st.caption(f"Weighted-hybrid semantic α: {retrieval_alpha_value:.2f}")
-                    if isinstance(retrieval_score, (int, float)):
-                        st.caption(
-                            f"Retrieval similarity/rank score: {retrieval_score:.3f}"
-                        )
-                    if isinstance(mapping_confidence_value, (int, float)):
-                        st.caption(
-                            "Model-reported mapping confidence: "
-                            f"{mapping_confidence_value:.0%} (uncalibrated)"
-                        )
-            else:
-                st.write("No candidate mappings produced.")
-
-        # -----------------------------------------------------
-        # RECOMMENDED ACTIONS
-        # -----------------------------------------------------
-        st.markdown("### Recommended Actions")
-        actions = getattr(report, "recommended_actions", None) or []
-
-        if actions:
-            for action in actions:
-                st.markdown(f"- {action}")
-                if is_high_impact_action(action):
-                    st.warning(
-                        "This action may be consequential. It requires explicit "
-                        "human approval and is not executed by TriageMind."
-                    )
-        else:
-            st.write("No recommended actions were returned.")
-
-        # -----------------------------------------------------
-        # ORIGINAL LOGS
-        # -----------------------------------------------------
-        with st.expander("View Original Security Logs"):
-            st.code(
-                getattr(report, "raw_logs", None) or logs,
-                language=None,
-            )
-
-        # -----------------------------------------------------
-        # ANALYSIS LIMITATIONS
-        # -----------------------------------------------------
-        with st.expander("Analysis Limitations"):
-            limitations = getattr(report, "limitations", None) or []
-
-            if limitations:
-                for limitation in limitations:
-                    st.markdown(f"- {limitation}")
-            else:
-                st.write("No limitations were provided.")
-
-        # -----------------------------------------------------
-        # DATABASE SAVE STATUS
-        # -----------------------------------------------------
-        if saved:
-            st.success(
-                "Report saved successfully. "
-                f"Incident ID: {report.incident_id}"
-            )
-        else:
-            st.error(
-                "Analysis completed, but the report could not "
-                "be saved to the database."
-            )
+        saved = DatabaseManager().save_incident(report)
+        st.session_state["incident_result"] = {
+            "incident": as_record(report), "mode": analysis_mode, "saved": saved, "mapping_confidence": mapping_confidence,
+            "abstention": abstention, "category": category, "logs": logs,
+            "criticality": None if category_criticality_selection == "Not specified" else float(category_criticality_selection)}
+        _render_result(st.session_state["incident_result"])
 
     except ValueError as error:
         st.error(f"Could not analyze the logs: {error}")

@@ -1,0 +1,107 @@
+{
+  "config_id": "flow_risk_v2",
+  "status": "PARTLY PROVISIONAL - weights and the Low/Medium and Medium/High cut-offs are fitted on human severity labels (237 flows on which both reviewers gave the same label); the category-criticality table (unchanged from flow_risk_v1) and the High/Critical cut-off (no reviewed flow was Critical) are still provisional",
+  "supersedes": "configs/flow_risk_v1.json (hand-set weights and the synopsis initial thresholds; kept for reproduction)",
+  "formula": "R(x) = w1*P_A + w2*C_A + w3*E_X + w4*I_P + w5*T_I (synopsis section 14)",
+  "fitted_from": {
+    "summary": "results/severity_objectives_cv_v1/run_20261212_230600/summary.json",
+    "script": "scripts/evaluate_severity_objectives_cv_v1.py",
+    "labels": "main round of the 300-flow severity study: the 237 flows on which both reviewers gave the same label (Low 141, Medium 76, High 20); the 63 flows awaiting adjudication are not used",
+    "procedure": "B: joint search, balanced accuracy (declared before the run); weight step 0.1, threshold step 0.05",
+    "selection_rule": "B replaces M if CV High recall >= M + 0.10 and CV macro-F1 >= M - 0.05; V and C are post hoc",
+    "adopted": "B",
+    "in_sample_development_macro_f1": 0.691433,
+    "cross_validated_estimate": "stratified 5-fold, 10 repeats, seed 20261212: accuracy 0.707, macro-F1 0.657 (middle 95% of repeats 0.640-0.677), Cohen's kappa 0.478, quadratic weighted kappa 0.642, recall High 0.970 (middle 95% of repeats 0.911-1.000) / Medium 0.466 / Low 0.799; High precision 0.473 (confusion matrix summed over repeats: 410 High predictions, 194 correct)"
+  },
+  "weights": {
+    "P_A": 0.1,
+    "C_A": 0.1,
+    "E_X": 0.1,
+    "I_P": 0.6,
+    "T_I": 0.1,
+    "status": "FITTED on the 237 agreed human labels (procedure B, see fitted_from); the estimates in fitted_from come from fits that did not see the scored flow"
+  },
+  "severity_thresholds": {
+    "low_medium": 0.4,
+    "medium_high": 0.55,
+    "high_critical": 0.85,
+    "status": "low_medium and medium_high FITTED with the weights. high_critical PROVISIONAL: no agreed flow is Critical, so the search kept it at the smallest grid value above every development score; a Critical band from this configuration is untested"
+  },
+  "components": {
+    "P_A": {
+      "meaning": "Attack probability",
+      "definition": "1 - P_calibrated(Normal | x) from the isotonic-calibrated Random Forest",
+      "scale": "[0, 1]",
+      "direction": "higher = more likely malicious",
+      "source": "models/unsw_nb15_multiclass_calibrated_v1"
+    },
+    "C_A": {
+      "meaning": "Attack-category criticality",
+      "definition": "Expected criticality sum_c P_calibrated(c | x) * criticality(c), using the table below (Normal = 0)",
+      "scale": "[0, 1]",
+      "direction": "higher = category with greater potential consequence",
+      "note": "Because Normal has criticality 0, C_A is partly correlated with P_A; report this when interpreting fitted weights."
+    },
+    "E_X": {
+      "meaning": "Exploitation evidence",
+      "definition": "max of normalised application-layer activity indicators: ct_ftp_cmd, is_ftp_login, ct_flw_http_mthd, trans_depth, response_body_len",
+      "aggregation": "max",
+      "scale": "[0, 1]",
+      "direction": "higher = more application-layer command/payload activity observed in the flow",
+      "limitation": "Flow counters show activity that exploitation would involve; they do not prove that exploitation occurred."
+    },
+    "I_P": {
+      "meaning": "Persistence / impact evidence",
+      "definition": "max of normalised connection-recurrence and loss indicators: ct_dst_src_ltm, ct_src_dport_ltm, ct_dst_sport_ltm, sloss, dloss",
+      "aggregation": "max",
+      "scale": "[0, 1]",
+      "direction": "higher = more repeated contact between the same endpoints/ports or more retransmitted/dropped packets",
+      "limitation": "Recurrence within the last 100 connections and packet loss are proxies; they do not confirm persistence mechanisms or damage."
+    },
+    "T_I": {
+      "meaning": "Traffic / behavioural intensity",
+      "definition": "mean of normalised rate, sload, spkts, sbytes, ct_srv_src",
+      "aggregation": "mean",
+      "scale": "[0, 1]",
+      "direction": "higher = more intense traffic from the source"
+    }
+  },
+  "normalisation": {
+    "rule": "n(x) = clip(log1p(max(x, 0)) / log1p(B), 0, 1), where B is the 99th percentile of the strictly positive values of that feature in the official UNSW-NB15 training file",
+    "bounds_file": "results/flow_component_bounds_v1/bounds.json",
+    "data_used": "official training file only (no test rows)"
+  },
+  "category_criticality": {
+    "status": "PROVISIONAL DRAFT carried over unchanged from flow_risk_v1. The reviewers' agreed labels disagree with it for some categories (Shellcode: draft 0.8, reviewers 26 of 26 Low; Backdoor: draft 0.8, reviewers 22 of 23 Low); the team should review it (decision D2). A post hoc re-estimate from the labels is reported in fitted_from.summary (procedure C) as a candidate to confirm on the adjudicated flows; it is not adopted",
+    "category_description_source": "Moustafa, N. and Slay, J. (2015) UNSW-NB15: a comprehensive data set for network intrusion detection systems. MilCIS 2015. The numeric values below are NOT taken from that paper; they are a draft judgement.",
+    "values": {
+      "Normal": 0.0,
+      "Reconnaissance": 0.3,
+      "Analysis": 0.3,
+      "Fuzzers": 0.4,
+      "Generic": 0.5,
+      "DoS": 0.6,
+      "Exploits": 0.8,
+      "Backdoor": 0.8,
+      "Shellcode": 0.8,
+      "Worms": 0.9
+    },
+    "rationale": {
+      "Normal": "No attack.",
+      "Reconnaissance": "Information gathering; no direct compromise.",
+      "Analysis": "Port scans, spam and HTML-file penetration attempts; mostly probing.",
+      "Fuzzers": "Attempts to crash or suspend a service with malformed input.",
+      "Generic": "Attacks against block ciphers irrespective of implementation; confidentiality impact.",
+      "DoS": "Availability impact on the targeted service.",
+      "Exploits": "Exploitation of known vulnerabilities; possible code execution.",
+      "Backdoor": "Bypasses authentication to obtain covert access.",
+      "Shellcode": "Payload used to execute code on the target.",
+      "Worms": "Self-replicating propagation to other hosts."
+    }
+  },
+  "validation_status": "Weights and the Low/Medium and Medium/High cut-offs fitted on 237 flows that two reviewers labelled identically; repeated cross-validation: accuracy 0.707, macro-F1 0.657 (middle 95% of repeats 0.640-0.677), Cohen's kappa 0.478, quadratic weighted kappa 0.642, recall High 0.970 (middle 95% of repeats 0.911-1.000) / Medium 0.466 / Low 0.799; High precision 0.473 (confusion matrix summed over repeats: 410 High predictions, 194 correct). The High/Critical cut-off is untested (no reviewed flow was Critical). Not yet checked on the 63 adjudicated flows or on flows from another dataset",
+  "strict_mode": {
+    "description": "If true the pipeline refuses to compute R(x) while any element above is PROVISIONAL.",
+    "enabled": false
+  }
+}

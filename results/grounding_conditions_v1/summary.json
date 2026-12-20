@@ -1,0 +1,45 @@
+{
+  "experiment": "grounding_conditions_v1",
+  "generation_run": "gemini_20261213_102830",
+  "planned_before_ratings": false,
+  "claims": {
+    "flows": 60,
+    "llm_only": {
+      "statements": 438,
+      "unsupported": 2,
+      "supported_percent": 99.54337899543378
+    },
+    "rag": {
+      "statements": 444,
+      "unsupported": 13,
+      "supported_percent": 97.07207207207207
+    },
+    "rag_minus_llm_only_points": {
+      "estimate": -2.471306923361709,
+      "interval_95": [
+        -4.3620882423146385,
+        -0.7007677551208377
+      ]
+    }
+  },
+  "recommendations": {
+    "flows": 60,
+    "llm_only": {
+      "statements": 127,
+      "unsupported": 3,
+      "supported_percent": 97.63779527559055
+    },
+    "rag": {
+      "statements": 124,
+      "unsupported": 2,
+      "supported_percent": 98.38709677419355
+    },
+    "rag_minus_llm_only_points": {
+      "estimate": 0.7493014986030033,
+      "interval_95": [
+        -2.5057851239669446,
+        4.065040650406502
+      ]
+    }
+  }
+}

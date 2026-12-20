@@ -1,0 +1,43 @@
+{
+  "created_by": "scripts/prepare_severity_review_pack_v2.py",
+  "same_cases_as_v1": true,
+  "v1_private_key_sha256": "46c7ded09b5d3dafbb9822c2ff630be2d83060fd0200fd90fe7677751f924c2e",
+  "cases": {
+    "pilot": 40,
+    "main": 200
+  },
+  "dataset_category_shown_to_reviewers": true,
+  "normal_baseline": "Normal rows of the UNSW-NB15 training file (56,000 rows); no test rows, no model",
+  "model_outputs_shown_to_reviewers": false,
+  "labels_created_by_script": false,
+  "form_columns": [
+    "case_id",
+    "reviewer_id",
+    "evidence_sufficiency",
+    "severity",
+    "rater_confidence",
+    "main_factor",
+    "rationale"
+  ],
+  "rubric": "docs/execution_2026_12_11/SEVERITY_REVIEWER_GUIDE_V2.md (pre-pilot; guide sign-off needed before the main study)",
+  "source_sha256": {
+    "train": "bec7dd5ec88dc2a0ccc7a07879d338395ed7421750f675fd0339e07dfe0648fa",
+    "test": "734fe6642edf758f7c94d7d9149426b49d202fe8e7bf0bef47392489c3c0a559"
+  },
+  "files_sha256": {
+    "data/human_study_v1/severity_v2/adjudication_main.csv": "532fcde2acbaf20b855924ffaee768091a95388155da8760aa0d32c92b42fe71",
+    "data/human_study_v1/severity_v2/adjudicator/cases_main_readonly.html": "3bc26258dfc1057fa97df9b98b929579b5df14cb394934d3e7f1b4429baf18f7",
+    "data/human_study_v1/severity_v2/adjudicator/cases_pilot_readonly.html": "78f12a364460bc2a7ed6441cc6593370a51ec7d96fa26dade36671d6a3c9739b",
+    "data/human_study_v1/severity_v2/COORDINATOR_README.md": "3b84df010404bbc7e63dbd81ca361a39e97df0f733666ca1e68df6c726bd1c43",
+    "data/human_study_v1/severity_v2/PRIVATE_key.csv": "46c7ded09b5d3dafbb9822c2ff630be2d83060fd0200fd90fe7677751f924c2e",
+    "data/human_study_v1/severity_v2/returned/PUT_RETURNED_CSV_FILES_HERE.txt": "2636cbd1cce98cfc13f666c425a43a6bee69e58922bb17a4cde899dc8382d6e5",
+    "data/human_study_v1/severity_v2/reviewer_1/main/REVIEWER_GUIDE.html": "77ef24166cd75b5da3806a9538bddca3b4c3332e8a7455fadf81e39db0af29b6",
+    "data/human_study_v1/severity_v2/reviewer_1/main/severity_review_main_reviewer_1.html": "d781ad67595e0a12f2803a8331cdba70cdb1384e55d4ccd581ccd23bdecd2c81",
+    "data/human_study_v1/severity_v2/reviewer_1/pilot/REVIEWER_GUIDE.html": "77ef24166cd75b5da3806a9538bddca3b4c3332e8a7455fadf81e39db0af29b6",
+    "data/human_study_v1/severity_v2/reviewer_1/pilot/severity_review_pilot_reviewer_1.html": "f1b7395cb643df144f115baccd637c8fd7fd6cbe6df32686a639cefb3097bb27",
+    "data/human_study_v1/severity_v2/reviewer_2/main/REVIEWER_GUIDE.html": "77ef24166cd75b5da3806a9538bddca3b4c3332e8a7455fadf81e39db0af29b6",
+    "data/human_study_v1/severity_v2/reviewer_2/main/severity_review_main_reviewer_2.html": "093cdf4d39b7f94333a1636f6dd939545b737718f672bc9f9ed1b508520128ba",
+    "data/human_study_v1/severity_v2/reviewer_2/pilot/REVIEWER_GUIDE.html": "77ef24166cd75b5da3806a9538bddca3b4c3332e8a7455fadf81e39db0af29b6",
+    "data/human_study_v1/severity_v2/reviewer_2/pilot/severity_review_pilot_reviewer_2.html": "3c4388e93bc23340efb1bf51885d3d5702f3bd62ea2c20e2673537b69cf3b1a8"
+  }
+}

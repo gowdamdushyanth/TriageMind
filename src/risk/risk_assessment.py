@@ -78,6 +78,7 @@ def assess_risk_components(
     severity: str,
     confidence: float,
     category: str,
+    category_criticality: float,
 ) -> RiskAssessment:
     """Calculate a provisional risk score from observed log indicators.
 
@@ -116,11 +117,22 @@ def assess_risk_components(
     if not isinstance(category, str) or not category.strip():
         raise ValueError("Incident category must not be empty.")
 
+    if (
+        isinstance(category_criticality, bool)
+        or not isinstance(category_criticality, (int, float))
+        or not math.isfinite(category_criticality)
+        or not 0.0 <= category_criticality <= 1.0
+    ):
+        raise ValueError(
+            "Category criticality must be a finite analyst-supplied value "
+            "between 0 and 1. Unknown criticality must remain unspecified."
+        )
+
     text = logs.lower()
 
     evidence: dict[str, list[str]] = {
         "attack_probability": [],
-        "consequence": [],
+        "category_criticality": [],
         "exploitability": [],
         "impact": [],
         "threat_intensity": [],
@@ -201,59 +213,11 @@ def assess_risk_components(
         )
     )
 
-    # 2. Potential consequence proxy.
-    consequence_patterns = {
-        "Ransomware or encrypted files": (
-            r"\bransomware\b|\bfiles encrypted\b|\bfile encryption\b"
-        ),
-        "Data exfiltration or theft": (
-            r"\bdata exfiltration\b|\bexfiltration\b|\bdata theft\b"
-        ),
-        "Critical services unavailable": (
-            r"\bcritical services unavailable\b"
-            r"|\bservices unavailable\b"
-        ),
-        "Service stopped or disrupted": (
-            r"\bservice stopped\b|\bservice disruption\b|\bdenial of service\b"
-            r"|\bdos attack\b"
-        ),
-        "Privileged account context": (
-            r"\broot\b|\badministrator\b|\bprivileged workstation\b"
-        ),
-        "Destructive file activity": (
-            r"\bdeleted files\b|\bfiles destroyed\b"
-        ),
-        "Confirmed successful suspicious access": (
-            r"\bsuccessful authentication\b|\bsuccessful login\b"
-            r"|\baccepted password\b"
-        ),
-    }
-
-    consequence_matches = _matches(text, consequence_patterns)
-
-    consequence_weights = {
-        "Ransomware or encrypted files": 0.35,
-        "Data exfiltration or theft": 0.35,
-        "Critical services unavailable": 0.35,
-        "Service stopped or disrupted": 0.25,
-        "Privileged account context": 0.12,
-        "Destructive file activity": 0.30,
-        "Confirmed successful suspicious access": 0.15,
-    }
-
-    consequence = _bounded_score(
-        0.05,
-        [consequence_weights[name] for name in consequence_matches],
-    )
-
-    evidence["consequence"].append(
-        "Potential consequence indicators: "
-        + (
-            ", ".join(consequence_matches)
-            if consequence_matches
-            else "none detected"
-        )
-        + ". Verify actual consequences independently."
+    # 2. Category criticality is an explicit analyst input, not inferred from
+    # incident wording, automated model severity, or incident category names.
+    evidence["category_criticality"].append(
+        f"Analyst-supplied attack-category criticality: "
+        f"{category_criticality:.2f} / 1.00."
     )
 
     # 3. Exploitability proxy.
@@ -322,6 +286,14 @@ def assess_risk_components(
         "Critical services unavailable": (
             r"\bcritical services unavailable\b"
         ),
+        "Persistence behavior indicator": (
+            r"\bpersistence\b|\bpersistent access\b|\bscheduled task created\b"
+            r"|\bservice installed\b|\bregistry run key\b|\bstartup item\b"
+        ),
+        "Lateral movement indicator": (
+            r"\blateral movement\b|\bpsexec\b|\bpsremoting\b"
+            r"|\bremote service execution\b|\badmin share\b"
+        ),
     }
 
     impact_matches = _matches(text, impact_patterns)
@@ -332,6 +304,8 @@ def assess_risk_components(
         "Service disruption": 0.25,
         "Privileged system context": 0.10,
         "Critical services unavailable": 0.35,
+        "Persistence behavior indicator": 0.15,
+        "Lateral movement indicator": 0.15,
     }
 
     impact = _bounded_score(
@@ -361,7 +335,7 @@ def assess_risk_components(
 
     components = RiskComponents(
         attack_probability=attack_probability,
-        consequence=consequence,
+        category_criticality=float(category_criticality),
         exploitability=exploitability,
         impact=impact,
         threat_intensity=threat_intensity,
@@ -385,7 +359,7 @@ def assess_risk_components(
             "not statistically independent."
         ),
         (
-            "Potential consequence and impact indicators do not establish "
+            "Keyword-derived persistence and impact indicators do not establish "
             "confirmed damage."
         ),
         (
@@ -393,8 +367,9 @@ def assess_risk_components(
             "or total event volume."
         ),
         (
-            f"Category {category!r} is accepted, but category-specific "
-            "calibration is not implemented."
+            f"Incident category {category!r} is accepted as context only; "
+            "the category-criticality value is supplied explicitly by the "
+            "analyst and is not calibrated or inferred from this name."
         ),
         (
             f"Analysis confidence is {confidence:.2f}; it is not treated "

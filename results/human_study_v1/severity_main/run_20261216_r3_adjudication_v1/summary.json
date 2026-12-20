@@ -1,0 +1,22 @@
+{
+  "study": "TriageMind 14 Dec 2026 independent severity review, adjudicated",
+  "created_local": "2026-12-16T12:03:52",
+  "status": "HUMAN_LABELS_ADJUDICATED; MODEL_EVALUATION_NOT_RUN",
+  "cases": 300,
+  "reviewer_agreements_used": 198,
+  "r3_adjudications": 102,
+  "insufficient_evidence_final": 0,
+  "final_class_counts": {
+    "Low": 213,
+    "Medium": 61,
+    "High": 23,
+    "Critical": 3
+  },
+  "input_sha256": {
+    "reviewer_1": "ae52e2aa92b73fb3651d9662de3f9559f6ab2eeef34df8f9f24d0a2ebb54db86",
+    "reviewer_2": "6fdfe558dda96f53011185dbd153ceb68938840ee05b75efb46619f52c0c85fd",
+    "reviewer_3_adjudication": "40dca7052467068d09f5edc0a695f25de128249e44653617fb7efa52a4070334"
+  },
+  "final_labels_sha256": "b24178ffaa881bc3dc49f7584512c93b5a49f84d1de05a5d563b67811d6ebdce",
+  "limitation": "All labels in this artifact are independent human judgments. This artifact is not a model evaluation; check whether flow records were used during model fitting or selection before calling any evaluation held out."
+}

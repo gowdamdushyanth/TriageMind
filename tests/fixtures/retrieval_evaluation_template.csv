@@ -1,0 +1,2 @@
+scenario_id,category,query_or_behavior,scenario_family_id,source_or_provenance,platform,corpus_version,split,reviewer1_ids,reviewer2_ids,adjudicated_acceptable_ids,parent_child_rule,reviewer1_rationale,reviewer2_rationale,adjudication_rationale,insufficient_context,annotation_status
+SYNTHETIC-FIXTURE-ONLY,,,,,,,,,,,,,,,,

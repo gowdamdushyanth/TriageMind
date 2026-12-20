@@ -1,0 +1,248 @@
+{
+  "experiment": "attack_procedure_retrieval_v2_with_training_examples",
+  "plan": "see the script docstring (fixed before the first run)",
+  "corpus_version": "19.2",
+  "techniques": 697,
+  "queries": {
+    "train_examples_available": 6298,
+    "train_examples_dropped_as_duplicates_of_held_out_queries": 0,
+    "train_examples_used": 6298,
+    "techniques_with_examples": 516,
+    "development": 1513,
+    "test": 1373
+  },
+  "reference_alpha": 0.7,
+  "reference_reproduces_v1": true,
+  "development_best_per_candidate": {
+    "R": {
+      "candidate": "R",
+      "beta": null,
+      "recall_at_1": 0.3139458030403173,
+      "recall_at_3": 0.5016523463317911,
+      "recall_at_5": 0.5988103106411103,
+      "recall_at_10": 0.7118307997356246,
+      "mrr": 0.44449259734499025
+    },
+    "E1": {
+      "candidate": "E1",
+      "beta": null,
+      "recall_at_1": 0.4071381361533377,
+      "recall_at_3": 0.6159947124917383,
+      "recall_at_5": 0.6966292134831461,
+      "recall_at_10": 0.7772637144745539,
+      "mrr": 0.5357177354045604
+    },
+    "E2": {
+      "candidate": "E2",
+      "beta": null,
+      "recall_at_1": 0.5042961004626569,
+      "recall_at_3": 0.7025776602775942,
+      "recall_at_5": 0.7627230667547918,
+      "recall_at_10": 0.8288169200264376,
+      "mrr": 0.6225640550123719
+    },
+    "F1": {
+      "candidate": "F1",
+      "beta": 0.7,
+      "recall_at_1": 0.47719762062128224,
+      "recall_at_3": 0.6820885657633841,
+      "recall_at_5": 0.7461996034368804,
+      "recall_at_10": 0.8195637805684072,
+      "mrr": 0.5992768786956394
+    },
+    "F2": {
+      "candidate": "F2",
+      "beta": 0.9,
+      "recall_at_1": 0.520158625247852,
+      "recall_at_3": 0.7336417713152676,
+      "recall_at_5": 0.7891606080634501,
+      "recall_at_10": 0.8598810310641111,
+      "mrr": 0.6433653273288473
+    }
+  },
+  "selected": {
+    "candidate": "F2",
+    "beta": 0.9,
+    "recall_at_1": 0.520158625247852,
+    "recall_at_3": 0.7336417713152676,
+    "recall_at_5": 0.7891606080634501,
+    "recall_at_10": 0.8598810310641111,
+    "mrr": 0.6433653273288473
+  },
+  "test_once": {
+    "reference_R": {
+      "recall_at_1": 0.30662782228696284,
+      "recall_at_3": 0.49162418062636565,
+      "recall_at_5": 0.57319737800437,
+      "recall_at_10": 0.6890021849963583,
+      "mrr": 0.4323572114020118
+    },
+    "selected": {
+      "recall_at_1": 0.5069191551347414,
+      "recall_at_3": 0.71959213401311,
+      "recall_at_5": 0.798980335032775,
+      "recall_at_10": 0.8689002184996358,
+      "mrr": 0.6336671384727584
+    },
+    "bootstrap": {
+      "unit": "source_ref group",
+      "groups": 147,
+      "replicates": 1000,
+      "methods": {
+        "R": {
+          "recall_at_1": {
+            "estimate": 0.30662782228696284,
+            "ci95": [
+              0.2807214240227599,
+              0.3311713441357404
+            ]
+          },
+          "recall_at_3": {
+            "estimate": 0.49162418062636565,
+            "ci95": [
+              0.4639624853927548,
+              0.5219998370804823
+            ]
+          },
+          "recall_at_5": {
+            "estimate": 0.57319737800437,
+            "ci95": [
+              0.5452535157695093,
+              0.601697870127414
+            ]
+          },
+          "recall_at_10": {
+            "estimate": 0.6890021849963583,
+            "ci95": [
+              0.6636727291081312,
+              0.7146642197246086
+            ]
+          },
+          "mrr": {
+            "estimate": 0.43235721140201167,
+            "ci95": [
+              0.4092519719637698,
+              0.45560654238925347
+            ]
+          }
+        },
+        "selected": {
+          "recall_at_1": {
+            "estimate": 0.5069191551347414,
+            "ci95": [
+              0.4794092528907442,
+              0.5399208657651539
+            ]
+          },
+          "recall_at_3": {
+            "estimate": 0.71959213401311,
+            "ci95": [
+              0.6946466349951772,
+              0.7459209357417828
+            ]
+          },
+          "recall_at_5": {
+            "estimate": 0.798980335032775,
+            "ci95": [
+              0.7734026745913819,
+              0.8253003076721656
+            ]
+          },
+          "recall_at_10": {
+            "estimate": 0.8689002184996358,
+            "ci95": [
+              0.8436534821630024,
+              0.8938665508663579
+            ]
+          },
+          "mrr": {
+            "estimate": 0.633667138472759,
+            "ci95": [
+              0.6095579431839724,
+              0.6609321069085501
+            ]
+          }
+        }
+      },
+      "difference_selected_minus_reference": {
+        "recall_at_1": {
+          "estimate": 0.20029133284777856,
+          "ci95": [
+            0.1636769091033726,
+            0.2389749923265156
+          ],
+          "share_of_resamples_above_zero": 1.0
+        },
+        "recall_at_3": {
+          "estimate": 0.2279679533867443,
+          "ci95": [
+            0.19492737710724775,
+            0.2612529264866552
+          ],
+          "share_of_resamples_above_zero": 1.0
+        },
+        "recall_at_5": {
+          "estimate": 0.225782957028405,
+          "ci95": [
+            0.19479119365393033,
+            0.26101905650721013
+          ],
+          "share_of_resamples_above_zero": 1.0
+        },
+        "recall_at_10": {
+          "estimate": 0.1798980335032775,
+          "ci95": [
+            0.14739384458914173,
+            0.2145891722514234
+          ],
+          "share_of_resamples_above_zero": 1.0
+        },
+        "mrr": {
+          "estimate": 0.20130992707074735,
+          "ci95": [
+            0.17233261267797223,
+            0.23257976301156438
+          ],
+          "share_of_resamples_above_zero": 1.0
+        }
+      }
+    },
+    "subsets": {
+      "test_targets_with_training_examples": {
+        "queries": 1352,
+        "R": {
+          "recall_at_1": 0.3032544378698225,
+          "recall_at_3": 0.488905325443787,
+          "recall_at_5": 0.5702662721893491,
+          "recall_at_10": 0.6856508875739645,
+          "mrr": 0.42921837826332954
+        },
+        "selected": {
+          "recall_at_1": 0.514792899408284,
+          "recall_at_3": 0.7307692307692307,
+          "recall_at_5": 0.8113905325443787,
+          "recall_at_10": 0.882396449704142,
+          "mrr": 0.6434797802294054
+        }
+      },
+      "test_targets_without_training_examples": {
+        "queries": 21,
+        "R": {
+          "recall_at_1": 0.5238095238095238,
+          "recall_at_3": 0.6666666666666666,
+          "recall_at_5": 0.7619047619047619,
+          "recall_at_10": 0.9047619047619048,
+          "mrr": 0.6344382782352707
+        },
+        "selected": {
+          "recall_at_1": 0.0,
+          "recall_at_3": 0.0,
+          "recall_at_5": 0.0,
+          "recall_at_10": 0.0,
+          "mrr": 0.0019199168067175834
+        }
+      }
+    }
+  },
+  "runtime_seconds": 272.7
+}

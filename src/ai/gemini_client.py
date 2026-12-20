@@ -12,7 +12,7 @@ from src.ai.grounding_verifier_v2 import verify_grounded_response_v2
 from src.ai.prompt_builder_v2 import build_grounded_prompt_v2
 from src.triage.models import TriageReport
 from src.triage.parser import LogTriageParser
-from src.triage.mitre_retrieval import MitreRetriever
+from src.triage.mitre_retrieval import MitreRetriever, incident_query
 
 
 PROJECT_ROOT = __import__("pathlib").Path(__file__).resolve().parents[2]
@@ -29,7 +29,7 @@ class GeminiTriageClient:
         "Informational",
     }
 
-    def __init__(self):
+    def __init__(self, retriever: MitreRetriever | None = None):
         # Load local credentials only when a user explicitly constructs the
         # online client. Importing the module for offline tests/UI does not
         # inspect the .env file.
@@ -47,7 +47,7 @@ class GeminiTriageClient:
         self.model = "gemini-3.8-flash"
 
         # Load the local ATT&CK corpus and build the retrieval index.
-        self.mitre_retriever = MitreRetriever()
+        self.mitre_retriever = retriever or MitreRetriever()
 
     def analyze_logs(
         self,
@@ -55,7 +55,7 @@ class GeminiTriageClient:
         category: str,
         log_source: str,
         logs: str,
-        retrieval_method: str = "semantic",
+        retrieval_method: str = "examples",
         retrieval_alpha: float = 0.5,
         archive_research_trace: bool = False,
     ) -> TriageReport:
@@ -68,11 +68,9 @@ class GeminiTriageClient:
         iocs = LogTriageParser.extract_iocs(logs)
 
         # Retrieve relevant ATT&CK techniques from the local corpus.
-        retrieval_query = (
-            f"Incident category: {category}\n"
-            f"Incident title: {title}\n"
-            f"Security logs:\n{logs}"
-        )
+        # Title and log lines without labels: words such as "Security logs"
+        # pull in techniques about logs (results/example_search_sigma_v1).
+        retrieval_query = incident_query(title, logs)
 
         retrieved_techniques = self.mitre_retriever.retrieve(
             query=retrieval_query,
@@ -257,6 +255,10 @@ class GeminiTriageClient:
                     "confidence": confidence_value,
                     "retrieval_score": next(
                         item["score"] for item in retrieved_techniques
+                        if item["id"] == technique_id
+                    ),
+                    "similar_example": next(
+                        item.get("similar_example") for item in retrieved_techniques
                         if item["id"] == technique_id
                     ),
                     "retrieval_method": retrieval_method,

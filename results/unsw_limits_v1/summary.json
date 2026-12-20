@@ -1,0 +1,395 @@
+{
+  "experiment": "unsw_limits_v1",
+  "created_local": "2026-12-19T21:01:46",
+  "design": "How much of the UNSW-NB15 category error comes from the data, and what abstention buys.\n\nQuestions, fixed before the first run (19 Dec 2026). Nothing here changes the app's model.\n  1 CEILING    Flows with identical values in all 42 features but different categories cannot all be classified\n               correctly. On the official test file: the highest accuracy any classifier of these features could reach\n               (each distinct vector given its most frequent test category; this uses test labels, so it is a bound,\n               not a model), and the macro-F1 of that same rule.\n  2 TTL        The principal Random Forest with and without sttl, dttl and ct_state_ttl, which Sarhan et al.\n               (arXiv 2108.12732) describe as a hidden label of the testbed. Seeds 42, 43, 44.\n  3 DUPLICATES The same forest trained on one copy of each (vector, category), scored on all test flows and on the test\n               flows whose vector does not occur in training.\n  4 FAMILIES   Categories merged when the TRAINING file shows they are not separable: a and b are linked if at least\n               half of the distinct vectors of the smaller one also occur under the other; linked categories form one\n               family. The 10-class predictions are mapped to families; nothing is refitted.\n  5 ABSTENTION The app's calibrated classifier on the official test file: risk at fixed coverage, AURC and AUGRC\n               (Traub et al., arXiv 2407.01032) with 95% bootstrap intervals, and the share of each category deferred\n               at the app's threshold.\n\nOutput: results/unsw_limits_v1/summary.json, risk_coverage.csv, risk_coverage.png\n",
+  "ceiling": {
+    "test_flows": 82332,
+    "distinct_test_vectors": 53946,
+    "test_flows_with_conflicting_twin": 0.10699363552446194,
+    "conflicting_by_category": {
+      "Analysis": 0.9143,
+      "Backdoor": 0.9022,
+      "DoS": 0.6921,
+      "Exploits": 0.2866,
+      "Fuzzers": 0.2074,
+      "Generic": 0.0016,
+      "Normal": 0.0002,
+      "Reconnaissance": 0.099,
+      "Shellcode": 0.0026,
+      "Worms": 0.0227
+    },
+    "upper_bound": {
+      "accuracy": 0.9360151581402127,
+      "macro_f1": 0.7654388824061786,
+      "mcc": 0.9113063226402178,
+      "flows": 82332
+    },
+    "per_class_f1_of_that_rule": {
+      "Analysis": 0.1578,
+      "Backdoor": 0.1935,
+      "DoS": 0.6787,
+      "Exploits": 0.8052,
+      "Fuzzers": 0.8849,
+      "Generic": 0.9992,
+      "Normal": 0.9999,
+      "Reconnaissance": 0.948,
+      "Shellcode": 0.9987,
+      "Worms": 0.9885
+    },
+    "test_flows_seen_in_training": 0.10373852208132925,
+    "seen_with_different_training_majority": 0.5578972017328182
+  },
+  "families": {
+    "map": {
+      "Analysis": "Analysis+Backdoor+DoS+Exploits+Fuzzers+Reconnaissance",
+      "Backdoor": "Analysis+Backdoor+DoS+Exploits+Fuzzers+Reconnaissance",
+      "DoS": "Analysis+Backdoor+DoS+Exploits+Fuzzers+Reconnaissance",
+      "Exploits": "Analysis+Backdoor+DoS+Exploits+Fuzzers+Reconnaissance",
+      "Fuzzers": "Analysis+Backdoor+DoS+Exploits+Fuzzers+Reconnaissance",
+      "Reconnaissance": "Analysis+Backdoor+DoS+Exploits+Fuzzers+Reconnaissance",
+      "Generic": "Generic",
+      "Normal": "Normal",
+      "Shellcode": "Shellcode",
+      "Worms": "Worms"
+    },
+    "largest_training_overlaps": {
+      "Analysis / Fuzzers": 0.7152,
+      "Analysis / Exploits": 0.7077,
+      "Analysis / Reconnaissance": 0.707,
+      "Analysis / DoS": 0.7045,
+      "Backdoor / Fuzzers": 0.6984,
+      "Backdoor / Exploits": 0.6866,
+      "Backdoor / Reconnaissance": 0.6866,
+      "Backdoor / DoS": 0.6756,
+      "Analysis / Backdoor": 0.6476,
+      "DoS / Exploits": 0.3431,
+      "DoS / Reconnaissance": 0.3282,
+      "DoS / Fuzzers": 0.3258
+    }
+  },
+  "training_rows": {
+    "all": 175341,
+    "distinct": 107740
+  },
+  "forests": {
+    "principal": {
+      "all": {
+        "accuracy": {
+          "mean": 0.6776870880500089,
+          "min": 0.677027158334548,
+          "max": 0.6781324393917311
+        },
+        "macro_f1": {
+          "mean": 0.4779956926255884,
+          "min": 0.47645449556562036,
+          "max": 0.4809959926888919
+        },
+        "mcc": {
+          "mean": 0.6184249912367509,
+          "min": 0.6181036803445971,
+          "max": 0.6189757463577105
+        }
+      },
+      "unseen": {
+        "accuracy": {
+          "mean": 0.7084829676609162,
+          "min": 0.7077556883630796,
+          "max": 0.7089753492973397
+        },
+        "macro_f1": {
+          "mean": 0.509953342213286,
+          "min": 0.508268553969285,
+          "max": 0.5129658121446217
+        },
+        "mcc": {
+          "mean": 0.6502427010222861,
+          "min": 0.6495703581421424,
+          "max": 0.6510078475697861
+        }
+      },
+      "families": {
+        "accuracy": {
+          "mean": 0.7970857827657127,
+          "min": 0.7969926638488073,
+          "max": 0.7971505611426906
+        },
+        "macro_f1": {
+          "mean": 0.6587695087055974,
+          "min": 0.6540341857236353,
+          "max": 0.6666093810068745
+        },
+        "mcc": {
+          "mean": 0.7323131102974637,
+          "min": 0.7319561671852435,
+          "max": 0.7325174888280966
+        }
+      },
+      "attack_vs_normal": {
+        "accuracy": {
+          "mean": 0.8180091985295309,
+          "min": 0.8176772093475198,
+          "max": 0.8181873390662197
+        },
+        "macro_f1": {
+          "mean": 0.8024903520015615,
+          "min": 0.8021874852246609,
+          "max": 0.802668108107969
+        },
+        "mcc": {
+          "mean": 0.6671403780159428,
+          "min": 0.6661277176548533,
+          "max": 0.6676793005597487
+        }
+      }
+    },
+    "without_ttl": {
+      "all": {
+        "accuracy": {
+          "mean": 0.6753186286417594,
+          "min": 0.6747801583831317,
+          "max": 0.6758247097118981
+        },
+        "macro_f1": {
+          "mean": 0.47114464731931277,
+          "min": 0.4664302169148577,
+          "max": 0.4736548906161734
+        },
+        "mcc": {
+          "mean": 0.6145834255566061,
+          "min": 0.6139551550098646,
+          "max": 0.6154405144301753
+        }
+      },
+      "unseen": {
+        "accuracy": {
+          "mean": 0.7058087481309826,
+          "min": 0.7052215039774499,
+          "max": 0.7063191988182841
+        },
+        "macro_f1": {
+          "mean": 0.5017643079203018,
+          "min": 0.4973491680531209,
+          "max": 0.5040258076572955
+        },
+        "mcc": {
+          "mean": 0.6458724449882893,
+          "min": 0.6453250193150184,
+          "max": 0.6467441124512184
+        }
+      },
+      "families": {
+        "accuracy": {
+          "mean": 0.795514907124002,
+          "min": 0.7950493125394743,
+          "max": 0.7963124908905408
+        },
+        "macro_f1": {
+          "mean": 0.6515816540938234,
+          "min": 0.6410700356213784,
+          "max": 0.6579693106907185
+        },
+        "mcc": {
+          "mean": 0.7293012922926475,
+          "min": 0.7282515161178085,
+          "max": 0.7305927585417732
+        }
+      },
+      "attack_vs_normal": {
+        "accuracy": {
+          "mean": 0.8165800255874589,
+          "min": 0.8160617985716367,
+          "max": 0.8174342904338532
+        },
+        "macro_f1": {
+          "mean": 0.8010913115748647,
+          "min": 0.8006181423809584,
+          "max": 0.8019997771079654
+        },
+        "mcc": {
+          "mean": 0.6632254637069707,
+          "min": 0.6616597793230117,
+          "max": 0.6652358821334918
+        }
+      }
+    },
+    "deduplicated_training": {
+      "all": {
+        "accuracy": {
+          "mean": 0.6733266935496931,
+          "min": 0.6728125151824321,
+          "max": 0.6737113151629985
+        },
+        "macro_f1": {
+          "mean": 0.4849963168499954,
+          "min": 0.48350478885095266,
+          "max": 0.4878360440617969
+        },
+        "mcc": {
+          "mean": 0.6153666513463406,
+          "min": 0.6146644278646182,
+          "max": 0.6157743508128986
+        }
+      },
+      "unseen": {
+        "accuracy": {
+          "mean": 0.7036540138137894,
+          "min": 0.7030803214484151,
+          "max": 0.7040696019839818
+        },
+        "macro_f1": {
+          "mean": 0.5180054839562892,
+          "min": 0.5165822791835303,
+          "max": 0.5207830273055245
+        },
+        "mcc": {
+          "mean": 0.6465114731224744,
+          "min": 0.6455575430032053,
+          "max": 0.6470107978442105
+        }
+      },
+      "families": {
+        "accuracy": {
+          "mean": 0.7955230044211242,
+          "min": 0.7952679395617743,
+          "max": 0.7958145071175242
+        },
+        "macro_f1": {
+          "mean": 0.6634327110724564,
+          "min": 0.6598710524330561,
+          "max": 0.6681416668416107
+        },
+        "mcc": {
+          "mean": 0.7319757087938376,
+          "min": 0.7316929739054759,
+          "max": 0.7323651685559882
+        }
+      },
+      "attack_vs_normal": {
+        "accuracy": {
+          "mean": 0.8144504364443149,
+          "min": 0.8142520526648205,
+          "max": 0.8145678472525871
+        },
+        "macro_f1": {
+          "mean": 0.79792976040074,
+          "min": 0.7976805674364174,
+          "max": 0.7980734329512658
+        },
+        "mcc": {
+          "mean": 0.6622020256449302,
+          "min": 0.6619000835918889,
+          "max": 0.6623979608415663
+        }
+      }
+    }
+  },
+  "abstention": {
+    "model": "models/unsw_nb15_multiclass_calibrated_v1/calibrated_random_forest.joblib",
+    "all_flows": {
+      "accuracy": 0.7455667298255843,
+      "macro_f1": 0.483382562203355,
+      "mcc": 0.6711666246450552,
+      "flows": 82332
+    },
+    "threshold": 0.5043157884032621,
+    "curve": {
+      "aurc": {
+        "value": 0.06412993071302141,
+        "ci95": [
+          0.06283626226907393,
+          0.06532272622589715
+        ]
+      },
+      "augrc": {
+        "value": 0.053394863043077646,
+        "ci95": [
+          0.05237625117211057,
+          0.05430491697470122
+        ]
+      },
+      "risk_at_100": {
+        "value": 0.254433270174426,
+        "ci95": [
+          0.2514626755089125,
+          0.25706954768498114
+        ]
+      },
+      "risk_at_90": {
+        "value": 0.20282467055099598,
+        "ci95": [
+          0.19976233934780843,
+          0.20553525443233747
+        ]
+      },
+      "risk_at_80": {
+        "value": 0.15359973279081826,
+        "ci95": [
+          0.15064411077035245,
+          0.156312943450843
+        ]
+      },
+      "risk_at_70": {
+        "value": 0.11309689061632398,
+        "ci95": [
+          0.11009161576901715,
+          0.11581282967795621
+        ]
+      },
+      "risk_at_60": {
+        "value": 0.0433207149942306,
+        "ci95": [
+          0.0387447114314055,
+          0.046996396688192034
+        ]
+      },
+      "risk_at_50": {
+        "value": 0.0035466161395326266,
+        "ci95": [
+          0.002963610746732747,
+          0.0043725404459991225
+        ]
+      },
+      "risk_at_40": {
+        "value": 0.0003643761576534175,
+        "ci95": [
+          0.00018218807882670876,
+          0.0005769289162845778
+        ]
+      },
+      "risk_at_30": {
+        "value": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    "coverage_at_threshold": 0.8416654520720983,
+    "error_at_threshold": 0.173920572616024,
+    "deferred_by_category": {
+      "Analysis": 0.9055,
+      "Backdoor": 0.9125,
+      "DoS": 0.5214,
+      "Exploits": 0.2604,
+      "Fuzzers": 0.4401,
+      "Generic": 0.0156,
+      "Normal": 0.0919,
+      "Reconnaissance": 0.1081,
+      "Shellcode": 0.291,
+      "Worms": 0.2045
+    },
+    "error_among_kept_by_category": {
+      "Analysis": 1.0,
+      "Backdoor": 0.4706,
+      "DoS": 0.8968,
+      "Exploits": 0.1451,
+      "Fuzzers": 0.2528,
+      "Generic": 0.0218,
+      "Normal": 0.2189,
+      "Reconnaissance": 0.1113,
+      "Shellcode": 0.1082,
+      "Worms": 0.5714
+    }
+  },
+  "runtime_seconds": 1153.1
+}

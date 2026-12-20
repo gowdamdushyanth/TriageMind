@@ -1,0 +1,571 @@
+{
+  "experiment": "classifier_context_v1",
+  "design": "Does the classifier's output help the ATT&CK step? (20 Dec 2026)\n\nThe app joins the two parts: the classifier's predicted category and attack probability are written into the evidence\ncard, and Sentence-BERT searches ATT&CK with that card. This script removes those two lines and searches again.\n\nDesign, written before any result of this script was seen\n  Flows       the 60 attack flows of the relevance study, with the two reviewers' ratings (nothing is rated again).\n  With        the app's card and ranking. The reviewers rated this list completely.\n  Without     the same card without the two classifier lines, same ranking method.\n  Relevant    strict = both reviewers rated >= 1; lenient = either did. Flows with no relevant technique are left out.\n  Not judged  \"without\" may bring up techniques nobody rated. They are counted once as wrong (lower bound) and once as\n              right (upper bound); the truth lies between.\n  Reading     the classifier helps if \"with\" beats even the upper bound of \"without\", with a 95% interval above zero.\n              If it beats only the lower bound, the answer is open until the unrated techniques are rated.\n  Limit       the reviewers' cards showed the dataset's own attack category, so a technique that suits the category is\n              likely to be rated relevant. The gain is partly the category itself, which is what the classifier adds.\n              Flows the classifier got right and wrong are therefore also reported apart.\n\nAdded after the first run\n  Worst case  the 24 flows with no relevant technique were left out, but \"without\" could have found one there that nobody\n              rated. This check keeps all 60 flows, gives \"with\" zero on those 24, and counts every unrated technique of\n              \"without\" as right.\n  Use         how often Gemini's saved RAG answers rely on the two classifier lines, and how often the reviewers judged\n              those statements supported. This shows that the explanation uses the classifier, not that it is better for it.\n\nUsage: python scripts/evaluate_classifier_context_v1.py    -> results/classifier_context_v1/summary.json\n",
+  "flows": 60,
+  "flows_classified_correctly": 32,
+  "flows_whose_top5_changes": 60,
+  "unjudged_pairs_without_classifier": 40,
+  "results": {
+    "strict": {
+      "all": {
+        "flows_scored": 36,
+        "with_classifier": {
+          "lower": {
+            "recall_at_1": 0.5,
+            "recall_at_3": 0.5833333333333334,
+            "recall_at_5": 0.9166666666666666,
+            "mrr": 0.611111111111111,
+            "queries_scored": 36,
+            "queries_without_relevant_item": 0
+          },
+          "upper": {
+            "recall_at_1": 0.5,
+            "recall_at_3": 0.5833333333333334,
+            "recall_at_5": 0.9166666666666666,
+            "mrr": 0.611111111111111,
+            "queries_scored": 36,
+            "queries_without_relevant_item": 0
+          },
+          "condensed": {
+            "recall_at_1": 0.5,
+            "recall_at_3": 0.5833333333333334,
+            "recall_at_5": 0.9166666666666666,
+            "mrr": 0.611111111111111,
+            "queries_scored": 36,
+            "queries_without_relevant_item": 0
+          },
+          "judged_at_k": {
+            "judged_at_1": 1.0,
+            "judged_at_3": 1.0,
+            "judged_at_5": 1.0
+          }
+        },
+        "without_classifier": {
+          "lower": {
+            "recall_at_1": 0.0,
+            "recall_at_3": 0.5555555555555556,
+            "recall_at_5": 0.5833333333333334,
+            "mrr": 0.19212962962962957,
+            "queries_scored": 36,
+            "queries_without_relevant_item": 0
+          },
+          "upper": {
+            "recall_at_1": 0.0,
+            "recall_at_3": 0.5555555555555556,
+            "recall_at_5": 0.9722222222222222,
+            "mrr": 0.26990740740740743,
+            "queries_scored": 36,
+            "queries_without_relevant_item": 0
+          },
+          "condensed": {
+            "recall_at_1": 0.0,
+            "recall_at_3": 0.5555555555555556,
+            "recall_at_5": 0.5833333333333334,
+            "mrr": 0.19212962962962957,
+            "queries_scored": 36,
+            "queries_without_relevant_item": 0
+          },
+          "judged_at_k": {
+            "judged_at_1": 1.0,
+            "judged_at_3": 1.0,
+            "judged_at_5": 0.8666666666666667
+          }
+        },
+        "mrr_with_minus_without": {
+          "without_lower_bound": {
+            "n": 36,
+            "mean_difference": 0.41898148148148145,
+            "ci95": [
+              0.33239583333333333,
+              0.5069560185185186
+            ],
+            "wilcoxon_statistic": 0.0,
+            "wilcoxon_p": 3.161745134656521e-07
+          },
+          "without_upper_bound": {
+            "n": 36,
+            "mean_difference": 0.34120370370370373,
+            "ci95": [
+              0.2323842592592593,
+              0.4555787037037036
+            ],
+            "wilcoxon_statistic": 13.0,
+            "wilcoxon_p": 2.9009889699707773e-05
+          }
+        },
+        "worst_case_all_60_flows": {
+          "mrr_with": 0.36666666666666664,
+          "mrr_without": 0.18861111111111112,
+          "with_minus_without": {
+            "n": 60,
+            "mean_difference": 0.17805555555555555,
+            "ci95": [
+              0.0963888888888889,
+              0.2580555555555556
+            ],
+            "wilcoxon_statistic": 105.0,
+            "wilcoxon_p": 0.0013772279938826784
+          }
+        }
+      },
+      "classified_correctly": {
+        "flows_scored": 23,
+        "with_classifier": {
+          "lower": {
+            "recall_at_1": 0.4782608695652174,
+            "recall_at_3": 0.6086956521739131,
+            "recall_at_5": 0.9565217391304348,
+            "mrr": 0.6152173913043477,
+            "queries_scored": 23,
+            "queries_without_relevant_item": 0
+          },
+          "upper": {
+            "recall_at_1": 0.4782608695652174,
+            "recall_at_3": 0.6086956521739131,
+            "recall_at_5": 0.9565217391304348,
+            "mrr": 0.6152173913043477,
+            "queries_scored": 23,
+            "queries_without_relevant_item": 0
+          },
+          "condensed": {
+            "recall_at_1": 0.4782608695652174,
+            "recall_at_3": 0.6086956521739131,
+            "recall_at_5": 0.9565217391304348,
+            "mrr": 0.6152173913043477,
+            "queries_scored": 23,
+            "queries_without_relevant_item": 0
+          },
+          "judged_at_k": {
+            "judged_at_1": 1.0,
+            "judged_at_3": 1.0,
+            "judged_at_5": 1.0
+          }
+        },
+        "without_classifier": {
+          "lower": {
+            "recall_at_1": 0.0,
+            "recall_at_3": 0.5652173913043478,
+            "recall_at_5": 0.6086956521739131,
+            "mrr": 0.19927536231884058,
+            "queries_scored": 23,
+            "queries_without_relevant_item": 0
+          },
+          "upper": {
+            "recall_at_1": 0.0,
+            "recall_at_3": 0.5652173913043478,
+            "recall_at_5": 0.9565217391304348,
+            "mrr": 0.2688405797101449,
+            "queries_scored": 23,
+            "queries_without_relevant_item": 0
+          },
+          "condensed": {
+            "recall_at_1": 0.0,
+            "recall_at_3": 0.5652173913043478,
+            "recall_at_5": 0.6086956521739131,
+            "mrr": 0.19927536231884058,
+            "queries_scored": 23,
+            "queries_without_relevant_item": 0
+          },
+          "judged_at_k": {
+            "judged_at_1": 1.0,
+            "judged_at_3": 1.0,
+            "judged_at_5": 0.8625
+          }
+        },
+        "mrr_with_minus_without": {
+          "without_lower_bound": {
+            "n": 23,
+            "mean_difference": 0.41594202898550714,
+            "ci95": [
+              0.3108695652173914,
+              0.5195833333333332
+            ],
+            "wilcoxon_statistic": 0.0,
+            "wilcoxon_p": 3.057168364585123e-05
+          },
+          "without_upper_bound": {
+            "n": 23,
+            "mean_difference": 0.34637681159420297,
+            "ci95": [
+              0.20865942028985507,
+              0.47826086956521724
+            ],
+            "wilcoxon_statistic": 0.0,
+            "wilcoxon_p": 0.0004152844206976803
+          }
+        }
+      },
+      "misclassified": {
+        "flows_scored": 13,
+        "with_classifier": {
+          "lower": {
+            "recall_at_1": 0.5384615384615384,
+            "recall_at_3": 0.5384615384615384,
+            "recall_at_5": 0.8461538461538461,
+            "mrr": 0.6038461538461539,
+            "queries_scored": 13,
+            "queries_without_relevant_item": 0
+          },
+          "upper": {
+            "recall_at_1": 0.5384615384615384,
+            "recall_at_3": 0.5384615384615384,
+            "recall_at_5": 0.8461538461538461,
+            "mrr": 0.6038461538461539,
+            "queries_scored": 13,
+            "queries_without_relevant_item": 0
+          },
+          "condensed": {
+            "recall_at_1": 0.5384615384615384,
+            "recall_at_3": 0.5384615384615384,
+            "recall_at_5": 0.8461538461538461,
+            "mrr": 0.6038461538461539,
+            "queries_scored": 13,
+            "queries_without_relevant_item": 0
+          },
+          "judged_at_k": {
+            "judged_at_1": 1.0,
+            "judged_at_3": 1.0,
+            "judged_at_5": 1.0
+          }
+        },
+        "without_classifier": {
+          "lower": {
+            "recall_at_1": 0.0,
+            "recall_at_3": 0.5384615384615384,
+            "recall_at_5": 0.5384615384615384,
+            "mrr": 0.17948717948717946,
+            "queries_scored": 13,
+            "queries_without_relevant_item": 0
+          },
+          "upper": {
+            "recall_at_1": 0.0,
+            "recall_at_3": 0.5384615384615384,
+            "recall_at_5": 1.0,
+            "mrr": 0.27179487179487183,
+            "queries_scored": 13,
+            "queries_without_relevant_item": 0
+          },
+          "condensed": {
+            "recall_at_1": 0.0,
+            "recall_at_3": 0.5384615384615384,
+            "recall_at_5": 0.5384615384615384,
+            "mrr": 0.17948717948717946,
+            "queries_scored": 13,
+            "queries_without_relevant_item": 0
+          },
+          "judged_at_k": {
+            "judged_at_1": 1.0,
+            "judged_at_3": 1.0,
+            "judged_at_5": 0.8714285714285714
+          }
+        },
+        "mrr_with_minus_without": {
+          "without_lower_bound": {
+            "n": 13,
+            "mean_difference": 0.4243589743589744,
+            "ci95": [
+              0.27692307692307694,
+              0.5641025641025642
+            ],
+            "wilcoxon_statistic": 0.0,
+            "wilcoxon_p": 0.0009765625
+          },
+          "without_upper_bound": {
+            "n": 13,
+            "mean_difference": 0.33205128205128204,
+            "ci95": [
+              0.13205128205128208,
+              0.5205128205128206
+            ],
+            "wilcoxon_statistic": 5.0,
+            "wilcoxon_p": 0.013671875
+          }
+        }
+      }
+    },
+    "lenient": {
+      "all": {
+        "flows_scored": 47,
+        "with_classifier": {
+          "lower": {
+            "recall_at_1": 0.46808510638297873,
+            "recall_at_3": 0.6595744680851063,
+            "recall_at_5": 0.9148936170212766,
+            "mrr": 0.6170212765957446,
+            "queries_scored": 47,
+            "queries_without_relevant_item": 0
+          },
+          "upper": {
+            "recall_at_1": 0.46808510638297873,
+            "recall_at_3": 0.6595744680851063,
+            "recall_at_5": 0.9148936170212766,
+            "mrr": 0.6170212765957446,
+            "queries_scored": 47,
+            "queries_without_relevant_item": 0
+          },
+          "condensed": {
+            "recall_at_1": 0.46808510638297873,
+            "recall_at_3": 0.6595744680851063,
+            "recall_at_5": 0.9148936170212766,
+            "mrr": 0.6170212765957446,
+            "queries_scored": 47,
+            "queries_without_relevant_item": 0
+          },
+          "judged_at_k": {
+            "judged_at_1": 1.0,
+            "judged_at_3": 1.0,
+            "judged_at_5": 1.0
+          }
+        },
+        "without_classifier": {
+          "lower": {
+            "recall_at_1": 0.02127659574468085,
+            "recall_at_3": 0.5319148936170213,
+            "recall_at_5": 0.6595744680851063,
+            "mrr": 0.22340425531914893,
+            "queries_scored": 47,
+            "queries_without_relevant_item": 0
+          },
+          "upper": {
+            "recall_at_1": 0.02127659574468085,
+            "recall_at_3": 0.5319148936170213,
+            "recall_at_5": 0.9148936170212766,
+            "mrr": 0.27446808510638304,
+            "queries_scored": 47,
+            "queries_without_relevant_item": 0
+          },
+          "condensed": {
+            "recall_at_1": 0.02127659574468085,
+            "recall_at_3": 0.5319148936170213,
+            "recall_at_5": 0.6595744680851063,
+            "mrr": 0.22340425531914893,
+            "queries_scored": 47,
+            "queries_without_relevant_item": 0
+          },
+          "judged_at_k": {
+            "judged_at_1": 1.0,
+            "judged_at_3": 1.0,
+            "judged_at_5": 0.8666666666666667
+          }
+        },
+        "mrr_with_minus_without": {
+          "without_lower_bound": {
+            "n": 47,
+            "mean_difference": 0.3936170212765958,
+            "ci95": [
+              0.30885638297872336,
+              0.476613475177305
+            ],
+            "wilcoxon_statistic": 21.0,
+            "wilcoxon_p": 3.271738336563275e-08
+          },
+          "without_upper_bound": {
+            "n": 47,
+            "mean_difference": 0.34255319148936175,
+            "ci95": [
+              0.24326241134751775,
+              0.4383156028368795
+            ],
+            "wilcoxon_statistic": 21.5,
+            "wilcoxon_p": 9.368692412802117e-07
+          }
+        },
+        "worst_case_all_60_flows": {
+          "mrr_with": 0.48333333333333334,
+          "mrr_without": 0.23166666666666666,
+          "with_minus_without": {
+            "n": 60,
+            "mean_difference": 0.25166666666666665,
+            "ci95": [
+              0.16360416666666674,
+              0.33611805555555563
+            ],
+            "wilcoxon_statistic": 84.0,
+            "wilcoxon_p": 8.839936510378103e-06
+          }
+        }
+      },
+      "classified_correctly": {
+        "flows_scored": 29,
+        "with_classifier": {
+          "lower": {
+            "recall_at_1": 0.4482758620689655,
+            "recall_at_3": 0.6551724137931034,
+            "recall_at_5": 0.9655172413793104,
+            "mrr": 0.6155172413793103,
+            "queries_scored": 29,
+            "queries_without_relevant_item": 0
+          },
+          "upper": {
+            "recall_at_1": 0.4482758620689655,
+            "recall_at_3": 0.6551724137931034,
+            "recall_at_5": 0.9655172413793104,
+            "mrr": 0.6155172413793103,
+            "queries_scored": 29,
+            "queries_without_relevant_item": 0
+          },
+          "condensed": {
+            "recall_at_1": 0.4482758620689655,
+            "recall_at_3": 0.6551724137931034,
+            "recall_at_5": 0.9655172413793104,
+            "mrr": 0.6155172413793103,
+            "queries_scored": 29,
+            "queries_without_relevant_item": 0
+          },
+          "judged_at_k": {
+            "judged_at_1": 1.0,
+            "judged_at_3": 1.0,
+            "judged_at_5": 1.0
+          }
+        },
+        "without_classifier": {
+          "lower": {
+            "recall_at_1": 0.0,
+            "recall_at_3": 0.4482758620689655,
+            "recall_at_5": 0.6551724137931034,
+            "mrr": 0.20114942528735627,
+            "queries_scored": 29,
+            "queries_without_relevant_item": 0
+          },
+          "upper": {
+            "recall_at_1": 0.0,
+            "recall_at_3": 0.4482758620689655,
+            "recall_at_5": 0.9310344827586207,
+            "mrr": 0.25632183908045975,
+            "queries_scored": 29,
+            "queries_without_relevant_item": 0
+          },
+          "condensed": {
+            "recall_at_1": 0.0,
+            "recall_at_3": 0.4482758620689655,
+            "recall_at_5": 0.6551724137931034,
+            "mrr": 0.20114942528735627,
+            "queries_scored": 29,
+            "queries_without_relevant_item": 0
+          },
+          "judged_at_k": {
+            "judged_at_1": 1.0,
+            "judged_at_3": 1.0,
+            "judged_at_5": 0.8625
+          }
+        },
+        "mrr_with_minus_without": {
+          "without_lower_bound": {
+            "n": 29,
+            "mean_difference": 0.41436781609195394,
+            "ci95": [
+              0.3235632183908046,
+              0.5057614942528734
+            ],
+            "wilcoxon_statistic": 0.0,
+            "wilcoxon_p": 3.1144262971921153e-06
+          },
+          "without_upper_bound": {
+            "n": 29,
+            "mean_difference": 0.35919540229885055,
+            "ci95": [
+              0.2499856321839081,
+              0.46783045977011484
+            ],
+            "wilcoxon_statistic": 0.0,
+            "wilcoxon_p": 4.716254673017559e-05
+          }
+        }
+      },
+      "misclassified": {
+        "flows_scored": 18,
+        "with_classifier": {
+          "lower": {
+            "recall_at_1": 0.5,
+            "recall_at_3": 0.6666666666666666,
+            "recall_at_5": 0.8333333333333334,
+            "mrr": 0.6194444444444445,
+            "queries_scored": 18,
+            "queries_without_relevant_item": 0
+          },
+          "upper": {
+            "recall_at_1": 0.5,
+            "recall_at_3": 0.6666666666666666,
+            "recall_at_5": 0.8333333333333334,
+            "mrr": 0.6194444444444445,
+            "queries_scored": 18,
+            "queries_without_relevant_item": 0
+          },
+          "condensed": {
+            "recall_at_1": 0.5,
+            "recall_at_3": 0.6666666666666666,
+            "recall_at_5": 0.8333333333333334,
+            "mrr": 0.6194444444444445,
+            "queries_scored": 18,
+            "queries_without_relevant_item": 0
+          },
+          "judged_at_k": {
+            "judged_at_1": 1.0,
+            "judged_at_3": 1.0,
+            "judged_at_5": 1.0
+          }
+        },
+        "without_classifier": {
+          "lower": {
+            "recall_at_1": 0.05555555555555555,
+            "recall_at_3": 0.6666666666666666,
+            "recall_at_5": 0.6666666666666666,
+            "mrr": 0.2592592592592593,
+            "queries_scored": 18,
+            "queries_without_relevant_item": 0
+          },
+          "upper": {
+            "recall_at_1": 0.05555555555555555,
+            "recall_at_3": 0.6666666666666666,
+            "recall_at_5": 0.8888888888888888,
+            "mrr": 0.3037037037037037,
+            "queries_scored": 18,
+            "queries_without_relevant_item": 0
+          },
+          "condensed": {
+            "recall_at_1": 0.05555555555555555,
+            "recall_at_3": 0.6666666666666666,
+            "recall_at_5": 0.6666666666666666,
+            "mrr": 0.2592592592592593,
+            "queries_scored": 18,
+            "queries_without_relevant_item": 0
+          },
+          "judged_at_k": {
+            "judged_at_1": 1.0,
+            "judged_at_3": 1.0,
+            "judged_at_5": 0.8714285714285714
+          }
+        },
+        "mrr_with_minus_without": {
+          "without_lower_bound": {
+            "n": 18,
+            "mean_difference": 0.3601851851851852,
+            "ci95": [
+              0.19069444444444447,
+              0.5185185185185185
+            ],
+            "wilcoxon_statistic": 6.0,
+            "wilcoxon_p": 0.0016589696979125536
+          },
+          "without_upper_bound": {
+            "n": 18,
+            "mean_difference": 0.31574074074074077,
+            "ci95": [
+              0.1370370370370371,
+              0.49166666666666664
+            ],
+            "wilcoxon_statistic": 9.0,
+            "wilcoxon_p": 0.004862700552278846
+          }
+        }
+      }
+    }
+  },
+  "use_in_explanations": {
+    "answers": 60,
+    "answers_citing_the_classifier": 60,
+    "statements": 568,
+    "statements_citing_the_classifier": 226,
+    "of_those_supported": 222
+  }
+}

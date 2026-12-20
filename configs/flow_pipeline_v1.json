@@ -1,0 +1,19 @@
+{
+  "pipeline_version": "flow_triage_v1",
+  "artifacts": {
+    "calibrated_classifier": "models/unsw_nb15_multiclass_calibrated_v1/calibrated_random_forest.joblib",
+    "classifier_metadata": "models/unsw_nb15_multiclass_calibrated_v1/metadata.json",
+    "component_bounds": "results/flow_component_bounds_v1/bounds.json",
+    "risk_config": "configs/flow_risk_v1.json",
+    "retrieval_config": "configs/retrieval_v1.json",
+    "mapping_confidence_metadata": "models/attack_mapping_confidence_v1/metadata.json"
+  },
+  "top_k": 5,
+  "decision_rule": [
+    "classifier confidence max_c P_cal(c|x) < tau (validation-selected 0.5043) -> Human Analyst Review Required",
+    "predicted Normal with confidence >= tau -> No attack indicated (no technique selected)",
+    "no verified candidate, missing mapping confidence, or mapping confidence < tau_map -> Human Analyst Review Required",
+    "otherwise -> Recommendation with the top verified technique and its ATT&CK mitigations"
+  ],
+  "live_generation": "disabled; a generator callable is injected only after explicit approval"
+}

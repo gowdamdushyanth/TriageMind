@@ -1,0 +1,182 @@
+{
+  "experiment_id": "ablation_v5_same_input",
+  "status": "PARTIAL: machine-measurable metrics computed; human-labelled and LLM metrics pending",
+  "input_flows": 913,
+  "per_category_counts": {
+    "Analysis": 100,
+    "Fuzzers": 100,
+    "Reconnaissance": 100,
+    "DoS": 100,
+    "Shellcode": 100,
+    "Exploits": 100,
+    "Generic": 100,
+    "Normal": 100,
+    "Backdoor": 70,
+    "Worms": 43
+  },
+  "pipeline_load_seconds": 25.54,
+  "arms": {
+    "A1": {
+      "classification": {
+        "accuracy": 0.5805038335158818,
+        "balanced_accuracy": 0.5636378737541528,
+        "macro_f1": 0.5701325498912961,
+        "weighted_f1": 0.571348891651972
+      },
+      "latency_seconds": {
+        "n": 913,
+        "mean": 0.05248018313251608,
+        "p50": 0.051727399997616885,
+        "p95": 0.05865845999724115
+      }
+    },
+    "A2": {
+      "classification": "identical to A1 (same classifier)",
+      "latency_seconds_representation": {
+        "n": 913,
+        "mean": 0.0005735381160588154,
+        "p50": 0.0005644000011670869,
+        "p95": 0.0007954200002131983
+      }
+    },
+    "A3": {
+      "unique_techniques_in_top5": 17,
+      "latency_seconds_retrieval": {
+        "n": 913,
+        "mean": 0.03269854370204223,
+        "p50": 0.03227530000003753,
+        "p95": 0.03768100000161212
+      },
+      "retrieval_quality": "AWAITING_HUMAN_ANNOTATION (data/human_study_v1/relevance)"
+    },
+    "A4": {
+      "status": "AWAITING_API_APPROVAL (decision D3)"
+    },
+    "A5": {
+      "decision_distribution": {
+        "Human Analyst Review Required": 826,
+        "No attack indicated": 87
+      },
+      "classifier_selective": {
+        "coverage": 0.723986856516977,
+        "accepted_accuracy": 0.7246596066565809,
+        "selective_error": 0.2753403933434191,
+        "threshold": 0.5043157884032621
+      },
+      "technique_selected_fraction": 0.0,
+      "mapping_confidence": {
+        "n": 913,
+        "mean": 0.23869449726177436,
+        "p50": 0.24463,
+        "p95": 0.3550822
+      },
+      "unique_techniques_in_top5": 18,
+      "top5_jaccard_with_vs_without_classifier_line": {
+        "n": 913,
+        "mean": 0.4456092769345782,
+        "p50": 0.42857142857142855,
+        "p95": 0.6666666666666666
+      },
+      "severity_distribution_provisional": {
+        "High": 558,
+        "Medium": 284,
+        "Low": 48,
+        "Critical": 23
+      },
+      "severity_by_dataset_category_provisional": {
+        "Analysis": {
+          "Critical": 0,
+          "High": 69,
+          "Low": 0,
+          "Medium": 31
+        },
+        "Backdoor": {
+          "Critical": 0,
+          "High": 61,
+          "Low": 0,
+          "Medium": 9
+        },
+        "DoS": {
+          "Critical": 8,
+          "High": 80,
+          "Low": 0,
+          "Medium": 12
+        },
+        "Exploits": {
+          "Critical": 7,
+          "High": 89,
+          "Low": 0,
+          "Medium": 4
+        },
+        "Fuzzers": {
+          "Critical": 0,
+          "High": 21,
+          "Low": 0,
+          "Medium": 79
+        },
+        "Generic": {
+          "Critical": 2,
+          "High": 94,
+          "Low": 0,
+          "Medium": 4
+        },
+        "Normal": {
+          "Critical": 0,
+          "High": 6,
+          "Low": 48,
+          "Medium": 46
+        },
+        "Reconnaissance": {
+          "Critical": 0,
+          "High": 26,
+          "Low": 0,
+          "Medium": 74
+        },
+        "Shellcode": {
+          "Critical": 0,
+          "High": 79,
+          "Low": 0,
+          "Medium": 21
+        },
+        "Worms": {
+          "Critical": 6,
+          "High": 33,
+          "Low": 0,
+          "Medium": 4
+        }
+      },
+      "latency_seconds_total": {
+        "n": 913,
+        "mean": 0.1269784961664841,
+        "p50": 0.124744,
+        "p95": 0.1437888
+      },
+      "latency_seconds_retrieval": {
+        "n": 913,
+        "mean": 0.035388748083242064,
+        "p50": 0.034935,
+        "p95": 0.040815199999999996
+      },
+      "severity_quality": "Human severity reviews exist for some input flows, but this ablation computed no severity metric against them. The input sample overlap and interpretation are recorded in post_run_metadata_correction.",
+      "grounding": "AWAITING_API_APPROVAL (decision D3)"
+    }
+  },
+  "process_peak_working_set_gib": null,
+  "environment": {
+    "python": "3.13.14",
+    "processor": "AMD64 Family 25 Model 117 Stepping 2, AuthenticAMD",
+    "cpu_count": 16
+  },
+  "note": "Severity counts are outputs of an unvalidated provisional R(x) configuration and are descriptive only. 81 of 913 sample flows overlap with human-reviewed cases; no severity metric was scored against reviewer labels, and these rows are not an independent severity test.",
+  "post_run_metadata_correction": {
+    "date": "2026-12-14",
+    "reason": "Post-run correction to an inaccurate severity-label-availability note; experimental outputs and numerical metrics are unchanged.",
+    "facts": {
+      "sample_rows": 913,
+      "main_review_overlap_rows": 81,
+      "overlap_with_historical_237_case_risk_fit": 60,
+      "severity_metrics_scored_against_human_labels": false
+    },
+    "interpretation": "The ablation reports machine-generated R(x) descriptions and did not calculate severity metrics against reviewer labels. 81 sample flows correspond to cases with human severity assessments; 60 were also in the earlier risk-model fitting set. These overlapping flows are not an independent severity test."
+  }
+}

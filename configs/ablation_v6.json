@@ -1,0 +1,73 @@
+{
+  "experiment_id": "ablation_v6_same_input_pipeline_v2",
+  "supersedes_for_new_work": "results/ablation_v5 (preserved; flow_triage_v1: hybrid ranking and the procedure-text mapping estimator)",
+  "input_set": {
+    "source": "official UNSW-NB15 test file",
+    "rule": "rows whose exact 42-feature vector is absent from the training file; de-duplicated; up to 100 per dataset category",
+    "seed": 20261211
+  },
+  "arms": {
+    "A1": {
+      "components": "Random Forest only (calibrated)",
+      "research_question": "Baseline classification quality and cost.",
+      "hypothesis": "Reference point for all other arms."
+    },
+    "A2": {
+      "components": "RF + contextual semantic representation (evidence card)",
+      "research_question": "Cost of building the evidence-preserving representation.",
+      "hypothesis": "Classification unchanged; adds negligible latency."
+    },
+    "A3": {
+      "components": "RF + semantic retrieval (Sentence-BERT over evidence card incl. classifier line)",
+      "research_question": "Does semantic retrieval surface relevant ATT&CK techniques for flows?",
+      "hypothesis": "Relevance (human-rated) above chance but limited for numeric flow evidence."
+    },
+    "A4": {
+      "components": "RF + semantic representation + RAG (LLM)",
+      "research_question": "Does grounded generation produce supported explanations?",
+      "hypothesis": "Requires live LLM; not run without approval."
+    },
+    "A5": {
+      "components": "Complete: RF + risk model + Sentence-BERT retrieval over the evidence card + ID verification + flow mapping confidence (PILOT, models/flow_mapping_confidence_v1) + abstention (+ RAG when approved)",
+      "research_question": "Does the full framework improve reliability (abstention, verified IDs) at acceptable latency?",
+      "hypothesis": "Higher selective accuracy on accepted cases; all displayed IDs verified; technique recommended only where the flow mapping confidence passes tau_map."
+    }
+  },
+  "metrics": {
+    "classification": [
+      "accuracy",
+      "balanced_accuracy",
+      "macro_f1",
+      "weighted_f1"
+    ],
+    "selective": [
+      "coverage",
+      "accepted_accuracy",
+      "selective_error"
+    ],
+    "retrieval_descriptive": [
+      "unique_techniques_top5",
+      "top5_jaccard_with_vs_without_classifier_line"
+    ],
+    "retrieval_quality": "Recall@1/3/5, MRR from the human relevance study (see retrieval_quality_note)",
+    "severity": "accuracy, macro-F1, High/Critical recall, kappa from the human severity study (see severity_quality_note)",
+    "grounding": "Fabricated-ID rate, Grounded Claim Rate, Unsupported Action Rate (AWAITING_API_APPROVAL for A4/A5 generation)",
+    "efficiency": [
+      "per-stage latency mean/p50/p95 seconds",
+      "process peak working set"
+    ]
+  },
+  "output_directory": "results/ablation_v6/run_001",
+  "reproduction_command": "python scripts/run_ablation_v5.py --config configs/ablation_v6.json",
+  "known_limitations": [
+    "All arms share one classifier, so classification metrics are identical across arms by construction.",
+    "Retrieval relevance was rated on 60 flows, not on the ablation's input flows; the ablation reports descriptive retrieval statistics.",
+    "The flow mapping confidence is a pilot fitted on the same 60 rated flows (leave-one-out estimates in its metadata).",
+    "A4 and the generation part of A5 require the live LLM run by the project owner.",
+    "Severity outputs use the frozen provisional R(x) configuration; its agreement with the human labels is reported in the severity results."
+  ],
+  "pipeline": "configs/flow_pipeline_v2.json (flow_triage_v2)",
+  "retrieval_quality_note": "Human relevance study (60 attack flows, two reviewers, kappa 0.726; results/human_study_v1/relevance/run_20261212_193333): A3 = Sentence-BERT over the evidence card, strict MRR 0.611, Recall@5 0.917 on the 36 flows with a relevant judged technique. In flow_triage_v2, A5 uses this same ranking.",
+  "severity_quality_note": "Historical R(x) metrics use the earlier 12 Dec review files: the configuration was fitted on 237 agreeing cases, and 63 disagreements remained. The 913-flow ablation sample overlaps 81 main-round human-reviewed cases; 60 overlap the earlier R(x) fitting set. Ablation R(x) values are system outputs only: no severity metric is computed against reviewer labels, and these rows are not an independent severity test. The 14 Dec reviews agree on 198 cases and have 102 disagreements; see docs/HUMAN_SEVERITY_REVIEW_RECEIPT_V1.md.",
+  "pipeline_config": "configs/flow_pipeline_v2.json"
+}

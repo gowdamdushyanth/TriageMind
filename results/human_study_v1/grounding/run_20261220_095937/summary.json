@@ -1,0 +1,55 @@
+{
+  "status": "COMPUTED",
+  "items": 1133,
+  "percent_agreement": 0.9876434245366285,
+  "cohen_kappa": 0.6603862458784738,
+  "disagreements": [
+    "G00005",
+    "G00046",
+    "G00118",
+    "G00196",
+    "G00225",
+    "G00395",
+    "G00396",
+    "G00562",
+    "G00635",
+    "G00659",
+    "G00703",
+    "G00829",
+    "G00930",
+    "G01039"
+  ],
+  "rates": {
+    "llm_only": {
+      "claims": 438,
+      "recommendations": 127,
+      "grounded_claim_rate_percent": 99.54337899543378,
+      "unsupported_action_rate_percent": 2.3622047244094486
+    },
+    "rag": {
+      "claims": 444,
+      "recommendations": 124,
+      "grounded_claim_rate_percent": 97.07207207207207,
+      "unsupported_action_rate_percent": 1.6129032258064515
+    },
+    "rag_verifier": {
+      "claims": 444,
+      "recommendations": 124,
+      "grounded_claim_rate_percent": 97.07207207207207,
+      "unsupported_action_rate_percent": 1.6129032258064515
+    },
+    "complete_framework": {
+      "claims": 76,
+      "recommendations": 23,
+      "grounded_claim_rate_percent": 98.6842105263158,
+      "unsupported_action_rate_percent": 0.0
+    },
+    "complete_framework_as_deployed": {
+      "claims": 79,
+      "recommendations": 23,
+      "grounded_claim_rate_percent": 98.73417721518987,
+      "unsupported_action_rate_percent": 0.0
+    }
+  },
+  "generation_run": "gemini_20261213_102830"
+}

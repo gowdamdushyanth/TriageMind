@@ -1,0 +1,33 @@
+{
+  "experiment": "unsw_grouped_oof_vector_consistency_subgroups_v1",
+  "status": "frozen_analysis_configuration_not_executed",
+  "training_csv": "data/datasets/unsw_nb15/UNSW_NB15_training-set.csv",
+  "expected_training_csv_sha256": "bec7dd5ec88dc2a0ccc7a07879d338395ed7421750f675fd0339e07dfe0648fa",
+  "expected_training_rows": 175341,
+  "target_column": "attack_cat",
+  "predictor_contract_config": "configs/unsw_grouped_three_model_balanced_v1.json",
+  "expected_predictor_count": 42,
+  "saved_grouped_predictions": "results/unsw_grouped_model_comparison_v1/paired_oof_predictions.csv",
+  "expected_saved_grouped_predictions_sha256": "e791ed5d7559113678f7b21d299782a8b7e10f1b451b597f32fc9535df50889b",
+  "expected_rows": 175341,
+  "folds": [1, 2, 3, 4, 5],
+  "group_column": "feature_group_fingerprint_hex",
+  "prediction_columns": {
+    "random_forest": "rf_y_pred",
+    "decision_tree": "dt_y_pred"
+  },
+  "subgroups": [
+    "singleton_vector",
+    "repeated_label_consistent_vector",
+    "repeated_label_conflicting_vector"
+  ],
+  "source_verification_chunk_rows": 25000,
+  "output_directory": "results/unsw_grouped_conflict_subgroups_v1",
+  "limitations": [
+    "This is a descriptive stratification of frozen grouped out-of-fold predictions; no model is retrained.",
+    "The subgroup labels are defined by observed attack_cat agreement within exact 42-feature vectors in the training source.",
+    "The grouped comparison has different historical class-weight settings for Random Forest and Decision Tree.",
+    "Subgroup metric differences are not causal effects and are not tested for statistical significance.",
+    "Exact-vector grouping does not establish source-, host-, session-, campaign-, or time-disjoint evaluation."
+  ]
+}

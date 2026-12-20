@@ -1,0 +1,47 @@
+{
+  "experiment_id": "unsw_shap_interventional_probability_v6_stratified_500",
+  "status": "frozen_before_run",
+  "purpose": "Replace the 30-row exploratory SHAP sample (v5) with a larger stratified train-disjoint sample, add a prevalence-weighted aggregate, bootstrap rank stability and a background-sensitivity check. v5 outputs are kept unchanged.",
+  "training_data": "data/datasets/unsw_nb15/UNSW_NB15_training-set.csv",
+  "official_test_data": "data/datasets/unsw_nb15/UNSW_NB15_testing-set.csv",
+  "model": "models/unsw_nb15_multiclass/random_forest.joblib",
+  "output_directory": "results/shap_v6/stratified_500",
+  "report": "docs/SHAP_EXPLAINABILITY_REPORT_V6.md",
+  "sample": {
+    "eligible_rows": "official test rows whose exact 42-feature vector never occurs in training",
+    "one_row_per_exact_vector_group": true,
+    "maximum_per_true_class": 50,
+    "selection": "NumPy default_rng(20261211) permutation of eligible groups within each true class; first row of each chosen group",
+    "seed": 20261211
+  },
+  "background": {
+    "size": 100,
+    "seed": 42,
+    "selection": "uniform without replacement from the training CSV using NumPy default_rng(42) (identical to v5)"
+  },
+  "background_sensitivity": {
+    "size": 100,
+    "seed": 7,
+    "rows_per_class": 20,
+    "comparison": "Spearman rank correlation over the 42 raw features and top-10 overlap, same explained rows, different training-only background"
+  },
+  "bootstrap": {
+    "replicates": 1000,
+    "seed": 20261211,
+    "resampling": "rows resampled with replacement within each true class"
+  },
+  "explainer": {
+    "class": "shap.TreeExplainer",
+    "feature_perturbation": "interventional",
+    "model_output": "probability",
+    "native_assert_additivity_atol": 0.01,
+    "native_assert_additivity_rtol": 0.01
+  },
+  "aggregates": {
+    "class_balanced": "mean over true classes of the per-class mean absolute SHAP (each class weighted equally)",
+    "prevalence_weighted": "per-class mean absolute SHAP weighted by the class support among train-disjoint official test rows"
+  },
+  "never_tune_from_explanations": true,
+  "do_not_interpret_as_severity": true,
+  "no_model_retraining": true
+}

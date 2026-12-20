@@ -1,0 +1,85 @@
+{
+  "experiment": "cross_dataset_feature_consistency_v1",
+  "model": "identical refit of the 7-field transfer RF (not saved); reproduces the stored confusion matrices exactly and ROC-AUC to 1e-6",
+  "reproduced_metrics": {
+    "unsw_balanced_accuracy": 0.8863242074687412,
+    "bot_iot_balanced_accuracy": 0.3138938053621055
+  },
+  "permutation": {
+    "scoring": "balanced accuracy",
+    "n_repeats": 5,
+    "random_state": 42,
+    "spearman_unsw_vs_bot_iot": -0.9642857142857145,
+    "rows": {
+      "unsw_official_test": 82332,
+      "bot_iot_sample": 295866
+    }
+  },
+  "categorical_top5_share": {
+    "proto": {
+      "UNSW-NB15 Normal": {
+        "tcp": 0.7526,
+        "udp": 0.2188,
+        "arp": 0.0267,
+        "ospf": 0.001,
+        "igmp": 0.0008
+      },
+      "UNSW-NB15 Attack": {
+        "udp": 0.4703,
+        "tcp": 0.3363,
+        "unas": 0.0775,
+        "ospf": 0.0141,
+        "sctp": 0.0071
+      },
+      "BoT-IoT Normal": {
+        "udp": 0.7571,
+        "tcp": 0.1834,
+        "arp": 0.049,
+        "ipv6-icmp": 0.0092,
+        "icmp": 0.0009
+      },
+      "BoT-IoT Attack": {
+        "udp": 0.5404,
+        "tcp": 0.4592,
+        "icmp": 0.0004,
+        "arp": 0.0001
+      }
+    },
+    "state": {
+      "UNSW-NB15 Normal": {
+        "FIN": 0.6533,
+        "CON": 0.1793,
+        "INT": 0.1212,
+        "REQ": 0.0461,
+        "ACC": 0.0001
+      },
+      "UNSW-NB15 Attack": {
+        "INT": 0.6547,
+        "FIN": 0.3346,
+        "CON": 0.0077,
+        "REQ": 0.003,
+        "ACC": 0.0
+      },
+      "BoT-IoT Normal": {
+        "CON": 0.5548,
+        "INT": 0.4194,
+        "FIN": 0.0141,
+        "NRS": 0.0092,
+        "RST": 0.0016
+      },
+      "BoT-IoT Attack": {
+        "INT": 0.5404,
+        "REQ": 0.2957,
+        "RST": 0.1625,
+        "FIN": 0.0006,
+        "URP": 0.0004
+      }
+    }
+  },
+  "elapsed_seconds": 458.5944132999998,
+  "limitations": [
+    "Seven shared fields only; the principal 42-feature model cannot be applied to BoT-IoT.",
+    "BoT-IoT attack rows are a deterministic ~1/256 sample; Normal has 9,543 rows.",
+    "Permutation importance measures this model's reliance on each field, not causal structure."
+  ]
+}

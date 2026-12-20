@@ -1,0 +1,105 @@
+{
+  "inputs": {
+    "results/unsw_nb15_multiclass/random_forest_impurity_importance.csv": "6334db00081674a2d3a66b6bff07dee31dea1c74af634ab5372adee987680ea5",
+    "results/unsw_multiclass_permutation_importance_v1/permutation_importance.csv": "e77646cbb9ddd60d7f03be5006d2d75eebdb1db4b8e104801a7ecffc765652ed",
+    "results/shap_v6/stratified_500/global_feature_ranking.csv": "cb68404fa07176f79b497fd90a98b125719f41b92b582af8ad3c5e32a3b9ec4f"
+  },
+  "pairs": [
+    {
+      "method_a": "shap_class_balanced",
+      "method_b": "shap_prevalence_weighted",
+      "spearman_42_features": 0.9873592091402642,
+      "top10_overlap": 10,
+      "shared_top10": [
+        "ct_dst_src_ltm",
+        "ct_srv_dst",
+        "ct_state_ttl",
+        "dttl",
+        "proto",
+        "sbytes",
+        "service",
+        "smean",
+        "state",
+        "sttl"
+      ]
+    },
+    {
+      "method_a": "shap_class_balanced",
+      "method_b": "permutation_macro_f1",
+      "spearman_42_features": 0.34721659508953895,
+      "top10_overlap": 4,
+      "shared_top10": [
+        "sbytes",
+        "service",
+        "smean",
+        "sttl"
+      ]
+    },
+    {
+      "method_a": "shap_class_balanced",
+      "method_b": "impurity",
+      "spearman_42_features": 0.7619317721416417,
+      "top10_overlap": 7,
+      "shared_top10": [
+        "ct_dst_src_ltm",
+        "ct_srv_dst",
+        "proto",
+        "sbytes",
+        "service",
+        "smean",
+        "sttl"
+      ]
+    },
+    {
+      "method_a": "shap_prevalence_weighted",
+      "method_b": "permutation_macro_f1",
+      "spearman_42_features": 0.3554817275747508,
+      "top10_overlap": 4,
+      "shared_top10": [
+        "sbytes",
+        "service",
+        "smean",
+        "sttl"
+      ]
+    },
+    {
+      "method_a": "shap_prevalence_weighted",
+      "method_b": "impurity",
+      "spearman_42_features": 0.7515598411798072,
+      "top10_overlap": 7,
+      "shared_top10": [
+        "ct_dst_src_ltm",
+        "ct_srv_dst",
+        "proto",
+        "sbytes",
+        "service",
+        "smean",
+        "sttl"
+      ]
+    },
+    {
+      "method_a": "permutation_macro_f1",
+      "method_b": "impurity",
+      "spearman_42_features": 0.2725062798800746,
+      "top10_overlap": 5,
+      "shared_top10": [
+        "dbytes",
+        "sbytes",
+        "service",
+        "smean",
+        "sttl"
+      ]
+    }
+  ],
+  "features_in_every_top10": [
+    "sbytes",
+    "service",
+    "smean",
+    "sttl"
+  ],
+  "notes": [
+    "All three methods describe the same fitted multiclass Random Forest (models/unsw_nb15_multiclass/random_forest.joblib).",
+    "Impurity importance comes from training; permutation and SHAP were computed on train-disjoint official-test rows.",
+    "Agreement shows which features the model relies on consistently; it does not show causality."
+  ]
+}

@@ -11,10 +11,10 @@ from contextlib import contextmanager
 from pathlib import Path
 from typing import Any, Iterator
 
-from src.triage.models import TriageReport, ExtractedIOCs
+from src.triage.models import TriageReport
 
 
-# Project root: derived from this file's location
+# Project root.
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 
 # Database location: TriageMind/data/triage_mind.db
@@ -158,11 +158,18 @@ class DatabaseManager:
                     "SELECT * FROM incidents ORDER BY created_at DESC"
                 ).fetchall()
 
-            return [self._deserialize_incident(row) for row in rows]
-
-        except (sqlite3.Error, json.JSONDecodeError, TypeError, ValueError) as error:
+        except sqlite3.Error as error:
             print(f"[DatabaseManager] Could not retrieve incidents: {error}")
             return []
+
+        # One damaged record must not hide all the others.
+        incidents = []
+        for row in rows:
+            try:
+                incidents.append(self._deserialize_incident(row))
+            except (TypeError, ValueError) as error:
+                print(f"[DatabaseManager] Skipped unreadable incident {row['incident_id']}: {error}")
+        return incidents
 
     def get_incident_by_id(
         self, incident_id: str

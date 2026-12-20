@@ -13,7 +13,7 @@ from types import SimpleNamespace
 ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
-OUTPUT = ROOT / "results/pipeline_e2e_v4/run_007"
+OUTPUT = ROOT / "results/ui_checks/incident_page"
 PRODUCTION_DB = ROOT / "data/triage_mind.db"
 SYNTHETIC_LOGS = "2026-01-02T12:00:00Z host=ws-01 process=powershell.exe user=alice"
 
@@ -126,6 +126,11 @@ def main() -> None:
         # Replace the client factory before Streamlit imports the page. This
         # avoids online-client construction and credential loading.
         from app.views import new_incident_view
+        # This test-only switch exposes the Gemini UI option solely because
+        # its client and generator are replaced by deterministic mocks above.
+        # The application enables it only when a key is configured; here the
+        # client is a mock, so no API call is possible.
+        new_incident_view.LIVE_GEMINI_ENABLED = True
         new_incident_view.get_gemini_client = lambda: client
 
         # Test only the relevant page functions. Loading the full application
@@ -150,6 +155,8 @@ def main() -> None:
         mode.set_value("Gemini AI Analysis")
         retrieval = next(item for item in app.selectbox if item.label == "MITRE ATT&CK retrieval method")
         retrieval.set_value("Lexical (keyword overlap)")
+        consent = next(item for item in app.checkbox if item.label.startswith("I approve sending these logs"))
+        consent.check()
         submit = next(item for item in app.button if item.label == "Analyze Incident")
         submit.click().run()
         if app.exception:
@@ -158,6 +165,8 @@ def main() -> None:
         errors = [str(item.value) for item in app.error]
         success = [str(item.value) for item in app.success]
         warnings = [str(item.value) for item in app.warning]
+        if not any("No risk score was calculated" in message for message in warnings):
+            raise RuntimeError("Unknown C_A did not suppress the provisional risk score")
         if not any("REVIEW REQUIRED" in message for message in errors):
             raise RuntimeError(f"Expected visible review gate; errors={errors}")
         if not any("Human review is required" in message for message in warnings):
@@ -186,6 +195,7 @@ def main() -> None:
             "unverified_severity_label_visible": any(
                 item.label == "Model Severity (unverified)" for item in app.metric
             ),
+            "risk_score_withheld_without_category_criticality": True,
             "temporary_database_integrity": integrity,
             "temporary_database_rows": row[0],
             "source_reference_persisted": True,

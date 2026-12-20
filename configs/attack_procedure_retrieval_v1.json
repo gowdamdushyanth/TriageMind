@@ -1,0 +1,45 @@
+{
+  "experiment_id": "attack_procedure_source_grouped_retrieval_v1",
+  "status": "corpus_derived_secondary_benchmark_not_human_adjudicated",
+  "corpus_path": "mitre/enterprise-attack.json",
+  "corpus_expected_sha256": "DC1639CAA5501D720E280CF1CBD8FBE009884A0C9B3E6E9ED9D0C25166C3D8F4",
+  "corpus_version_expected": "19.2",
+  "expected_active_techniques": 697,
+  "embedding_model": "sentence-transformers/all-MiniLM-L6-v2",
+  "embedding_model_revision": "1110a243fdf4706b3f48f1d95db1a4f5529b4d41",
+  "model_device": "cpu",
+  "local_files_only": true,
+  "seed": 42,
+  "source_group_split": {
+    "train_fraction": 0.7,
+    "development_fraction": 0.15,
+    "test_fraction": 0.15,
+    "group_field": "STIX relationship source_ref"
+  },
+  "query_filters": {
+    "relationship_type": "uses",
+    "minimum_words": 12,
+    "exclude_mapped_technique_name_in_query": true,
+    "exclude_mapped_technique_id_in_query": true,
+    "exclude_ambiguous_exact_query_text": true,
+    "exclude_exact_or_contained_query_text_in_indexed_documents": true
+  },
+  "retrieval": {
+    "top_k": 10,
+    "bm25_k1": 1.5,
+    "bm25_b": 0.75,
+    "alpha_candidates": [0.0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0],
+    "hybrid_alpha_selection_metric": "development MRR; ties broken by development Recall@10",
+    "hybrid_alpha_semantic_weight": true,
+    "rrf_constant": 60
+  },
+  "bootstrap": {
+    "unit": "source_ref group",
+    "replicates": 1000,
+    "seed": 20261207,
+    "confidence_level": 0.95
+  },
+  "output_directory": "results/attack_procedure_retrieval_v1/run_001",
+  "no_external_model_downloads": true,
+  "no_live_api_calls": true
+}

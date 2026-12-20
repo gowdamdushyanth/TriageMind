@@ -1,0 +1,538 @@
+{
+  "experiment": "example_search_splunk_v1",
+  "plan": "Do Sigma's detection rules, used as examples, improve the ATT&CK search for typed incidents? (20 Dec 2026)\n\nThe earlier test (evaluate_example_search_sigma_v1.py) asked Sigma rules as questions. Here they become examples for the app,\nso the questions must come from somewhere else: Splunk's public detection rules, each tagged with its ATT&CK technique.\n\nPlan\n- Questions: rules in detections/ (not deprecated) with at least one current technique and at least one text they look for.\n  \"form\" = title and texts, as a person would fill in the New Incident page. \"log\" = the texts only.\n- Rules that mention Sigma or Atomic Red Team are left out, because the app searches those two.\n- Systems: A Sentence-BERT; B the hybrid; D the app until now (ATT&CK's examples and Atomic Red Team's commands);\n  E = D plus the Sigma rules as further examples; F = E with equal weight for words and meaning (until now 0.3 and 0.7);\n  G and H = E and F with a simpler sum: the four rankings (meaning and words, of descriptions and of examples) are added\n  up directly instead of being ranked again in between.\n- The rules are split in two halves by a hash of their ID. The first half chooses between D, E, F, G and H (MRR on \"form\").\n  The second half is scored once.\n- Known before this plan: on the first half only, I had also tried two other language models, other weights, score mixes and\n  a trained classifier. Sigma's rules gave most of the gain (MRR 0.41 to 0.46). A second language model added at most 0.03\n  and would be another download of 130 MB or more, so it is not part of the plan. The second half had not been scored.\n- A hit is one of the rule's own techniques, exactly. A softer count accepts the same parent technique.\n- Close copies: the second half is also scored without questions whose meaning is nearly the same as a Sigma rule's\n  (cosine similarity 0.8 or more), in case two teams wrote the same rule.\n- 95% intervals: 1,000 bootstrap samples of techniques (rules of one technique stay together).\n\nUsage: python scripts/evaluate_example_search_splunk_v1.py [--download]    -> results/example_search_splunk_v1/\nSource at a fixed version: splunk/security_content (Apache-2.0).\n",
+  "systems": {
+    "A": "Sentence-BERT",
+    "B": "Hybrid",
+    "D": "App until now: ATT&CK examples + attack commands",
+    "E": "D + Sigma detection rules",
+    "F": "E, words and meaning weighted equally",
+    "G": "E, simple sum",
+    "H": "F, simple sum"
+  },
+  "techniques": 697,
+  "rules": {
+    "all": 1608,
+    "choosing_half": 767,
+    "test_half": 841,
+    "left_out": {
+      "no current technique": 30,
+      "mentions Sigma or Atomic Red Team": 377,
+      "looks for no text": 246
+    },
+    "different_techniques": 340
+  },
+  "examples": {
+    "attack": 9184,
+    "commands": 1950,
+    "sigma_rules": 2719
+  },
+  "choosing_half": {
+    "form": {
+      "A": {
+        "recall_at_1": 0.20208604954367665,
+        "recall_at_3": 0.3324641460234681,
+        "recall_at_5": 0.4002607561929596,
+        "recall_at_10": 0.49282920469361147,
+        "mrr": 0.2991913587155508
+      },
+      "B": {
+        "recall_at_1": 0.23859191655801826,
+        "recall_at_3": 0.3820078226857888,
+        "recall_at_5": 0.4498044328552803,
+        "recall_at_10": 0.5371577574967406,
+        "mrr": 0.33905693082157695
+      },
+      "D": {
+        "recall_at_1": 0.2842242503259452,
+        "recall_at_3": 0.4706649282920469,
+        "recall_at_5": 0.5397653194263363,
+        "recall_at_10": 0.6232073011734028,
+        "mrr": 0.4056506394921294
+      },
+      "E": {
+        "recall_at_1": 0.3324641460234681,
+        "recall_at_3": 0.49934810951760106,
+        "recall_at_5": 0.576271186440678,
+        "recall_at_10": 0.6753585397653195,
+        "mrr": 0.44842957412159995
+      },
+      "F": {
+        "recall_at_1": 0.3363754889178618,
+        "recall_at_3": 0.5058670143415906,
+        "recall_at_5": 0.5814863102998696,
+        "recall_at_10": 0.6870925684485006,
+        "mrr": 0.45318090907437353
+      },
+      "G": {
+        "recall_at_1": 0.3376792698826597,
+        "recall_at_3": 0.516297262059974,
+        "recall_at_5": 0.5893089960886571,
+        "recall_at_10": 0.6831812255541069,
+        "mrr": 0.45788750236388415
+      },
+      "H": {
+        "recall_at_1": 0.3455019556714472,
+        "recall_at_3": 0.5254237288135594,
+        "recall_at_5": 0.5984354628422425,
+        "recall_at_10": 0.6910039113428944,
+        "mrr": 0.4637205735605304
+      }
+    },
+    "log": {
+      "A": {
+        "recall_at_1": 0.12255541069100391,
+        "recall_at_3": 0.19295958279009126,
+        "recall_at_5": 0.24119947848761408,
+        "recall_at_10": 0.31421121251629724,
+        "mrr": 0.18438533106022745
+      },
+      "B": {
+        "recall_at_1": 0.12646675358539766,
+        "recall_at_3": 0.21121251629726207,
+        "recall_at_5": 0.25684485006518903,
+        "recall_at_10": 0.31421121251629724,
+        "mrr": 0.192343046147481
+      },
+      "D": {
+        "recall_at_1": 0.17470664928292046,
+        "recall_at_3": 0.28292046936114734,
+        "recall_at_5": 0.3324641460234681,
+        "recall_at_10": 0.41199478487614083,
+        "mrr": 0.25901848746804845
+      },
+      "E": {
+        "recall_at_1": 0.22164276401564537,
+        "recall_at_3": 0.34159061277705344,
+        "recall_at_5": 0.39895697522816165,
+        "recall_at_10": 0.4941329856584094,
+        "mrr": 0.31386352481956753
+      },
+      "F": {
+        "recall_at_1": 0.1981747066492829,
+        "recall_at_3": 0.3363754889178618,
+        "recall_at_5": 0.3963494132985658,
+        "recall_at_10": 0.4980443285528031,
+        "mrr": 0.3016605535054084
+      },
+      "G": {
+        "recall_at_1": 0.2046936114732725,
+        "recall_at_3": 0.34419817470664926,
+        "recall_at_5": 0.409387222946545,
+        "recall_at_10": 0.5123859191655802,
+        "mrr": 0.30957420099591587
+      },
+      "H": {
+        "recall_at_1": 0.19295958279009126,
+        "recall_at_3": 0.33376792698826596,
+        "recall_at_5": 0.4106910039113429,
+        "recall_at_10": 0.49934810951760106,
+        "mrr": 0.29932789157797807
+      }
+    }
+  },
+  "chosen": "H",
+  "test_half": {
+    "form": {
+      "A": {
+        "recall_at_1": 0.18668252080856124,
+        "recall_at_3": 0.32461355529131986,
+        "recall_at_5": 0.38406658739595717,
+        "recall_at_10": 0.4875148632580262,
+        "mrr": 0.2843697347022736
+      },
+      "B": {
+        "recall_at_1": 0.21759809750297265,
+        "recall_at_3": 0.36028537455410226,
+        "recall_at_5": 0.4304399524375743,
+        "recall_at_10": 0.5005945303210464,
+        "mrr": 0.316358670294041
+      },
+      "D": {
+        "recall_at_1": 0.31272294887039237,
+        "recall_at_3": 0.4946492271105826,
+        "recall_at_5": 0.5576694411414982,
+        "recall_at_10": 0.6397146254458977,
+        "mrr": 0.42658176537685477
+      },
+      "E": {
+        "recall_at_1": 0.3388822829964328,
+        "recall_at_3": 0.5422116527942925,
+        "recall_at_5": 0.6230677764565993,
+        "recall_at_10": 0.703923900118906,
+        "mrr": 0.4678776892568417
+      },
+      "F": {
+        "recall_at_1": 0.35434007134363854,
+        "recall_at_3": 0.5386444708680143,
+        "recall_at_5": 0.6111771700356718,
+        "recall_at_10": 0.7074910820451843,
+        "mrr": 0.4755698058406089
+      },
+      "G": {
+        "recall_at_1": 0.3590963139120095,
+        "recall_at_3": 0.5529131985731273,
+        "recall_at_5": 0.6266349583828775,
+        "recall_at_10": 0.7170035671819263,
+        "mrr": 0.48233366915328696
+      },
+      "H": {
+        "recall_at_1": 0.36504161712247324,
+        "recall_at_3": 0.5457788347205708,
+        "recall_at_5": 0.6230677764565993,
+        "recall_at_10": 0.7158145065398336,
+        "mrr": 0.48384956343777497
+      }
+    },
+    "log": {
+      "A": {
+        "recall_at_1": 0.1117717003567182,
+        "recall_at_3": 0.1807372175980975,
+        "recall_at_5": 0.2259215219976219,
+        "recall_at_10": 0.2734839476813318,
+        "mrr": 0.17197797632601144
+      },
+      "B": {
+        "recall_at_1": 0.11890606420927467,
+        "recall_at_3": 0.1938168846611177,
+        "recall_at_5": 0.2342449464922711,
+        "recall_at_10": 0.29488703923900117,
+        "mrr": 0.18246693100065292
+      },
+      "D": {
+        "recall_at_1": 0.1938168846611177,
+        "recall_at_3": 0.29964328180737215,
+        "recall_at_5": 0.36028537455410226,
+        "recall_at_10": 0.43757431629013077,
+        "mrr": 0.28001800572973895
+      },
+      "E": {
+        "recall_at_1": 0.20332936979785968,
+        "recall_at_3": 0.33531510107015455,
+        "recall_at_5": 0.4149821640903686,
+        "recall_at_10": 0.5410225921521997,
+        "mrr": 0.312361996185953
+      },
+      "F": {
+        "recall_at_1": 0.2057074910820452,
+        "recall_at_3": 0.35434007134363854,
+        "recall_at_5": 0.4292508917954816,
+        "recall_at_10": 0.5541022592152199,
+        "mrr": 0.316558106637267
+      },
+      "G": {
+        "recall_at_1": 0.20451843043995244,
+        "recall_at_3": 0.3590963139120095,
+        "recall_at_5": 0.4304399524375743,
+        "recall_at_10": 0.5707491082045184,
+        "mrr": 0.3192758029703242
+      },
+      "H": {
+        "recall_at_1": 0.2080856123662307,
+        "recall_at_3": 0.361474435196195,
+        "recall_at_5": 0.4399524375743163,
+        "recall_at_10": 0.5457788347205708,
+        "mrr": 0.3201691087071002
+      }
+    }
+  },
+  "test_half_same_parent": {
+    "form": {
+      "A": {
+        "recall_at_1": 0.2568370986920333,
+        "recall_at_3": 0.4304399524375743,
+        "recall_at_5": 0.4946492271105826,
+        "recall_at_10": 0.5945303210463734,
+        "mrr": 0.37253608350552486
+      },
+      "B": {
+        "recall_at_1": 0.2925089179548157,
+        "recall_at_3": 0.4625445897740785,
+        "recall_at_5": 0.5338882282996433,
+        "recall_at_10": 0.6016646848989299,
+        "mrr": 0.4049589649779753
+      },
+      "D": {
+        "recall_at_1": 0.38406658739595717,
+        "recall_at_3": 0.5755053507728894,
+        "recall_at_5": 0.638525564803805,
+        "recall_at_10": 0.7324613555291319,
+        "mrr": 0.5030278998939925
+      },
+      "E": {
+        "recall_at_1": 0.41854934601664684,
+        "recall_at_3": 0.6254458977407847,
+        "recall_at_5": 0.7063020214030915,
+        "recall_at_10": 0.7740784780023782,
+        "mrr": 0.5466963320172114
+      },
+      "F": {
+        "recall_at_1": 0.4304399524375743,
+        "recall_at_3": 0.6254458977407847,
+        "recall_at_5": 0.6956004756242569,
+        "recall_at_10": 0.7705112960760999,
+        "mrr": 0.5516916542994817
+      },
+      "G": {
+        "recall_at_1": 0.4399524375743163,
+        "recall_at_3": 0.6349583828775267,
+        "recall_at_5": 0.7086801426872771,
+        "recall_at_10": 0.7847800237812128,
+        "mrr": 0.5610490203958057
+      },
+      "H": {
+        "recall_at_1": 0.4351961950059453,
+        "recall_at_3": 0.6266349583828775,
+        "recall_at_5": 0.7051129607609988,
+        "recall_at_10": 0.7788347205707491,
+        "mrr": 0.5573410982716016
+      }
+    },
+    "log": {
+      "A": {
+        "recall_at_1": 0.17360285374554102,
+        "recall_at_3": 0.26634958382877527,
+        "recall_at_5": 0.32936979785969084,
+        "recall_at_10": 0.3995243757431629,
+        "mrr": 0.25249581489891737
+      },
+      "B": {
+        "recall_at_1": 0.17360285374554102,
+        "recall_at_3": 0.2806183115338882,
+        "recall_at_5": 0.32936979785969084,
+        "recall_at_10": 0.41973840665873957,
+        "mrr": 0.2594878551942059
+      },
+      "D": {
+        "recall_at_1": 0.24256837098692033,
+        "recall_at_3": 0.37217598097502974,
+        "recall_at_5": 0.45541022592152197,
+        "recall_at_10": 0.5552913198573127,
+        "mrr": 0.3452127497693342
+      },
+      "E": {
+        "recall_at_1": 0.267538644470868,
+        "recall_at_3": 0.4126040428061831,
+        "recall_at_5": 0.4982164090368609,
+        "recall_at_10": 0.629013079667063,
+        "mrr": 0.384083626381534
+      },
+      "F": {
+        "recall_at_1": 0.2699167657550535,
+        "recall_at_3": 0.43162901307966706,
+        "recall_at_5": 0.5148632580261593,
+        "recall_at_10": 0.6397146254458977,
+        "mrr": 0.3872536110241712
+      },
+      "G": {
+        "recall_at_1": 0.2699167657550535,
+        "recall_at_3": 0.4351961950059453,
+        "recall_at_5": 0.5160523186682521,
+        "recall_at_10": 0.6480380499405469,
+        "mrr": 0.39165523682820813
+      },
+      "H": {
+        "recall_at_1": 0.26872770511296074,
+        "recall_at_3": 0.441141498216409,
+        "recall_at_5": 0.5243757431629013,
+        "recall_at_10": 0.6361474435196195,
+        "mrr": 0.3896622769310017
+      }
+    }
+  },
+  "test_half_without_close_copies": {
+    "rules": 790,
+    "form": {
+      "A": {
+        "recall_at_1": 0.1860759493670886,
+        "recall_at_3": 0.330379746835443,
+        "recall_at_5": 0.38734177215189874,
+        "recall_at_10": 0.4873417721518987,
+        "mrr": 0.28553098567682195
+      },
+      "B": {
+        "recall_at_1": 0.21772151898734177,
+        "recall_at_3": 0.3620253164556962,
+        "recall_at_5": 0.4316455696202532,
+        "recall_at_10": 0.5025316455696203,
+        "mrr": 0.317925831012268
+      },
+      "D": {
+        "recall_at_1": 0.3050632911392405,
+        "recall_at_3": 0.489873417721519,
+        "recall_at_5": 0.5531645569620253,
+        "recall_at_10": 0.6367088607594936,
+        "mrr": 0.42031739737705764
+      },
+      "E": {
+        "recall_at_1": 0.33544303797468356,
+        "recall_at_3": 0.5367088607594936,
+        "recall_at_5": 0.620253164556962,
+        "recall_at_10": 0.7025316455696202,
+        "mrr": 0.4638840626774592
+      },
+      "F": {
+        "recall_at_1": 0.3518987341772152,
+        "recall_at_3": 0.5329113924050632,
+        "recall_at_5": 0.6088607594936709,
+        "recall_at_10": 0.7050632911392405,
+        "mrr": 0.4724772107459456
+      },
+      "G": {
+        "recall_at_1": 0.3518987341772152,
+        "recall_at_3": 0.5468354430379747,
+        "recall_at_5": 0.6240506329113924,
+        "recall_at_10": 0.7164556962025317,
+        "mrr": 0.47604072468450054
+      },
+      "H": {
+        "recall_at_1": 0.3594936708860759,
+        "recall_at_3": 0.5392405063291139,
+        "recall_at_5": 0.6215189873417721,
+        "recall_at_10": 0.7126582278481013,
+        "mrr": 0.47823889656453145
+      }
+    },
+    "log": {
+      "A": {
+        "recall_at_1": 0.11139240506329114,
+        "recall_at_3": 0.1810126582278481,
+        "recall_at_5": 0.2291139240506329,
+        "recall_at_10": 0.2759493670886076,
+        "mrr": 0.1723773600673748
+      },
+      "B": {
+        "recall_at_1": 0.1189873417721519,
+        "recall_at_3": 0.1962025316455696,
+        "recall_at_5": 0.23670886075949368,
+        "recall_at_10": 0.3,
+        "mrr": 0.18391387209141516
+      },
+      "D": {
+        "recall_at_1": 0.18734177215189873,
+        "recall_at_3": 0.29240506329113924,
+        "recall_at_5": 0.3493670886075949,
+        "recall_at_10": 0.4291139240506329,
+        "mrr": 0.27316257789251946
+      },
+      "E": {
+        "recall_at_1": 0.1962025316455696,
+        "recall_at_3": 0.3291139240506329,
+        "recall_at_5": 0.40253164556962023,
+        "recall_at_10": 0.5303797468354431,
+        "mrr": 0.3043793871496067
+      },
+      "F": {
+        "recall_at_1": 0.20632911392405062,
+        "recall_at_3": 0.35063291139240504,
+        "recall_at_5": 0.41645569620253164,
+        "recall_at_10": 0.5430379746835443,
+        "mrr": 0.3131929164376441
+      },
+      "G": {
+        "recall_at_1": 0.1962025316455696,
+        "recall_at_3": 0.34810126582278483,
+        "recall_at_5": 0.4189873417721519,
+        "recall_at_10": 0.5594936708860759,
+        "mrr": 0.31016890800589925
+      },
+      "H": {
+        "recall_at_1": 0.20253164556962025,
+        "recall_at_3": 0.35063291139240504,
+        "recall_at_5": 0.4291139240506329,
+        "recall_at_10": 0.5341772151898734,
+        "mrr": 0.3128212981463195
+      }
+    }
+  },
+  "test_half_mrr_differences": {
+    "form": {
+      "H - B": {
+        "difference": 0.16749089314373392,
+        "low": 0.12298479156909568,
+        "high": 0.2091963381932659
+      },
+      "E - D": {
+        "difference": 0.041295923879986984,
+        "low": 0.019965458863208406,
+        "high": 0.06231224941422043
+      },
+      "H - D": {
+        "difference": 0.05726779806092017,
+        "low": 0.02808616399673671,
+        "high": 0.084564012885827
+      },
+      "H - E": {
+        "difference": 0.015971874180933193,
+        "low": -0.0005412774323507627,
+        "high": 0.03283195800765609
+      }
+    },
+    "log": {
+      "H - B": {
+        "difference": 0.1377021777064473,
+        "low": 0.10580278830833671,
+        "high": 0.1675261653299915
+      },
+      "E - D": {
+        "difference": 0.03234399045621402,
+        "low": 0.009543701154163347,
+        "high": 0.05128302680351559
+      },
+      "H - D": {
+        "difference": 0.04015110297736122,
+        "low": 0.013622844172138208,
+        "high": 0.06686331867888237
+      },
+      "H - E": {
+        "difference": 0.007807112521147199,
+        "low": -0.0068443811339014655,
+        "high": 0.022892637527244037
+      }
+    }
+  },
+  "test_half_top_five_differences": {
+    "form": {
+      "H - B": {
+        "difference": 0.19262782401902498,
+        "low": 0.12836651400413593,
+        "high": 0.24902719643597182
+      },
+      "H - D": {
+        "difference": 0.06539833531510107,
+        "low": 0.02582811934172937,
+        "high": 0.10860105924979918
+      }
+    },
+    "log": {
+      "H - B": {
+        "difference": 0.2057074910820452,
+        "low": 0.14633729841396773,
+        "high": 0.261482408317693
+      },
+      "H - D": {
+        "difference": 0.07966706302021404,
+        "low": 0.03343063856558666,
+        "high": 0.12783819949760258
+      }
+    }
+  },
+  "sources": {
+    "splunk": {
+      "file": "data/datasets/splunk/security_content-1d523b347980.zip",
+      "sha256": "a2577e43d689c3b0ca9bc3c984e91fb347e6420b44f66c1e46955a68d05ceb8b",
+      "url": "https://codeload.github.com/splunk/security_content/zip/1d523b347980a00e43745917f99547c0a5b14911"
+    },
+    "sigma": {
+      "file": "data/datasets/sigma/sigma-5ba74f214919.zip",
+      "sha256": "629375dc7ec4601a468ac15cd44695c833498abd8ee32cda94277b04ebf30108",
+      "url": "https://codeload.github.com/SigmaHQ/sigma/zip/5ba74f214919cf937f1f1c37ea0044940913eca0"
+    },
+    "atomic": {
+      "file": "data/datasets/atomic_red_team/index-a0e3f9bc69fe.yaml",
+      "sha256": "afa92a2c9b95b77d6ff0a318ae8000d9df04fc63101f87a7ac9fc6feb1fdf6f6",
+      "url": "https://raw.githubusercontent.com/redcanaryco/atomic-red-team/a0e3f9bc69fed2fd711bd1f1aa87a40c33482fe6/atomics/Indexes/index.yaml"
+    }
+  },
+  "seconds": 213
+}

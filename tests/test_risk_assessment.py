@@ -5,12 +5,19 @@ from src.risk.risk_assessment import assess_risk_components
 
 class TestRiskAssessment(unittest.TestCase):
 
-    def assess(self, logs, severity="Medium", category="Security"):
+    def assess(
+        self,
+        logs,
+        severity="Medium",
+        category="Security",
+        category_criticality=0.5,
+    ):
         return assess_risk_components(
             logs=logs,
             severity=severity,
             confidence=0.80,
             category=category,
+            category_criticality=category_criticality,
         )
 
     def test_risk_score_is_independent_of_supplied_severity(self):
@@ -78,7 +85,7 @@ class TestRiskAssessment(unittest.TestCase):
 
         expected = {
             "attack_probability",
-            "consequence",
+            "category_criticality",
             "exploitability",
             "impact",
             "threat_intensity",
@@ -120,7 +127,36 @@ class TestRiskAssessment(unittest.TestCase):
                 severity="Low",
                 confidence=1.5,
                 category="Security",
+                category_criticality=0.5,
             )
+
+    def test_unknown_category_criticality_is_rejected_not_zero_filled(self):
+        with self.assertRaisesRegex(ValueError, "Unknown criticality must remain unspecified"):
+            self.assess("Routine login.", category_criticality=None)
+
+    def test_explicit_category_criticality_has_formula_weight(self):
+        low = self.assess("Routine login.", category_criticality=0.0)
+        high = self.assess("Routine login.", category_criticality=1.0)
+
+        self.assertAlmostEqual(high.result.score - low.result.score, 0.20)
+
+    def test_category_criticality_does_not_change_with_category_name(self):
+        first = self.assess(
+            "Routine login.", category="Authentication", category_criticality=0.6
+        )
+        second = self.assess(
+            "Routine login.", category="Other", category_criticality=0.6
+        )
+
+        self.assertEqual(first.components.category_criticality, 0.6)
+        self.assertEqual(second.components.category_criticality, 0.6)
+        self.assertAlmostEqual(first.result.score, second.result.score)
+
+    def test_persistence_indicator_is_reported_under_impact_component(self):
+        result = self.assess("A scheduled task was created for persistent access.")
+
+        self.assertIn("impact", result.evidence)
+        self.assertIn("Persistence behavior indicator", result.evidence["impact"][0])
 
     def test_empty_category_is_rejected(self):
         """An empty incident category must be rejected."""

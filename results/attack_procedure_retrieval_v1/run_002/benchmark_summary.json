@@ -1,0 +1,502 @@
+{
+  "experiment_id": "attack_procedure_source_grouped_retrieval_v1",
+  "status": "executed_corpus_derived_not_human_adjudicated",
+  "corpus_version": "19.2",
+  "corpus_sha256": "DC1639CAA5501D720E280CF1CBD8FBE009884A0C9B3E6E9ED9D0C25166C3D8F4",
+  "active_technique_count": 697,
+  "query_count": 9184,
+  "filter_counts": {
+    "mapped_technique_name_in_query": 1108,
+    "not_eligible_relationship_or_missing_source": 1321,
+    "too_short": 6714,
+    "ambiguous_exact_query_text": 130
+  },
+  "split_query_counts": {
+    "development": 1513,
+    "train": 6298,
+    "test": 1373
+  },
+  "split_source_group_counts": {
+    "train": 685,
+    "development": 147,
+    "test": 147
+  },
+  "split_supported_target_count": {
+    "train": 516,
+    "development": 346,
+    "test": 323
+  },
+  "test_target_labels_not_in_train_queries": 19,
+  "split_method": "deterministic shuffled source_ref groups, seed 42; 70/15/15; no source group crosses",
+  "query_provenance": "MITRE-authored STIX uses relationship descriptions and target references; labels are corpus-derived, not independent human ground truth",
+  "target_name_and_id_leakage_filter": "removed query if its mapped technique name or ID appears in cleaned query",
+  "indexed_query_text_leakage_filter": "removed query if exact normalized text appears within any indexed technique document",
+  "selected_hybrid_alpha": 0.7,
+  "alpha_selection_metric": "development MRR, tie-break Recall@10, then lower alpha",
+  "development_alpha_grid": [
+    {
+      "alpha": 0.0,
+      "recall_at_1": 0.26305353602115006,
+      "recall_at_3": 0.4038334434897555,
+      "recall_at_5": 0.48578982154659617,
+      "recall_at_10": 0.5783212161269002,
+      "mrr": 0.36779431149611413
+    },
+    {
+      "alpha": 0.1,
+      "recall_at_1": 0.30337078651685395,
+      "recall_at_3": 0.4712491738268341,
+      "recall_at_5": 0.5479180436219432,
+      "recall_at_10": 0.6490416391275612,
+      "mrr": 0.41964098114053544
+    },
+    {
+      "alpha": 0.2,
+      "recall_at_1": 0.3053536021150033,
+      "recall_at_3": 0.4871116986120291,
+      "recall_at_5": 0.5763384005287508,
+      "recall_at_10": 0.6715135492399207,
+      "mrr": 0.4284945456043016
+    },
+    {
+      "alpha": 0.3,
+      "recall_at_1": 0.310641110376735,
+      "recall_at_3": 0.4963648380700595,
+      "recall_at_5": 0.5796430931923331,
+      "recall_at_10": 0.6840713813615333,
+      "mrr": 0.4353033943508873
+    },
+    {
+      "alpha": 0.4,
+      "recall_at_1": 0.3119629874421679,
+      "recall_at_3": 0.5003304692663583,
+      "recall_at_5": 0.5796430931923331,
+      "recall_at_10": 0.6959682749504296,
+      "mrr": 0.4386871843533066
+    },
+    {
+      "alpha": 0.5,
+      "recall_at_1": 0.3159286186384666,
+      "recall_at_3": 0.5003304692663583,
+      "recall_at_5": 0.5862524785194977,
+      "recall_at_10": 0.7032385988103106,
+      "mrr": 0.4419694437415853
+    },
+    {
+      "alpha": 0.6,
+      "recall_at_1": 0.3172504957038995,
+      "recall_at_3": 0.5003304692663583,
+      "recall_at_5": 0.5928618638466623,
+      "recall_at_10": 0.7131526768010575,
+      "mrr": 0.4444847247458693
+    },
+    {
+      "alpha": 0.7,
+      "recall_at_1": 0.3139458030403173,
+      "recall_at_3": 0.5016523463317911,
+      "recall_at_5": 0.5988103106411103,
+      "recall_at_10": 0.7118307997356246,
+      "mrr": 0.44449259734499025
+    },
+    {
+      "alpha": 0.8,
+      "recall_at_1": 0.3040317250495704,
+      "recall_at_3": 0.5056179775280899,
+      "recall_at_5": 0.5961665565102445,
+      "recall_at_10": 0.7065432914738929,
+      "mrr": 0.438831513801024
+    },
+    {
+      "alpha": 0.9,
+      "recall_at_1": 0.29940515532055517,
+      "recall_at_3": 0.5023132848645075,
+      "recall_at_5": 0.5849306014540647,
+      "recall_at_10": 0.697951090548579,
+      "mrr": 0.43286928313329237
+    },
+    {
+      "alpha": 1.0,
+      "recall_at_1": 0.2656972901520159,
+      "recall_at_3": 0.4454725710508923,
+      "recall_at_5": 0.5386649041639128,
+      "recall_at_10": 0.64177131526768,
+      "mrr": 0.3917028194547363
+    }
+  ],
+  "test_metrics": {
+    "keyword": {
+      "recall_at_1": 0.11726147123088128,
+      "recall_at_3": 0.20320466132556445,
+      "recall_at_5": 0.25491624180626365,
+      "recall_at_10": 0.3430444282592862,
+      "mrr": 0.1915758519874633
+    },
+    "bm25": {
+      "recall_at_1": 0.2359796067006555,
+      "recall_at_3": 0.37509104151493083,
+      "recall_at_5": 0.45520757465404227,
+      "recall_at_10": 0.5586307356154406,
+      "mrr": 0.34076971488111635
+    },
+    "semantic": {
+      "recall_at_1": 0.25054624908958484,
+      "recall_at_3": 0.4304442825928623,
+      "recall_at_5": 0.5185724690458849,
+      "recall_at_10": 0.6321922796795338,
+      "mrr": 0.3791174957850971
+    },
+    "hybrid": {
+      "recall_at_1": 0.30662782228696284,
+      "recall_at_3": 0.49162418062636565,
+      "recall_at_5": 0.57319737800437,
+      "recall_at_10": 0.6890021849963583,
+      "mrr": 0.4323572114020118
+    },
+    "rrf": {
+      "recall_at_1": 0.303714493809177,
+      "recall_at_3": 0.48943918426802624,
+      "recall_at_5": 0.5826656955571741,
+      "recall_at_10": 0.6984705025491624,
+      "mrr": 0.434365830821591
+    }
+  },
+  "cluster_bootstrap": {
+    "unit": "source_ref group",
+    "groups": 147,
+    "replicates": 1000,
+    "confidence_level": 0.95,
+    "methods": {
+      "keyword": {
+        "recall_at_1": {
+          "estimate": 0.11726147123088128,
+          "ci95_low": 0.09621411827686618,
+          "ci95_high": 0.14117926965808283
+        },
+        "recall_at_3": {
+          "estimate": 0.20320466132556445,
+          "ci95_low": 0.17879109865053835,
+          "ci95_high": 0.22874102682149128
+        },
+        "recall_at_5": {
+          "estimate": 0.25491624180626365,
+          "ci95_low": 0.22847682268226824,
+          "ci95_high": 0.28174444948371524
+        },
+        "recall_at_10": {
+          "estimate": 0.3430444282592862,
+          "ci95_low": 0.3147251278133631,
+          "ci95_high": 0.3704892353559297
+        },
+        "mrr": {
+          "estimate": 0.19157585198746285,
+          "ci95_low": 0.17095908758695302,
+          "ci95_high": 0.21635788302761316
+        }
+      },
+      "bm25": {
+        "recall_at_1": {
+          "estimate": 0.2359796067006555,
+          "ci95_low": 0.21002482094744074,
+          "ci95_high": 0.2599928886566817
+        },
+        "recall_at_3": {
+          "estimate": 0.37509104151493083,
+          "ci95_low": 0.3446577027333628,
+          "ci95_high": 0.403691928237274
+        },
+        "recall_at_5": {
+          "estimate": 0.45520757465404227,
+          "ci95_low": 0.4242292490118577,
+          "ci95_high": 0.48749905483312134
+        },
+        "recall_at_10": {
+          "estimate": 0.5586307356154406,
+          "ci95_low": 0.5245239768611126,
+          "ci95_high": 0.589191485212421
+        },
+        "mrr": {
+          "estimate": 0.3407697148811153,
+          "ci95_low": 0.3152490334337659,
+          "ci95_high": 0.3652661093811391
+        }
+      },
+      "semantic": {
+        "recall_at_1": {
+          "estimate": 0.25054624908958484,
+          "ci95_low": 0.22752076267884125,
+          "ci95_high": 0.27421010599000084
+        },
+        "recall_at_3": {
+          "estimate": 0.4304442825928623,
+          "ci95_low": 0.4001395848246242,
+          "ci95_high": 0.46166020193988033
+        },
+        "recall_at_5": {
+          "estimate": 0.5185724690458849,
+          "ci95_low": 0.48484848484848486,
+          "ci95_high": 0.5511008115635156
+        },
+        "recall_at_10": {
+          "estimate": 0.6321922796795338,
+          "ci95_low": 0.6018609643518997,
+          "ci95_high": 0.6611937249795989
+        },
+        "mrr": {
+          "estimate": 0.37911749578509657,
+          "ci95_low": 0.355582651688014,
+          "ci95_high": 0.40190756502301056
+        }
+      },
+      "hybrid": {
+        "recall_at_1": {
+          "estimate": 0.30662782228696284,
+          "ci95_low": 0.2807214240227599,
+          "ci95_high": 0.3311713441357404
+        },
+        "recall_at_3": {
+          "estimate": 0.49162418062636565,
+          "ci95_low": 0.4639624853927548,
+          "ci95_high": 0.5219998370804823
+        },
+        "recall_at_5": {
+          "estimate": 0.57319737800437,
+          "ci95_low": 0.5452535157695093,
+          "ci95_high": 0.601697870127414
+        },
+        "recall_at_10": {
+          "estimate": 0.6890021849963583,
+          "ci95_low": 0.6636727291081312,
+          "ci95_high": 0.7146642197246086
+        },
+        "mrr": {
+          "estimate": 0.43235721140201167,
+          "ci95_low": 0.4092519719637698,
+          "ci95_high": 0.45560654238925347
+        }
+      },
+      "rrf": {
+        "recall_at_1": {
+          "estimate": 0.303714493809177,
+          "ci95_low": 0.27828888216477915,
+          "ci95_high": 0.32804381405254945
+        },
+        "recall_at_3": {
+          "estimate": 0.48943918426802624,
+          "ci95_low": 0.46165502565990213,
+          "ci95_high": 0.5171285388127853
+        },
+        "recall_at_5": {
+          "estimate": 0.5826656955571741,
+          "ci95_low": 0.5544322411346252,
+          "ci95_high": 0.6131540447982434
+        },
+        "recall_at_10": {
+          "estimate": 0.6984705025491624,
+          "ci95_low": 0.6717344164620203,
+          "ci95_high": 0.7258891337484361
+        },
+        "mrr": {
+          "estimate": 0.43436583082159025,
+          "ci95_low": 0.4117514683483432,
+          "ci95_high": 0.4573160883631914
+        }
+      }
+    },
+    "paired_differences": {
+      "hybrid_minus_bm25": {
+        "recall_at_1": {
+          "estimate": 0.07064821558630735,
+          "ci95_low": 0.0440638685959676,
+          "ci95_high": 0.09570675695037639
+        },
+        "recall_at_3": {
+          "estimate": 0.11653313911143481,
+          "ci95_low": 0.08989245118780884,
+          "ci95_high": 0.14386368069792255
+        },
+        "recall_at_5": {
+          "estimate": 0.11798980335032772,
+          "ci95_low": 0.08910392586545204,
+          "ci95_high": 0.14775169339684477
+        },
+        "recall_at_10": {
+          "estimate": 0.13037144938091771,
+          "ci95_low": 0.10550573582431991,
+          "ci95_high": 0.15818176544896753
+        },
+        "mrr": {
+          "estimate": 0.09158749652089637,
+          "ci95_low": 0.06977667458437749,
+          "ci95_high": 0.11365638489892474
+        }
+      },
+      "hybrid_minus_semantic": {
+        "recall_at_1": {
+          "estimate": 0.056081573197378,
+          "ci95_low": 0.036171812109479846,
+          "ci95_high": 0.07637362892156259
+        },
+        "recall_at_3": {
+          "estimate": 0.06117989803350332,
+          "ci95_low": 0.039743325717337005,
+          "ci95_high": 0.08380758549736775
+        },
+        "recall_at_5": {
+          "estimate": 0.05462490895848504,
+          "ci95_low": 0.031826465618094366,
+          "ci95_high": 0.0768016503793078
+        },
+        "recall_at_10": {
+          "estimate": 0.056809905316824505,
+          "ci95_low": 0.0341243918179345,
+          "ci95_high": 0.07884465840903442
+        },
+        "mrr": {
+          "estimate": 0.053239715616915095,
+          "ci95_low": 0.03763282414482262,
+          "ci95_high": 0.06777504021983614
+        }
+      },
+      "rrf_minus_semantic": {
+        "recall_at_1": {
+          "estimate": 0.05316824471959214,
+          "ci95_low": 0.030899506352949163,
+          "ci95_high": 0.07583271689580098
+        },
+        "recall_at_3": {
+          "estimate": 0.05899490167516391,
+          "ci95_low": 0.035714285714285754,
+          "ci95_high": 0.08276020731965306
+        },
+        "recall_at_5": {
+          "estimate": 0.06409322651128913,
+          "ci95_low": 0.03797206606253463,
+          "ci95_high": 0.09084618362474989
+        },
+        "recall_at_10": {
+          "estimate": 0.06627822286962859,
+          "ci95_low": 0.03935549070258126,
+          "ci95_high": 0.09184096715609319
+        },
+        "mrr": {
+          "estimate": 0.05524833503649368,
+          "ci95_low": 0.037804365113684305,
+          "ci95_high": 0.07256951182284986
+        }
+      },
+      "bm25_minus_keyword": {
+        "recall_at_1": {
+          "estimate": 0.11871813546977421,
+          "ci95_low": 0.09982197093642764,
+          "ci95_high": 0.13827305865006553
+        },
+        "recall_at_3": {
+          "estimate": 0.1718863801893664,
+          "ci95_low": 0.14765623633222535,
+          "ci95_high": 0.19644801226821498
+        },
+        "recall_at_5": {
+          "estimate": 0.2002913328477786,
+          "ci95_low": 0.17358300571445276,
+          "ci95_high": 0.22412610155529936
+        },
+        "recall_at_10": {
+          "estimate": 0.21558630735615442,
+          "ci95_low": 0.1898231452689502,
+          "ci95_high": 0.24244611657612686
+        },
+        "mrr": {
+          "estimate": 0.14919386289365244,
+          "ci95_low": 0.13247151407144925,
+          "ci95_high": 0.16644441023253737
+        }
+      }
+    }
+  },
+  "latency": {
+    "keyword": {
+      "n_queries": 100,
+      "mean_ms": 1.4604449996113544,
+      "median_ms": 1.2504500009526964,
+      "std_ms": 0.6797869695583352,
+      "min_ms": 0.7525999972131103,
+      "max_ms": 4.133200003707316,
+      "measurement": "one query at a time; model and corpus loaded; retrieval includes query encoding where applicable; no UI or network"
+    },
+    "bm25": {
+      "n_queries": 100,
+      "mean_ms": 2.7432460003183223,
+      "median_ms": 2.5865500028885435,
+      "std_ms": 1.037338549122416,
+      "min_ms": 0.7315999973798171,
+      "max_ms": 5.4249000022537075,
+      "measurement": "one query at a time; model and corpus loaded; retrieval includes query encoding where applicable; no UI or network"
+    },
+    "semantic": {
+      "n_queries": 100,
+      "mean_ms": 10.903508999836049,
+      "median_ms": 10.916449999058386,
+      "std_ms": 2.609709955364684,
+      "min_ms": 6.691499998851214,
+      "max_ms": 24.241500002972316,
+      "measurement": "one query at a time; model and corpus loaded; retrieval includes query encoding where applicable; no UI or network"
+    },
+    "hybrid": {
+      "n_queries": 100,
+      "mean_ms": 13.64018100022804,
+      "median_ms": 13.454550000460586,
+      "std_ms": 2.5646118752075395,
+      "min_ms": 8.716299998923205,
+      "max_ms": 23.056099998939317,
+      "measurement": "one query at a time; model and corpus loaded; retrieval includes query encoding where applicable; no UI or network"
+    },
+    "rrf": {
+      "n_queries": 100,
+      "mean_ms": 13.72948100011854,
+      "median_ms": 13.665900001797127,
+      "std_ms": 2.4760026584136825,
+      "min_ms": 8.220999996410683,
+      "max_ms": 20.319300005212426,
+      "measurement": "one query at a time; model and corpus loaded; retrieval includes query encoding where applicable; no UI or network"
+    }
+  },
+  "execution": {
+    "execution_local_date": "2026-12-07",
+    "python": "3.13.14",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "cpu": "AMD64 Family 25 Model 117 Stepping 2, AuthenticAMD",
+    "logical_cpu_count": 16,
+    "model_device": "CPU",
+    "model_name": "sentence-transformers/all-MiniLM-L6-v2",
+    "model_revision": "1110a243fdf4706b3f48f1d95db1a4f5529b4d41",
+    "model_local_files_only": true,
+    "model_load_seconds": 0.20495200000004843,
+    "document_embedding_seconds": 17.491876700005378,
+    "all_query_encoding_seconds": 35.658394399993995,
+    "total_elapsed_seconds": 94.57427520000056,
+    "resource_preflight": {
+      "ram_policy_gib": 6.0,
+      "available_ram_gib": 4.33,
+      "free_disk_gib": 289.008,
+      "resource_note": "Batched local inference only; no model training; cached encoder required. The 6 GiB project gate applies to resource-intensive training, not this bounded CPU inference run."
+    },
+    "model_training_performed": false,
+    "external_downloads": false,
+    "live_api_calls": false,
+    "versions": {
+      "numpy": "2.5.3",
+      "sentence-transformers": "6.1.0",
+      "torch": "2.14.1"
+    }
+  },
+  "output_directory": "results\\attack_procedure_retrieval_v1\\run_002",
+  "limitations": [
+    "ATT&CK procedure-use relationships provide curator-assigned technique targets, not independent analyst ground truth.",
+    "The procedure text and target label originate from the same ATT&CK release; this does not measure mapping validity outside ATT&CK.",
+    "The index is the local application’s active Enterprise technique name, description, and platform text.",
+    "The source-group split prevents source_ref overlap, not all linguistic, campaign, or technique-family dependence.",
+    "Only 317 target techniques occur in the held-out queries; test support is uneven and 19 test target IDs do not occur in train queries.",
+    "The all-MiniLM-L6-v2 encoder is an existing frozen model; no domain-specific fine-tuning was performed.",
+    "Confidence intervals resample source_ref groups and describe uncertainty conditional on this generated benchmark."
+  ]
+}

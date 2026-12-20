@@ -7,8 +7,10 @@ import pandas as pd
 
 from src.triage.network_classifier import (
     MAX_CSV_UPLOAD_BYTES,
+    build_training_reference_row,
     format_flow_context,
     predict_attack_categories,
+    single_feature_reference_sensitivity,
     validate_upload_size,
     verify_flow_candidates,
 )
@@ -82,6 +84,55 @@ class TestNetworkClassifier(unittest.TestCase):
 
         self.assertEqual([item["id"] for item in verified], ["T1059"])
         self.assertEqual(len(rejected), 2)
+
+    def test_training_reference_uses_numeric_median_and_categorical_mode(self):
+        training = pd.DataFrame(
+            {
+                "dur": [1.0, 3.0, 5.0],
+                "proto": ["tcp", "udp", "tcp"],
+            }
+        )
+
+        reference = build_training_reference_row(training, ["dur", "proto"])
+
+        self.assertEqual(reference.loc[0, "dur"], 3.0)
+        self.assertEqual(reference.loc[0, "proto"], "tcp")
+        self.assertEqual(list(reference.columns), ["dur", "proto"])
+
+    def test_training_reference_rejects_all_missing_predictor(self):
+        training = pd.DataFrame({"dur": [np.nan, np.nan]})
+
+        with self.assertRaisesRegex(ValueError, "no observed values"):
+            build_training_reference_row(training, ["dur"])
+
+    def test_one_feature_sensitivity_is_ranked_and_uses_original_top_class(self):
+        class ProbabilityModel:
+            feature_names_in_ = np.array(["dur", "proto"])
+            classes_ = np.array(["Normal", "Attack"])
+
+            def predict_proba(self, frame):
+                attack = min(0.95, 0.1 + float(frame.iloc[0]["dur"]) * 0.1)
+                return np.array([[1.0 - attack, attack]])
+
+        row = pd.Series({"dur": 5.0, "proto": "udp"})
+        reference = pd.DataFrame([{"dur": 1.0, "proto": "tcp"}])
+
+        result = single_feature_reference_sensitivity(
+            ProbabilityModel(), row, reference
+        )
+
+        self.assertEqual(len(result), 2)
+        self.assertEqual(result.iloc[0]["feature"], "dur")
+        self.assertEqual(result.iloc[0]["original_predicted_class"], "Attack")
+        self.assertAlmostEqual(result.iloc[0]["probability_delta"], -0.4)
+
+    def test_one_feature_sensitivity_rejects_multiple_rows(self):
+        with self.assertRaisesRegex(ValueError, "exactly one flow row"):
+            single_feature_reference_sensitivity(
+                self.model,
+                pd.DataFrame({"dur": [1.0, 2.0], "proto": ["tcp", "udp"]}),
+                pd.DataFrame([{"dur": 0.0, "proto": "tcp"}]),
+            )
 
 
 if __name__ == "__main__":

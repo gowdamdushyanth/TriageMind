@@ -1,4 +1,6 @@
 import unittest
+from pathlib import Path
+from unittest.mock import patch
 
 from scripts.run_adversarial_triagemind_v1 import build_scenarios, evaluate_cases
 
@@ -11,7 +13,9 @@ class AdversarialSuiteTests(unittest.TestCase):
         self.assertEqual(sum(item["case_id"].startswith("ADV-") for item in scenarios), 31)
 
     def test_all_synthetic_scenarios_exercise_offline_pipeline_and_fail_closed_v2(self):
-        result = evaluate_cases()
+        fixture = Path(__file__).resolve().parent / "fixtures/mitre/enterprise-attack.synthetic.json"
+        with patch("src.triage.mitre_retrieval.MITRE_FILE", fixture):
+            result = evaluate_cases()
         self.assertEqual(result["live_gemini_calls"], 0)
         self.assertEqual(result["external_network_requests"], 0)
         self.assertEqual(result["scenario_count"], 42)

@@ -1,0 +1,174 @@
+{
+  "experiment": "flow_pipeline_efficiency_v1",
+  "question": "How long, how much CPU time and how much memory does the offline flow pipeline (flow_triage_v2) need per flow?",
+  "flows": 913,
+  "flow_source": "results/ablation_v6/run_001/per_flow_outputs.csv (the 913 held-out flows of ablation v6)",
+  "warmup_flows_not_timed": 10,
+  "pipeline_version": "flow_triage_v2",
+  "load": {
+    "wall_seconds": 34.692200599994976,
+    "cpu_seconds": 188.921875
+  },
+  "per_flow_wall_seconds": {
+    "n": 913,
+    "mean": 0.13938846889383796,
+    "median": 0.14053050000075018,
+    "p95": 0.1454330200009281,
+    "max": 0.1646868000025279
+  },
+  "per_flow_cpu_seconds": {
+    "n": 913,
+    "mean": 1.107749178532311,
+    "median": 1.109375,
+    "p95": 1.234375,
+    "max": 1.359375
+  },
+  "cpu_over_wall_ratio_mean": 7.947208168101787,
+  "per_stage_wall_seconds": {
+    "validation": {
+      "n": 913,
+      "mean": 0.0019232573932092005,
+      "median": 0.001968,
+      "p95": 0.0020934,
+      "max": 0.003298
+    },
+    "classification": {
+      "n": 913,
+      "mean": 0.06108985980284776,
+      "median": 0.063112,
+      "p95": 0.0662132,
+      "max": 0.07823
+    },
+    "risk": {
+      "n": 913,
+      "mean": 0.000174539978094195,
+      "median": 0.000173,
+      "p95": 0.00021779999999999995,
+      "max": 0.000346
+    },
+    "retrieval": {
+      "n": 913,
+      "mean": 0.03733114567360351,
+      "median": 0.037373,
+      "p95": 0.0384132,
+      "max": 0.068396
+    },
+    "mapping_confidence": {
+      "n": 913,
+      "mean": 0.03799047973713034,
+      "median": 0.038091,
+      "p95": 0.03918,
+      "max": 0.042269
+    },
+    "total": {
+      "n": 913,
+      "mean": 0.1385806900328587,
+      "median": 0.13974,
+      "p95": 0.1445938,
+      "max": 0.163888
+    }
+  },
+  "memory_working_set_bytes": {
+    "after_imports": {
+      "peak": 93560832,
+      "current": 93560832
+    },
+    "after_pipeline_load": {
+      "peak": 1554374656,
+      "current": 1113079808
+    },
+    "after_reading_flows": {
+      "peak": 1554374656,
+      "current": 1141948416
+    },
+    "after_timed_run": {
+      "peak": 1554374656,
+      "current": 900145152
+    }
+  },
+  "python_allocation_peak_per_call_bytes": {
+    "n": 100,
+    "mean": 234123.01,
+    "median": 232001.0,
+    "p95": 257206.9,
+    "max": 263007.0,
+    "flows_traced": 100
+  },
+  "memory_method": "Windows working set of the whole process (peak = high-water mark so far, current = now); tracemalloc for the Python allocations of one triage call (native buffers not included)",
+  "decisions": {
+    "Human Analyst Review Required": 717,
+    "Recommendation": 109,
+    "No attack indicated": 87
+  },
+  "stored_thread_settings": {
+    "random_forest_n_jobs": [
+      -1
+    ],
+    "torch_threads": 8
+  },
+  "thread_variants_in_memory_only": {
+    "classifier_one_thread": {
+      "per_flow_wall_seconds": {
+        "n": 913,
+        "mean": 0.09720961861995517,
+        "median": 0.09792449999804376,
+        "p95": 0.1013894200019422,
+        "max": 0.1163723999998183
+      },
+      "per_flow_cpu_seconds": {
+        "n": 913,
+        "mean": 0.7743359802847755,
+        "median": 0.75,
+        "p95": 0.875,
+        "max": 0.90625
+      },
+      "flows_with_identical_outputs": 913,
+      "flows": 913,
+      "fields_compared": [
+        "decision",
+        "predicted",
+        "probability",
+        "top5",
+        "mapping_confidence"
+      ]
+    },
+    "classifier_and_encoder_one_thread": {
+      "per_flow_wall_seconds": {
+        "n": 913,
+        "mean": 0.25102266243142934,
+        "median": 0.25022180000087246,
+        "p95": 0.25613370000064606,
+        "max": 0.2984952999977395
+      },
+      "per_flow_cpu_seconds": {
+        "n": 913,
+        "mean": 0.2504449616648412,
+        "median": 0.25,
+        "p95": 0.265625,
+        "max": 0.296875
+      },
+      "flows_with_identical_outputs": 913,
+      "flows": 913,
+      "fields_compared": [
+        "decision",
+        "predicted",
+        "probability",
+        "top5",
+        "mapping_confidence"
+      ]
+    }
+  },
+  "environment": {
+    "python": "3.13.14",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "processor": "AMD64 Family 25 Model 117 Stepping 2, AuthenticAMD",
+    "logical_cpus": 16,
+    "torch_threads": 8
+  },
+  "notes": [
+    "Offline only: generation latency is measured by the live Gemini run, not here.",
+    "One flow at a time on one machine; not a load test.",
+    "Timings come from a pass without tracemalloc; the memory trace is a separate pass.",
+    "The thread variants change thread counts in memory only; the app runs with the stored settings."
+  ]
+}

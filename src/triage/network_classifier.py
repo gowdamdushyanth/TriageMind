@@ -4,6 +4,7 @@ from pathlib import Path
 from typing import Any
 
 import joblib
+import numpy as np
 import pandas as pd
 
 
@@ -104,6 +105,138 @@ def predict_attack_categories(model: Any, rows: pd.DataFrame) -> pd.DataFrame:
         ]
 
     return output
+
+
+def build_training_reference_row(
+    training_features: pd.DataFrame,
+    feature_names: list[str],
+) -> pd.DataFrame:
+    """Build a deterministic per-feature median/mode reference from training data.
+
+    This reference is used only for a one-feature-at-a-time prediction
+    sensitivity diagnostic. It is not a SHAP background distribution and does
+    not represent a jointly observed network flow.
+    """
+
+    if not isinstance(training_features, pd.DataFrame) or training_features.empty:
+        raise ValueError("Training reference data must be a non-empty DataFrame.")
+    if not feature_names or any(name in EXCLUDED_COLUMNS for name in feature_names):
+        raise ValueError("A non-empty predictor-only feature list is required.")
+
+    missing = [name for name in feature_names if name not in training_features.columns]
+    if missing:
+        raise ValueError(f"Training reference is missing predictors: {missing[:8]}")
+
+    reference: dict[str, Any] = {}
+    for name in feature_names:
+        values = training_features[name].dropna()
+        if values.empty:
+            raise ValueError(f"Training predictor {name!r} has no observed values.")
+        if pd.api.types.is_numeric_dtype(values.dtype):
+            reference[name] = float(values.median())
+        else:
+            modes = values.mode(dropna=True)
+            if modes.empty:
+                raise ValueError(f"Training predictor {name!r} has no usable mode.")
+            # pandas mode returns deterministic sorted values for ties.
+            reference[name] = modes.iloc[0]
+
+    return pd.DataFrame([reference], columns=feature_names)
+
+
+def single_feature_reference_sensitivity(
+    model: Any,
+    row: pd.Series | pd.DataFrame,
+    reference_row: pd.Series | pd.DataFrame,
+) -> pd.DataFrame:
+    """Measure probability changes after replacing one feature at a time.
+
+    The reported delta is for the original row's top predicted class. This is
+    a model-sensitivity diagnostic, not a causal attribution, SHAP value,
+    feature importance estimate, or evidence that the reference is realistic.
+    """
+
+    expected = list(getattr(model, "feature_names_in_", []))
+    if not expected:
+        raise ValueError("The classifier is missing its expected feature schema.")
+
+    if isinstance(row, pd.Series):
+        row_frame = row.to_frame().T
+    elif isinstance(row, pd.DataFrame):
+        row_frame = row.copy()
+    else:
+        raise TypeError("The selected flow must be a pandas Series or DataFrame.")
+    if len(row_frame) != 1:
+        raise ValueError("Sensitivity analysis requires exactly one flow row.")
+
+    if isinstance(reference_row, pd.Series):
+        reference_frame = reference_row.to_frame().T
+    elif isinstance(reference_row, pd.DataFrame):
+        reference_frame = reference_row.copy()
+    else:
+        raise TypeError("The reference must be a pandas Series or DataFrame.")
+    if len(reference_frame) != 1:
+        raise ValueError("The reference must contain exactly one row.")
+
+    missing_row = [name for name in expected if name not in row_frame.columns]
+    missing_reference = [name for name in expected if name not in reference_frame.columns]
+    if missing_row:
+        raise ValueError(f"Selected flow is missing predictors: {missing_row[:8]}")
+    if missing_reference:
+        raise ValueError(f"Reference is missing predictors: {missing_reference[:8]}")
+
+    original = row_frame.loc[:, expected].copy()
+    reference = reference_frame.loc[:, expected].iloc[0]
+    original_probabilities = np.asarray(model.predict_proba(original), dtype=float)
+    classes = np.asarray(
+        getattr(
+            getattr(model, "named_steps", {}).get("classifier"),
+            "classes_",
+            getattr(model, "classes_", []),
+        ),
+        dtype=object,
+    )
+    if (
+        original_probabilities.shape != (1, len(classes))
+        or len(classes) == 0
+        or not np.isfinite(original_probabilities).all()
+    ):
+        raise ValueError("The classifier returned invalid probability output.")
+
+    class_index = int(np.argmax(original_probabilities[0]))
+    predicted_class = str(classes[class_index])
+    original_probability = float(original_probabilities[0, class_index])
+    rows: list[dict[str, Any]] = []
+
+    for feature in expected:
+        perturbed = original.copy()
+        perturbed.loc[perturbed.index[0], feature] = reference[feature]
+        perturbed_probabilities = np.asarray(model.predict_proba(perturbed), dtype=float)
+        if (
+            perturbed_probabilities.shape != (1, len(classes))
+            or not np.isfinite(perturbed_probabilities).all()
+        ):
+            raise ValueError("The classifier returned invalid perturbed probabilities.")
+        substituted_probability = float(perturbed_probabilities[0, class_index])
+        rows.append(
+            {
+                "feature": feature,
+                "observed_value": original.iloc[0][feature],
+                "training_reference_value": reference[feature],
+                "original_predicted_class": predicted_class,
+                "original_class_probability": original_probability,
+                "substituted_class_probability": substituted_probability,
+                "probability_delta": substituted_probability - original_probability,
+            }
+        )
+
+    return (
+        pd.DataFrame(rows)
+        .assign(absolute_delta=lambda frame: frame["probability_delta"].abs())
+        .sort_values(["absolute_delta", "feature"], ascending=[False, True])
+        .drop(columns="absolute_delta")
+        .reset_index(drop=True)
+    )
 
 
 def format_flow_context(

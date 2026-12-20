@@ -1,116 +1,62 @@
-"""
-Triage Mind — Main Application
+"""TriageMind: entry point, page navigation and sidebar."""
 
-Entry point for the Streamlit cybersecurity incident triage platform.
-"""
-
+import importlib
 import sys
 from pathlib import Path
 
 import streamlit as st
 
-
-# Add the project root to Python's import path.
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
-
 if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
+from styles import get_soc_css  # noqa: E402
 
-# Import application components.
-from styles import get_soc_css
-from views.dashboard_view import render_dashboard
-from views.new_incident_view import render_new_incident
-from views.analysis_view import render_analysis
-from views.history_view import render_history
-from views.prototypes_view import render_prototypes
-from views.network_flow_view import render_network_flow_classifier
-from views.severity_framework_view import render_severity_framework
+# Page name -> (module, function, icon). A page's module is imported when it is first opened, so the Dashboard does not
+# wait for the machine-learning libraries of the other pages.
+PAGES = {
+    "Dashboard": ("views.dashboard_view", "render_dashboard", "space_dashboard"),
+    "Network Flow Classifier": ("views.network_flow_view", "render_network_flow_classifier", "lan"),
+    "Research Results": ("views.results_view", "render_results", "monitoring"),
+    "Severity Framework": ("views.severity_framework_view", "render_severity_framework", "speed"),
+    "New Incident": ("views.new_incident_view", "render_new_incident", "add_circle"),
+    "Incident Analysis": ("views.analysis_view", "render_analysis", "description"),
+    "Incident History": ("views.history_view", "render_history", "history"),
+    "Settings & Capabilities": ("views.settings_view", "render_settings", "settings"),
+}
+SHIELD = ('<svg width="30" height="34" viewBox="0 0 30 34" aria-hidden="true"><path d="M15 1 28 5.5v11C28 25 22.4 30.6 15 33 7.6 30.6 2 25 2 16.500v-11z" '
+          'fill="#16294a" stroke="#338ced" stroke-width="2"/><path d="m9 17 4.500 4.500L21.500 12" fill="none" stroke="#e8eef7" '
+          'stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round"/></svg>')
 
-
-# Configure the Streamlit browser page.
-st.set_page_config(
-    page_title="Triage Mind | Cybersecurity Incident Triage",
-    page_icon="🛡️",
-    layout="wide",
-    initial_sidebar_state="expanded",
-)
-
-
-# Apply the shared dark cybersecurity theme.
-st.markdown(
-    get_soc_css(),
-    unsafe_allow_html=True,
-)
+st.set_page_config(page_title="TriageMind | Cybersecurity alert triage", page_icon="🛡️", layout="wide",
+                   initial_sidebar_state="expanded")
+st.markdown(get_soc_css(), unsafe_allow_html=True)
 
 
 def main() -> None:
-    """Render the application and its navigation."""
+    """Render the sidebar and the chosen page. The address keeps ?page=, so a page can be bookmarked or shared."""
+    if "nav" not in st.session_state:
+        wanted = st.query_params.get("page", "")
+        st.session_state["nav"] = wanted if wanted in PAGES else "Dashboard"
 
-    # Sidebar branding.
     with st.sidebar:
-        st.markdown(
-            '<div class="brand-title">🛡️ TRIAGE MIND</div>',
-            unsafe_allow_html=True,
-        )
+        st.markdown(f'<div class="tm-brand">{SHIELD}<div><b>TriageMind</b><span>Cybersecurity alert triage</span></div></div>',
+                    unsafe_allow_html=True)
+        page = st.radio("NAVIGATION", list(PAGES), key="nav", label_visibility="collapsed", width="stretch",
+                        format_func=lambda name: f":material/{PAGES[name][2]}: {name}")
+        from src.ai.live_generator import gemini_configured
 
-        st.markdown(
-            '<div class="brand-subtitle">'
-            'Cybersecurity Incident Triage Platform'
-            '</div>',
-            unsafe_allow_html=True,
-        )
+        gemini = gemini_configured()
+        st.markdown('<div class="tm-state"><span class="tm-dot"></span>Offline analysis ready<br>'
+                    f'<span class="tm-dot{"" if gemini else " off"}"></span>'
+                    + ("Gemini ready, asks before each run" if gemini else "Gemini off: no key in .env") + "</div>",
+                    unsafe_allow_html=True)
+        st.caption("Research prototype. An analyst makes every decision.")
 
-        st.divider()
-
-        # Navigation.
-        selected_page = st.radio(
-            "NAVIGATION",
-            [
-                "Dashboard",
-                "New Incident",
-                "Network Flow Classifier",
-                "Incident Analysis",
-                "Incident History",
-                "Severity Framework",
-                "Settings & Capabilities",
-            ],
-            index=0,
-        )
-
-        st.divider()
-
-        st.caption("Analysis Modes")
-        st.success("Offline rules or Gemini AI + MITRE retrieval")
-
-        st.caption("Status")
-        st.info("Research prototype under evaluation")
-
-        st.divider()
-
-        st.caption("Educational project — validate findings.")
-
-    # Display the selected page.
-    if selected_page == "Dashboard":
-        render_dashboard()
-
-    elif selected_page == "New Incident":
-        render_new_incident()
-
-    elif selected_page == "Network Flow Classifier":
-        render_network_flow_classifier()
-
-    elif selected_page == "Incident Analysis":
-        render_analysis()
-
-    elif selected_page == "Incident History":
-        render_history()
-
-    elif selected_page == "Settings & Capabilities":
-        render_prototypes()
-
-    elif selected_page == "Severity Framework":
-        render_severity_framework()
+    if st.query_params.get("page") != page:
+        st.query_params["page"] = page
+    module, function, _ = PAGES[page]
+    getattr(importlib.import_module(module), function)()
 
 
 if __name__ == "__main__":

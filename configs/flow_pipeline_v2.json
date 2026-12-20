@@ -1,0 +1,27 @@
+{
+  "pipeline_version": "flow_triage_v2",
+  "changes_from_v1": [
+    "ATT&CK candidates are ranked by Sentence-BERT alone over the evidence card (v1: hybrid BM25 + Sentence-BERT). In the relevance study the reviewers rated this ranking better: strict MRR 0.611 vs 0.066 on 36 flows (results/human_study_v1/relevance, run_20261212_193333).",
+    "Mapping confidence C(x) comes from models/flow_mapping_confidence_v1, fitted on the 60 human-rated flows (PILOT; leave-one-out estimates in its metadata). v1 used the procedure-text estimator, which describes the hybrid top-1.",
+    "Plain-language query descriptions (src/pipeline/flow_context.py) were evaluated and not adopted: results/flow_retrieval_queries_v1.",
+    "Severity uses configs/flow_risk_v2.json: weights and the Low/Medium and Medium/High cut-offs fitted on the 237 flows two reviewers labelled identically, by the rule declared before results/severity_objectives_cv_v1/run_20261212_230600 (balanced-accuracy objective; cross-validated High recall 0.970 vs 0.570 for the macro-F1 objective, High precision 0.473). v1 used hand-set weights and the synopsis initial thresholds; on the same 237 flows it rated 152 High or Critical (reviewers: 20 High), giving High recall 0.75 at accuracy 0.20 (results/severity_fitting_cv_v1)."
+  ],
+  "artifacts": {
+    "calibrated_classifier": "models/unsw_nb15_multiclass_calibrated_v1/calibrated_random_forest.joblib",
+    "classifier_metadata": "models/unsw_nb15_multiclass_calibrated_v1/metadata.json",
+    "component_bounds": "results/flow_component_bounds_v1/bounds.json",
+    "risk_config": "configs/flow_risk_v2.json",
+    "retrieval_config": "configs/retrieval_v1.json",
+    "mapping_confidence_metadata": "models/flow_mapping_confidence_v1/metadata.json"
+  },
+  "retrieval_method": "semantic",
+  "mapping_confidence_dir": "models/flow_mapping_confidence_v1",
+  "top_k": 5,
+  "decision_rule": [
+    "classifier confidence max_c P_cal(c|x) < tau (validation-selected 0.5043) -> Human Analyst Review Required",
+    "predicted Normal with confidence >= tau -> No attack indicated (no technique selected)",
+    "no verified candidate, missing mapping confidence, or mapping confidence < tau_map (flow estimator) -> Human Analyst Review Required",
+    "otherwise -> Recommendation with the top verified technique and its ATT&CK mitigations"
+  ],
+  "live_generation": "disabled; a generator callable is injected only after explicit approval"
+}

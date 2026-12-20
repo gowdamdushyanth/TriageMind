@@ -1,0 +1,161 @@
+{
+  "experiment": "published_comparison_v1",
+  "design": "TriageMind's UNSW-NB15 results next to published ones (20 Dec 2026).\n\nOnly ten-class results on the official files (175,341 training and 82,332 test flows) are put in the table, because other\nsplits are easier: the classes and repeated flows are then spread over training and test. The published numbers were read\nfrom the papers' own tables, named in each entry. Macro-F1 is worked out from the per-class F1 scores or the confusion\nmatrix when the paper does not give it.\n\nUsage: python scripts/compare_published_unsw_v1.py    -> results/published_comparison_v1/summary.json and table.csv\n",
+  "test_flows": 82332,
+  "papers": {
+    "divekar2018": {
+      "cite": "Divekar et al. (2018)",
+      "title": "Benchmarking datasets for anomaly-based network intrusion detection: KDD CUP 99 alternatives",
+      "url": "https://arxiv.org/abs/1811.05372"
+    },
+    "kasongo2020": {
+      "cite": "Kasongo and Sun (2020)",
+      "title": "Performance analysis of intrusion detection systems using a feature selection method on the UNSW-NB15 dataset",
+      "url": "https://doi.org/10.1186/s40537-020-00379-6"
+    },
+    "zoghi2022": {
+      "cite": "Zoghi and Serpen (2022)",
+      "title": "Ensemble classifier design tuned to dataset characteristics for network intrusion detection",
+      "url": "https://arxiv.org/abs/2205.06177"
+    }
+  },
+  "rows": [
+    {
+      "source": "ours",
+      "model": "Two Random Forests + XGBoost, averaged (the app)",
+      "accuracy": 0.7588058106204149,
+      "macro_f1": 0.5315741867751236,
+      "weighted_f1": 0.7811419337845769,
+      "balanced_accuracy": 0.5850087644916828,
+      "read_from": "results/app_classifier_v4"
+    },
+    {
+      "source": "ours",
+      "model": "Random Forest, calibrated (the app before)",
+      "accuracy": 0.7455667298255843,
+      "macro_f1": 0.483382562203355,
+      "weighted_f1": 0.7606773596648121,
+      "balanced_accuracy": 0.5140773702934976,
+      "read_from": "results/app_classifier_official_test_v1"
+    },
+    {
+      "source": "ours",
+      "model": "Random Forest, tuned for macro-F1",
+      "accuracy": 0.7070762279551086,
+      "macro_f1": 0.5324922704305933,
+      "weighted_f1": 0.7520472801222187,
+      "balanced_accuracy": 0.589517880563556,
+      "read_from": "results/unsw_classifier_selection_v2"
+    },
+    {
+      "source": "ours",
+      "model": "Histogram gradient boosting",
+      "accuracy": 0.6837803041344799,
+      "macro_f1": 0.5182321331427375,
+      "weighted_f1": 0.7375952426157885,
+      "balanced_accuracy": 0.6582065135772028,
+      "read_from": "results/unsw_model_comparison_v1"
+    },
+    {
+      "source": "ours",
+      "model": "XGBoost",
+      "accuracy": 0.676553466452898,
+      "macro_f1": 0.5038184172878744,
+      "weighted_f1": 0.7320200347731632,
+      "balanced_accuracy": 0.6546116128975805,
+      "read_from": "results/unsw_xgboost_v1"
+    },
+    {
+      "source": "ours",
+      "model": "Decision tree",
+      "accuracy": 0.7347932760044698,
+      "macro_f1": 0.4964349666329744,
+      "weighted_f1": 0.7635260738209064,
+      "balanced_accuracy": 0.5256398862687803,
+      "read_from": "results/unsw_nb15_multiclass"
+    },
+    {
+      "source": "divekar2018",
+      "model": "Decision tree",
+      "macro_f1": 0.495,
+      "weighted_f1": 0.76,
+      "read_from": "Table V; macro-F1 worked out from its rounded per-class scores"
+    },
+    {
+      "source": "divekar2018",
+      "model": "Random Forest",
+      "macro_f1": 0.467,
+      "weighted_f1": 0.77,
+      "read_from": "Table V; macro-F1 worked out from its rounded per-class scores"
+    },
+    {
+      "source": "divekar2018",
+      "model": "Random Forest + SMOTE",
+      "macro_f1": 0.526,
+      "weighted_f1": 0.78,
+      "read_from": "Table VI; macro-F1 worked out from its rounded per-class scores"
+    },
+    {
+      "source": "kasongo2020",
+      "model": "Decision tree, 42 fields",
+      "accuracy": 0.6603,
+      "weighted_f1": 0.5112,
+      "read_from": "Table 6"
+    },
+    {
+      "source": "kasongo2020",
+      "model": "Neural network, 42 fields",
+      "accuracy": 0.7562000000000001,
+      "weighted_f1": 0.7658,
+      "read_from": "Table 6"
+    },
+    {
+      "source": "kasongo2020",
+      "model": "Neural network, 19 fields (its best)",
+      "accuracy": 0.7751,
+      "weighted_f1": 0.7728,
+      "read_from": "Table 7"
+    },
+    {
+      "source": "zoghi2022",
+      "model": "Balanced bagging + XGBoost + Hellinger forest",
+      "accuracy": 0.7935310693290579,
+      "macro_f1": 0.4889071044637518,
+      "weighted_f1": 0.8102403496844892,
+      "balanced_accuracy": 0.6344630051910365,
+      "read_from": "Table 11; scores worked out from its confusion matrix"
+    },
+    {
+      "source": "zoghi2022",
+      "model": "The same with its two overlap rules (its best)",
+      "accuracy": 0.877143759413108,
+      "macro_f1": 0.583263346072643,
+      "weighted_f1": 0.8955572423411315,
+      "balanced_accuracy": 0.7484105067757334,
+      "read_from": "Table 12; scores worked out from its confusion matrix"
+    }
+  ],
+  "published_but_not_comparable": [
+    {
+      "paper": "Mezher et al. (2026), doi.org/10.18280/ijsse.160714",
+      "result": "XGBoost, accuracy 0.834, macro-F1 0.592",
+      "why": "both official files were pooled and split again at random (80/20); the paper itself says it should not be compared with the official split"
+    },
+    {
+      "paper": "Yin et al. (2023), IGRF-RFE, arXiv:2203.16365",
+      "result": "neural network, accuracy 0.842, weighted F1 0.829",
+      "why": "the four smallest classes were removed"
+    }
+  ],
+  "our_model_on_the_random_split": {
+    "paper_with_that_split": "Mezher et al. (2026), doi.org/10.18280/ijsse.160714",
+    "its_result": "XGBoost, accuracy 0.834, macro-F1 0.592",
+    "accuracy": 0.8269784288994534,
+    "macro_f1": 0.6194938737557804,
+    "without_flows_that_have_a_copy_in_training": {
+      "accuracy": 0.8747676989495053,
+      "macro_f1": 0.7236505448350977
+    },
+    "read_from": "results/unsw_pooled_split_v1"
+  }
+}

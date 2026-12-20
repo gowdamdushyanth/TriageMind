@@ -1,0 +1,472 @@
+{
+  "experiment": "unsw_normal_share_v1",
+  "plan": "How much normal traffic should the classifier expect? Follow-up to select_unsw_classifier_v3.py (20 Dec 2026).\n\nWhy: in the training file only 32% of the flows are normal, so a model trained on it expects attacks too often. The first look\nat the test file showed the cost: 29% of normal flows were called attacks, and accuracy did not rise.\n\nWhat was known before this plan: the first test look, and a curve of the test scores for shares from 32% to 87%.\nThe share is therefore NOT chosen from the test file. This is the SECOND look of this classifier at the test file.\n\nPlan\n  Choice     held-out training flows only. Fold 2 of 5 was never used to fit the app's current model or its calibration, and\n             the new model's probabilities there are held out as well. In steps of 1%, take the largest share of normal\n             traffic with which the new model still finds at least as many attacks in that fold as the current app does.\n  Threshold  for sending a flow to an analyst: the app's rule (lowest error, at least 80% decided), on all held-out folds.\n  Test       the new model with that share against the app's current one, with the same measures as before.\n  Adoption   the rule of select_unsw_classifier_v3.py: macro-F1 and accuracy both higher, both 95% intervals above 0.\n  Curve      test scores for other shares, as information. A network with more normal traffic gains more accuracy and misses\n             more attacks.\n\nUsage: python scripts/set_normal_share_v1.py    -> results/unsw_normal_share_v1/summary.json, models/unsw_nb15_blend_v2/\n",
+  "classes": [
+    "Analysis",
+    "Backdoor",
+    "DoS",
+    "Exploits",
+    "Fuzzers",
+    "Generic",
+    "Normal",
+    "Reconnaissance",
+    "Shellcode",
+    "Worms"
+  ],
+  "looks_at_the_test_file": 2,
+  "choice_on_held_out_training_flows": {
+    "attacks_found_by_the_app": 0.9745695253257363,
+    "share": 0.38,
+    "attacks_found_with_it": 0.9751560601617161,
+    "attacks_found_by_share": {
+      "0.32": 0.9827391176840253,
+      "0.33": 0.9816917340483472,
+      "0.34": 0.9802253969583979,
+      "0.35": 0.9794293853952826,
+      "0.36": 0.9784657924504587,
+      "0.37": 0.9769575600150823,
+      "0.38": 0.9751560601617161,
+      "0.39": 0.9733126649629226,
+      "0.4": 0.9723490720180988,
+      "0.41": 0.9711341070007122,
+      "0.42": 0.9702543047467427,
+      "0.43": 0.9690812350747832,
+      "0.44": 0.9680338514391051,
+      "0.45": 0.9664418283128744,
+      "0.46": 0.9651849679500607,
+      "0.47": 0.9635929448238301,
+      "0.48": 0.9621685030793079,
+      "0.49": 0.9606183752985044,
+      "0.5": 0.9590263521722736,
+      "0.51": 0.9572248523189074,
+      "0.52": 0.955758515228958,
+      "0.53": 0.9541245967573002,
+      "0.54": 0.9532447945033307,
+      "0.55": 0.951317608613683,
+      "0.56": 0.949935062214588,
+      "0.57": 0.9484687251246386,
+      "0.58": 0.947253760107252,
+      "0.59": 0.9452846788721773,
+      "0.6": 0.9437345510913737,
+      "0.61": 0.9418492605471532,
+      "0.62": 0.9400477606937869,
+      "0.63": 0.9376597260044409,
+      "0.64": 0.9357325401147932,
+      "0.65": 0.9338472495705727,
+      "0.66": 0.9312497381540911,
+      "0.67": 0.9286941220830366,
+      "0.68": 0.927102098956806,
+      "0.69": 0.9250073316854498,
+      "0.7": 0.9234990992500733,
+      "0.71": 0.9213624366332901,
+      "0.72": 0.9187230298713813,
+      "0.73": 0.9167958439817336,
+      "0.74": 0.9144497046378147,
+      "0.75": 0.9116846118396246,
+      "0.76": 0.9092127864594244,
+      "0.77": 0.9069085424609326,
+      "0.78": 0.9047718798441493,
+      "0.79": 0.9022581591185219,
+      "0.8": 0.8991997989023419,
+      "0.81": 0.8966441828312874,
+      "0.82": 0.8938790900330973,
+      "0.83": 0.8913653693074699,
+      "0.84": 0.88830700909129,
+      "0.85": 0.8855000209476727,
+      "0.86": 0.8820646026226486,
+      "0.87": 0.8787548703339059,
+      "0.88": 0.8746491264820478,
+      "0.89": 0.8713393941933051,
+      "0.9": 0.8669822782688843,
+      "0.91": 0.8625413716536093
+    },
+    "all_folds": {
+      "macro_f1": 0.6497940920098342,
+      "accuracy": 0.8346308051168865,
+      "balanced_accuracy": 0.6436413622908022,
+      "precision_macro": 0.7075751129338879,
+      "weighted_f1": 0.831188661956899,
+      "right_in_first_two": 0.9517625655151961,
+      "attack_or_normal_accuracy": 0.9568726082319594,
+      "attacks_found": 0.976219404898568,
+      "normal_kept": 0.9156428571428571,
+      "roc_auc_ovr_macro": 0.9716815968912197,
+      "pr_auc_ovr_macro": 0.6884176829055695,
+      "brier": 0.21361178144851245,
+      "calibration_error": 0.007562406855542259
+    },
+    "operating_point": {
+      "threshold": 0.5396012142204373,
+      "coverage": 0.800001140634535,
+      "accuracy": 0.9317331204151904
+    }
+  },
+  "official_test": {
+    "new": {
+      "macro_f1": 0.5315741867751236,
+      "accuracy": 0.7588058106204149,
+      "balanced_accuracy": 0.5850087644916828,
+      "precision_macro": 0.5408492819170015,
+      "weighted_f1": 0.7811419337845769,
+      "right_in_first_two": 0.9192294612058495,
+      "attack_or_normal_accuracy": 0.8729169703153088,
+      "attacks_found": 0.9800582370069708,
+      "normal_kept": 0.7416486486486487,
+      "roc_auc_ovr_macro": 0.9608859757854653,
+      "pr_auc_ovr_macro": 0.5924998866803615,
+      "brier": 0.30466263897987456,
+      "calibration_error": 0.06954687387512537
+    },
+    "app_until_now": {
+      "macro_f1": 0.483382562203355,
+      "accuracy": 0.7455667298255843,
+      "balanced_accuracy": 0.5140773702934976,
+      "precision_macro": 0.5209919640500543,
+      "weighted_f1": 0.7606773596648121,
+      "right_in_first_two": 0.9023830345430696,
+      "attack_or_normal_accuracy": 0.8620706408200942,
+      "attacks_found": 0.9650136768728492,
+      "normal_kept": 0.735945945945946,
+      "roc_auc_ovr_macro": 0.9498590447354974,
+      "pr_auc_ovr_macro": 0.5249632278584531,
+      "brier": 0.3141303700364495,
+      "calibration_error": 0.06014837284164991
+    },
+    "difference": {
+      "macro_f1": {
+        "difference": 0.048191624571768565,
+        "ci95": [
+          0.034668240275976224,
+          0.06309430143169843
+        ]
+      },
+      "accuracy": {
+        "difference": 0.013239080794830604,
+        "ci95": [
+          0.011429334888014342,
+          0.015097714133022482
+        ]
+      },
+      "mcnemar": {
+        "only_new_right": 3420,
+        "only_old_right": 2330,
+        "p": 4.842096613368616e-47
+      }
+    },
+    "adopted_by_the_rule": true,
+    "at_threshold": {
+      "coverage": 0.8377301656706991,
+      "accuracy": 0.8426607898857508
+    },
+    "normal_flows_called_attacks": {
+      "new": 9559,
+      "app_until_now": 9770
+    },
+    "per_class": {
+      "new": {
+        "Analysis": {
+          "precision": 0.042483660130718956,
+          "recall": 0.07680945347119646,
+          "f1": 0.05470804839558127,
+          "flows": 677
+        },
+        "Backdoor": {
+          "precision": 0.0240343347639485,
+          "recall": 0.09605488850771869,
+          "f1": 0.03844833504977686,
+          "flows": 583
+        },
+        "DoS": {
+          "precision": 0.47109634551495017,
+          "recall": 0.17339202739056003,
+          "f1": 0.2534858777261351,
+          "flows": 4089
+        },
+        "Exploits": {
+          "precision": 0.630202886425434,
+          "recall": 0.8119834710743802,
+          "f1": 0.7096368989205103,
+          "flows": 11132
+        },
+        "Fuzzers": {
+          "precision": 0.3030707610146863,
+          "recall": 0.5991421972946223,
+          "f1": 0.4025268757619417,
+          "flows": 6062
+        },
+        "Generic": {
+          "precision": 0.9986376021798365,
+          "recall": 0.9710667161252716,
+          "f1": 0.9846591977647027,
+          "flows": 18871
+        },
+        "Normal": {
+          "precision": 0.9681072499559005,
+          "recall": 0.7416486486486487,
+          "f1": 0.8398806335603336,
+          "flows": 37000
+        },
+        "Reconnaissance": {
+          "precision": 0.9139475367882278,
+          "recall": 0.8172196796338673,
+          "f1": 0.8628813047417698,
+          "flows": 3496
+        },
+        "Shellcode": {
+          "precision": 0.3069124423963134,
+          "recall": 0.8809523809523809,
+          "f1": 0.45522898154477104,
+          "flows": 378
+        },
+        "Worms": {
+          "precision": 0.75,
+          "recall": 0.6818181818181818,
+          "f1": 0.7142857142857143,
+          "flows": 44
+        }
+      },
+      "app_until_now": {
+        "Analysis": {
+          "precision": 0.011627906976744186,
+          "recall": 0.014771048744460856,
+          "f1": 0.013012361743656473,
+          "flows": 677
+        },
+        "Backdoor": {
+          "precision": 0.01385570950788342,
+          "recall": 0.04974271012006861,
+          "f1": 0.021674140508221227,
+          "flows": 583
+        },
+        "DoS": {
+          "precision": 0.46465968586387435,
+          "recall": 0.08681829298116898,
+          "f1": 0.14630125695446117,
+          "flows": 4089
+        },
+        "Exploits": {
+          "precision": 0.5620752427184466,
+          "recall": 0.832105641394179,
+          "f1": 0.6709401709401709,
+          "flows": 11132
+        },
+        "Fuzzers": {
+          "precision": 0.28695652173913044,
+          "recall": 0.5225998020455296,
+          "f1": 0.3704829844462636,
+          "flows": 6062
+        },
+        "Generic": {
+          "precision": 0.9986831998244267,
+          "recall": 0.9645487785490965,
+          "f1": 0.9813192441437313,
+          "flows": 18871
+        },
+        "Normal": {
+          "precision": 0.9449611327040534,
+          "recall": 0.735945945945946,
+          "f1": 0.8274583687857056,
+          "flows": 37000
+        },
+        "Reconnaissance": {
+          "precision": 0.8905316137150047,
+          "recall": 0.8097826086956522,
+          "f1": 0.8482397003745318,
+          "flows": 3496
+        },
+        "Shellcode": {
+          "precision": 0.32823529411764707,
+          "recall": 0.7380952380952381,
+          "f1": 0.4543973941368078,
+          "flows": 378
+        },
+        "Worms": {
+          "precision": 0.7083333333333334,
+          "recall": 0.38636363636363635,
+          "f1": 0.5,
+          "flows": 44
+        }
+      }
+    },
+    "confusion_rows_truth": [
+      [
+        52,
+        65,
+        84,
+        423,
+        28,
+        0,
+        25,
+        0,
+        0,
+        0
+      ],
+      [
+        52,
+        56,
+        79,
+        358,
+        30,
+        0,
+        1,
+        0,
+        7,
+        0
+      ],
+      [
+        82,
+        984,
+        709,
+        2115,
+        81,
+        4,
+        29,
+        28,
+        56,
+        1
+      ],
+      [
+        159,
+        930,
+        365,
+        9039,
+        169,
+        14,
+        88,
+        228,
+        136,
+        4
+      ],
+      [
+        106,
+        160,
+        168,
+        992,
+        3632,
+        2,
+        739,
+        6,
+        257,
+        0
+      ],
+      [
+        0,
+        5,
+        40,
+        420,
+        42,
+        18325,
+        7,
+        0,
+        27,
+        5
+      ],
+      [
+        768,
+        0,
+        27,
+        583,
+        7971,
+        3,
+        27441,
+        6,
+        201,
+        0
+      ],
+      [
+        5,
+        129,
+        33,
+        385,
+        9,
+        1,
+        9,
+        2857,
+        68,
+        0
+      ],
+      [
+        0,
+        1,
+        0,
+        16,
+        22,
+        0,
+        5,
+        1,
+        333,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        12,
+        0,
+        1,
+        1,
+        0,
+        0,
+        30
+      ]
+    ]
+  },
+  "test_scores_for_other_shares": [
+    {
+      "normal_share": 0.3194,
+      "accuracy": 0.7456760433367342,
+      "macro_f1": 0.5280903336206146,
+      "attacks_found": 0.9861687108444366,
+      "normal_kept": 0.706,
+      "attack_or_normal_accuracy": 0.860260894913278
+    },
+    {
+      "normal_share": 0.38,
+      "accuracy": 0.7588058106204149,
+      "macro_f1": 0.5315741867751236,
+      "attacks_found": 0.9800582370069708,
+      "normal_kept": 0.7416486486486487,
+      "attack_or_normal_accuracy": 0.8729169703153088
+    },
+    {
+      "normal_share": 0.5,
+      "accuracy": 0.7811179128406938,
+      "macro_f1": 0.5370011025602773,
+      "attacks_found": 0.9635798111709168,
+      "normal_kept": 0.808027027027027,
+      "attack_or_normal_accuracy": 0.8936743914881212
+    },
+    {
+      "normal_share": 0.6,
+      "accuracy": 0.7958266530632075,
+      "macro_f1": 0.540251347806416,
+      "attacks_found": 0.9455131033265685,
+      "normal_kept": 0.857,
+      "attack_or_normal_accuracy": 0.9057353155516689
+    },
+    {
+      "normal_share": 0.7,
+      "accuracy": 0.8077296798328718,
+      "macro_f1": 0.5420745536412599,
+      "attacks_found": 0.9236521662401835,
+      "normal_kept": 0.901972972972973,
+      "attack_or_normal_accuracy": 0.9139095369965505
+    },
+    {
+      "normal_share": 0.8,
+      "accuracy": 0.8168998688237866,
+      "macro_f1": 0.5423777235930419,
+      "attacks_found": 0.8928350833848054,
+      "normal_kept": 0.9440810810810811,
+      "attack_or_normal_accuracy": 0.9158650342515668
+    },
+    {
+      "normal_share": 0.87,
+      "accuracy": 0.8208715930622358,
+      "macro_f1": 0.5401773641690623,
+      "attacks_found": 0.8697608753198623,
+      "normal_kept": 0.9707837837837838,
+      "attack_or_normal_accuracy": 0.9151605694019337
+    }
+  ]
+}

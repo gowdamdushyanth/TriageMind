@@ -1,0 +1,51 @@
+{
+  "generator": "gemini",
+  "model": "gemini-3.8-flash",
+  "synthetic": false,
+  "flows": 5,
+  "conditions": {
+    "llm_only": {
+      "fabricated_id": {
+        "generated_ids": 0,
+        "unsupported_ids": 0,
+        "not_in_corpus": 0,
+        "not_in_retrieved_candidates": 0,
+        "fabricated_id_rate_percent": null
+      },
+      "verifier_status_counts": {
+        "REVIEW_REQUIRED": 4,
+        "GENERATION_FAILED:ServerError": 1
+      },
+      "generation_latency_seconds_mean": 84.61777418000057
+    },
+    "llm_only_verifier_not_applied": "n/a",
+    "rag": {
+      "fabricated_id": {
+        "generated_ids": 0,
+        "unsupported_ids": 0,
+        "not_in_corpus": 0,
+        "not_in_retrieved_candidates": 0,
+        "fabricated_id_rate_percent": null
+      },
+      "verifier_status_counts": {
+        "REVIEW_REQUIRED": 3,
+        "GENERATION_FAILED:ServerError": 2
+      },
+      "generation_latency_seconds_mean": 104.21358185999925
+    },
+    "rag_verifier": {
+      "fabricated_id": {
+        "generated_ids": 0,
+        "unsupported_ids": 0,
+        "not_in_corpus": 0,
+        "not_in_retrieved_candidates": 0,
+        "fabricated_id_rate_percent": null
+      },
+      "outputs_passing_verifier": 3
+    }
+  },
+  "grounding_forms": {
+    "folder": "data\\human_study_v1\\grounding\\gemini_20261211_195155",
+    "items": 69
+  }
+}

@@ -1,0 +1,41 @@
+{
+  "rule": "99th percentile of strictly positive values per feature",
+  "source_file": "data/datasets/unsw_nb15/UNSW_NB15_training-set.csv",
+  "source_sha256": "bec7dd5ec88dc2a0ccc7a07879d338395ed7421750f675fd0339e07dfe0648fa",
+  "rows": 175341,
+  "test_data_used": false,
+  "positive_fraction": {
+    "ct_ftp_cmd": 0.014640044256619958,
+    "is_ftp_login": 0.014640044256619958,
+    "ct_flw_http_mthd": 0.10174460052126998,
+    "trans_depth": 0.10174460052126998,
+    "response_body_len": 0.06441163219098785,
+    "ct_dst_src_ltm": 1.0,
+    "ct_src_dport_ltm": 1.0,
+    "ct_dst_sport_ltm": 1.0,
+    "sloss": 0.45564357452050575,
+    "dloss": 0.4488625022099794,
+    "rate": 0.9830672803280465,
+    "sload": 0.9830216549466468,
+    "spkts": 1.0,
+    "sbytes": 1.0,
+    "ct_srv_src": 1.0
+  },
+  "bounds": {
+    "ct_ftp_cmd": 1.0,
+    "is_ftp_login": 1.0,
+    "ct_flw_http_mthd": 9.0,
+    "trans_depth": 1.0,
+    "response_body_len": 524288.0,
+    "ct_dst_src_ltm": 41.0,
+    "ct_src_dport_ltm": 34.0,
+    "ct_dst_sport_ltm": 18.0,
+    "sloss": 76.0,
+    "dloss": 370.0,
+    "rate": 1000000.003,
+    "sload": 800000000.0,
+    "spkts": 234.0,
+    "sbytes": 74125.40000000037,
+    "ct_srv_src": 41.0
+  }
+}

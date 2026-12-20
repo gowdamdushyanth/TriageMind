@@ -1,0 +1,301 @@
+case_id,final_sufficiency,final_severity,label_source,adjudicator_id,adjudication_note
+SEV-0196C87DF0,SUFFICIENT,Low,R1_R2_AGREEMENT,,
+SEV-02BCF322BF,SUFFICIENT,Low,R3_ADJUDICATED,R3,"doS-labelled http session of 10/6 packets with 828 bytes sent and 268 back; ordinary volumes, repetition only 4 of 100, and no sign of success, so label alone does not make it severe"
+SEV-037688E3F2,SUFFICIENT,Low,R1_R2_AGREEMENT,,
+SEV-039833654A,SUFFICIENT,Low,R1_R2_AGREEMENT,,
+SEV-05322F3302,SUFFICIENT,Low,R3_ADJUDICATED,R3,"exploits-labelled session with no named service of 12/8 packets with 836 bytes sent and 468 back; ordinary volumes, repetition only 4 of 100, and no sign of success, so label alone does not make it severe"
+SEV-071B18EEDA,SUFFICIENT,Low,R1_R2_AGREEMENT,,
+SEV-08444FC26C,SUFFICIENT,High,R1_R2_AGREEMENT,,
+SEV-0AE7C180A0,SUFFICIENT,Low,R1_R2_AGREEMENT,,
+SEV-0AF7CEC602,SUFFICIENT,Low,R3_ADJUDICATED,R3,"backdoor-labelled http session of 10/6 packets with 1,582 bytes sent and 268 back, one http exchange with no body; ordinary volumes, repetition only 1 of 100, and no sign of success, so label alone does not make it severe"
+SEV-0C08566C75,SUFFICIENT,Low,R3_ADJUDICATED,R3,"worms-labelled http session of 10/6 packets with 1,302 bytes sent and 268 back, one http exchange with no body; ordinary volumes, repetition only 1 of 100, and no sign of success, so label alone does not make it severe"
+SEV-0D637C7FF3,SUFFICIENT,Low,R3_ADJUDICATED,R3,"single unanswered unas probe of 200 bytes (no named service), nothing came back and repetition only 12 of 100 (the high speed is just a microsecond flow), so no sign of success"
+SEV-0F08E86DEF,SUFFICIENT,High,R1_R2_AGREEMENT,,
+SEV-10ED0B5F32,SUFFICIENT,Medium,R1_R2_AGREEMENT,,
+SEV-1119EECE70,SUFFICIENT,Low,R1_R2_AGREEMENT,,
+SEV-111ACFE78D,SUFFICIENT,Low,R3_ADJUDICATED,R3,"fuzzers-labelled session with no named service of 10/6 packets with 2,420 bytes sent and 268 back; ordinary volumes, repetition only 7 of 100, and no sign of success, so label alone does not make it severe"
+SEV-12047E0912,SUFFICIENT,Low,R1_R2_AGREEMENT,,
+SEV-125B4D8A73,SUFFICIENT,Low,R1_R2_AGREEMENT,,
+SEV-1429D8B844,SUFFICIENT,High,R1_R2_AGREEMENT,,
+SEV-1470904F10,SUFFICIENT,Medium,R1_R2_AGREEMENT,,
+SEV-163E1F81EB,SUFFICIENT,Low,R3_ADJUDICATED,R3,"worms-labelled http session of 10/8 packets with 1,292 bytes sent and 354 back, one http exchange with no body; ordinary volumes, repetition only 2 of 100, and no sign of success, so label alone does not make it severe"
+SEV-166D0A71CE,SUFFICIENT,Medium,R3_ADJUDICATED,R3,"unanswered 114-byte dns query repeated 36 times in the last 100 connections to the same service, so sustained probing but no reply or data back"
+SEV-181ECF79BA,SUFFICIENT,Medium,R1_R2_AGREEMENT,,
+SEV-18DED12897,SUFFICIENT,Medium,R1_R2_AGREEMENT,,
+SEV-194F1E6CC0,SUFFICIENT,Low,R3_ADJUDICATED,R3,"worms-labelled http session of 10/6 packets with 1,296 bytes sent and 268 back; ordinary volumes, repetition only 1 of 100, and no sign of success, so label alone does not make it severe"
+SEV-1A9516825C,SUFFICIENT,Low,R3_ADJUDICATED,R3,"single unanswered rsvp probe of 200 bytes (no named service), nothing came back and repetition only 12 of 100 (the high speed is just a microsecond flow), so no sign of success"
+SEV-1BD996B90A,SUFFICIENT,Medium,R1_R2_AGREEMENT,,
+SEV-1D2AC3392B,SUFFICIENT,Critical,R1_R2_AGREEMENT,,
+SEV-1D39B59156,SUFFICIENT,Medium,R1_R2_AGREEMENT,,
+SEV-1D989CB8D1,SUFFICIENT,Low,R3_ADJUDICATED,R3,"worms-labelled http session of 10/6 packets with 1,282 bytes sent and 268 back, one http exchange with no body; ordinary volumes, repetition only 1 of 100, and no sign of success, so label alone does not make it severe"
+SEV-1E3A72F659,SUFFICIENT,Low,R3_ADJUDICATED,R3,"worms-labelled http session of 10/6 packets with 1,022 bytes sent and 268 back; ordinary volumes, repetition only 1 of 100, and no sign of success, so label alone does not make it severe"
+SEV-1EA41C75A7,SUFFICIENT,Low,R1_R2_AGREEMENT,,
+SEV-1F408E5CD7,SUFFICIENT,Low,R3_ADJUDICATED,R3,"fuzzers-labelled session with no named service of 10/6 packets with 610 bytes sent and 268 back; ordinary volumes, repetition only 7 of 100, and no sign of success, so label alone does not make it severe"
+SEV-1FAC9E7350,SUFFICIENT,Low,R1_R2_AGREEMENT,,
+SEV-1FF5F406D0,SUFFICIENT,Low,R1_R2_AGREEMENT,,
+SEV-2017EC2D9E,SUFFICIENT,Low,R3_ADJUDICATED,R3,"single unanswered udp probe of 114 bytes (dns), nothing came back and repetition only 12 of 100 (the high speed is just a microsecond flow), so no sign of success"
+SEV-20B9162FFE,SUFFICIENT,Low,R3_ADJUDICATED,R3,"analysis-labelled session with no named service of 10/8 packets with 808 bytes sent and 1,210 back; ordinary volumes, repetition only 7 of 100, and no sign of success, so label alone does not make it severe"
+SEV-21C29501E0,SUFFICIENT,Low,R3_ADJUDICATED,R3,"backdoor-labelled session with no named service of 10/10 packets with 468 bytes sent and 3,316 back; ordinary volumes, repetition only 4 of 100, and no sign of success, so label alone does not make it severe"
+SEV-240124781B,SUFFICIENT,Low,R1_R2_AGREEMENT,,
+SEV-244259BF85,SUFFICIENT,Low,R3_ADJUDICATED,R3,"fuzzers-labelled session with no named service of 12/10 packets with 1,078 bytes sent and 788 back; ordinary volumes, repetition only 3 of 100, and no sign of success, so label alone does not make it severe"
+SEV-252F05E7B7,SUFFICIENT,Medium,R1_R2_AGREEMENT,,
+SEV-25FE6BE6BC,SUFFICIENT,High,R3_ADJUDICATED,R3,"completed http exchange returning a 47,707-byte body (99,142 bytes in 80 packets), far above normal, on a web server that answered"
+SEV-262A62AC60,SUFFICIENT,Low,R1_R2_AGREEMENT,,
+SEV-265F8F3666,SUFFICIENT,Low,R3_ADJUDICATED,R3,"worms-labelled http session of 10/6 packets with 1,294 bytes sent and 268 back, one http exchange with no body; ordinary volumes, repetition only 1 of 100, and no sign of success, so label alone does not make it severe"
+SEV-28BF705AF3,SUFFICIENT,Low,R1_R2_AGREEMENT,,
+SEV-2AF51923BE,SUFFICIENT,Low,R1_R2_AGREEMENT,,
+SEV-2B1B5FD8AA,SUFFICIENT,Medium,R3_ADJUDICATED,R3,"generic-labelled completed smtp session with 9,094 bytes sent (above 90% of normal) and 1,888 returned on a sensitive service, but no repetition and nothing showing success"
+SEV-2C1BD92952,SUFFICIENT,Low,R3_ADJUDICATED,R3,"worms-labelled session with no named service of 10/6 packets with 1,314 bytes sent and 268 back; ordinary volumes, repetition only 2 of 100, and no sign of success, so label alone does not make it severe"
+SEV-2D0627147C,SUFFICIENT,Low,R1_R2_AGREEMENT,,
+SEV-2D5858916A,SUFFICIENT,Low,R1_R2_AGREEMENT,,
+SEV-2DFFDF3F58,SUFFICIENT,Low,R1_R2_AGREEMENT,,
+SEV-2EA0EFCAF9,SUFFICIENT,Low,R3_ADJUDICATED,R3,"single unanswered udp probe of 114 bytes (dns), nothing came back and repetition only 11 of 100 (the high speed is just a microsecond flow), so no sign of success"
+SEV-2F59912AC7,SUFFICIENT,Low,R1_R2_AGREEMENT,,
+SEV-32B540B27D,SUFFICIENT,Low,R1_R2_AGREEMENT,,
+SEV-333AD02DD0,SUFFICIENT,Low,R1_R2_AGREEMENT,,
+SEV-339A68AC2F,SUFFICIENT,Low,R3_ADJUDICATED,R3,"doS-labelled http session of 10/8 packets with 878 bytes sent and 1,002 back, one http exchange with a 78-byte body; ordinary volumes, repetition only 3 of 100, and no sign of success, so label alone does not make it severe"
+SEV-33BDD658BC,SUFFICIENT,Low,R3_ADJUDICATED,R3,"fuzzers-labelled session with no named service of 12/8 packets with 3,026 bytes sent and 738 back; ordinary volumes, repetition only 4 of 100, and no sign of success, so label alone does not make it severe"
+SEV-352CC0D7F8,SUFFICIENT,Low,R3_ADJUDICATED,R3,"fuzzers-labelled http session of 10/6 packets with 2,550 bytes sent and 268 back, one http exchange with no body; ordinary volumes, repetition only 7 of 100, and no sign of success, so label alone does not make it severe"
+SEV-35352835F8,SUFFICIENT,Medium,R1_R2_AGREEMENT,,
+SEV-356096068F,SUFFICIENT,Low,R1_R2_AGREEMENT,,
+SEV-358DB49A6F,SUFFICIENT,Medium,R1_R2_AGREEMENT,,
+SEV-35C653FD72,SUFFICIENT,Medium,R1_R2_AGREEMENT,,
+SEV-39202A3B90,SUFFICIENT,Low,R1_R2_AGREEMENT,,
+SEV-39AFFAF5F6,SUFFICIENT,Low,R1_R2_AGREEMENT,,
+SEV-3AE76958D8,SUFFICIENT,Low,R3_ADJUDICATED,R3,"single unanswered mobile probe of 200 bytes (no named service), nothing came back and repetition only 14 of 100 (the high speed is just a microsecond flow), so no sign of success"
+SEV-3B3CF6E998,SUFFICIENT,Low,R3_ADJUDICATED,R3,"doS-labelled pop3 session of 20/20 packets with 942 bytes sent and 3,192 back; ordinary volumes, repetition only 1 of 100, and no sign of success, so label alone does not make it severe"
+SEV-3B4F9FD478,SUFFICIENT,Low,R1_R2_AGREEMENT,,
+SEV-3C71AF5723,SUFFICIENT,Medium,R3_ADJUDICATED,R3,"single flow with 137,062 bytes in 122 packets sent (far above normal) plus retransmissions to an unnamed service, only 2,310 back; large payload but no repetition or outage-scale rate"
+SEV-3C91598FE1,SUFFICIENT,High,R1_R2_AGREEMENT,,
+SEV-3D0BB7E844,SUFFICIENT,Low,R1_R2_AGREEMENT,,
+SEV-3E8A2F1E43,SUFFICIENT,Medium,R3_ADJUDICATED,R3,"small 10/6-packet flow with no named service, but the same source made 18 of the last 100 connections and only 1 to this destination (many targets); no data of note returned"
+SEV-3E9DF0910C,SUFFICIENT,Low,R1_R2_AGREEMENT,,
+SEV-3EFC8962D0,SUFFICIENT,Low,R1_R2_AGREEMENT,,
+SEV-3F95798494,SUFFICIENT,Low,R3_ADJUDICATED,R3,"worms-labelled http session of 10/6 packets with 1,296 bytes sent and 268 back, one http exchange with no body; ordinary volumes, repetition only 1 of 100, and no sign of success, so label alone does not make it severe"
+SEV-40281C2DC9,SUFFICIENT,Low,R3_ADJUDICATED,R3,"single unanswered udp probe of 500 bytes (no named service), nothing came back and repetition only 13 of 100 (the high speed is just a microsecond flow), so no sign of success"
+SEV-40DA0396E5,SUFFICIENT,Low,R1_R2_AGREEMENT,,
+SEV-41F693AAB1,SUFFICIENT,Medium,R1_R2_AGREEMENT,,
+SEV-42D9026FFF,SUFFICIENT,Low,R1_R2_AGREEMENT,,
+SEV-42FDF50978,SUFFICIENT,Low,R3_ADJUDICATED,R3,"analysis-labelled session with no named service of 12/10 packets with 896 bytes sent and 1,188 back; ordinary volumes, repetition only 6 of 100, and no sign of success, so label alone does not make it severe"
+SEV-452FDCAF20,SUFFICIENT,Low,R3_ADJUDICATED,R3,"worms-labelled http session of 10/6 packets with 1,306 bytes sent and 268 back, one http exchange with no body; ordinary volumes, repetition only 1 of 100, and no sign of success, so label alone does not make it severe"
+SEV-45912130CC,SUFFICIENT,Low,R1_R2_AGREEMENT,,
+SEV-4776641C2B,SUFFICIENT,Medium,R1_R2_AGREEMENT,,
+SEV-47F3D2C55C,SUFFICIENT,High,R1_R2_AGREEMENT,,
+SEV-491F48E50D,SUFFICIENT,Low,R3_ADJUDICATED,R3,"single unanswered sm probe of 200 bytes (no named service), nothing came back and repetition only 13 of 100 (the high speed is just a microsecond flow), so no sign of success"
+SEV-492819C64F,SUFFICIENT,Low,R1_R2_AGREEMENT,,
+SEV-4A0BDD6DF3,SUFFICIENT,High,R1_R2_AGREEMENT,,
+SEV-4BA27E96EB,SUFFICIENT,Low,R1_R2_AGREEMENT,,
+SEV-4C23060840,SUFFICIENT,Low,R1_R2_AGREEMENT,,
+SEV-4CAFDD660A,SUFFICIENT,Medium,R3_ADJUDICATED,R3,"unanswered 114-byte dns query repeated 27 times in the last 100 connections to the same service, so sustained probing but no reply or data back"
+SEV-4CDA19049F,SUFFICIENT,Low,R3_ADJUDICATED,R3,"worms-labelled http session of 10/6 packets with 1,308 bytes sent and 268 back, one http exchange with no body; ordinary volumes, repetition only 2 of 100, and no sign of success, so label alone does not make it severe"
+SEV-4E3C6C4997,SUFFICIENT,Low,R1_R2_AGREEMENT,,
+SEV-4F43301BD2,SUFFICIENT,Low,R1_R2_AGREEMENT,,
+SEV-50699ED810,SUFFICIENT,Low,R1_R2_AGREEMENT,,
+SEV-517D636084,SUFFICIENT,Low,R3_ADJUDICATED,R3,"worms-labelled http session of 10/8 packets with 1,314 bytes sent and 354 back, one http exchange with no body; ordinary volumes, repetition only 2 of 100, and no sign of success, so label alone does not make it severe"
+SEV-52FBD37548,SUFFICIENT,Low,R3_ADJUDICATED,R3,"doS-labelled http session of 10/10 packets with 838 bytes sent and 1,578 back, one http exchange with a 319-byte body; ordinary volumes, repetition only 1 of 100, and no sign of success, so label alone does not make it severe"
+SEV-539D695027,SUFFICIENT,Medium,R1_R2_AGREEMENT,,
+SEV-54616861A3,SUFFICIENT,Low,R3_ADJUDICATED,R3,"exploit-labelled completed smtp session, 4,307 bytes sent (above 85% of normal) and 1,754 returned, a sensitive service that answered; no repetition so confidence is low"
+SEV-54712CA72F,SUFFICIENT,Critical,R1_R2_AGREEMENT,,
+SEV-54EDFD9E32,SUFFICIENT,Low,R1_R2_AGREEMENT,,
+SEV-55704F7B27,SUFFICIENT,Low,R1_R2_AGREEMENT,,
+SEV-559E129E8C,SUFFICIENT,Low,R1_R2_AGREEMENT,,
+SEV-55FC848196,SUFFICIENT,Low,R1_R2_AGREEMENT,,
+SEV-570C61C37C,SUFFICIENT,Low,R1_R2_AGREEMENT,,
+SEV-572C431FEC,SUFFICIENT,Low,R1_R2_AGREEMENT,,
+SEV-5856780587,SUFFICIENT,Low,R1_R2_AGREEMENT,,
+SEV-5901060A11,SUFFICIENT,Low,R1_R2_AGREEMENT,,
+SEV-5973B91C62,SUFFICIENT,Low,R1_R2_AGREEMENT,,
+SEV-59CA0F7ED8,SUFFICIENT,Low,R1_R2_AGREEMENT,,
+SEV-59CC975AAD,SUFFICIENT,Medium,R1_R2_AGREEMENT,,
+SEV-5B728BB36C,SUFFICIENT,Low,R3_ADJUDICATED,R3,"single unanswered igp probe of 180 bytes (no named service), nothing came back and repetition only 14 of 100 (the high speed is just a microsecond flow), so no sign of success"
+SEV-5CEEF0D4EE,SUFFICIENT,Medium,R1_R2_AGREEMENT,,
+SEV-5DFE98C583,SUFFICIENT,Medium,R3_ADJUDICATED,R3,"http request carrying 8,682 bytes (above 90% of normal, about six times a normal request) answered with only 268 bytes and an empty body, so an attempt without sign of success"
+SEV-5FDDDD06C3,SUFFICIENT,Low,R1_R2_AGREEMENT,,
+SEV-6201325A90,SUFFICIENT,Medium,R3_ADJUDICATED,R3,"fuzzers label against ftp, 8/8 packets with both sides answering and the session left open (CON); sensitive service, but small volumes and no login or command evidence"
+SEV-63B22D70F5,SUFFICIENT,Medium,R1_R2_AGREEMENT,,
+SEV-67DF998457,SUFFICIENT,Low,R1_R2_AGREEMENT,,
+SEV-6953131118,SUFFICIENT,Low,R1_R2_AGREEMENT,,
+SEV-6B21EF670C,SUFFICIENT,Low,R1_R2_AGREEMENT,,
+SEV-6B68ABC138,SUFFICIENT,Low,R3_ADJUDICATED,R3,"doS-labelled http session of 10/8 packets with 830 bytes sent and 354 back, one http exchange with no body; ordinary volumes, repetition only 4 of 100, and no sign of success, so label alone does not make it severe"
+SEV-6CC331869A,SUFFICIENT,Low,R3_ADJUDICATED,R3,"single unanswered udp probe of 134 bytes (dns), nothing came back and repetition only 12 of 100 (the high speed is just a microsecond flow), so no sign of success"
+SEV-6CCD8C2D22,SUFFICIENT,Low,R3_ADJUDICATED,R3,"single unanswered udp probe of 104 bytes (no named service), nothing came back and repetition only 13 of 100 (the high speed is just a microsecond flow), so no sign of success"
+SEV-6D958E1912,SUFFICIENT,Low,R1_R2_AGREEMENT,,
+SEV-6DA5381C17,SUFFICIENT,Low,R1_R2_AGREEMENT,,
+SEV-6E66BA22B2,SUFFICIENT,Low,R3_ADJUDICATED,R3,"worms-labelled http session of 10/6 packets with 1,302 bytes sent and 268 back, one http exchange with no body; ordinary volumes, repetition only 2 of 100, and no sign of success, so label alone does not make it severe"
+SEV-6F2E5066B5,SUFFICIENT,Medium,R1_R2_AGREEMENT,,
+SEV-6F5604453F,SUFFICIENT,Low,R1_R2_AGREEMENT,,
+SEV-6F791DABC6,SUFFICIENT,Low,R1_R2_AGREEMENT,,
+SEV-70407D5E3F,SUFFICIENT,Medium,R1_R2_AGREEMENT,,
+SEV-713A6587BA,SUFFICIENT,Low,R3_ADJUDICATED,R3,"fuzzers-labelled session with no named service of 14/12 packets with 774 bytes sent and 642 back; ordinary volumes, repetition only 6 of 100, and no sign of success, so label alone does not make it severe"
+SEV-71EAE4EBB3,SUFFICIENT,Medium,R3_ADJUDICATED,R3,"unanswered 114-byte dns query repeated 29 times in the last 100 connections to the same service, so sustained probing but no reply or data back"
+SEV-7260F82D75,SUFFICIENT,Medium,R3_ADJUDICATED,R3,"http request carrying 8,682 bytes (above 90% of normal, about six times a normal request) answered with only 268 bytes and an empty body, so an attempt without sign of success"
+SEV-7299C69F74,SUFFICIENT,Low,R3_ADJUDICATED,R3,"fuzzers-labelled session with no named service of 12/8 packets with 3,394 bytes sent and 742 back; ordinary volumes, repetition only 6 of 100, and no sign of success, so label alone does not make it severe"
+SEV-73C8A4D4A6,SUFFICIENT,Low,R3_ADJUDICATED,R3,"shellcode-labelled session with no named service of 10/8 packets with 726 bytes sent and 354 back; ordinary volumes, repetition only 6 of 100, and no sign of success, so label alone does not make it severe"
+SEV-7402FADC5D,SUFFICIENT,Low,R3_ADJUDICATED,R3,"analysis-labelled session with no named service of 10/8 packets with 820 bytes sent and 1,074 back; ordinary volumes, repetition only 7 of 100, and no sign of success, so label alone does not make it severe"
+SEV-745B6E33B1,SUFFICIENT,Low,R1_R2_AGREEMENT,,
+SEV-74DBA63050,SUFFICIENT,High,R3_ADJUDICATED,R3,"fuzzer pushed 68,107 bytes (far above normal) to a web server in a completed session that answered, so payload delivered to an important service, though only 612 bytes came back"
+SEV-75DF55F7CF,SUFFICIENT,Medium,R1_R2_AGREEMENT,,
+SEV-75E10BE49D,SUFFICIENT,Low,R1_R2_AGREEMENT,,
+SEV-7705AB0CA5,SUFFICIENT,Low,R1_R2_AGREEMENT,,
+SEV-78432C9BDE,SUFFICIENT,Low,R3_ADJUDICATED,R3,"doS-labelled http session of 10/10 packets with 848 bytes sent and 3,984 back, one http exchange with a 1,522-byte body; ordinary volumes, repetition only 1 of 100, and no sign of success, so label alone does not make it severe"
+SEV-784D3025FD,SUFFICIENT,Low,R1_R2_AGREEMENT,,
+SEV-786AC55B85,SUFFICIENT,Medium,R3_ADJUDICATED,R3,"unanswered 114-byte dns query repeated 26 times in the last 100 connections to the same service, so sustained probing but no reply or data back"
+SEV-797C220563,SUFFICIENT,Low,R1_R2_AGREEMENT,,
+SEV-79C2DC94E3,SUFFICIENT,High,R1_R2_AGREEMENT,,
+SEV-7BB84A7897,SUFFICIENT,Low,R1_R2_AGREEMENT,,
+SEV-7CB99EDA15,SUFFICIENT,Low,R3_ADJUDICATED,R3,"worms-labelled http session of 10/6 packets with 1,006 bytes sent and 268 back, one http exchange with no body; ordinary volumes, repetition only 1 of 100, and no sign of success, so label alone does not make it severe"
+SEV-7D007E8487,SUFFICIENT,Low,R1_R2_AGREEMENT,,
+SEV-7DC19BA35C,SUFFICIENT,High,R1_R2_AGREEMENT,,
+SEV-7DCED23A8A,SUFFICIENT,Low,R1_R2_AGREEMENT,,
+SEV-7DD14D4762,SUFFICIENT,Low,R1_R2_AGREEMENT,,
+SEV-7DEDB3E9D5,SUFFICIENT,Low,R1_R2_AGREEMENT,,
+SEV-7E3B93709B,SUFFICIENT,Medium,R3_ADJUDICATED,R3,"backdoor-labelled ospf traffic, 18 packets (2,858 bytes) with no reply, a protocol absent from normal flows, but only 2 related connections and nothing returned"
+SEV-7F239FC264,SUFFICIENT,Low,R3_ADJUDICATED,R3,"doS-labelled http session of 10/8 packets with 986 bytes sent and 1,758 back, one http exchange with a 476-byte body; ordinary volumes, repetition only 2 of 100, and no sign of success, so label alone does not make it severe"
+SEV-7FD87183D1,SUFFICIENT,Low,R1_R2_AGREEMENT,,
+SEV-80E45E184C,SUFFICIENT,Low,R3_ADJUDICATED,R3,"worms-labelled http session of 10/8 packets with 1,302 bytes sent and 354 back; ordinary volumes, repetition only 1 of 100, and no sign of success, so label alone does not make it severe"
+SEV-80F3756385,SUFFICIENT,Low,R3_ADJUDICATED,R3,"fuzzers-labelled session with no named service of 12/8 packets with 2,102 bytes sent and 708 back; ordinary volumes, repetition only 6 of 100, and no sign of success, so label alone does not make it severe"
+SEV-814668D57B,SUFFICIENT,Low,R1_R2_AGREEMENT,,
+SEV-82866AE2BD,SUFFICIENT,Low,R1_R2_AGREEMENT,,
+SEV-83D5DEDC7B,SUFFICIENT,Low,R3_ADJUDICATED,R3,"single unanswered udp probe of 222 bytes (no named service), nothing came back and repetition only 13 of 100 (the high speed is just a microsecond flow), so no sign of success"
+SEV-87150BD309,SUFFICIENT,Low,R1_R2_AGREEMENT,,
+SEV-876C0DB8E8,SUFFICIENT,Low,R1_R2_AGREEMENT,,
+SEV-8970F22F53,SUFFICIENT,Low,R1_R2_AGREEMENT,,
+SEV-89C3C3DD24,SUFFICIENT,Medium,R1_R2_AGREEMENT,,
+SEV-89EA44C1ED,SUFFICIENT,Low,R1_R2_AGREEMENT,,
+SEV-8AB89D0908,SUFFICIENT,High,R1_R2_AGREEMENT,,
+SEV-8B36EF027C,SUFFICIENT,Low,R1_R2_AGREEMENT,,
+SEV-8BAD86F5BA,SUFFICIENT,High,R1_R2_AGREEMENT,,
+SEV-8C513563D8,SUFFICIENT,Low,R1_R2_AGREEMENT,,
+SEV-8CF9859516,SUFFICIENT,Low,R1_R2_AGREEMENT,,
+SEV-8F35DFB204,SUFFICIENT,Medium,R1_R2_AGREEMENT,,
+SEV-8FDF365973,SUFFICIENT,Low,R3_ADJUDICATED,R3,"single unanswered udp probe of 114 bytes (dns), nothing came back and repetition only 12 of 100 (the high speed is just a microsecond flow), so no sign of success"
+SEV-900BD87331,SUFFICIENT,Low,R1_R2_AGREEMENT,,
+SEV-948D79BFB0,SUFFICIENT,Low,R1_R2_AGREEMENT,,
+SEV-951574BC2A,SUFFICIENT,Low,R1_R2_AGREEMENT,,
+SEV-96071D8213,SUFFICIENT,Medium,R1_R2_AGREEMENT,,
+SEV-99AE24A238,SUFFICIENT,Low,R1_R2_AGREEMENT,,
+SEV-99B5897B36,SUFFICIENT,Low,R1_R2_AGREEMENT,,
+SEV-99E35601C8,SUFFICIENT,Low,R1_R2_AGREEMENT,,
+SEV-9AA43F9CF0,SUFFICIENT,Low,R3_ADJUDICATED,R3,"single unanswered vmtp probe of 200 bytes (no named service), nothing came back and repetition only 12 of 100 (the high speed is just a microsecond flow), so no sign of success"
+SEV-9AC5B54EEB,SUFFICIENT,Low,R1_R2_AGREEMENT,,
+SEV-9CDE2C846D,SUFFICIENT,High,R3_ADJUDICATED,R3,"exploit against http completed and the server returned a 16,062-byte body (unusually high), a web server that answered with substantial content"
+SEV-9D14CE2696,SUFFICIENT,Low,R1_R2_AGREEMENT,,
+SEV-9EB0BECA05,SUFFICIENT,Low,R1_R2_AGREEMENT,,
+SEV-9F115D101E,SUFFICIENT,Medium,R1_R2_AGREEMENT,,
+SEV-A138D9C51D,SUFFICIENT,Medium,R1_R2_AGREEMENT,,
+SEV-A17C9E6E80,SUFFICIENT,Low,R3_ADJUDICATED,R3,"doS-labelled http session of 10/8 packets with 924 bytes sent and 1,530 back, one http exchange with a 344-byte body; ordinary volumes, repetition only 2 of 100, and no sign of success, so label alone does not make it severe"
+SEV-A354D718E6,SUFFICIENT,Low,R1_R2_AGREEMENT,,
+SEV-A395D88310,SUFFICIENT,Low,R1_R2_AGREEMENT,,
+SEV-A3D3A4962B,SUFFICIENT,Low,R1_R2_AGREEMENT,,
+SEV-A628C1BF03,SUFFICIENT,Low,R1_R2_AGREEMENT,,
+SEV-A70A07EA1C,SUFFICIENT,Low,R1_R2_AGREEMENT,,
+SEV-A76A7022AC,SUFFICIENT,Low,R3_ADJUDICATED,R3,"fuzzers-labelled session with no named service of 20/12 packets with 1,068 bytes sent and 536 back; ordinary volumes, repetition only 5 of 100, and no sign of success, so label alone does not make it severe"
+SEV-A93DEE20E3,SUFFICIENT,High,R1_R2_AGREEMENT,,
+SEV-A9D40A8BC1,SUFFICIENT,Low,R1_R2_AGREEMENT,,
+SEV-AC7470D321,SUFFICIENT,Medium,R3_ADJUDICATED,R3,"unanswered 114-byte dns query repeated 27 times in the last 100 connections to the same service, so sustained probing but no reply or data back"
+SEV-AD132DBA5C,SUFFICIENT,Low,R3_ADJUDICATED,R3,"single unanswered udp probe of 114 bytes (dns), nothing came back and repetition only 14 of 100 (the high speed is just a microsecond flow), so no sign of success"
+SEV-AD3D0B166C,SUFFICIENT,Medium,R1_R2_AGREEMENT,,
+SEV-AE5347EB51,SUFFICIENT,Low,R1_R2_AGREEMENT,,
+SEV-AEA037465F,SUFFICIENT,Low,R1_R2_AGREEMENT,,
+SEV-AF1BE00A34,SUFFICIENT,Low,R3_ADJUDICATED,R3,"fuzzers-labelled session with no named service of 10/6 packets with 490 bytes sent and 268 back; ordinary volumes, repetition only 5 of 100, and no sign of success, so label alone does not make it severe"
+SEV-B097776CB0,SUFFICIENT,Medium,R3_ADJUDICATED,R3,"generic-labelled completed flow of 96/98 packets with 10,840 bytes each way, above-normal duration and retransmissions in both directions (no named service); suspicious but no sign of impact"
+SEV-B11893BBEC,SUFFICIENT,Low,R1_R2_AGREEMENT,,
+SEV-B153C5B387,SUFFICIENT,Low,R1_R2_AGREEMENT,,
+SEV-B1ADF62024,SUFFICIENT,Low,R1_R2_AGREEMENT,,
+SEV-B220DA2E80,SUFFICIENT,Medium,R1_R2_AGREEMENT,,
+SEV-B2B8923677,SUFFICIENT,Low,R1_R2_AGREEMENT,,
+SEV-B2C0FCCDD3,SUFFICIENT,Low,R1_R2_AGREEMENT,,
+SEV-B31B7FDD2D,SUFFICIENT,Low,R1_R2_AGREEMENT,,
+SEV-B3BB812AA3,SUFFICIENT,Low,R3_ADJUDICATED,R3,"backdoor-labelled session with no named service of 10/8 packets with 576 bytes sent and 354 back; ordinary volumes, repetition only 4 of 100, and no sign of success, so label alone does not make it severe"
+SEV-B48A672BCC,SUFFICIENT,Low,R3_ADJUDICATED,R3,"single unanswered unas probe of 200 bytes (no named service), nothing came back and repetition only 12 of 100 (the high speed is just a microsecond flow), so no sign of success"
+SEV-B4B606EAE6,SUFFICIENT,Low,R3_ADJUDICATED,R3,"worms-labelled session with no named service of 10/6 packets with 1,296 bytes sent and 268 back; ordinary volumes, repetition only 4 of 100, and no sign of success, so label alone does not make it severe"
+SEV-B7ACC28DE6,SUFFICIENT,Low,R3_ADJUDICATED,R3,"doS-labelled http session of 10/10 packets with 864 bytes sent and 1,666 back, one http exchange with a 382-byte body; ordinary volumes, repetition only 2 of 100, and no sign of success, so label alone does not make it severe"
+SEV-B7D8129890,SUFFICIENT,Low,R1_R2_AGREEMENT,,
+SEV-B85159DF8A,SUFFICIENT,Low,R1_R2_AGREEMENT,,
+SEV-BA5E5AABBD,SUFFICIENT,Low,R1_R2_AGREEMENT,,
+SEV-BB3A1539C6,SUFFICIENT,Low,R3_ADJUDICATED,R3,"doS-labelled http session of 10/8 packets with 998 bytes sent and 1,002 back, one http exchange with a 87-byte body; ordinary volumes, repetition only 3 of 100, and no sign of success, so label alone does not make it severe"
+SEV-BB6AE18709,SUFFICIENT,Low,R3_ADJUDICATED,R3,"worms-labelled http session of 10/6 packets with 1,282 bytes sent and 268 back, one http exchange with no body; ordinary volumes, repetition only 4 of 100, and no sign of success, so label alone does not make it severe"
+SEV-BB94206C22,SUFFICIENT,Low,R3_ADJUDICATED,R3,"single unanswered unas probe of 200 bytes (no named service), nothing came back and repetition only 11 of 100 (the high speed is just a microsecond flow), so no sign of success"
+SEV-BBF7E8F678,SUFFICIENT,Low,R1_R2_AGREEMENT,,
+SEV-BC4F18230D,SUFFICIENT,Low,R1_R2_AGREEMENT,,
+SEV-BC5649E5DB,SUFFICIENT,Low,R1_R2_AGREEMENT,,
+SEV-BECDF70355,SUFFICIENT,Medium,R1_R2_AGREEMENT,,
+SEV-BEF76D13E5,SUFFICIENT,Low,R1_R2_AGREEMENT,,
+SEV-BFA127106F,SUFFICIENT,Low,R3_ADJUDICATED,R3,"fuzzers-labelled session with no named service of 10/8 packets with 820 bytes sent and 354 back; ordinary volumes, repetition only 8 of 100, and no sign of success, so label alone does not make it severe"
+SEV-C2CE3D382A,SUFFICIENT,Low,R1_R2_AGREEMENT,,
+SEV-C2FC12CA39,SUFFICIENT,Low,R1_R2_AGREEMENT,,
+SEV-C3A70A94E2,SUFFICIENT,Low,R1_R2_AGREEMENT,,
+SEV-C3E6714D8A,SUFFICIENT,Low,R3_ADJUDICATED,R3,"worms-labelled http session of 10/6 packets with 1,302 bytes sent and 268 back, one http exchange with no body; ordinary volumes, repetition only 1 of 100, and no sign of success, so label alone does not make it severe"
+SEV-C494123193,SUFFICIENT,Low,R1_R2_AGREEMENT,,
+SEV-C4F216A102,SUFFICIENT,Low,R1_R2_AGREEMENT,,
+SEV-C5D396A68E,SUFFICIENT,High,R3_ADJUDICATED,R3,"exploit-labelled completed smtp session, 4,307 bytes sent (above 85% of normal) and 1,754 returned, a sensitive service that answered; no repetition so confidence is low"
+SEV-C5F1A2C136,SUFFICIENT,Low,R3_ADJUDICATED,R3,"single unanswered stp probe of 200 bytes (no named service), nothing came back and repetition only 14 of 100 (the high speed is just a microsecond flow), so no sign of success"
+SEV-C6CB177369,SUFFICIENT,Low,R1_R2_AGREEMENT,,
+SEV-C954D366D8,SUFFICIENT,Low,R3_ADJUDICATED,R3,"worms-labelled http session of 10/8 packets with 1,308 bytes sent and 354 back, one http exchange with no body; ordinary volumes, repetition only 2 of 100, and no sign of success, so label alone does not make it severe"
+SEV-CA1E7FE000,SUFFICIENT,Low,R3_ADJUDICATED,R3,"worms-labelled http session of 10/6 packets with 1,296 bytes sent and 268 back; ordinary volumes, repetition only 1 of 100, and no sign of success, so label alone does not make it severe"
+SEV-CA4BC915E5,SUFFICIENT,Low,R1_R2_AGREEMENT,,
+SEV-CA9C8B58B3,SUFFICIENT,Low,R1_R2_AGREEMENT,,
+SEV-CB0A56A3E5,SUFFICIENT,Medium,R1_R2_AGREEMENT,,
+SEV-CB50EB4EA0,SUFFICIENT,Low,R1_R2_AGREEMENT,,
+SEV-CD837B347F,SUFFICIENT,Low,R3_ADJUDICATED,R3,"backdoor-labelled http session of 10/8 packets with 856 bytes sent and 1,048 back, one http exchange with a 109-byte body; ordinary volumes, repetition only 1 of 100, and no sign of success, so label alone does not make it severe"
+SEV-CFB84A57ED,SUFFICIENT,High,R1_R2_AGREEMENT,,
+SEV-D00C63F884,SUFFICIENT,High,R3_ADJUDICATED,R3,"completed http session returning a 149,237-byte body (308,456 bytes in 236 packets) from a tiny request, far above normal, but a single flow with no repetition"
+SEV-D0420C4702,SUFFICIENT,Low,R1_R2_AGREEMENT,,
+SEV-D0C23A4257,SUFFICIENT,Medium,R1_R2_AGREEMENT,,
+SEV-D3C7B2FF0F,SUFFICIENT,Low,R1_R2_AGREEMENT,,
+SEV-D574BF339B,SUFFICIENT,Low,R1_R2_AGREEMENT,,
+SEV-D587C38601,SUFFICIENT,Low,R1_R2_AGREEMENT,,
+SEV-D728E66247,SUFFICIENT,Low,R1_R2_AGREEMENT,,
+SEV-D72B29C268,SUFFICIENT,Medium,R1_R2_AGREEMENT,,
+SEV-D7401570B2,SUFFICIENT,Low,R1_R2_AGREEMENT,,
+SEV-D99F8ABB30,SUFFICIENT,Low,R1_R2_AGREEMENT,,
+SEV-DB362C1D3F,SUFFICIENT,High,R1_R2_AGREEMENT,,
+SEV-DB42DD7828,SUFFICIENT,Low,R1_R2_AGREEMENT,,
+SEV-DCAC5C2623,SUFFICIENT,Low,R3_ADJUDICATED,R3,"backdoor-labelled session with no named service of 10/8 packets with 620 bytes sent and 354 back; ordinary volumes, repetition only 4 of 100, and no sign of success, so label alone does not make it severe"
+SEV-DCBB362E7F,SUFFICIENT,Low,R1_R2_AGREEMENT,,
+SEV-DDF88C85A5,SUFFICIENT,High,R1_R2_AGREEMENT,,
+SEV-DE45E2C321,SUFFICIENT,Medium,R1_R2_AGREEMENT,,
+SEV-DEDB19341D,SUFFICIENT,Low,R3_ADJUDICATED,R3,"analysis-labelled session with no named service of 10/8 packets with 804 bytes sent and 1,092 back; ordinary volumes, repetition only 9 of 100, and no sign of success, so label alone does not make it severe"
+SEV-E0C7D90FB0,SUFFICIENT,Medium,R1_R2_AGREEMENT,,
+SEV-E20247997E,SUFFICIENT,Low,R1_R2_AGREEMENT,,
+SEV-E313485B9C,SUFFICIENT,Medium,R3_ADJUDICATED,R3,"unanswered 114-byte dns query repeated 34 times in the last 100 connections to the same service, so sustained probing but no reply or data back"
+SEV-E363385BFC,SUFFICIENT,Medium,R1_R2_AGREEMENT,,
+SEV-E369B2163C,SUFFICIENT,Low,R1_R2_AGREEMENT,,
+SEV-E37D2FE973,SUFFICIENT,Low,R1_R2_AGREEMENT,,
+SEV-E413E1713C,SUFFICIENT,Medium,R3_ADJUDICATED,R3,"fuzzer sent 9,142 bytes (above normal) in a completed session with only 678 bytes back, little repetition; probing with no sign of success"
+SEV-E5513877DB,SUFFICIENT,Low,R1_R2_AGREEMENT,,
+SEV-EA65EA4A1E,SUFFICIENT,Medium,R3_ADJUDICATED,R3,"unanswered 114-byte dns query repeated 29 times in the last 100 connections to the same service, so sustained probing but no reply or data back"
+SEV-ECEDE0B8A4,SUFFICIENT,Low,R3_ADJUDICATED,R3,"worms-labelled http session of 10/8 packets with 1,294 bytes sent and 354 back, one http exchange with no body; ordinary volumes, repetition only 1 of 100, and no sign of success, so label alone does not make it severe"
+SEV-ED1EB9CAD0,SUFFICIENT,Low,R3_ADJUDICATED,R3,"fuzzers-labelled session with no named service of 10/8 packets with 526 bytes sent and 354 back; ordinary volumes, repetition only 10 of 100, and no sign of success, so label alone does not make it severe"
+SEV-EE271D6121,SUFFICIENT,Low,R1_R2_AGREEMENT,,
+SEV-EE858F96AB,SUFFICIENT,Medium,R1_R2_AGREEMENT,,
+SEV-EEC62BE6CC,SUFFICIENT,Medium,R3_ADJUDICATED,R3,"fuzzer sent 3,654 bytes (above normal) in a completed session with only 268 bytes back, little repetition; probing with no sign of success"
+SEV-F0DBFA2C4C,SUFFICIENT,Low,R1_R2_AGREEMENT,,
+SEV-F18D5B1ED4,SUFFICIENT,Low,R1_R2_AGREEMENT,,
+SEV-F1D914B4D2,SUFFICIENT,Low,R3_ADJUDICATED,R3,"worms-labelled http session of 10/6 packets with 1,302 bytes sent and 268 back, one http exchange with no body; ordinary volumes, repetition only 3 of 100, and no sign of success, so label alone does not make it severe"
+SEV-F260C482FA,SUFFICIENT,Medium,R1_R2_AGREEMENT,,
+SEV-F2D6FFBD54,SUFFICIENT,Critical,R1_R2_AGREEMENT,,
+SEV-F2E0607FEC,SUFFICIENT,Low,R3_ADJUDICATED,R3,"fuzzers-labelled session with no named service of 10/6 packets with 2,062 bytes sent and 268 back; ordinary volumes, repetition only 5 of 100, and no sign of success, so label alone does not make it severe"
+SEV-F415CE0DC4,SUFFICIENT,Low,R1_R2_AGREEMENT,,
+SEV-F478A0040F,SUFFICIENT,Low,R1_R2_AGREEMENT,,
+SEV-F52E964F37,SUFFICIENT,Medium,R1_R2_AGREEMENT,,
+SEV-F5A90B683D,SUFFICIENT,Medium,R3_ADJUDICATED,R3,"unanswered 114-byte dns query repeated 29 times in the last 100 connections to the same service, so sustained probing but no reply or data back"
+SEV-F5B8660A8B,SUFFICIENT,Low,R3_ADJUDICATED,R3,"shellcode-labelled session with no named service of 10/8 packets with 748 bytes sent and 354 back; ordinary volumes, repetition only 1 of 100, and no sign of success, so label alone does not make it severe"
+SEV-F64098AD79,SUFFICIENT,Medium,R3_ADJUDICATED,R3,"generic-labelled completed smtp session with 8,894 bytes sent (above 90% of normal) and 1,838 returned on a sensitive service, but no repetition and nothing showing success"
+SEV-F6A870EDB3,SUFFICIENT,Low,R3_ADJUDICATED,R3,"shellcode-labelled session with no named service of 10/8 packets with 502 bytes sent and 354 back; ordinary volumes, repetition only 2 of 100, and no sign of success, so label alone does not make it severe"
+SEV-F80A07B8C8,SUFFICIENT,Medium,R3_ADJUDICATED,R3,"fuzzer sent 6,830 bytes (above normal) in a completed session with only 268 bytes back, little repetition; probing with no sign of success"
+SEV-F853E9E2B9,SUFFICIENT,Medium,R1_R2_AGREEMENT,,
+SEV-F87F9D1C3A,SUFFICIENT,Low,R1_R2_AGREEMENT,,
+SEV-F8832A8C2A,SUFFICIENT,High,R3_ADJUDICATED,R3,"exploit-labelled http session where the server answered with 151,626 bytes in 114 packets (far above normal) and retransmissions; single flow, no repetition"
+SEV-F8B9DA342B,SUFFICIENT,High,R1_R2_AGREEMENT,,
+SEV-F9B62BEFE9,SUFFICIENT,Medium,R3_ADJUDICATED,R3,"single flow with 223,870 bytes in 190 packets sent (far above normal) plus retransmissions to an unnamed service, only 2,874 back; large payload but no repetition or outage-scale rate"
+SEV-FA7B78F4B2,SUFFICIENT,Medium,R1_R2_AGREEMENT,,
+SEV-FBAAF2B593,SUFFICIENT,Low,R1_R2_AGREEMENT,,
+SEV-FBC3017C8F,SUFFICIENT,Low,R1_R2_AGREEMENT,,
+SEV-FC424E086F,SUFFICIENT,Low,R1_R2_AGREEMENT,,
+SEV-FC4A4E68AC,SUFFICIENT,Low,R1_R2_AGREEMENT,,
+SEV-FD05F1FC65,SUFFICIENT,High,R1_R2_AGREEMENT,,
+SEV-FD7FA7C528,SUFFICIENT,Medium,R1_R2_AGREEMENT,,
+SEV-FF0FA8B3B9,SUFFICIENT,High,R1_R2_AGREEMENT,,
+SEV-FF303B86EB,SUFFICIENT,Medium,R1_R2_AGREEMENT,,
+SEV-FFB949627C,SUFFICIENT,Low,R1_R2_AGREEMENT,,

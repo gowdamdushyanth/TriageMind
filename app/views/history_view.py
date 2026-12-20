@@ -1,214 +1,79 @@
-"""
-Triage Mind — Incident History View
+"""Incident History: search, filter, open, export and delete saved incidents."""
 
-Displays, searches, filters, and manages saved incident records.
-"""
+from collections import Counter
 
 import pandas as pd
 import streamlit as st
 
 from src.database.db_manager import DatabaseManager
 
+from . import ui
+
+
+def _open(incident_id: str) -> None:
+    st.session_state["open_incident"] = incident_id
+    st.session_state["nav"] = "Incident Analysis"
+
+
+def _clear_filters() -> None:
+    st.session_state.update(history_search="", history_severity=[], history_category=[])
+
 
 def render_history() -> None:
-    """Render the saved incident history page."""
-
-    st.title("🗂️ Incident History")
-    st.caption(
-        "Search, filter, and review previously recorded security incidents."
-    )
-
+    ui.page_header("Incident History", "Find a saved incident, open it, export the list or delete a record.")
     database = DatabaseManager()
     incidents = database.get_all_incidents()
-
+    notice = st.session_state.pop("history_notice", None)
+    if notice:
+        st.success(notice)
     if not incidents:
-        st.info(
-            "No incident records are available yet. "
-            "Analyze a security log from the New Incident page first."
-        )
+        st.info("There are no saved incidents yet. Analyse a log on the New Incident page first.")
         return
 
-    st.divider()
-
-    # Search and filter controls.
-    st.subheader("Search and Filter")
-
-    col1, col2, col3 = st.columns(3)
-
-    with col1:
-        search_text = st.text_input(
-            "Search by title or incident ID",
-            placeholder="Enter a title or ID...",
-        ).strip().lower()
-
-    with col2:
-        severity_options = [
-            "All",
-            "Critical",
-            "High",
-            "Medium",
-            "Low",
-            "Informational",
-        ]
-
-        selected_severity = st.selectbox(
-            "Filter by Severity",
-            severity_options,
-        )
-
-    with col3:
-        categories = sorted(
-            {incident["category"] for incident in incidents}
-        )
-
-        selected_category = st.selectbox(
-            "Filter by Category",
-            ["All"] + categories,
-        )
-
-    # Apply filters.
-    filtered_incidents = []
-
-    for incident in incidents:
-
-        searchable_text = (
-            incident["incident_id"] + " " + incident["title"]
-        ).lower()
-
-        if search_text and search_text not in searchable_text:
-            continue
-
-        if (
-            selected_severity != "All"
-            and incident["severity"] != selected_severity
-        ):
-            continue
-
-        if (
-            selected_category != "All"
-            and incident["category"] != selected_category
-        ):
-            continue
-
-        filtered_incidents.append(incident)
-
-    st.divider()
-
-    st.subheader("Incident Records")
-
-    st.write(
-        f"Showing **{len(filtered_incidents)}** of "
-        f"**{len(incidents)}** saved incidents."
-    )
-
-    if not filtered_incidents:
-        st.warning(
-            "No incidents match your search and filter settings."
-        )
+    one, two, three = st.columns([1.4, 1, 1])
+    text = one.text_input("Search title, ID or log text", placeholder="for example: ssh, 203.0.113.25", key="history_search").strip().lower()
+    levels = [s for s in (*reversed(ui.SEVERITIES), "Informational") if any(i["severity"] == s for i in incidents)]
+    severities = two.multiselect("Severity", levels, placeholder="All", key="history_severity")
+    categories = three.multiselect("Category", sorted({i["category"] for i in incidents}), placeholder="All", key="history_category")
+    shown = [i for i in incidents
+             if (not text or text in f"{i['incident_id']} {i['title']} {i['raw_logs']}".lower())
+             and (not severities or i["severity"] in severities) and (not categories or i["category"] in categories)]
+    st.markdown(f"Showing **{len(shown)}** of **{len(incidents)}** saved incidents.")
+    if not shown:
+        st.info("Nothing matches these filters.")
+        st.button("Clear the filters", on_click=_clear_filters)
         return
 
-    # Convert the results into a table.
-    table_rows = []
+    frame = pd.DataFrame([{"severity": i["severity"], "title": i["title"], "category": i["category"], "confidence": i["confidence_score"],
+                           "source": i["log_source"], "created": i["created_at"], "ID": i["incident_id"]} for i in shown])
+    event = st.dataframe(frame, hide_index=True, width="stretch", on_select="rerun", selection_mode="single-row", key="history_table",
+                         column_config={"confidence": st.column_config.ProgressColumn(format="percent", min_value=0, max_value=1)})
+    rows = [r for r in event.selection.rows if r < len(shown)]
+    left, right = st.columns([1, 3])
+    left.download_button("Export this list (CSV)", data=frame.to_csv(index=False).encode("utf-8"), file_name="triagemind_incidents.csv",
+                         mime="text/csv", icon=":material/download:", width="stretch")
+    if not rows:
+        right.caption("Tick a row to open it or delete it.")
+    else:
+        incident = shown[rows[0]]
+        with st.container(border=True):
+            st.markdown(f"**{ui.esc(incident['title'])}** &nbsp; {ui.badge(incident['severity'])}", unsafe_allow_html=True)
+            st.write(incident["summary"])
+            open_, delete, _ = st.columns([1, 1, 2])
+            open_.button("Open full analysis", type="primary", width="stretch", on_click=_open, args=(incident["incident_id"],))
+            with delete.popover("Delete", icon=":material/delete:", width="stretch"):
+                st.write("This removes the record from this computer. It cannot be undone.")
+                sure = st.checkbox("Yes, delete it", key=f"confirm_delete_{incident['incident_id']}")
+                if st.button("Delete this incident", disabled=not sure, key="delete_incident"):
+                    if database.delete_incident(incident["incident_id"]):
+                        st.session_state["history_notice"] = f"Incident {incident['incident_id']} was deleted."
+                        st.rerun()
+                    st.error("It could not be deleted. It may already be gone.")
 
-    for incident in filtered_incidents:
-        table_rows.append(
-            {
-                "Incident ID": incident["incident_id"],
-                "Title": incident["title"],
-                "Category": incident["category"],
-                "Severity": incident["severity"],
-                "Confidence": (
-                    f"{incident['confidence_score'] * 100:.0f}%"
-                ),
-                "Log Source": incident["log_source"],
-                "Created At": incident["created_at"],
-            }
-        )
-
-    dataframe = pd.DataFrame(table_rows)
-
-    st.dataframe(
-        dataframe,
-        use_container_width=True,
-        hide_index=True,
-    )
-
-    # Expandable incident details.
-    st.divider()
-    st.subheader("Review an Incident")
-
-    incident_labels = {
-        (
-            f"{incident['incident_id']} | "
-            f"{incident['title']} | "
-            f"{incident['severity']}"
-        ): incident["incident_id"]
-        for incident in filtered_incidents
-    }
-
-    selected_label = st.selectbox(
-        "Choose an incident to review",
-        options=list(incident_labels.keys()),
-        key="history_incident_selector",
-    )
-
-    selected_id = incident_labels[selected_label]
-    selected_incident = database.get_incident_by_id(selected_id)
-
-    if selected_incident:
-        with st.expander("View Selected Incident Details"):
-            st.write(f"**Title:** {selected_incident['title']}")
-            st.write(f"**ID:** {selected_incident['incident_id']}")
-            st.write(f"**Severity:** {selected_incident['severity']}")
-            st.write(f"**Summary:** {selected_incident['summary']}")
-
-            st.markdown("**Observed Evidence**")
-
-            for evidence in selected_incident["observed_evidence"]:
-                st.markdown(f"- {evidence}")
-
-            st.markdown("**Recommended Actions**")
-
-            for action in selected_incident["recommended_actions"]:
-                st.markdown(f"- {action}")
-
-            with st.expander("Original Security Logs"):
-                st.code(selected_incident["raw_logs"])
-
-    # Deletion is a separate action.
-    st.divider()
-    st.subheader("Delete an Incident")
-
-    st.warning(
-        "Deleting a record is permanent for this local database. "
-        "Export or retain any report you need before deleting it."
-    )
-
-    incident_to_delete = st.selectbox(
-        "Select an incident to delete",
-        options=list(incident_labels.keys()),
-        key="delete_incident_selector",
-    )
-
-    confirm_delete = st.checkbox(
-        "I understand that deleting this incident removes its saved record.",
-        key="confirm_delete_incident",
-    )
-
-    if st.button(
-        "Delete Selected Incident",
-        type="secondary",
-        disabled=not confirm_delete,
-    ):
-        incident_id = incident_labels[incident_to_delete]
-
-        if database.delete_incident(incident_id):
-            st.success(
-                f"Incident {incident_id} was deleted successfully."
-            )
-            st.rerun()
-        else:
-            st.error(
-                "The incident could not be deleted. "
-                "It may already have been removed."
-            )
+    left, right = st.columns(2, gap="medium")
+    with left, st.container(border=True, height="stretch"):
+        ui.show(ui.severity_counts(Counter(i["severity"] for i in shown)), "Severity of the incidents shown")
+    with right, st.container(border=True, height="stretch"):
+        per_day = pd.DataFrame(sorted(Counter(i["created_at"][:10] for i in shown).items(), reverse=True)[:8], columns=["day", "incidents"])
+        ui.show(ui.bars(per_day, "day", "incidents", fmt="d"), "Most recent days with incidents")
+    ui.footer()

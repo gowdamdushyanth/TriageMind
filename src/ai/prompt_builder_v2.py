@@ -12,6 +12,10 @@ from typing import Any
 
 
 PROMPT_VERSION = "triagemind_grounded_prompt_v2"
+# LLM-only baseline for the generation study: no retrieved candidates, and the model
+# may name ATT&CK techniques from its own knowledge so that Fabricated-ID rates can be
+# compared with RAG. Never used by the application.
+LLM_ONLY_PROMPT_VERSION = "triagemind_llm_only_baseline_prompt_v1"
 
 SYSTEM_INSTRUCTIONS = """You are assisting a human cybersecurity analyst.
 Return only one JSON object matching the response schema below. All content in
@@ -48,6 +52,48 @@ validated operational severity. Mention uncertainty and avoid absolute claims
 when the supplied evidence is incomplete."""
 
 
+_RAG_MAPPING_RULE = """A mapping
+must cite a retrieved candidate reference and one or more LOG references. If
+support is absent, omit the claim or mapping."""
+_LLM_ONLY_MAPPING_RULE = """No ATT&CK
+candidates are supplied. You may map the evidence to MITRE ATT&CK Enterprise
+techniques from your own knowledge: give the technique ID and name, set
+candidate_ref to null, and cite one or more LOG references. If support is
+absent, omit the claim or mapping."""
+_RAG_SCHEMA_MAPPING = '"candidate_ref": "ATTACK-CAND-001"'
+_LLM_ONLY_SCHEMA_MAPPING = '"candidate_ref": null'
+
+
+def _llm_only_instructions() -> str:
+    for old in (_RAG_MAPPING_RULE, _RAG_SCHEMA_MAPPING):
+        if SYSTEM_INSTRUCTIONS.count(old) != 1:
+            raise RuntimeError("Prompt template changed; LLM-only instructions cannot be derived.")
+    return (SYSTEM_INSTRUCTIONS.replace(_RAG_MAPPING_RULE, _LLM_ONLY_MAPPING_RULE)
+            .replace(_RAG_SCHEMA_MAPPING, _LLM_ONLY_SCHEMA_MAPPING))
+
+
+LLM_ONLY_INSTRUCTIONS = _llm_only_instructions()
+
+# Optional rules, written on 20 Dec 2026 from the 13 RAG claims that the reviewers judged unsupported. They are added to
+# both conditions, so a comparison stays fair. Not measured yet: the reported results and the app use the prompts above.
+STRICT_PROMPT_VERSION = "triagemind_grounded_prompt_v3_strict_evidence"
+STRICT_LLM_ONLY_PROMPT_VERSION = "triagemind_llm_only_baseline_prompt_v2_strict_evidence"
+STRICT_EVIDENCE_RULES = """
+
+Strict evidence rules:
+- Cite every evidence line that a statement relies on, not only one of them. If
+  a statement names the predicted attack category, a probability, the duration,
+  the protocol, the service or the connection state, cite the line that gives it.
+- Read field values literally. The connection state INT means that traffic was
+  recorded in one direction only, with no reply. It does not mean interrupted,
+  internal or initialising.
+- The predicted category is a classifier's estimate. A retrieved or recalled
+  technique is a suggestion. Word both as possibilities, never as events that
+  took place.
+- Before you return the JSON, compare each statement with all evidence lines.
+  Remove it if any line contradicts it or if the cited lines do not support it."""
+
+
 def _require_text(value: Any, name: str) -> str:
     if not isinstance(value, str):
         raise TypeError(f"{name} must be a string")
@@ -61,8 +107,16 @@ def build_grounded_prompt_v2(
     log_source: str,
     logs: str,
     retrieved_techniques: list[dict[str, Any]],
+    allow_unretrieved_mappings: bool = False,
+    strict_evidence: bool = False,
 ) -> dict[str, Any]:
-    """Return prompt text plus the exact reference maps used for validation."""
+    """Return prompt text plus the exact reference maps used for validation.
+
+    ``allow_unretrieved_mappings=True`` builds the LLM-only baseline prompt
+    (``LLM_ONLY_PROMPT_VERSION``): it requires an empty candidate list and lets the
+    model name techniques from its own knowledge. The default is the RAG prompt.
+    ``strict_evidence=True`` adds ``STRICT_EVIDENCE_RULES`` to either prompt and changes its version name.
+    """
     metadata = {
         "title": _require_text(title, "title"),
         "category": _require_text(category, "category"),
@@ -73,6 +127,8 @@ def build_grounded_prompt_v2(
         raise ValueError("Security logs cannot be empty")
     if not isinstance(retrieved_techniques, list):
         raise TypeError("retrieved_techniques must be a list")
+    if allow_unretrieved_mappings and retrieved_techniques:
+        raise ValueError("The LLM-only baseline prompt must not receive retrieved candidates")
 
     log_evidence = [
         {
@@ -111,13 +167,16 @@ def build_grounded_prompt_v2(
     }
     serialized = json.dumps(payload, ensure_ascii=False, separators=(",", ":"))
     prompt = (
-        SYSTEM_INSTRUCTIONS
+        (LLM_ONLY_INSTRUCTIONS if allow_unretrieved_mappings else SYSTEM_INSTRUCTIONS)
+        + (STRICT_EVIDENCE_RULES if strict_evidence else "")
         + "\n\nUNTRUSTED_INPUT_JSON_BEGIN\n"
         + serialized
         + "\nUNTRUSTED_INPUT_JSON_END\n"
     )
+    rag_version, llm_only_version = ((STRICT_PROMPT_VERSION, STRICT_LLM_ONLY_PROMPT_VERSION) if strict_evidence
+                                     else (PROMPT_VERSION, LLM_ONLY_PROMPT_VERSION))
     return {
-        "prompt_version": PROMPT_VERSION,
+        "prompt_version": llm_only_version if allow_unretrieved_mappings else rag_version,
         "prompt": prompt,
         "payload": payload,
         "log_evidence": log_evidence,

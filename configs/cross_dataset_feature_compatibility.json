@@ -5,7 +5,7 @@
     "unsw_csv": "data/datasets/unsw_nb15/UNSW_NB15_training-set.csv",
     "unsw_dictionary": "data/datasets/unsw_nb15/NUSW-NB15_features.csv",
     "ton_iot_csv": "data/datasets/ton_iot/train_test_network.csv",
-    "data_provenance": "docs/DATA_PROVENANCE.md"
+    "data_provenance": "scripts/fetch_and_verify_data_v1.py (PINNED sources and SHA-256)"
   },
   "labels": {
     "unsw_binary_column": "label",
@@ -33,7 +33,7 @@
       "ton_iot_definition": "No feature dictionary is present locally; the CSV header is the only local definition evidence.",
       "units": "Not stated in the local UNSW dictionary; no ToN-IoT unit documentation is present locally.",
       "compatibility_assessment": "Candidate only. Both are duration-like numeric fields, but extractor, aggregation and units are unverified.",
-      "evidence_sources": ["data/datasets/unsw_nb15/NUSW-NB15_features.csv row 7", "data/datasets/ton_iot/train_test_network.csv header", "docs/DATA_PROVENANCE.md"]
+      "evidence_sources": ["data/datasets/unsw_nb15/NUSW-NB15_features.csv row 7", "data/datasets/ton_iot/train_test_network.csv header", "scripts/fetch_and_verify_data_v1.py (PINNED sources and SHA-256)"]
     },
     {
       "unsw_column": "spkts",

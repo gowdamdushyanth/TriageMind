@@ -1,0 +1,124 @@
+{
+  "items": 615,
+  "percent_agreement": 0.9495934959349593,
+  "kappa": 0.7264077837093164,
+  "quadratic_weighted_kappa": 0.7605771766567457,
+  "paired_reciprocal_rank_tests": {
+    "strict_both_raters_ge_1": {
+      "A3_semantic_with_classifier_context minus A5_hybrid_with_classifier_context": {
+        "n": 36,
+        "mean_difference": 0.5453703703703704,
+        "ci95": [
+          0.4013657407407407,
+          0.6879976851851849
+        ],
+        "wilcoxon_statistic": 22.5,
+        "wilcoxon_p": 1.8711432488363628e-06
+      },
+      "A3_semantic_with_classifier_context minus hybrid_without_classifier_context": {
+        "n": 36,
+        "mean_difference": 0.5694444444444444,
+        "ci95": [
+          0.4402777777777778,
+          0.7041666666666666
+        ],
+        "wilcoxon_statistic": 13.0,
+        "wilcoxon_p": 5.43110086219293e-07
+      },
+      "A5_hybrid_with_classifier_context minus hybrid_without_classifier_context": {
+        "n": 36,
+        "mean_difference": 0.024074074074074074,
+        "ci95": [
+          -0.01760416666666667,
+          0.06388888888888888
+        ],
+        "wilcoxon_statistic": 16.0,
+        "wilcoxon_p": 0.12493164144898104
+      }
+    },
+    "lenient_either_rater_ge_1": {
+      "A3_semantic_with_classifier_context minus A5_hybrid_with_classifier_context": {
+        "n": 47,
+        "mean_difference": 0.525177304964539,
+        "ci95": [
+          0.3932446808510638,
+          0.650718085106383
+        ],
+        "wilcoxon_statistic": 39.0,
+        "wilcoxon_p": 7.213959305142861e-08
+      },
+      "A3_semantic_with_classifier_context minus hybrid_without_classifier_context": {
+        "n": 47,
+        "mean_difference": 0.5195035460992907,
+        "ci95": [
+          0.39288120567375895,
+          0.6422163120567375
+        ],
+        "wilcoxon_statistic": 67.5,
+        "wilcoxon_p": 1.9802798906434215e-07
+      },
+      "A5_hybrid_with_classifier_context minus hybrid_without_classifier_context": {
+        "n": 47,
+        "mean_difference": -0.0056737588652482265,
+        "ci95": [
+          -0.05319148936170213,
+          0.038306737588652426
+        ],
+        "wilcoxon_statistic": 75.0,
+        "wilcoxon_p": 0.942575302640852
+      }
+    }
+  },
+  "strict_both_raters_ge_1": {
+    "A5_hybrid_with_classifier_context": {
+      "recall_at_1": 0.0,
+      "recall_at_3": 0.08333333333333333,
+      "recall_at_5": 0.2222222222222222,
+      "mrr": 0.06574074074074074,
+      "queries_scored": 36,
+      "queries_without_relevant_item": 24
+    },
+    "hybrid_without_classifier_context": {
+      "recall_at_1": 0.0,
+      "recall_at_3": 0.027777777777777776,
+      "recall_at_5": 0.16666666666666666,
+      "mrr": 0.04166666666666666,
+      "queries_scored": 36,
+      "queries_without_relevant_item": 24
+    },
+    "A3_semantic_with_classifier_context": {
+      "recall_at_1": 0.5,
+      "recall_at_3": 0.5833333333333334,
+      "recall_at_5": 0.9166666666666666,
+      "mrr": 0.611111111111111,
+      "queries_scored": 36,
+      "queries_without_relevant_item": 24
+    }
+  },
+  "lenient_either_rater_ge_1": {
+    "A5_hybrid_with_classifier_context": {
+      "recall_at_1": 0.02127659574468085,
+      "recall_at_3": 0.1276595744680851,
+      "recall_at_5": 0.23404255319148937,
+      "mrr": 0.09184397163120568,
+      "queries_scored": 47,
+      "queries_without_relevant_item": 13
+    },
+    "hybrid_without_classifier_context": {
+      "recall_at_1": 0.02127659574468085,
+      "recall_at_3": 0.14893617021276595,
+      "recall_at_5": 0.2765957446808511,
+      "mrr": 0.09751773049645392,
+      "queries_scored": 47,
+      "queries_without_relevant_item": 13
+    },
+    "A3_semantic_with_classifier_context": {
+      "recall_at_1": 0.46808510638297873,
+      "recall_at_3": 0.6595744680851063,
+      "recall_at_5": 0.9148936170212766,
+      "mrr": 0.6170212765957446,
+      "queries_scored": 47,
+      "queries_without_relevant_item": 13
+    }
+  }
+}

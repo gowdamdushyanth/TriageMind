@@ -1,0 +1,12 @@
+{
+  "purpose": "Settings of the example search (method 'examples'), used for typed incidents only. Network alerts keep the settings in retrieval_v1.json.",
+  "semantic_weight": 0.7,
+  "example_weight": 0.9,
+  "weights_selected_by": "development-split MRR in results/attack_procedure_retrieval_v2/run_20261213_093846 (candidate F2 with description back-off)",
+  "examples": "every ATT&CK procedure example that passes the benchmark's filters, each technique's own description, and the Atomic Red Team commands below when the file is present",
+  "commands_selected_by": "choosing half of results/example_search_sigma_v1 (1,379 Sigma rules); confirmed once on the other 1,340",
+  "commands_file": "data/datasets/atomic_red_team/index-a0e3f9bc69fe.yaml",
+  "commands_sha256": "afa92a2c9b95b77d6ff0a318ae8000d9df04fc63101f87a7ac9fc6feb1fdf6f6",
+  "commands_url": "https://raw.githubusercontent.com/redcanaryco/atomic-red-team/a0e3f9bc69fed2fd711bd1f1aa87a40c33482fe6/atomics/Indexes/index.yaml",
+  "commands_licence": "MIT, Red Canary"
+}

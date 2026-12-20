@@ -4,3 +4,7 @@
 # Preserve legacy harmless extra terminal blank lines without editing files.
 *.py whitespace=cr-at-eol,-blank-at-eof
 *.txt whitespace=-blank-at-eof
+
+# Saved results and settings are checked by SHA-256, so git must keep every byte, line endings included.
+configs/** -text
+results/** -text

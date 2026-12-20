@@ -1,0 +1,27 @@
+{
+  "status": "AGREEMENT_COMPUTED",
+  "items": 1133,
+  "percent_agreement": 0.9876434245366285,
+  "cohen_kappa": 0.6603862458784738,
+  "disagreements": [
+    "G00005",
+    "G00046",
+    "G00118",
+    "G00196",
+    "G00225",
+    "G00395",
+    "G00396",
+    "G00562",
+    "G00635",
+    "G00659",
+    "G00703",
+    "G00829",
+    "G00930",
+    "G01039"
+  ],
+  "rates": {
+    "status": "AWAITING_ADJUDICATION",
+    "items_needing_adjudication": 14
+  },
+  "generation_run": "gemini_20261213_102830"
+}

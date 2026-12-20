@@ -1,0 +1,732 @@
+{
+  "experiment": "severity_fresh150_v1",
+  "created_local": "2026-12-20T09:59:43",
+  "design": "Independent test of the frozen severity model on 150 new flows rated by people.\n\nWhy: the 300 rated flows were also used to fit the app's R(x) settings, so they cannot give an independent test.\nThese 150 flows were never rated and never used to fit the severity model.\n\nDesign, fixed on 19 Dec 2026 before any of these flows was scored or rated\n  Flows      official UNSW-NB15 test file, de-duplicated, feature vectors absent from the training file, and not among\n             the 340 flows already rated (pilot and main round). Seeded draw per dataset category (QUOTA).\n             Categories in which the earlier raters found more High cases are drawn more often, because only 26 of\n             the 300 earlier flows were High or Critical. The draw uses the dataset's category, no model output.\n  Ratings    reviewers 1 and 2 rate all 150 flows alone, with the cards, guide and rubric of the 300-case round.\n             Reviewer 3 rates every flow they disagree on with the same blank form and does NOT see their ratings.\n             Final label = median of the three ratings; with one \"not enough evidence\" among the three, reviewer 3's\n             level if they gave one, otherwise the flow has no label. Two \"not enough evidence\": no label.\n  Model      configs/flow_risk_v3.json, the classifier and the component bounds, pinned by SHA-256 at build time.\n             The evaluation refuses to run if any of them has changed. Nothing is fitted on these labels.\n  Primary    macro-F1 over Low / Medium / High+ (High and Critical merged), 95% case bootstrap (2000).\n  Compared   v2, the synopsis starting settings (flow_risk_v1), always Low. Paired bootstrap differences.\n  Reading    \"confirmed\" if v3's macro-F1 is above both the starting settings and always Low with the 95% interval of\n             each difference above 0. High+ recall and precision are reported with Wilson intervals, with no pass mark.\n  Secondary  the same macro-F1 weighted to the equal category mix of the 300-case round; four classes; agreement.\n  The evaluation writes one results folder and refuses a second run.\n\nUsage\n  python scripts/severity_fresh150_v1.py build\n  python scripts/severity_fresh150_v1.py check          problems in the returned files (returned/reviewer_N_fresh150.csv)\n  python scripts/severity_fresh150_v1.py third          writes reviewer 3's blind form for the disagreements\n  python scripts/severity_fresh150_v1.py evaluate       the single evaluation, once all three files are back\n",
+  "flows": 150,
+  "labelled": 150,
+  "exact_agreement_r1_r2": 118,
+  "rated_by_r3": 32,
+  "agreement_r1_r2": {
+    "cases": 150,
+    "sufficiency_agreement": 1.0,
+    "sufficiency_kappa": null,
+    "both_sufficient": 150,
+    "severity_percent_agreement": 0.7866666666666666,
+    "severity_kappa": 0.6586545299388423,
+    "severity_kappa_ci95": [
+      0.5498806732074818,
+      0.7522888648146043
+    ],
+    "severity_quadratic_weighted_kappa": 0.8201573623079805,
+    "severity_quadratic_weighted_kappa_ci95": [
+      0.7543588640002034,
+      0.8709559919926397
+    ]
+  },
+  "class_counts": {
+    "Low": 54,
+    "Medium": 73,
+    "High+": 23
+  },
+  "three_class": {
+    "v3": {
+      "accuracy": {
+        "mean": 0.56,
+        "min": 0.56,
+        "max": 0.56
+      },
+      "macro_f1": {
+        "mean": 0.5757204222788497,
+        "min": 0.5757204222788497,
+        "max": 0.5757204222788497
+      },
+      "cohen_kappa": {
+        "mean": 0.2913385826771654,
+        "min": 0.2913385826771654,
+        "max": 0.2913385826771654
+      },
+      "quadratic_weighted_kappa": {
+        "mean": 0.49790234758546814,
+        "min": 0.49790234758546814,
+        "max": 0.49790234758546814
+      },
+      "recall_Low": {
+        "mean": 0.7407407407407407,
+        "min": 0.7407407407407407,
+        "max": 0.7407407407407407
+      },
+      "precision_Low": {
+        "mean": 0.5,
+        "min": 0.5,
+        "max": 0.5
+      },
+      "recall_Medium": {
+        "mean": 0.4246575342465753,
+        "min": 0.4246575342465753,
+        "max": 0.4246575342465753
+      },
+      "precision_Medium": {
+        "mean": 0.5961538461538461,
+        "min": 0.5961538461538461,
+        "max": 0.5961538461538461
+      },
+      "recall_High+": {
+        "mean": 0.5652173913043478,
+        "min": 0.5652173913043478,
+        "max": 0.5652173913043478
+      },
+      "precision_High+": {
+        "mean": 0.7222222222222222,
+        "min": 0.7222222222222222,
+        "max": 0.7222222222222222
+      },
+      "confusion_mean_rows_truth": [
+        [
+          40.0,
+          12.0,
+          2.0
+        ],
+        [
+          39.0,
+          31.0,
+          3.0
+        ],
+        [
+          1.0,
+          9.0,
+          13.0
+        ]
+      ],
+      "macro_f1_95": [
+        0.4851458151427475,
+        0.6557693252890474
+      ],
+      "high_recall_wilson_95": [
+        0.3681137494517215,
+        0.7436536478893558
+      ],
+      "high_precision_wilson_95": [
+        0.4912734325899035,
+        0.8750024669953034
+      ],
+      "macro_f1_equal_category_mix": 0.5172731837035668
+    },
+    "v2": {
+      "accuracy": {
+        "mean": 0.52,
+        "min": 0.52,
+        "max": 0.52
+      },
+      "macro_f1": {
+        "mean": 0.52317166790851,
+        "min": 0.52317166790851,
+        "max": 0.52317166790851
+      },
+      "cohen_kappa": {
+        "mean": 0.24385633270321372,
+        "min": 0.24385633270321372,
+        "max": 0.24385633270321372
+      },
+      "quadratic_weighted_kappa": {
+        "mean": 0.40794499618029023,
+        "min": 0.40794499618029023,
+        "max": 0.40794499618029023
+      },
+      "recall_Low": {
+        "mean": 0.5370370370370371,
+        "min": 0.5370370370370371,
+        "max": 0.5370370370370371
+      },
+      "precision_Low": {
+        "mean": 0.5087719298245614,
+        "min": 0.5087719298245614,
+        "max": 0.5087719298245614
+      },
+      "recall_Medium": {
+        "mean": 0.4657534246575342,
+        "min": 0.4657534246575342,
+        "max": 0.4657534246575342
+      },
+      "precision_Medium": {
+        "mean": 0.5666666666666667,
+        "min": 0.5666666666666667,
+        "max": 0.5666666666666667
+      },
+      "recall_High+": {
+        "mean": 0.6521739130434783,
+        "min": 0.6521739130434783,
+        "max": 0.6521739130434783
+      },
+      "precision_High+": {
+        "mean": 0.45454545454545453,
+        "min": 0.45454545454545453,
+        "max": 0.45454545454545453
+      },
+      "confusion_mean_rows_truth": [
+        [
+          29.0,
+          19.0,
+          6.0
+        ],
+        [
+          27.0,
+          34.0,
+          12.0
+        ],
+        [
+          1.0,
+          7.0,
+          15.0
+        ]
+      ],
+      "macro_f1_95": [
+        0.4355895243736839,
+        0.6012363242553165
+      ],
+      "high_recall_wilson_95": [
+        0.4489033522338618,
+        0.8118872415619854
+      ],
+      "high_precision_wilson_95": [
+        0.2984293840682381,
+        0.6201406158422955
+      ],
+      "macro_f1_equal_category_mix": 0.4143740136912269
+    },
+    "initial": {
+      "accuracy": {
+        "mean": 0.34,
+        "min": 0.34,
+        "max": 0.34
+      },
+      "macro_f1": {
+        "mean": 0.32469836376940203,
+        "min": 0.32469836376940203,
+        "max": 0.32469836376940203
+      },
+      "cohen_kappa": {
+        "mean": 0.1407741711508418,
+        "min": 0.1407741711508418,
+        "max": 0.1407741711508418
+      },
+      "quadratic_weighted_kappa": {
+        "mean": 0.12280701754385959,
+        "min": 0.12280701754385959,
+        "max": 0.12280701754385959
+      },
+      "recall_Low": {
+        "mean": 0.12962962962962962,
+        "min": 0.12962962962962962,
+        "max": 0.12962962962962962
+      },
+      "precision_Low": {
+        "mean": 1.0,
+        "min": 1.0,
+        "max": 1.0
+      },
+      "recall_Medium": {
+        "mean": 0.2876712328767123,
+        "min": 0.2876712328767123,
+        "max": 0.2876712328767123
+      },
+      "precision_Medium": {
+        "mean": 0.6774193548387096,
+        "min": 0.6774193548387096,
+        "max": 0.6774193548387096
+      },
+      "recall_High+": {
+        "mean": 1.0,
+        "min": 1.0,
+        "max": 1.0
+      },
+      "precision_High+": {
+        "mean": 0.20535714285714285,
+        "min": 0.20535714285714285,
+        "max": 0.20535714285714285
+      },
+      "confusion_mean_rows_truth": [
+        [
+          7.0,
+          10.0,
+          37.0
+        ],
+        [
+          0.0,
+          21.0,
+          52.0
+        ],
+        [
+          0.0,
+          0.0,
+          23.0
+        ]
+      ],
+      "macro_f1_95": [
+        0.24799980198013635,
+        0.39784913674919425
+      ],
+      "high_recall_wilson_95": [
+        0.8568833796149266,
+        1.0000000000000002
+      ],
+      "high_precision_wilson_95": [
+        0.14091926144926734,
+        0.28933653265609766
+      ],
+      "macro_f1_equal_category_mix": 0.2935500779603977
+    },
+    "always_low": {
+      "accuracy": {
+        "mean": 0.36,
+        "min": 0.36,
+        "max": 0.36
+      },
+      "macro_f1": {
+        "mean": 0.17647058823529413,
+        "min": 0.17647058823529413,
+        "max": 0.17647058823529413
+      },
+      "cohen_kappa": {
+        "mean": 0.0,
+        "min": 0.0,
+        "max": 0.0
+      },
+      "quadratic_weighted_kappa": {
+        "mean": 0.0,
+        "min": 0.0,
+        "max": 0.0
+      },
+      "recall_Low": {
+        "mean": 1.0,
+        "min": 1.0,
+        "max": 1.0
+      },
+      "precision_Low": {
+        "mean": 0.36,
+        "min": 0.36,
+        "max": 0.36
+      },
+      "recall_Medium": {
+        "mean": 0.0,
+        "min": 0.0,
+        "max": 0.0
+      },
+      "precision_Medium": null,
+      "recall_High+": {
+        "mean": 0.0,
+        "min": 0.0,
+        "max": 0.0
+      },
+      "precision_High+": null,
+      "confusion_mean_rows_truth": [
+        [
+          54.0,
+          0.0,
+          0.0
+        ],
+        [
+          73.0,
+          0.0,
+          0.0
+        ],
+        [
+          23.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "macro_f1_95": [
+        0.1485319516407599,
+        0.20160422049956905
+      ],
+      "high_recall_wilson_95": [
+        0.0,
+        0.14311662038507353
+      ],
+      "high_precision_wilson_95": null,
+      "macro_f1_equal_category_mix": 0.19490762321428923
+    }
+  },
+  "macro_f1_paired_difference_95": {
+    "v3 minus v2": {
+      "mean": 0.053843500023541935,
+      "interval": [
+        -0.02049802927502312,
+        0.128536011209116
+      ]
+    },
+    "v3 minus initial": {
+      "mean": 0.25038613609037924,
+      "interval": [
+        0.13048315444303762,
+        0.3662112172013375
+      ]
+    },
+    "v3 minus always_low": {
+      "mean": 0.39602330251089596,
+      "interval": [
+        0.30906130669305204,
+        0.4820643181712303
+      ]
+    }
+  },
+  "four_class": {
+    "v3": {
+      "accuracy": {
+        "mean": 0.5533333333333333,
+        "min": 0.5533333333333333,
+        "max": 0.5533333333333333
+      },
+      "macro_f1": {
+        "mean": 0.4270998851894374,
+        "min": 0.4270998851894374,
+        "max": 0.4270998851894374
+      },
+      "cohen_kappa": {
+        "mean": 0.282604040259833,
+        "min": 0.282604040259833,
+        "max": 0.282604040259833
+      },
+      "quadratic_weighted_kappa": {
+        "mean": 0.48275862068965514,
+        "min": 0.48275862068965514,
+        "max": 0.48275862068965514
+      },
+      "recall_Low": {
+        "mean": 0.7407407407407407,
+        "min": 0.7407407407407407,
+        "max": 0.7407407407407407
+      },
+      "precision_Low": {
+        "mean": 0.5,
+        "min": 0.5,
+        "max": 0.5
+      },
+      "recall_Medium": {
+        "mean": 0.4246575342465753,
+        "min": 0.4246575342465753,
+        "max": 0.4246575342465753
+      },
+      "precision_Medium": {
+        "mean": 0.5961538461538461,
+        "min": 0.5961538461538461,
+        "max": 0.5961538461538461
+      },
+      "recall_High": {
+        "mean": 0.5454545454545454,
+        "min": 0.5454545454545454,
+        "max": 0.5454545454545454
+      },
+      "precision_High": {
+        "mean": 0.7058823529411765,
+        "min": 0.7058823529411765,
+        "max": 0.7058823529411765
+      },
+      "recall_Critical": {
+        "mean": 0.0,
+        "min": 0.0,
+        "max": 0.0
+      },
+      "precision_Critical": {
+        "mean": 0.0,
+        "min": 0.0,
+        "max": 0.0
+      },
+      "confusion_mean_rows_truth": [
+        [
+          40.0,
+          12.0,
+          1.0,
+          1.0
+        ],
+        [
+          39.0,
+          31.0,
+          3.0,
+          0.0
+        ],
+        [
+          1.0,
+          9.0,
+          12.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          0.0
+        ]
+      ]
+    },
+    "v2": {
+      "accuracy": {
+        "mean": 0.5066666666666667,
+        "min": 0.5066666666666667,
+        "max": 0.5066666666666667
+      },
+      "macro_f1": {
+        "mean": 0.3788205498731815,
+        "min": 0.3788205498731815,
+        "max": 0.3788205498731815
+      },
+      "cohen_kappa": {
+        "mean": 0.2257794517681524,
+        "min": 0.2257794517681524,
+        "max": 0.2257794517681524
+      },
+      "quadratic_weighted_kappa": {
+        "mean": 0.42002442002441986,
+        "min": 0.42002442002441986,
+        "max": 0.42002442002441986
+      },
+      "recall_Low": {
+        "mean": 0.5370370370370371,
+        "min": 0.5370370370370371,
+        "max": 0.5370370370370371
+      },
+      "precision_Low": {
+        "mean": 0.5087719298245614,
+        "min": 0.5087719298245614,
+        "max": 0.5087719298245614
+      },
+      "recall_Medium": {
+        "mean": 0.4657534246575342,
+        "min": 0.4657534246575342,
+        "max": 0.4657534246575342
+      },
+      "precision_Medium": {
+        "mean": 0.5666666666666667,
+        "min": 0.5666666666666667,
+        "max": 0.5666666666666667
+      },
+      "recall_High": {
+        "mean": 0.5909090909090909,
+        "min": 0.5909090909090909,
+        "max": 0.5909090909090909
+      },
+      "precision_High": {
+        "mean": 0.40625,
+        "min": 0.40625,
+        "max": 0.40625
+      },
+      "recall_Critical": {
+        "mean": 0.0,
+        "min": 0.0,
+        "max": 0.0
+      },
+      "precision_Critical": {
+        "mean": 0.0,
+        "min": 0.0,
+        "max": 0.0
+      },
+      "confusion_mean_rows_truth": [
+        [
+          29.0,
+          19.0,
+          6.0,
+          0.0
+        ],
+        [
+          27.0,
+          34.0,
+          12.0,
+          0.0
+        ],
+        [
+          1.0,
+          7.0,
+          13.0,
+          1.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          0.0
+        ]
+      ]
+    },
+    "initial": {
+      "accuracy": {
+        "mean": 0.32666666666666666,
+        "min": 0.32666666666666666,
+        "max": 0.32666666666666666
+      },
+      "macro_f1": {
+        "mean": 0.23728595606291897,
+        "min": 0.23728595606291897,
+        "max": 0.23728595606291897
+      },
+      "cohen_kappa": {
+        "mean": 0.130110243454295,
+        "min": 0.130110243454295,
+        "max": 0.130110243454295
+      },
+      "quadratic_weighted_kappa": {
+        "mean": 0.13256955810147308,
+        "min": 0.13256955810147308,
+        "max": 0.13256955810147308
+      },
+      "recall_Low": {
+        "mean": 0.12962962962962962,
+        "min": 0.12962962962962962,
+        "max": 0.12962962962962962
+      },
+      "precision_Low": {
+        "mean": 1.0,
+        "min": 1.0,
+        "max": 1.0
+      },
+      "recall_Medium": {
+        "mean": 0.2876712328767123,
+        "min": 0.2876712328767123,
+        "max": 0.2876712328767123
+      },
+      "precision_Medium": {
+        "mean": 0.6774193548387096,
+        "min": 0.6774193548387096,
+        "max": 0.6774193548387096
+      },
+      "recall_High": {
+        "mean": 0.9545454545454546,
+        "min": 0.9545454545454546,
+        "max": 0.9545454545454546
+      },
+      "precision_High": {
+        "mean": 0.1891891891891892,
+        "min": 0.1891891891891892,
+        "max": 0.1891891891891892
+      },
+      "recall_Critical": {
+        "mean": 0.0,
+        "min": 0.0,
+        "max": 0.0
+      },
+      "precision_Critical": {
+        "mean": 0.0,
+        "min": 0.0,
+        "max": 0.0
+      },
+      "confusion_mean_rows_truth": [
+        [
+          7.0,
+          10.0,
+          37.0,
+          0.0
+        ],
+        [
+          0.0,
+          21.0,
+          52.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          21.0,
+          1.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          0.0
+        ]
+      ]
+    },
+    "always_low": {
+      "accuracy": {
+        "mean": 0.36,
+        "min": 0.36,
+        "max": 0.36
+      },
+      "macro_f1": {
+        "mean": 0.1323529411764706,
+        "min": 0.1323529411764706,
+        "max": 0.1323529411764706
+      },
+      "cohen_kappa": {
+        "mean": 0.0,
+        "min": 0.0,
+        "max": 0.0
+      },
+      "quadratic_weighted_kappa": {
+        "mean": 0.0,
+        "min": 0.0,
+        "max": 0.0
+      },
+      "recall_Low": {
+        "mean": 1.0,
+        "min": 1.0,
+        "max": 1.0
+      },
+      "precision_Low": {
+        "mean": 0.36,
+        "min": 0.36,
+        "max": 0.36
+      },
+      "recall_Medium": {
+        "mean": 0.0,
+        "min": 0.0,
+        "max": 0.0
+      },
+      "precision_Medium": null,
+      "recall_High": {
+        "mean": 0.0,
+        "min": 0.0,
+        "max": 0.0
+      },
+      "precision_High": null,
+      "recall_Critical": {
+        "mean": 0.0,
+        "min": 0.0,
+        "max": 0.0
+      },
+      "precision_Critical": null,
+      "confusion_mean_rows_truth": [
+        [
+          54.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          73.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          22.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      ]
+    }
+  },
+  "confirmed": true,
+  "frozen_sha256": {
+    "configs/flow_pipeline_v3.json": "20acdbccb3b168d56b257c25b15b32672bea66e840b3680f8c35de7a6ce0a46f",
+    "configs/flow_risk_v3.json": "59bb6c2ff4b2ca8c2fadcaa4f0bd1dba9f2f9125c4f8f624d1bf75d41c8574d6",
+    "configs/flow_risk_v2.json": "8e37c5bb5fbd5fba666249b23ec04ca452dad621c93edf61435cc3001b5eda06",
+    "configs/flow_risk_v1.json": "d082e2975b0a549bf11d06e098ead27dff6d76297c0c58d952fcf900c3a4b10b",
+    "models/unsw_nb15_multiclass_calibrated_v1/calibrated_random_forest.joblib": "3f5fe41c6f6fcdcc062ef75e93912dc41bbe023984ba066f3fe5d8bcc45f73c4",
+    "models/unsw_nb15_multiclass_calibrated_v1/metadata.json": "c474b850e68fc521776fff9773e6a874983f48968cd804e25c006e528f2d24c8",
+    "results/flow_component_bounds_v1/bounds.json": "526c747eeabbc73d100f5c845f0f54e6f4779ae4f972eadb14b5ab81dcfb74de",
+    "configs/retrieval_v1.json": "0dc7b83db993a931bbccdde266921ff5fff2e03777a2f720954de44ab8799b05",
+    "models/flow_mapping_confidence_v1/metadata.json": "aa6d0d80923b0d01821bdecc021801c9f488c8b37804b2b7f8ec44d0b705f618"
+  },
+  "returned_sha256": {
+    "reviewer_1_fresh150.csv": "eded4f7f179f70f2197ee04f119dbb21eec746d22d1d984c081e85a616b70625",
+    "reviewer_2_fresh150.csv": "9893da3b545adfc4d05261ea2a4f07b86fcb993776b125e32857cb81e2fd62de",
+    "reviewer_3_fresh150.csv": "237396863e40887a1f34ea3cdee6595af89be2952aec4fb96913fc947879c547"
+  }
+}

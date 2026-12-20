@@ -1,0 +1,537 @@
+{
+  "experiment": "cross_dataset_adaptation_v1",
+  "fields": [
+    "proto",
+    "dur",
+    "spkts",
+    "dpkts",
+    "sbytes",
+    "dbytes"
+  ],
+  "rows_after_dedup": {
+    "UNSW-NB15": {
+      "normal": 68034,
+      "attack": 56334
+    },
+    "ToN-IoT": {
+      "normal": 23082,
+      "attack": 69312
+    },
+    "BoT-IoT": {
+      "normal": 7965,
+      "attack": 261122
+    }
+  },
+  "field_direction_roc_auc_larger_means_attack": {
+    "UNSW-NB15": {
+      "dur": 0.679422154862895,
+      "spkts": 0.4033599971778733,
+      "dpkts": 0.3847683997222922,
+      "sbytes": 0.4124049140925664,
+      "dbytes": 0.37945157366350546
+    },
+    "ToN-IoT": {
+      "dur": 0.4853991461290643,
+      "spkts": 0.4487059271821695,
+      "dpkts": 0.8610105366596972,
+      "sbytes": 0.4237428576731895,
+      "dbytes": 0.8058454413084292
+    },
+    "BoT-IoT": {
+      "dur": 0.7072754381542246,
+      "spkts": 0.6391867038524701,
+      "dpkts": 0.3223077236452113,
+      "sbytes": 0.6263376039137457,
+      "dbytes": 0.28596643689430373
+    }
+  },
+  "raw": {
+    "zero_shot": {
+      "ToN-IoT -> UNSW-NB15": {
+        "roc_auc": 0.5399171245439496,
+        "balanced_accuracy": 0.49023966445852396,
+        "train_rows": 92394,
+        "test_rows": 124368
+      },
+      "BoT-IoT -> UNSW-NB15": {
+        "roc_auc": 0.5942637483225228,
+        "balanced_accuracy": 0.5023986725413333,
+        "train_rows": 100000,
+        "test_rows": 124368
+      },
+      "UNSW-NB15 -> ToN-IoT": {
+        "roc_auc": 0.15401229361888802,
+        "balanced_accuracy": 0.2147193375190607,
+        "train_rows": 100000,
+        "test_rows": 92394
+      },
+      "BoT-IoT -> ToN-IoT": {
+        "roc_auc": 0.810294633957076,
+        "balanced_accuracy": 0.8036275182259995,
+        "train_rows": 100000,
+        "test_rows": 92394
+      },
+      "UNSW-NB15 -> BoT-IoT": {
+        "roc_auc": 0.31227446877524856,
+        "balanced_accuracy": 0.27670871765977517,
+        "train_rows": 100000,
+        "test_rows": 269087
+      },
+      "ToN-IoT -> BoT-IoT": {
+        "roc_auc": 0.4532717539323387,
+        "balanced_accuracy": 0.5292348118594867,
+        "train_rows": 92394,
+        "test_rows": 269087
+      }
+    },
+    "leave_one_out": {
+      "others -> UNSW-NB15": {
+        "roc_auc": 0.5738905937611326,
+        "balanced_accuracy": 0.5508691017650817,
+        "train_rows": 192394,
+        "test_rows": 124368
+      },
+      "others -> ToN-IoT": {
+        "roc_auc": 0.695190327403133,
+        "balanced_accuracy": 0.7064847042226425,
+        "train_rows": 200000,
+        "test_rows": 92394
+      },
+      "others -> BoT-IoT": {
+        "roc_auc": 0.5764427011056776,
+        "balanced_accuracy": 0.45225467529847885,
+        "train_rows": 192394,
+        "test_rows": 269087
+      }
+    },
+    "within_target_random_half": {
+      "UNSW-NB15": {
+        "roc_auc": 0.9643610976331619,
+        "balanced_accuracy": 0.8848579901117377,
+        "train_rows": 62184,
+        "test_rows": 62184
+      },
+      "ToN-IoT": {
+        "roc_auc": 0.999543667816659,
+        "balanced_accuracy": 0.9903516399128525,
+        "train_rows": 46197,
+        "test_rows": 46197
+      },
+      "BoT-IoT": {
+        "roc_auc": 0.999982680897251,
+        "balanced_accuracy": 0.9987676259669165,
+        "train_rows": 100000,
+        "test_rows": 134543
+      }
+    },
+    "few_shot": {
+      "UNSW-NB15 k=50": {
+        "with_sources": {
+          "roc_auc_mean": 0.67601545795892,
+          "roc_auc_by_seed": [
+            0.6742217478629986,
+            0.6757963488363422,
+            0.6780282771774191
+          ]
+        },
+        "target_only": {
+          "roc_auc_mean": 0.7711142367245994,
+          "roc_auc_by_seed": [
+            0.7579677788502795,
+            0.800426964011278,
+            0.7549479673122408
+          ]
+        }
+      },
+      "UNSW-NB15 k=200": {
+        "with_sources": {
+          "roc_auc_mean": 0.817415497229722,
+          "roc_auc_by_seed": [
+            0.8176348830938184,
+            0.8136376580067699,
+            0.8209739505885775
+          ]
+        },
+        "target_only": {
+          "roc_auc_mean": 0.8697100255940944,
+          "roc_auc_by_seed": [
+            0.8719795110673242,
+            0.8780917827027299,
+            0.8590587830122288
+          ]
+        }
+      },
+      "UNSW-NB15 k=1000": {
+        "with_sources": {
+          "roc_auc_mean": 0.9162575701988039,
+          "roc_auc_by_seed": [
+            0.9136975092439737,
+            0.9182607859083624,
+            0.9168144154440757
+          ]
+        },
+        "target_only": {
+          "roc_auc_mean": 0.930886238887962,
+          "roc_auc_by_seed": [
+            0.9308902431471013,
+            0.928656650222713,
+            0.9331118232940712
+          ]
+        }
+      },
+      "ToN-IoT k=50": {
+        "with_sources": {
+          "roc_auc_mean": 0.8604211340962595,
+          "roc_auc_by_seed": [
+            0.8657341611852124,
+            0.846206392420835,
+            0.8693228486827312
+          ]
+        },
+        "target_only": {
+          "roc_auc_mean": 0.9588282827542046,
+          "roc_auc_by_seed": [
+            0.9633624688760124,
+            0.9433603088063904,
+            0.9697620705802112
+          ]
+        }
+      },
+      "ToN-IoT k=200": {
+        "with_sources": {
+          "roc_auc_mean": 0.932936387997023,
+          "roc_auc_by_seed": [
+            0.9355925233089882,
+            0.9322203472658357,
+            0.9309962934162451
+          ]
+        },
+        "target_only": {
+          "roc_auc_mean": 0.9826210453495748,
+          "roc_auc_by_seed": [
+            0.9899294420154169,
+            0.9766958071883288,
+            0.9812378868449789
+          ]
+        }
+      },
+      "ToN-IoT k=1000": {
+        "with_sources": {
+          "roc_auc_mean": 0.9808825152247646,
+          "roc_auc_by_seed": [
+            0.9817641997421395,
+            0.9806141717300102,
+            0.9802691742021441
+          ]
+        },
+        "target_only": {
+          "roc_auc_mean": 0.996693383064419,
+          "roc_auc_by_seed": [
+            0.9973142272976148,
+            0.9964892278650855,
+            0.996276694030557
+          ]
+        }
+      },
+      "BoT-IoT k=50": {
+        "with_sources": {
+          "roc_auc_mean": 0.7032442003798048,
+          "roc_auc_by_seed": [
+            0.7060874854225065,
+            0.6978947966480007,
+            0.7057503190689073
+          ]
+        },
+        "target_only": {
+          "roc_auc_mean": 0.9720044779128271,
+          "roc_auc_by_seed": [
+            0.9872462502210085,
+            0.9751945967483504,
+            0.953572586769122
+          ]
+        }
+      },
+      "BoT-IoT k=200": {
+        "with_sources": {
+          "roc_auc_mean": 0.8794345916845169,
+          "roc_auc_by_seed": [
+            0.877136713912402,
+            0.8795195186675946,
+            0.8816475424735544
+          ]
+        },
+        "target_only": {
+          "roc_auc_mean": 0.9966435365318844,
+          "roc_auc_by_seed": [
+            0.997472758347216,
+            0.9950475492433641,
+            0.9974103020050732
+          ]
+        }
+      },
+      "BoT-IoT k=1000": {
+        "with_sources": {
+          "roc_auc_mean": 0.9781525958005397,
+          "roc_auc_by_seed": [
+            0.9745175263980126,
+            0.9818193641474622,
+            0.9781208968561445
+          ]
+        },
+        "target_only": {
+          "roc_auc_mean": 0.9998491587531229,
+          "roc_auc_by_seed": [
+            0.9998985635492664,
+            0.9998565310728151,
+            0.9997923816372871
+          ]
+        }
+      }
+    }
+  },
+  "rank": {
+    "zero_shot": {
+      "ToN-IoT -> UNSW-NB15": {
+        "roc_auc": 0.5321295654552021,
+        "balanced_accuracy": 0.5308949381198332,
+        "train_rows": 92394,
+        "test_rows": 124368
+      },
+      "BoT-IoT -> UNSW-NB15": {
+        "roc_auc": 0.628360338953861,
+        "balanced_accuracy": 0.4785089646476969,
+        "train_rows": 100000,
+        "test_rows": 124368
+      },
+      "UNSW-NB15 -> ToN-IoT": {
+        "roc_auc": 0.4308867511837839,
+        "balanced_accuracy": 0.3624702085104989,
+        "train_rows": 100000,
+        "test_rows": 92394
+      },
+      "BoT-IoT -> ToN-IoT": {
+        "roc_auc": 0.8351838394837532,
+        "balanced_accuracy": 0.5039624683712243,
+        "train_rows": 100000,
+        "test_rows": 92394
+      },
+      "UNSW-NB15 -> BoT-IoT": {
+        "roc_auc": 0.6849788021581867,
+        "balanced_accuracy": 0.5646746225603968,
+        "train_rows": 100000,
+        "test_rows": 269087
+      },
+      "ToN-IoT -> BoT-IoT": {
+        "roc_auc": 0.871167214889988,
+        "balanced_accuracy": 0.7525841886636938,
+        "train_rows": 92394,
+        "test_rows": 269087
+      }
+    },
+    "leave_one_out": {
+      "others -> UNSW-NB15": {
+        "roc_auc": 0.5638895134473909,
+        "balanced_accuracy": 0.5227589713003133,
+        "train_rows": 192394,
+        "test_rows": 124368
+      },
+      "others -> ToN-IoT": {
+        "roc_auc": 0.42816998463535155,
+        "balanced_accuracy": 0.37243946466241873,
+        "train_rows": 200000,
+        "test_rows": 92394
+      },
+      "others -> BoT-IoT": {
+        "roc_auc": 0.8845713942170838,
+        "balanced_accuracy": 0.7061255164005109,
+        "train_rows": 192394,
+        "test_rows": 269087
+      }
+    },
+    "within_target_random_half": {
+      "UNSW-NB15": {
+        "roc_auc": 0.9645023268695812,
+        "balanced_accuracy": 0.8853752915133827,
+        "train_rows": 62184,
+        "test_rows": 62184
+      },
+      "ToN-IoT": {
+        "roc_auc": 0.9995405458733737,
+        "balanced_accuracy": 0.9903804699883874,
+        "train_rows": 46197,
+        "test_rows": 46197
+      },
+      "BoT-IoT": {
+        "roc_auc": 0.999982825968876,
+        "balanced_accuracy": 0.9987714581186697,
+        "train_rows": 100000,
+        "test_rows": 134543
+      }
+    },
+    "few_shot": {
+      "UNSW-NB15 k=50": {
+        "with_sources": {
+          "roc_auc_mean": 0.62116292369042,
+          "roc_auc_by_seed": [
+            0.6229548682033217,
+            0.620613527942899,
+            0.6199203749250395
+          ]
+        },
+        "target_only": {
+          "roc_auc_mean": 0.7686612867055859,
+          "roc_auc_by_seed": [
+            0.7544002229036203,
+            0.7993870299548741,
+            0.7521966072582633
+          ]
+        }
+      },
+      "UNSW-NB15 k=200": {
+        "with_sources": {
+          "roc_auc_mean": 0.7841533644427158,
+          "roc_auc_by_seed": [
+            0.7511755072630799,
+            0.7960600104420277,
+            0.8052245756230396
+          ]
+        },
+        "target_only": {
+          "roc_auc_mean": 0.8691575866224408,
+          "roc_auc_by_seed": [
+            0.8698900486469643,
+            0.8787084377619256,
+            0.8588742734584326
+          ]
+        }
+      },
+      "UNSW-NB15 k=1000": {
+        "with_sources": {
+          "roc_auc_mean": 0.9146367381422958,
+          "roc_auc_by_seed": [
+            0.909463389947427,
+            0.9187408616740355,
+            0.915705962805425
+          ]
+        },
+        "target_only": {
+          "roc_auc_mean": 0.9312888708948623,
+          "roc_auc_by_seed": [
+            0.9311071551107057,
+            0.9293664106692211,
+            0.9333930469046605
+          ]
+        }
+      },
+      "ToN-IoT k=50": {
+        "with_sources": {
+          "roc_auc_mean": 0.9344162280019871,
+          "roc_auc_by_seed": [
+            0.8995410832617141,
+            0.956299910918802,
+            0.9474076898254449
+          ]
+        },
+        "target_only": {
+          "roc_auc_mean": 0.96054041824418,
+          "roc_auc_by_seed": [
+            0.9633861085063922,
+            0.944183743568612,
+            0.9740514026575358
+          ]
+        }
+      },
+      "ToN-IoT k=200": {
+        "with_sources": {
+          "roc_auc_mean": 0.9779756126309412,
+          "roc_auc_by_seed": [
+            0.9789599346619716,
+            0.975498974939608,
+            0.9794679282912439
+          ]
+        },
+        "target_only": {
+          "roc_auc_mean": 0.9828530512994046,
+          "roc_auc_by_seed": [
+            0.9900428065182496,
+            0.9766496691854555,
+            0.9818666781945088
+          ]
+        }
+      },
+      "ToN-IoT k=1000": {
+        "with_sources": {
+          "roc_auc_mean": 0.9943089790950556,
+          "roc_auc_by_seed": [
+            0.9944277126080598,
+            0.9941823735176084,
+            0.9943168511594984
+          ]
+        },
+        "target_only": {
+          "roc_auc_mean": 0.9966367407747737,
+          "roc_auc_by_seed": [
+            0.9972130031350592,
+            0.9965353108949404,
+            0.9961619082943215
+          ]
+        }
+      },
+      "BoT-IoT k=50": {
+        "with_sources": {
+          "roc_auc_mean": 0.9471209406888992,
+          "roc_auc_by_seed": [
+            0.9550186124212656,
+            0.9459366443321404,
+            0.9404075653132917
+          ]
+        },
+        "target_only": {
+          "roc_auc_mean": 0.9755047876101468,
+          "roc_auc_by_seed": [
+            0.9910138685923581,
+            0.9809032880249519,
+            0.9545972062131305
+          ]
+        }
+      },
+      "BoT-IoT k=200": {
+        "with_sources": {
+          "roc_auc_mean": 0.9900792165330646,
+          "roc_auc_by_seed": [
+            0.9935957640669748,
+            0.9915733995633566,
+            0.9850684859688627
+          ]
+        },
+        "target_only": {
+          "roc_auc_mean": 0.9975935844493075,
+          "roc_auc_by_seed": [
+            0.9982230649699642,
+            0.9968717087870401,
+            0.9976859795909183
+          ]
+        }
+      },
+      "BoT-IoT k=1000": {
+        "with_sources": {
+          "roc_auc_mean": 0.9997156583356928,
+          "roc_auc_by_seed": [
+            0.9996962195489226,
+            0.9998199862667662,
+            0.9996307691913893
+          ]
+        },
+        "target_only": {
+          "roc_auc_mean": 0.9997257828430092,
+          "roc_auc_by_seed": [
+            0.9998272518467758,
+            0.9998618833054663,
+            0.9994882133767851
+          ]
+        }
+      }
+    }
+  },
+  "runtime_seconds": 2633.9
+}

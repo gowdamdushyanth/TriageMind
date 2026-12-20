@@ -1,0 +1,95 @@
+{
+  "config_id": "flow_risk_v1",
+  "status": "PROVISIONAL - requires team authorship review and guide approval (decisions D1/D2) before any severity annotation is evaluated against it",
+  "formula": "R(x) = w1*P_A + w2*C_A + w3*E_X + w4*I_P + w5*T_I (synopsis section 14)",
+  "weights": {
+    "P_A": 0.30,
+    "C_A": 0.20,
+    "E_X": 0.15,
+    "I_P": 0.20,
+    "T_I": 0.15,
+    "status": "PROVISIONAL: initial values already in src/risk/risk_model.py DEFAULT_WEIGHTS; not fitted. Synopsis requires selection on validation data with independent labels."
+  },
+  "severity_thresholds": {
+    "low_medium": 0.25,
+    "medium_high": 0.50,
+    "high_critical": 0.75,
+    "status": "PROVISIONAL: synopsis section 14 initial intervals; not validated."
+  },
+  "components": {
+    "P_A": {
+      "meaning": "Attack probability",
+      "definition": "1 - P_calibrated(Normal | x) from the isotonic-calibrated Random Forest",
+      "scale": "[0, 1]",
+      "direction": "higher = more likely malicious",
+      "source": "models/unsw_nb15_multiclass_calibrated_v1"
+    },
+    "C_A": {
+      "meaning": "Attack-category criticality",
+      "definition": "Expected criticality sum_c P_calibrated(c | x) * criticality(c), using the table below (Normal = 0)",
+      "scale": "[0, 1]",
+      "direction": "higher = category with greater potential consequence",
+      "note": "Because Normal has criticality 0, C_A is partly correlated with P_A; report this when interpreting fitted weights."
+    },
+    "E_X": {
+      "meaning": "Exploitation evidence",
+      "definition": "max of normalised application-layer activity indicators: ct_ftp_cmd, is_ftp_login, ct_flw_http_mthd, trans_depth, response_body_len",
+      "aggregation": "max",
+      "scale": "[0, 1]",
+      "direction": "higher = more application-layer command/payload activity observed in the flow",
+      "limitation": "Flow counters show activity that exploitation would involve; they do not prove that exploitation occurred."
+    },
+    "I_P": {
+      "meaning": "Persistence / impact evidence",
+      "definition": "max of normalised connection-recurrence and loss indicators: ct_dst_src_ltm, ct_src_dport_ltm, ct_dst_sport_ltm, sloss, dloss",
+      "aggregation": "max",
+      "scale": "[0, 1]",
+      "direction": "higher = more repeated contact between the same endpoints/ports or more retransmitted/dropped packets",
+      "limitation": "Recurrence within the last 100 connections and packet loss are proxies; they do not confirm persistence mechanisms or damage."
+    },
+    "T_I": {
+      "meaning": "Traffic / behavioural intensity",
+      "definition": "mean of normalised rate, sload, spkts, sbytes, ct_srv_src",
+      "aggregation": "mean",
+      "scale": "[0, 1]",
+      "direction": "higher = more intense traffic from the source"
+    }
+  },
+  "normalisation": {
+    "rule": "n(x) = clip(log1p(max(x, 0)) / log1p(B), 0, 1), where B is the 99th percentile of the strictly positive values of that feature in the official UNSW-NB15 training file",
+    "bounds_file": "results/flow_component_bounds_v1/bounds.json",
+    "data_used": "official training file only (no test rows)"
+  },
+  "category_criticality": {
+    "status": "PROVISIONAL DRAFT written by the implementation assistant from the UNSW-NB15 category descriptions; the project team must review, edit and sign off (decision D2). Raters must not be the authors of the final table.",
+    "category_description_source": "Moustafa, N. and Slay, J. (2015) UNSW-NB15: a comprehensive data set for network intrusion detection systems. MilCIS 2015. The numeric values below are NOT taken from that paper; they are a draft judgement.",
+    "values": {
+      "Normal": 0.0,
+      "Reconnaissance": 0.3,
+      "Analysis": 0.3,
+      "Fuzzers": 0.4,
+      "Generic": 0.5,
+      "DoS": 0.6,
+      "Exploits": 0.8,
+      "Backdoor": 0.8,
+      "Shellcode": 0.8,
+      "Worms": 0.9
+    },
+    "rationale": {
+      "Normal": "No attack.",
+      "Reconnaissance": "Information gathering; no direct compromise.",
+      "Analysis": "Port scans, spam and HTML-file penetration attempts; mostly probing.",
+      "Fuzzers": "Attempts to crash or suspend a service with malformed input.",
+      "Generic": "Attacks against block ciphers irrespective of implementation; confidentiality impact.",
+      "DoS": "Availability impact on the targeted service.",
+      "Exploits": "Exploitation of known vulnerabilities; possible code execution.",
+      "Backdoor": "Bypasses authentication to obtain covert access.",
+      "Shellcode": "Payload used to execute code on the target.",
+      "Worms": "Self-replicating propagation to other hosts."
+    }
+  },
+  "strict_mode": {
+    "description": "If true the pipeline refuses to compute R(x) while any element above is PROVISIONAL.",
+    "enabled": false
+  }
+}

@@ -1,0 +1,480 @@
+{
+  "experiment": "severity_fitting_cv_v1",
+  "created_local": "2026-12-12T23:02:14",
+  "input": {
+    "path": "results\\severity_provisional_v1\\run_20261212_212732\\per_case.csv",
+    "sha256": "fb01724a14d9d2400c5791030098ec5fc5820706e3b173e4edf5effc1982c361"
+  },
+  "cases": 237,
+  "label_counts": {
+    "Low": 141,
+    "Medium": 76,
+    "High": 20
+  },
+  "label_source": "main round, cases where both reviewers gave the same severity; 63 disagreements not yet adjudicated",
+  "procedures": {
+    "frozen": "initial synopsis weights and thresholds; nothing fitted",
+    "sequential": "weights (step 0.05) chosen with thresholds fixed at 0.25/0.50/0.75, then thresholds (step 0.05); development macro-F1",
+    "joint": "weights (step 0.1) and thresholds (step 0.05) searched together; development macro-F1"
+  },
+  "cross_validation": {
+    "design": "stratified 5-fold, 20 repeats, seed 20261212; every fit uses the training folds only",
+    "per_procedure": {
+      "frozen": {
+        "accuracy": {
+          "mean": 0.19831223628691982,
+          "p2_5": 0.19831223628691982,
+          "p97_5": 0.19831223628691982,
+          "repeats": 20
+        },
+        "macro_f1_over_present_classes": {
+          "mean": 0.20133376013657694,
+          "p2_5": 0.201333760136577,
+          "p97_5": 0.201333760136577,
+          "repeats": 20
+        },
+        "cohen_kappa": {
+          "mean": 0.011936630534954085,
+          "p2_5": 0.011936630534954085,
+          "p97_5": 0.011936630534954085,
+          "repeats": 20
+        },
+        "quadratic_weighted_kappa": {
+          "mean": 0.17532605643988042,
+          "p2_5": 0.17532605643988042,
+          "p97_5": 0.17532605643988042,
+          "repeats": 20
+        },
+        "high_recall": {
+          "mean": 0.75,
+          "p2_5": 0.75,
+          "p97_5": 0.75,
+          "repeats": 20
+        },
+        "medium_recall": {
+          "mean": 0.18421052631578944,
+          "p2_5": 0.18421052631578946,
+          "p97_5": 0.18421052631578946,
+          "repeats": 20
+        },
+        "low_recall": {
+          "mean": 0.1276595744680851,
+          "p2_5": 0.1276595744680851,
+          "p97_5": 0.1276595744680851,
+          "repeats": 20
+        }
+      },
+      "sequential": {
+        "accuracy": {
+          "mean": 0.6552742616033754,
+          "p2_5": 0.634704641350211,
+          "p97_5": 0.6733122362869198,
+          "repeats": 20
+        },
+        "macro_f1_over_present_classes": {
+          "mean": 0.5929914004950153,
+          "p2_5": 0.5603011085626889,
+          "p97_5": 0.6246634983911912,
+          "repeats": 20
+        },
+        "cohen_kappa": {
+          "mean": 0.3936906332333438,
+          "p2_5": 0.34701239861986166,
+          "p97_5": 0.42638919118603885,
+          "repeats": 20
+        },
+        "quadratic_weighted_kappa": {
+          "mean": 0.6005362688775497,
+          "p2_5": 0.5528098582823918,
+          "p97_5": 0.629451480804068,
+          "repeats": 20
+        },
+        "high_recall": {
+          "mean": 0.5925,
+          "p2_5": 0.45,
+          "p97_5": 0.7,
+          "repeats": 20
+        },
+        "medium_recall": {
+          "mean": 0.5513157894736842,
+          "p2_5": 0.45361842105263156,
+          "p97_5": 0.6384868421052631,
+          "repeats": 20
+        },
+        "low_recall": {
+          "mean": 0.7202127659574469,
+          "p2_5": 0.6737588652482269,
+          "p97_5": 0.7730496453900709,
+          "repeats": 20
+        }
+      },
+      "joint": {
+        "accuracy": {
+          "mean": 0.758438818565401,
+          "p2_5": 0.7468354430379747,
+          "p97_5": 0.7785864978902953,
+          "repeats": 20
+        },
+        "macro_f1_over_present_classes": {
+          "mean": 0.6896857265619029,
+          "p2_5": 0.6528901297574083,
+          "p97_5": 0.7344430508236444,
+          "repeats": 20
+        },
+        "cohen_kappa": {
+          "mean": 0.5185472943513711,
+          "p2_5": 0.49447379991039425,
+          "p97_5": 0.5564803025621755,
+          "repeats": 20
+        },
+        "quadratic_weighted_kappa": {
+          "mean": 0.6970169136698801,
+          "p2_5": 0.6779213176417079,
+          "p97_5": 0.7204043219902273,
+          "repeats": 20
+        },
+        "high_recall": {
+          "mean": 0.5700000000000001,
+          "p2_5": 0.4475,
+          "p97_5": 0.65,
+          "repeats": 20
+        },
+        "medium_recall": {
+          "mean": 0.4875,
+          "p2_5": 0.46677631578947365,
+          "p97_5": 0.5069078947368421,
+          "repeats": 20
+        },
+        "low_recall": {
+          "mean": 0.9312056737588653,
+          "p2_5": 0.9148936170212766,
+          "p97_5": 0.9432624113475178,
+          "repeats": 20
+        }
+      }
+    },
+    "confusion_summed_over_repeats_rows_truth_cols_predicted": {
+      "frozen": [
+        [
+          360,
+          1040,
+          1420,
+          0
+        ],
+        [
+          20,
+          280,
+          1180,
+          40
+        ],
+        [
+          0,
+          0,
+          300,
+          100
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ]
+      ],
+      "sequential": [
+        [
+          2031,
+          746,
+          43,
+          0
+        ],
+        [
+          392,
+          838,
+          287,
+          3
+        ],
+        [
+          3,
+          139,
+          237,
+          21
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ]
+      ],
+      "joint": [
+        [
+          2626,
+          194,
+          0,
+          0
+        ],
+        [
+          707,
+          741,
+          72,
+          0
+        ],
+        [
+          0,
+          168,
+          228,
+          4
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ]
+      ]
+    },
+    "labels": [
+      "Low",
+      "Medium",
+      "High",
+      "Critical"
+    ]
+  },
+  "development_test_halves": {
+    "split": "the same stratified 50/50 split as severity_provisional_v1 (seed 20261211)",
+    "frozen": {
+      "fitted": {
+        "weights": {
+          "P_A": 0.3,
+          "C_A": 0.2,
+          "E_X": 0.15,
+          "I_P": 0.2,
+          "T_I": 0.15
+        },
+        "thresholds": [
+          0.25,
+          0.5,
+          0.75
+        ]
+      },
+      "test_half": {
+        "n": 119,
+        "accuracy": 0.21008403361344538,
+        "macro_f1_over_present_classes": 0.2118744245943999,
+        "recall_by_class": {
+          "Low": 0.14084507042253522,
+          "Medium": 0.18421052631578946,
+          "High": 0.8,
+          "Critical": null
+        },
+        "high_recall": 0.8,
+        "critical_recall": null,
+        "confusion_rows_truth_cols_predicted": [
+          [
+            10,
+            29,
+            32,
+            0
+          ],
+          [
+            1,
+            7,
+            29,
+            1
+          ],
+          [
+            0,
+            0,
+            8,
+            2
+          ],
+          [
+            0,
+            0,
+            0,
+            0
+          ]
+        ],
+        "labels": [
+          "Low",
+          "Medium",
+          "High",
+          "Critical"
+        ],
+        "cohen_kappa": 0.012012012012011852,
+        "quadratic_weighted_kappa": 0.19116041556612073,
+        "reference_class_counts": {
+          "Medium": 38,
+          "Low": 71,
+          "High": 10
+        }
+      }
+    },
+    "sequential_as_reported": {
+      "fitted": {
+        "weights": {
+          "P_A": 0.0,
+          "C_A": 0.05,
+          "E_X": 0.25,
+          "I_P": 0.7,
+          "T_I": 0.0
+        },
+        "thresholds": [
+          0.25,
+          0.7,
+          0.9
+        ],
+        "development_macro_f1": 0.6750534873769789,
+        "development_cases": 118,
+        "grid_step": 0.05
+      },
+      "test_half": {
+        "n": 119,
+        "accuracy": 0.7142857142857143,
+        "macro_f1_over_present_classes": 0.6148331409093407,
+        "recall_by_class": {
+          "Low": 0.7323943661971831,
+          "Medium": 0.7894736842105263,
+          "High": 0.3,
+          "Critical": null
+        },
+        "high_recall": 0.3,
+        "critical_recall": null,
+        "confusion_rows_truth_cols_predicted": [
+          [
+            52,
+            19,
+            0,
+            0
+          ],
+          [
+            6,
+            30,
+            2,
+            0
+          ],
+          [
+            0,
+            7,
+            3,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0
+          ]
+        ],
+        "labels": [
+          "Low",
+          "Medium",
+          "High",
+          "Critical"
+        ],
+        "cohen_kappa": 0.4855689764780674,
+        "quadratic_weighted_kappa": 0.6208059981255858,
+        "reference_class_counts": {
+          "Medium": 38,
+          "Low": 71,
+          "High": 10
+        }
+      }
+    },
+    "joint_post_hoc": {
+      "fitted": {
+        "weights": {
+          "P_A": 0.1,
+          "C_A": 0.1,
+          "E_X": 0.2,
+          "I_P": 0.3,
+          "T_I": 0.3
+        },
+        "thresholds": [
+          0.55,
+          0.65,
+          0.8
+        ],
+        "development_macro_f1": 0.7221903706251832,
+        "development_cases": 118,
+        "weight_step": 0.1,
+        "threshold_step": 0.05,
+        "search": "joint"
+      },
+      "test_half": {
+        "n": 119,
+        "accuracy": 0.7647058823529411,
+        "macro_f1_over_present_classes": 0.5984678806764697,
+        "recall_by_class": {
+          "Low": 0.9859154929577465,
+          "Medium": 0.5,
+          "High": 0.2,
+          "Critical": null
+        },
+        "high_recall": 0.2,
+        "critical_recall": null,
+        "confusion_rows_truth_cols_predicted": [
+          [
+            70,
+            1,
+            0,
+            0
+          ],
+          [
+            19,
+            19,
+            0,
+            0
+          ],
+          [
+            3,
+            5,
+            2,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0
+          ]
+        ],
+        "labels": [
+          "Low",
+          "Medium",
+          "High",
+          "Critical"
+        ],
+        "cohen_kappa": 0.49962456825349144,
+        "quadratic_weighted_kappa": 0.552767902488573,
+        "reference_class_counts": {
+          "Medium": 38,
+          "Low": 71,
+          "High": 10
+        }
+      },
+      "note": "post hoc: this test half had already been scored with the sequential procedure"
+    }
+  },
+  "joint_fit_on_all_agreed_cases": {
+    "weights": {
+      "P_A": 0.1,
+      "C_A": 0.3,
+      "E_X": 0.1,
+      "I_P": 0.2,
+      "T_I": 0.3
+    },
+    "thresholds": [
+      0.55,
+      0.65,
+      0.75
+    ],
+    "development_macro_f1": 0.7409234661606577,
+    "development_cases": 237,
+    "weight_step": 0.1,
+    "threshold_step": 0.05,
+    "search": "joint",
+    "use": "candidate R(x) configuration; its expected performance is the cross-validated estimate above, not its fit on these cases"
+  },
+  "runtime_seconds": 2193.6
+}

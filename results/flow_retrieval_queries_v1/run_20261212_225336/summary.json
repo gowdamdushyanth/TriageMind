@@ -1,0 +1,703 @@
+{
+  "context_versions": [
+    "flow_context_v1",
+    "flow_context_v2"
+  ],
+  "flows": 60,
+  "top_k": 5,
+  "supplement": {
+    "status": "NOT_CREATED"
+  },
+  "conditions": {
+    "card_hybrid": {
+      "query": "card",
+      "method": "hybrid"
+    },
+    "card_semantic": {
+      "query": "card",
+      "method": "semantic"
+    },
+    "context_semantic": {
+      "query": "context",
+      "method": "semantic"
+    },
+    "context_hybrid": {
+      "query": "context",
+      "method": "hybrid"
+    },
+    "context_semantic_without_category": {
+      "query": "context_without_category",
+      "method": "semantic"
+    },
+    "attack_context_semantic": {
+      "query": "attack_context",
+      "method": "semantic"
+    }
+  },
+  "rated_conditions_reproduced": true,
+  "results": {
+    "strict": {
+      "card_hybrid": {
+        "lower": {
+          "recall_at_1": 0.0,
+          "recall_at_3": 0.08333333333333333,
+          "recall_at_5": 0.2222222222222222,
+          "mrr": 0.06574074074074072,
+          "queries_scored": 36,
+          "queries_without_relevant_item": 0
+        },
+        "upper": {
+          "recall_at_1": 0.0,
+          "recall_at_3": 0.08333333333333333,
+          "recall_at_5": 0.2222222222222222,
+          "mrr": 0.06574074074074072,
+          "queries_scored": 36,
+          "queries_without_relevant_item": 0
+        },
+        "condensed": {
+          "recall_at_1": 0.0,
+          "recall_at_3": 0.08333333333333333,
+          "recall_at_5": 0.2222222222222222,
+          "mrr": 0.06574074074074072,
+          "queries_scored": 36,
+          "queries_without_relevant_item": 0
+        },
+        "judged_at_k": {
+          "judged_at_1": 1.0,
+          "judged_at_3": 1.0,
+          "judged_at_5": 1.0
+        },
+        "distinct_top1_techniques": 3,
+        "most_common_top1": {
+          "T1499.001": 44,
+          "T1557.001": 9,
+          "T1048": 7
+        }
+      },
+      "card_semantic": {
+        "lower": {
+          "recall_at_1": 0.5,
+          "recall_at_3": 0.5833333333333334,
+          "recall_at_5": 0.9166666666666666,
+          "mrr": 0.611111111111111,
+          "queries_scored": 36,
+          "queries_without_relevant_item": 0
+        },
+        "upper": {
+          "recall_at_1": 0.5,
+          "recall_at_3": 0.5833333333333334,
+          "recall_at_5": 0.9166666666666666,
+          "mrr": 0.611111111111111,
+          "queries_scored": 36,
+          "queries_without_relevant_item": 0
+        },
+        "condensed": {
+          "recall_at_1": 0.5,
+          "recall_at_3": 0.5833333333333334,
+          "recall_at_5": 0.9166666666666666,
+          "mrr": 0.611111111111111,
+          "queries_scored": 36,
+          "queries_without_relevant_item": 0
+        },
+        "judged_at_k": {
+          "judged_at_1": 1.0,
+          "judged_at_3": 1.0,
+          "judged_at_5": 1.0
+        },
+        "distinct_top1_techniques": 2,
+        "most_common_top1": {
+          "T1190": 45,
+          "T1499.001": 15
+        }
+      },
+      "context_semantic": {
+        "lower": {
+          "recall_at_1": 0.1388888888888889,
+          "recall_at_3": 0.3055555555555556,
+          "recall_at_5": 0.3611111111111111,
+          "mrr": 0.2222222222222222,
+          "queries_scored": 36,
+          "queries_without_relevant_item": 0
+        },
+        "upper": {
+          "recall_at_1": 0.4722222222222222,
+          "recall_at_3": 1.0,
+          "recall_at_5": 1.0,
+          "mrr": 0.7222222222222221,
+          "queries_scored": 36,
+          "queries_without_relevant_item": 0
+        },
+        "condensed": {
+          "recall_at_1": 0.19444444444444445,
+          "recall_at_3": 0.3611111111111111,
+          "recall_at_5": 0.3611111111111111,
+          "mrr": 0.27314814814814814,
+          "queries_scored": 36,
+          "queries_without_relevant_item": 0
+        },
+        "judged_at_k": {
+          "judged_at_1": 0.6333333333333333,
+          "judged_at_3": 0.48333333333333334,
+          "judged_at_5": 0.34
+        },
+        "distinct_top1_techniques": 11,
+        "most_common_top1": {
+          "T1499": 13,
+          "T1016.001": 9,
+          "T1190": 8,
+          "T1499.001": 8,
+          "T1071.004": 5
+        }
+      },
+      "context_hybrid": {
+        "lower": {
+          "recall_at_1": 0.1111111111111111,
+          "recall_at_3": 0.16666666666666666,
+          "recall_at_5": 0.3333333333333333,
+          "mrr": 0.1703703703703704,
+          "queries_scored": 36,
+          "queries_without_relevant_item": 0
+        },
+        "upper": {
+          "recall_at_1": 0.3611111111111111,
+          "recall_at_3": 1.0,
+          "recall_at_5": 1.0,
+          "mrr": 0.662037037037037,
+          "queries_scored": 36,
+          "queries_without_relevant_item": 0
+        },
+        "condensed": {
+          "recall_at_1": 0.1111111111111111,
+          "recall_at_3": 0.3333333333333333,
+          "recall_at_5": 0.3333333333333333,
+          "mrr": 0.2037037037037037,
+          "queries_scored": 36,
+          "queries_without_relevant_item": 0
+        },
+        "judged_at_k": {
+          "judged_at_1": 0.7833333333333333,
+          "judged_at_3": 0.5055555555555555,
+          "judged_at_5": 0.41333333333333333
+        },
+        "distinct_top1_techniques": 10,
+        "most_common_top1": {
+          "T1499": 24,
+          "T1499.001": 19,
+          "T1205.001": 4,
+          "T1498": 3,
+          "T1205": 3
+        }
+      },
+      "context_semantic_without_category": {
+        "lower": {
+          "recall_at_1": 0.0,
+          "recall_at_3": 0.0,
+          "recall_at_5": 0.0,
+          "mrr": 0.0,
+          "queries_scored": 36,
+          "queries_without_relevant_item": 0
+        },
+        "upper": {
+          "recall_at_1": 0.5833333333333334,
+          "recall_at_3": 1.0,
+          "recall_at_5": 1.0,
+          "mrr": 0.7916666666666666,
+          "queries_scored": 36,
+          "queries_without_relevant_item": 0
+        },
+        "condensed": {
+          "recall_at_1": 0.0,
+          "recall_at_3": 0.0,
+          "recall_at_5": 0.0,
+          "mrr": 0.0,
+          "queries_scored": 36,
+          "queries_without_relevant_item": 0
+        },
+        "judged_at_k": {
+          "judged_at_1": 0.4,
+          "judged_at_3": 0.18888888888888888,
+          "judged_at_5": 0.18
+        },
+        "distinct_top1_techniques": 8,
+        "most_common_top1": {
+          "T1499.001": 24,
+          "T1071.001": 18,
+          "T1071.004": 6,
+          "T1016.001": 5,
+          "T1205": 3
+        }
+      },
+      "attack_context_semantic": {
+        "lower": {
+          "recall_at_1": 0.0,
+          "recall_at_3": 0.4722222222222222,
+          "recall_at_5": 0.4722222222222222,
+          "mrr": 0.21759259259259256,
+          "queries_scored": 36,
+          "queries_without_relevant_item": 0
+        },
+        "upper": {
+          "recall_at_1": 0.8055555555555556,
+          "recall_at_3": 1.0,
+          "recall_at_5": 1.0,
+          "mrr": 0.9027777777777778,
+          "queries_scored": 36,
+          "queries_without_relevant_item": 0
+        },
+        "condensed": {
+          "recall_at_1": 0.3611111111111111,
+          "recall_at_3": 0.4722222222222222,
+          "recall_at_5": 0.4722222222222222,
+          "mrr": 0.4166666666666667,
+          "queries_scored": 36,
+          "queries_without_relevant_item": 0
+        },
+        "judged_at_k": {
+          "judged_at_1": 0.11666666666666667,
+          "judged_at_3": 0.35555555555555557,
+          "judged_at_5": 0.23333333333333334
+        },
+        "distinct_top1_techniques": 13,
+        "most_common_top1": {
+          "T1574": 15,
+          "T1203": 12,
+          "T1596.005": 7,
+          "T1036.004": 5,
+          "T1496.002": 4
+        }
+      },
+      "by_dataset_category_lower_bound_mrr": {
+        "Backdoor": {
+          "card_hybrid": 0.0,
+          "card_semantic": 0.083,
+          "context_semantic": 0.333,
+          "context_hybrid": 0.0,
+          "context_semantic_without_category": 0.0,
+          "attack_context_semantic": 0.0,
+          "flows": 3
+        },
+        "DoS": {
+          "card_hybrid": 0.271,
+          "card_semantic": 0.213,
+          "context_semantic": 0.833,
+          "context_hybrid": 0.875,
+          "context_semantic_without_category": 0.0,
+          "attack_context_semantic": 0.375,
+          "flows": 4
+        },
+        "Exploits": {
+          "card_hybrid": 0.071,
+          "card_semantic": 1.0,
+          "context_semantic": 0.286,
+          "context_hybrid": 0.112,
+          "context_semantic_without_category": 0.0,
+          "attack_context_semantic": 0.429,
+          "flows": 7
+        },
+        "Fuzzers": {
+          "card_hybrid": 0.0,
+          "card_semantic": 0.833,
+          "context_semantic": 0.0,
+          "context_hybrid": 0.0,
+          "context_semantic_without_category": 0.0,
+          "attack_context_semantic": 0.278,
+          "flows": 3
+        },
+        "Generic": {
+          "card_hybrid": 0.25,
+          "card_semantic": 0.0,
+          "context_semantic": 0.333,
+          "context_hybrid": 1.0,
+          "context_semantic_without_category": 0.0,
+          "attack_context_semantic": 0.5,
+          "flows": 1
+        },
+        "Reconnaissance": {
+          "card_hybrid": 0.0,
+          "card_semantic": 0.2,
+          "context_semantic": 0.0,
+          "context_hybrid": 0.0,
+          "context_semantic_without_category": 0.0,
+          "attack_context_semantic": 0.0,
+          "flows": 7
+        },
+        "Shellcode": {
+          "card_hybrid": 0.0,
+          "card_semantic": 0.75,
+          "context_semantic": 0.0,
+          "context_hybrid": 0.0,
+          "context_semantic_without_category": 0.0,
+          "attack_context_semantic": 0.0,
+          "flows": 2
+        },
+        "Worms": {
+          "card_hybrid": 0.059,
+          "card_semantic": 0.944,
+          "context_semantic": 0.148,
+          "context_hybrid": 0.094,
+          "context_semantic_without_category": 0.0,
+          "attack_context_semantic": 0.222,
+          "flows": 9
+        }
+      }
+    },
+    "lenient": {
+      "card_hybrid": {
+        "lower": {
+          "recall_at_1": 0.02127659574468085,
+          "recall_at_3": 0.1276595744680851,
+          "recall_at_5": 0.23404255319148937,
+          "mrr": 0.09184397163120567,
+          "queries_scored": 47,
+          "queries_without_relevant_item": 0
+        },
+        "upper": {
+          "recall_at_1": 0.02127659574468085,
+          "recall_at_3": 0.1276595744680851,
+          "recall_at_5": 0.23404255319148937,
+          "mrr": 0.09184397163120567,
+          "queries_scored": 47,
+          "queries_without_relevant_item": 0
+        },
+        "condensed": {
+          "recall_at_1": 0.02127659574468085,
+          "recall_at_3": 0.1276595744680851,
+          "recall_at_5": 0.23404255319148937,
+          "mrr": 0.09184397163120567,
+          "queries_scored": 47,
+          "queries_without_relevant_item": 0
+        },
+        "judged_at_k": {
+          "judged_at_1": 1.0,
+          "judged_at_3": 1.0,
+          "judged_at_5": 1.0
+        },
+        "distinct_top1_techniques": 3,
+        "most_common_top1": {
+          "T1499.001": 44,
+          "T1557.001": 9,
+          "T1048": 7
+        }
+      },
+      "card_semantic": {
+        "lower": {
+          "recall_at_1": 0.46808510638297873,
+          "recall_at_3": 0.6595744680851063,
+          "recall_at_5": 0.9148936170212766,
+          "mrr": 0.6170212765957446,
+          "queries_scored": 47,
+          "queries_without_relevant_item": 0
+        },
+        "upper": {
+          "recall_at_1": 0.46808510638297873,
+          "recall_at_3": 0.6595744680851063,
+          "recall_at_5": 0.9148936170212766,
+          "mrr": 0.6170212765957446,
+          "queries_scored": 47,
+          "queries_without_relevant_item": 0
+        },
+        "condensed": {
+          "recall_at_1": 0.46808510638297873,
+          "recall_at_3": 0.6595744680851063,
+          "recall_at_5": 0.9148936170212766,
+          "mrr": 0.6170212765957446,
+          "queries_scored": 47,
+          "queries_without_relevant_item": 0
+        },
+        "judged_at_k": {
+          "judged_at_1": 1.0,
+          "judged_at_3": 1.0,
+          "judged_at_5": 1.0
+        },
+        "distinct_top1_techniques": 2,
+        "most_common_top1": {
+          "T1190": 45,
+          "T1499.001": 15
+        }
+      },
+      "context_semantic": {
+        "lower": {
+          "recall_at_1": 0.1276595744680851,
+          "recall_at_3": 0.2765957446808511,
+          "recall_at_5": 0.3191489361702128,
+          "mrr": 0.20567375886524822,
+          "queries_scored": 47,
+          "queries_without_relevant_item": 0
+        },
+        "upper": {
+          "recall_at_1": 0.5106382978723404,
+          "recall_at_3": 0.9787234042553191,
+          "recall_at_5": 1.0,
+          "mrr": 0.7464539007092198,
+          "queries_scored": 47,
+          "queries_without_relevant_item": 0
+        },
+        "condensed": {
+          "recall_at_1": 0.1702127659574468,
+          "recall_at_3": 0.3191489361702128,
+          "recall_at_5": 0.3191489361702128,
+          "mrr": 0.24468085106382978,
+          "queries_scored": 47,
+          "queries_without_relevant_item": 0
+        },
+        "judged_at_k": {
+          "judged_at_1": 0.6333333333333333,
+          "judged_at_3": 0.48333333333333334,
+          "judged_at_5": 0.34
+        },
+        "distinct_top1_techniques": 11,
+        "most_common_top1": {
+          "T1499": 13,
+          "T1016.001": 9,
+          "T1190": 8,
+          "T1499.001": 8,
+          "T1071.004": 5
+        }
+      },
+      "context_hybrid": {
+        "lower": {
+          "recall_at_1": 0.10638297872340426,
+          "recall_at_3": 0.1276595744680851,
+          "recall_at_5": 0.3191489361702128,
+          "mrr": 0.15602836879432624,
+          "queries_scored": 47,
+          "queries_without_relevant_item": 0
+        },
+        "upper": {
+          "recall_at_1": 0.3404255319148936,
+          "recall_at_3": 0.9361702127659575,
+          "recall_at_5": 1.0,
+          "mrr": 0.6365248226950355,
+          "queries_scored": 47,
+          "queries_without_relevant_item": 0
+        },
+        "condensed": {
+          "recall_at_1": 0.10638297872340426,
+          "recall_at_3": 0.3191489361702128,
+          "recall_at_5": 0.3191489361702128,
+          "mrr": 0.19503546099290778,
+          "queries_scored": 47,
+          "queries_without_relevant_item": 0
+        },
+        "judged_at_k": {
+          "judged_at_1": 0.7833333333333333,
+          "judged_at_3": 0.5055555555555555,
+          "judged_at_5": 0.41333333333333333
+        },
+        "distinct_top1_techniques": 10,
+        "most_common_top1": {
+          "T1499": 24,
+          "T1499.001": 19,
+          "T1205.001": 4,
+          "T1498": 3,
+          "T1205": 3
+        }
+      },
+      "context_semantic_without_category": {
+        "lower": {
+          "recall_at_1": 0.02127659574468085,
+          "recall_at_3": 0.02127659574468085,
+          "recall_at_5": 0.02127659574468085,
+          "mrr": 0.02127659574468085,
+          "queries_scored": 47,
+          "queries_without_relevant_item": 0
+        },
+        "upper": {
+          "recall_at_1": 0.6595744680851063,
+          "recall_at_3": 1.0,
+          "recall_at_5": 1.0,
+          "mrr": 0.8297872340425532,
+          "queries_scored": 47,
+          "queries_without_relevant_item": 0
+        },
+        "condensed": {
+          "recall_at_1": 0.02127659574468085,
+          "recall_at_3": 0.02127659574468085,
+          "recall_at_5": 0.02127659574468085,
+          "mrr": 0.02127659574468085,
+          "queries_scored": 47,
+          "queries_without_relevant_item": 0
+        },
+        "judged_at_k": {
+          "judged_at_1": 0.4,
+          "judged_at_3": 0.18888888888888888,
+          "judged_at_5": 0.18
+        },
+        "distinct_top1_techniques": 8,
+        "most_common_top1": {
+          "T1499.001": 24,
+          "T1071.001": 18,
+          "T1071.004": 6,
+          "T1016.001": 5,
+          "T1205": 3
+        }
+      },
+      "attack_context_semantic": {
+        "lower": {
+          "recall_at_1": 0.02127659574468085,
+          "recall_at_3": 0.425531914893617,
+          "recall_at_5": 0.5106382978723404,
+          "mrr": 0.22624113475177304,
+          "queries_scored": 47,
+          "queries_without_relevant_item": 0
+        },
+        "upper": {
+          "recall_at_1": 0.8723404255319149,
+          "recall_at_3": 1.0,
+          "recall_at_5": 1.0,
+          "mrr": 0.9361702127659575,
+          "queries_scored": 47,
+          "queries_without_relevant_item": 0
+        },
+        "condensed": {
+          "recall_at_1": 0.3404255319148936,
+          "recall_at_3": 0.5106382978723404,
+          "recall_at_5": 0.5106382978723404,
+          "mrr": 0.425531914893617,
+          "queries_scored": 47,
+          "queries_without_relevant_item": 0
+        },
+        "judged_at_k": {
+          "judged_at_1": 0.11666666666666667,
+          "judged_at_3": 0.35555555555555557,
+          "judged_at_5": 0.23333333333333334
+        },
+        "distinct_top1_techniques": 13,
+        "most_common_top1": {
+          "T1574": 15,
+          "T1203": 12,
+          "T1596.005": 7,
+          "T1036.004": 5,
+          "T1496.002": 4
+        }
+      },
+      "by_dataset_category_lower_bound_mrr": {
+        "Backdoor": {
+          "card_hybrid": 0.0,
+          "card_semantic": 0.562,
+          "context_semantic": 0.375,
+          "context_hybrid": 0.062,
+          "context_semantic_without_category": 0.0,
+          "attack_context_semantic": 0.125,
+          "flows": 4
+        },
+        "DoS": {
+          "card_hybrid": 0.458,
+          "card_semantic": 0.287,
+          "context_semantic": 1.0,
+          "context_hybrid": 1.0,
+          "context_semantic_without_category": 0.25,
+          "attack_context_semantic": 0.375,
+          "flows": 4
+        },
+        "Exploits": {
+          "card_hybrid": 0.143,
+          "card_semantic": 1.0,
+          "context_semantic": 0.286,
+          "context_hybrid": 0.112,
+          "context_semantic_without_category": 0.0,
+          "attack_context_semantic": 0.571,
+          "flows": 7
+        },
+        "Fuzzers": {
+          "card_hybrid": 0.0,
+          "card_semantic": 0.875,
+          "context_semantic": 0.125,
+          "context_hybrid": 0.062,
+          "context_semantic_without_category": 0.0,
+          "attack_context_semantic": 0.333,
+          "flows": 4
+        },
+        "Generic": {
+          "card_hybrid": 0.05,
+          "card_semantic": 0.7,
+          "context_semantic": 0.067,
+          "context_hybrid": 0.2,
+          "context_semantic_without_category": 0.0,
+          "attack_context_semantic": 0.26,
+          "flows": 5
+        },
+        "Reconnaissance": {
+          "card_hybrid": 0.059,
+          "card_semantic": 0.156,
+          "context_semantic": 0.0,
+          "context_hybrid": 0.022,
+          "context_semantic_without_category": 0.0,
+          "attack_context_semantic": 0.0,
+          "flows": 9
+        },
+        "Shellcode": {
+          "card_hybrid": 0.0,
+          "card_semantic": 0.425,
+          "context_semantic": 0.0,
+          "context_hybrid": 0.0,
+          "context_semantic_without_category": 0.0,
+          "attack_context_semantic": 0.0,
+          "flows": 4
+        },
+        "Worms": {
+          "card_hybrid": 0.07,
+          "card_semantic": 0.85,
+          "context_semantic": 0.133,
+          "context_hybrid": 0.085,
+          "context_semantic_without_category": 0.0,
+          "attack_context_semantic": 0.2,
+          "flows": 10
+        }
+      }
+    }
+  },
+  "paired_tests": {
+    "strict": {
+      "context_semantic (lower bound) minus card_semantic": {
+        "n": 36,
+        "mean_difference": -0.38888888888888884,
+        "ci95": [
+          -0.565787037037037,
+          -0.20275462962962976
+        ],
+        "wilcoxon_statistic": 90.0,
+        "wilcoxon_p": 0.000612756054666034
+      },
+      "context_semantic (upper bound) minus card_semantic": {
+        "n": 36,
+        "mean_difference": 0.1111111111111111,
+        "ci95": [
+          -0.08474537037037037,
+          0.3092824074074073
+        ],
+        "wilcoxon_statistic": 174.5,
+        "wilcoxon_p": 0.08844078449811948
+      }
+    },
+    "lenient": {
+      "context_semantic (lower bound) minus card_semantic": {
+        "n": 47,
+        "mean_difference": -0.4113475177304965,
+        "ci95": [
+          -0.5500443262411348,
+          -0.2570656028368795
+        ],
+        "wilcoxon_statistic": 124.0,
+        "wilcoxon_p": 3.654815555626195e-05
+      },
+      "context_semantic (upper bound) minus card_semantic": {
+        "n": 47,
+        "mean_difference": 0.12943262411347517,
+        "ci95": [
+          -0.03442375886524822,
+          0.29007092198581563
+        ],
+        "wilcoxon_statistic": 266.5,
+        "wilcoxon_p": 0.027973484930266173
+      }
+    }
+  },
+  "decision": {
+    "rule": "context_semantic is adopted only if its strict MRR lower bound >= card_semantic strict MRR; card_semantic replaces card_hybrid in any case (reviewers rated it better).",
+    "context_semantic_strict_mrr_lower_bound": 0.2222222222222222,
+    "card_semantic_strict_mrr": 0.611111111111111,
+    "pipeline_default": "card_semantic"
+  },
+  "unjudged_pairs_in_supplement_conditions": 259
+}
