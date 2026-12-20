@@ -21,6 +21,7 @@ from src.risk.abstention import (
 )
 from src.risk.risk_assessment import assess_risk_components
 from src.ai.live_generator import gemini_configured
+from src.pipeline.flow_triage import safe_error_detail
 from src.triage.mitre_retrieval import load_retrieval_config
 
 from . import data, ui
@@ -328,9 +329,9 @@ def render_new_incident() -> None:
         st.error(
             f"{analysis_mode} failed. Check the error details below."
         )
-        st.code(f"{type(error).__name__}: {error}")
+        st.code(safe_error_detail(error))
 
         print(
             f"[New Incident View] Unexpected error: "
-            f"{type(error).__name__}: {error}"
+            f"{safe_error_detail(error)}"
         )

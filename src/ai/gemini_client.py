@@ -5,29 +5,23 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 from google import genai
+from google.genai import types
 
 from src.ai.generation_trace import archive_shadow_generation_trace
 from src.ai.gemini_response import generate_with_bounded_retry
 from src.ai.grounding_verifier_v2 import verify_grounded_response_v2
+from src.ai.live_generator import DEFAULT_TIMEOUT_SECONDS
 from src.ai.prompt_builder_v2 import build_grounded_prompt_v2
 from src.triage.models import TriageReport
 from src.triage.parser import LogTriageParser
 from src.triage.mitre_retrieval import MitreRetriever, incident_query
 
 
-PROJECT_ROOT = __import__("pathlib").Path(__file__).resolve().parents[2]
+PROJECT_ROOT = Path(__file__).resolve().parents[2]
 
 
 class GeminiTriageClient:
     """Generate evidence-grounded security incident triage reports."""
-
-    ALLOWED_SEVERITIES = {
-        "Critical",
-        "High",
-        "Medium",
-        "Low",
-        "Informational",
-    }
 
     def __init__(self, retriever: MitreRetriever | None = None):
         # Load local credentials only when a user explicitly constructs the
@@ -43,7 +37,10 @@ class GeminiTriageClient:
                 "GEMINI_API_KEY is missing. Check your project's .env file."
             )
 
-        self.client = genai.Client(api_key=api_key)
+        self.client = genai.Client(
+            api_key=api_key,
+            http_options=types.HttpOptions(timeout=DEFAULT_TIMEOUT_SECONDS * 1000),  # milliseconds; a stuck call must end
+        )
         self.model = "gemini-3.8-flash"
 
         # Load the local ATT&CK corpus and build the retrieval index.

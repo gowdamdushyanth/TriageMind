@@ -13,6 +13,7 @@ sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "scripts"))
 
 from fit_flow_mapping_confidence_v1 import choose_tau, new_model, wilson  # noqa: E402
+from src.model_file import file_sha256  # noqa: E402
 from src.retrieval.mapping_confidence import SEMANTIC_FEATURE_NAMES, MappingConfidenceEstimator  # noqa: E402
 
 
@@ -37,8 +38,8 @@ class TestSemanticEstimatorContract(unittest.TestCase):
 
         x = np.asarray([[0.2, 0.0], [0.3, 0.01], [0.5, 0.05], [0.6, 0.08]])
         joblib.dump(new_model().fit(x, [0, 0, 1, 1]), folder / "calibrator.joblib")
-        (folder / "metadata.json").write_text(json.dumps({"tau_map": 0.5, "retrieval_method": method,
-                                                          "feature_names": features, "status": "test"}), encoding="utf-8")
+        (folder / "metadata.json").write_text(json.dumps({"tau_map": 0.5, "retrieval_method": method, "feature_names": features, "status": "test",
+                                                          "artifact_sha256": file_sha256(folder / "calibrator.joblib")}), encoding="utf-8")
 
     def test_semantic_estimator_loads_and_scores_two_features(self):
         with tempfile.TemporaryDirectory() as tmp:

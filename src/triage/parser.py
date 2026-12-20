@@ -11,6 +11,7 @@ security analysis or a connected AI model.
 import re
 import uuid
 
+from src.triage.keywords import found, mentioned
 from src.triage.models import ExtractedIOCs, TriageReport
 from src.triage.mitre_enrichment import MitreEnrichment
 
@@ -24,6 +25,7 @@ class LogTriageParser:
     )
 
     SHA256_PATTERN = r"\b[a-fA-F0-9]{64}\b"
+    SHA1_PATTERN = r"\b[a-fA-F0-9]{40}\b"
     MD5_PATTERN = r"\b[a-fA-F0-9]{32}\b"
 
     # A command line: a known interpreter or tool followed by its arguments, to the end of the log line.
@@ -35,8 +37,11 @@ class LogTriageParser:
 
     DOMAIN_PATTERN = (
         r"\b(?:[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?\.)+"
-        r"[a-zA-Z]{2,63}\b"
+        r"[a-zA-Z]{2,63}\b(?!@)"  # not the name in front of an e-mail address
     )
+
+    # PowerShell accepts -enc, -EncodedCommand and shorter forms, with or without ".exe" and with other options in front.
+    ENCODED_POWERSHELL = r"\bpowershell(?:\.exe)?[\"']?\s(?:[^\r\n]*\s)?-e(?:c|nc|ncodedcommand)?\b"
 
     @classmethod
     def extract_iocs(cls, text: str) -> ExtractedIOCs:
@@ -50,6 +55,7 @@ class LogTriageParser:
         raw_ips = re.findall(cls.IPV4_PATTERN, text)
         raw_domains = re.findall(cls.DOMAIN_PATTERN, text)
         sha256_hashes = re.findall(cls.SHA256_PATTERN, text)
+        sha1_hashes = re.findall(cls.SHA1_PATTERN, text)
         md5_hashes = re.findall(cls.MD5_PATTERN, text)
 
         # Exclude loopback IP addresses from external-IP candidates.
@@ -87,6 +93,25 @@ class LogTriageParser:
             ".xlsx",
             ".ppt",
             ".pptx",
+            ".pdf",
+            ".zip",
+            ".rar",
+            ".7z",
+            ".tmp",
+            ".php",
+            ".asp",
+            ".aspx",
+            ".jsp",
+            ".html",
+            ".xml",
+            ".ini",
+            ".conf",
+            ".csv",
+            ".png",
+            ".jpg",
+            ".lnk",
+            ".iso",
+            ".jar",
         )
 
         filtered_domains = {
@@ -99,7 +124,7 @@ class LogTriageParser:
         return ExtractedIOCs(
             ipv4_addresses=sorted(filtered_ips),
             domains=sorted(filtered_domains),
-            file_hashes=sorted(set(sha256_hashes + md5_hashes)),
+            file_hashes=sorted(set(sha256_hashes + sha1_hashes + md5_hashes)),
             commands=list(dict.fromkeys(
                 match.strip() for line in text.splitlines() for match in re.findall(cls.COMMAND_PATTERN, line)
             )),
@@ -120,7 +145,6 @@ class LogTriageParser:
 
         iocs = cls.extract_iocs(logs)
         incident_id = f"TM-{uuid.uuid4().hex[:8].upper()}"
-        lower_logs = logs.lower()
 
         observed_evidence: list[str] = []
         hypotheses: list[str] = []
@@ -145,7 +169,7 @@ class LogTriageParser:
             "401 unauthorized",
         )
 
-        if any(term in lower_logs for term in authentication_terms):
+        if any(mentioned(term, logs) for term in authentication_terms):
             severity = "Medium"
             confidence = 0.65
 
@@ -176,13 +200,12 @@ class LogTriageParser:
 
         # Command and scripting indicators.
         execution_terms = (
-            "powershell -enc",
             "cmd.exe /c",
             "/bin/sh -c",
             "mimikatz",
         )
 
-        if any(term in lower_logs for term in execution_terms):
+        if found(cls.ENCODED_POWERSHELL, logs) or any(mentioned(term, logs) for term in execution_terms):
             severity = "High"
             confidence = max(confidence, 0.70)
 
@@ -220,7 +243,7 @@ class LogTriageParser:
             "command and control",
         )
 
-        if any(term in lower_logs for term in malware_terms):
+        if any(mentioned(term, logs) for term in malware_terms):
             severity = "Critical"
             confidence = max(confidence, 0.75)
 

@@ -17,6 +17,7 @@ from typing import Any
 
 import numpy as np
 
+from src.model_file import load_recorded_model
 from src.retrieval import ranking
 
 FEATURE_NAMES = ["cos_top1", "cos_margin", "agree_top1", "bm25_top1_rel"]
@@ -68,11 +69,9 @@ class MappingConfidenceEstimator:
     """Load the fitted calibrator and its development-selected threshold."""
 
     def __init__(self, directory: Path | None = None):
-        import joblib
-
         directory = Path(directory) if directory is not None else DEFAULT_DIR
         self.metadata: dict[str, Any] = json.loads((directory / "metadata.json").read_text(encoding="utf-8"))
-        self.model = joblib.load(directory / "calibrator.joblib")
+        self.model = load_recorded_model(directory / "calibrator.joblib", self.metadata)
         self.tau_map = float(self.metadata["tau_map"])
         self.retrieval_method = self.metadata.get("retrieval_method", "hybrid")
         expected = {"hybrid": FEATURE_NAMES, "semantic": SEMANTIC_FEATURE_NAMES}.get(self.retrieval_method)

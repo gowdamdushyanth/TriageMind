@@ -15,6 +15,7 @@ from src.risk.risk_model import (
     RiskResult,
     calculate_risk,
 )
+from src.triage.keywords import found
 
 
 @dataclass(frozen=True)
@@ -33,7 +34,7 @@ def _matches(text: str, patterns: dict[str, str]) -> list[str]:
     return [
         name
         for name, pattern in patterns.items()
-        if re.search(pattern, text, flags=re.IGNORECASE)
+        if found(pattern, text)
     ]
 
 

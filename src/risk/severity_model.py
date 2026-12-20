@@ -11,8 +11,9 @@ import json
 from pathlib import Path
 from typing import Any, Mapping, Sequence
 
-import joblib
 import numpy as np
+
+from src.model_file import load_recorded_model
 
 PARTS = ("P_A", "C_A", "E_X", "I_P", "T_I")
 LEVELS = ("Low", "Medium", "High")
@@ -46,7 +47,7 @@ class LearnedSeverity:
     @classmethod
     def load(cls, directory: Path) -> "LearnedSeverity":
         information = json.loads((Path(directory) / "metadata.json").read_text(encoding="utf-8"))
-        return cls(joblib.load(Path(directory) / "model.joblib"), information["fields"], information)
+        return cls(load_recorded_model(Path(directory) / "model.joblib", information), information["fields"], information)
 
     def explain(self, row: np.ndarray) -> tuple[dict[str, float], dict[str, np.ndarray]]:
         """Level probabilities, and how much each field moved each level up or down. Start plus all moves equals the answer."""

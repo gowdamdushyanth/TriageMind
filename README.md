@@ -60,7 +60,7 @@ Gemini is optional. To use it, copy `.env.example` to `.env` and put your own ke
 python scripts/check_everything_v1.py
 ```
 
-This runs the 387 unit tests and the checks of the app's pages. Tests that need the reviewers' private files or an older model are skipped.
+This runs the 397 unit tests and the checks of the app's pages. Tests that need the reviewers' private files or an older model are skipped.
 
 ## Folders
 

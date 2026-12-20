@@ -11,6 +11,8 @@ import json
 from pathlib import Path
 from typing import Any
 
+from src.triage.keywords import mentioned
+
 
 class MitreEnrichment:
     """Suggest candidate ATT&CK techniques from incident evidence."""
@@ -152,7 +154,7 @@ class MitreEnrichment:
             matched_keywords = [
                 keyword
                 for keyword in keywords
-                if keyword.lower() in searchable_text
+                if mentioned(keyword, searchable_text)
             ]
 
             if not matched_keywords:

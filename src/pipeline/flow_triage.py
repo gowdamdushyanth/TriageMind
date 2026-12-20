@@ -34,6 +34,7 @@ import pandas as pd
 
 from src.ai.grounding_verifier_v2 import verify_grounded_response_v2
 from src.ai.prompt_builder_v2 import build_grounded_prompt_v2
+from src.model_file import file_sha256, load_recorded_model
 from src.retrieval.mapping_confidence import MappingConfidenceEstimator, features_for
 from src.risk.abstention import ABSTENTION_MESSAGE
 from src.risk.flow_components import FlowRiskScorer, load_bounds, load_flow_risk_config
@@ -46,6 +47,7 @@ DEFAULT_CONFIG = PROJECT_ROOT / "configs" / "flow_pipeline_v4.json"
 # those ratings or answers load this file, so their results can be repeated.
 STUDY_CONFIG = PROJECT_ROOT / "configs" / "flow_pipeline_v3.json"
 EXCLUDED_COLUMNS = {"id", "label", "attack_cat"}
+LARGEST_NUMBER = float(np.finfo(np.float32).max)  # the models store numbers as float32
 
 DECISION_RECOMMEND = "Recommendation"
 DECISION_NO_ATTACK = "No attack indicated"
@@ -53,14 +55,6 @@ DECISION_NO_ATTACK = "No attack indicated"
 
 class FlowInputError(ValueError):
     """Raised when a flow record cannot be scored safely."""
-
-
-def _sha256_file(path: Path) -> str:
-    digest = hashlib.sha256()
-    with Path(path).open("rb") as stream:
-        for block in iter(lambda: stream.read(1 << 20), b""):
-            digest.update(block)
-    return digest.hexdigest()
 
 
 def _plain(value: Any) -> Any:
@@ -159,10 +153,8 @@ class FlowTriagePipeline:
         self.config = config if config is not None else load_pipeline_config()
         paths = {k: PROJECT_ROOT / v for k, v in self.config["artifacts"].items()}
         if classifier is None:
-            import joblib
-
-            classifier = joblib.load(paths["calibrated_classifier"])
             model_metadata = json.loads(paths["classifier_metadata"].read_text(encoding="utf-8"))
+            classifier = load_recorded_model(paths["calibrated_classifier"], model_metadata)
             if self.config.get("classifier_threads"):
                 set_forest_threads(classifier, int(self.config["classifier_threads"]))
         self.classifier = classifier
@@ -193,7 +185,7 @@ class FlowTriagePipeline:
             mitigation_index = load_mitigation_index()
         self.mitigation_index = mitigation_index
         self.top_k = int(self.config.get("top_k", 5))
-        self.artifact_hashes = {k: _sha256_file(p) for k, p in paths.items() if p.exists()}
+        self.artifact_hashes = {k: file_sha256(p) for k, p in paths.items() if p.exists()}
 
     # ------------------------------------------------------------------
     @classmethod
@@ -224,7 +216,8 @@ class FlowTriagePipeline:
             if name in self.categorical:
                 if value is None or (isinstance(value, float) and math.isnan(value)) or not str(value).strip():
                     raise FlowInputError(f"Categorical feature {name} is empty.")
-                values[name] = str(value).strip()
+                text = str(value).strip()
+                values[name] = text if name == "state" else text.lower()  # the dataset writes "tcp", some tools write "TCP"
             else:
                 try:
                     if isinstance(value, str):  # one bad cell makes pandas read a whole CSV column as text
@@ -234,6 +227,8 @@ class FlowTriagePipeline:
                     raise FlowInputError(f"Feature {name} is not numeric: {value!r}") from error
                 if not math.isfinite(number):
                     raise FlowInputError(f"Feature {name} must be finite.")
+                if number > LARGEST_NUMBER:
+                    raise FlowInputError(f"Feature {name} is too large.")
                 if number < 0:
                     raise FlowInputError(f"Feature {name} must be non-negative in UNSW-NB15 flows.")
                 values[name] = value
@@ -389,7 +384,7 @@ class FlowTriagePipeline:
             return DECISION_NO_ATTACK, [f"classifier predicts Normal with confidence {classifier_confidence:.3f} >= {self.tau_classifier:.3f}"], None
         if not candidates:
             return ABSTENTION_MESSAGE, ["no verified ATT&CK candidate was retrieved"], None
-        if mapping_confidence is None:
+        if mapping_confidence is None or not math.isfinite(mapping_confidence):
             return ABSTENTION_MESSAGE, ["mapping confidence unavailable (missing confidence is never treated as high)"], None
         tau_map = self.mapping_estimator.tau_map
         if mapping_confidence < tau_map:
