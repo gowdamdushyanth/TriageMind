@@ -1,6 +1,6 @@
 {
-  "experiment": "severity_model_v4",
-  "plan": "Better severity levels: should the level come from a model trained on people's ratings instead of the formula? (20 Dec 2026)\n\nWhy: on 150 new alerts the app's formula (v3) caught 13 of 23 serious ones. A formula with five weights and two cut-offs may be\ntoo simple for what reviewers look at.\n\nRatings  All 450 complete human labels: 300 from the main round and 150 from the later round. They are used as given.\n         The inputs use the new classifier (models/unsw_nb15_blend_v2). The models never see the data set's own category.\nKnown    Before this plan was written I had compared several model types on the same 450 ratings. So the choice itself is\nbefore   repeated inside every training part (nested cross-validation), and the score includes the effect of choosing.\nLevels   Low / Medium / High+ (High and Critical together: only 4 alerts are Critical).\n\nPlan\n  Candidates  refit     R(x) with weights and cut-offs searched again (grid of cv.JointSearch, macro-F1)\n              logistic  class-weighted logistic regression, C 0.05, on all fields\n              forest    random forest, 500 trees, at least 3 alerts per leaf, class-weighted\n              extra     extremely randomised trees, 500 trees, at least 2 alerts per leaf, class-weighted\n              mix       average of forest and extra\n  Score       stratified 5-fold, 10 repeats, seed 20261220, strata = level and round. In each training part an inner 5-fold run\n              picks the candidate with the highest macro-F1; that one is fitted and scores the held-out part.\n  Against     v3 as the app had it (old classifier), and v3 with the new classifier. v3 was fitted on 237 of these alerts, so its\n              score is, if anything, too good. Paired bootstrap over alerts, 2,000 draws.\n  Adoption    macro-F1 higher than v3 with a 95% interval above 0, and more serious alerts caught.\n  Round test  harder check, reported whatever it shows: learn from one round, score the other.\n  Final       the candidate picked by the inner rule on all 450, fitted on all 450. No unseen ratings remain, so the\n              cross-validated score is the one to quote, and it is not an independent test.\n\nUsage: python scripts/select_severity_model_v4.py     -> results/severity_model_v4/, models/flow_severity_v4/\n",
+  "experiment": "severity_model_v5",
+  "plan": "Better severity levels: should the level come from a model trained on people's ratings instead of the formula? (20 Dec 2026)\n\nWhy: on 150 new alerts the app's formula (v3) caught 13 of 23 serious ones. A formula with five weights and two cut-offs may be\ntoo simple for what reviewers look at.\n\nRatings  All 450 complete human labels: 300 from the main round and 150 from the later round. They are used as given.\n         The inputs use the new classifier (models/unsw_nb15_blend_v2). The models never see the data set's own category.\nKnown    Before this plan was written I had compared several model types on the same 450 ratings. So the choice itself is\nbefore   repeated inside every training part (nested cross-validation), and the score includes the effect of choosing.\nLevels   Low / Medium / High+ (High and Critical together: only 4 alerts are Critical).\n\nPlan\n  Candidates  refit     R(x) with weights and cut-offs searched again (grid of cv.JointSearch, macro-F1)\n              logistic  class-weighted logistic regression, C 0.05, on all fields\n              forest    random forest, 500 trees, at least 3 alerts per leaf, class-weighted\n              extra     extremely randomised trees, 500 trees, at least 2 alerts per leaf, class-weighted\n              mix       average of forest and extra\n  Score       stratified 5-fold, 10 repeats, seed 20261220, strata = level and round. In each training part an inner 5-fold run\n              picks the candidate with the highest macro-F1; that one is fitted and scores the held-out part.\n  Against     v3 as the app had it (old classifier), and v3 with the new classifier. v3 was fitted on 237 of these alerts, so its\n              score is, if anything, too good. Paired bootstrap over alerts, 2,000 draws.\n  Adoption    macro-F1 higher than v3 with a 95% interval above 0, and more serious alerts caught.\n  Round test  harder check, reported whatever it shows: learn from one round, score the other.\n  Final       the candidate picked by the inner rule on all 450, fitted on all 450. No unseen ratings remain, so the\n              cross-validated score is the one to quote, and it is not an independent test.\n\nUsage: python scripts/select_severity_model_v4.py                 -> results/severity_model_v4/, models/flow_severity_v4/\n       python scripts/select_severity_model_v4.py --version v5    -> the same plan with the classifier of pipeline v5 (21 Dec 2026):\n                                                                     results/severity_model_v5/, models/flow_severity_v5/\n",
   "alerts": 450,
   "labels": {
     "main 300": {
@@ -108,19 +108,19 @@
     },
     "v3_with_new_classifier": {
       "macro_f1": {
-        "mean": 0.6397971855917004,
-        "min": 0.6397971855917004,
-        "max": 0.6397971855917004
+        "mean": 0.6355038451212259,
+        "min": 0.6355038451212259,
+        "max": 0.6355038451212259
       },
       "accuracy": {
-        "mean": 0.6577777777777778,
-        "min": 0.6577777777777778,
-        "max": 0.6577777777777778
+        "mean": 0.6555555555555556,
+        "min": 0.6555555555555556,
+        "max": 0.6555555555555556
       },
       "weighted_kappa": {
-        "mean": 0.5937921433853918,
-        "min": 0.5937921433853918,
-        "max": 0.5937921433853918
+        "mean": 0.5933045426502582,
+        "min": 0.5933045426502582,
+        "max": 0.5933045426502582
       },
       "serious_caught": {
         "mean": 0.6530612244897959,
@@ -128,9 +128,9 @@
         "max": 0.6530612244897959
       },
       "serious_alarms_correct": {
-        "mean": 0.7441860465116279,
-        "min": 0.7441860465116279,
-        "max": 0.7441860465116279
+        "mean": 0.7272727272727273,
+        "min": 0.7272727272727273,
+        "max": 0.7272727272727273
       },
       "serious_rated_low": 0.02040816326530612,
       "confusion_rows_truth": [
@@ -141,8 +141,8 @@
         ],
         [
           59.0,
-          67.0,
-          8.0
+          66.0,
+          9.0
         ],
         [
           1.0,
@@ -151,24 +151,24 @@
         ]
       ],
       "macro_f1_ci95": [
-        0.5853259017064063,
-        0.6877735519094604
+        0.5805063410013109,
+        0.6843199084812668
       ],
       "accuracy_ci95": [
-        0.6133333333333333,
-        0.7022222222222222
+        0.6110555555555556,
+        0.7
       ],
       "by_round": {
         "main 300": {
           "macro_f1": {
-            "mean": 0.6676854776743789,
-            "min": 0.6676854776743789,
-            "max": 0.6676854776743789
+            "mean": 0.6596451368603268,
+            "min": 0.6596451368603268,
+            "max": 0.6596451368603268
           },
           "accuracy": {
-            "mean": 0.7066666666666667,
-            "min": 0.7066666666666667,
-            "max": 0.7066666666666667
+            "mean": 0.7033333333333334,
+            "min": 0.7033333333333334,
+            "max": 0.7033333333333334
           },
           "serious_caught": {
             "mean": 0.7307692307692307,
@@ -197,245 +197,67 @@
     },
     "chosen_inside": {
       "macro_f1": {
-        "mean": 0.7532775664293838,
-        "min": 0.7121319674566996,
-        "max": 0.7780340714231405
+        "mean": 0.7569861893276544,
+        "min": 0.744886382459387,
+        "max": 0.7813679199245227
       },
       "accuracy": {
-        "mean": 0.7766666666666666,
-        "min": 0.7355555555555555,
-        "max": 0.8022222222222222
+        "mean": 0.7815555555555556,
+        "min": 0.7711111111111111,
+        "max": 0.8
       },
       "weighted_kappa": {
-        "mean": 0.7457547444120834,
-        "min": 0.7012070640001586,
-        "max": 0.7747609708261829
+        "mean": 0.7491199057051758,
+        "min": 0.7289669384463757,
+        "max": 0.7682511938574862
       },
       "serious_caught": {
-        "mean": 0.8510204081632653,
-        "min": 0.7959183673469388,
+        "mean": 0.8551020408163266,
+        "min": 0.8367346938775511,
         "max": 0.8775510204081632
       },
       "serious_alarms_correct": {
-        "mean": 0.7613215087826631,
-        "min": 0.6666666666666666,
-        "max": 0.803921568627451
+        "mean": 0.7605826568292533,
+        "min": 0.6935483870967742,
+        "max": 0.8076923076923077
       },
-      "serious_rated_low": 0.022448979591836733,
+      "serious_rated_low": 0.024489795918367342,
       "confusion_rows_truth": [
         [
-          232.2,
-          32.7,
-          2.1
+          234.2,
+          30.5,
+          2.3
         ],
         [
-          47.3,
+          47.4,
           75.6,
-          11.1
+          11.0
         ],
         [
-          1.1,
-          6.2,
-          41.7
+          1.2,
+          5.9,
+          41.9
         ]
       ],
       "macro_f1_ci95": [
-        0.7138707064085711,
-        0.7926935491905165
+        0.7169365575000602,
+        0.7970563228324746
       ],
       "accuracy_ci95": [
-        0.7415555555555555,
-        0.8111166666666666
+        0.7462222222222222,
+        0.8160111111111111
       ],
       "by_round": {
         "main 300": {
           "macro_f1": {
-            "mean": 0.7704146514124279,
-            "min": 0.6855525817029164,
-            "max": 0.7961753532249114
+            "mean": 0.7723022284458233,
+            "min": 0.7529654902536259,
+            "max": 0.7994903833084442
           },
           "accuracy": {
-            "mean": 0.8350000000000002,
-            "min": 0.7633333333333333,
-            "max": 0.8566666666666667
-          },
-          "serious_caught": {
-            "mean": 0.8076923076923077,
-            "min": 0.6923076923076923,
-            "max": 0.8846153846153846
-          }
-        },
-        "later 150": {
-          "macro_f1": {
-            "mean": 0.6960324378141538,
-            "min": 0.6559638088933024,
-            "max": 0.7281418597270707
-          },
-          "accuracy": {
-            "mean": 0.66,
-            "min": 0.6266666666666667,
-            "max": 0.6933333333333334
-          },
-          "serious_caught": {
-            "mean": 0.9,
-            "min": 0.8695652173913043,
-            "max": 0.9130434782608695
-          }
-        }
-      }
-    },
-    "refit": {
-      "macro_f1": {
-        "mean": 0.6387852537114653,
-        "min": 0.6160995341311686,
-        "max": 0.6475373423390708
-      },
-      "accuracy": {
-        "mean": 0.6815555555555555,
-        "min": 0.6711111111111111,
-        "max": 0.6955555555555556
-      },
-      "weighted_kappa": {
-        "mean": 0.6302823987828365,
-        "min": 0.6171991608128843,
-        "max": 0.6512299156537635
-      },
-      "serious_caught": {
-        "mean": 0.7081632653061225,
-        "min": 0.673469387755102,
-        "max": 0.7346938775510204
-      },
-      "serious_alarms_correct": {
-        "mean": 0.7088627273651935,
-        "min": 0.6666666666666666,
-        "max": 0.7391304347826086
-      },
-      "serious_rated_low": 0.07142857142857142,
-      "confusion_rows_truth": [
-        [
-          221.7,
-          44.6,
-          0.7
-        ],
-        [
-          70.1,
-          50.3,
-          13.6
-        ],
-        [
-          3.5,
-          10.8,
-          34.7
-        ]
-      ],
-      "macro_f1_ci95": [
-        0.5917447645261203,
-        0.681959067058989
-      ],
-      "accuracy_ci95": [
-        0.6433333333333333,
-        0.7193333333333334
-      ],
-      "by_round": {
-        "main 300": {
-          "macro_f1": {
-            "mean": 0.6876617833739651,
-            "min": 0.6632814360689364,
-            "max": 0.7088341273935045
-          },
-          "accuracy": {
-            "mean": 0.7683333333333333,
-            "min": 0.7466666666666667,
-            "max": 0.79
-          },
-          "serious_caught": {
-            "mean": 0.7423076923076922,
-            "min": 0.6923076923076923,
-            "max": 0.7692307692307693
-          }
-        },
-        "later 150": {
-          "macro_f1": {
-            "mean": 0.5368102222396245,
-            "min": 0.5158704629428384,
-            "max": 0.5490252916184741
-          },
-          "accuracy": {
-            "mean": 0.508,
-            "min": 0.49333333333333335,
-            "max": 0.52
-          },
-          "serious_caught": {
-            "mean": 0.6695652173913043,
-            "min": 0.6086956521739131,
-            "max": 0.6956521739130435
-          }
-        }
-      }
-    },
-    "logistic": {
-      "macro_f1": {
-        "mean": 0.7217974387214023,
-        "min": 0.710077819755239,
-        "max": 0.7371418271254147
-      },
-      "accuracy": {
-        "mean": 0.7366666666666666,
-        "min": 0.7244444444444444,
-        "max": 0.7555555555555555
-      },
-      "weighted_kappa": {
-        "mean": 0.7018353794991697,
-        "min": 0.6867644849516751,
-        "max": 0.7164025049871476
-      },
-      "serious_caught": {
-        "mean": 0.8591836734693878,
-        "min": 0.8367346938775511,
-        "max": 0.8979591836734694
-      },
-      "serious_alarms_correct": {
-        "mean": 0.6903226489351668,
-        "min": 0.6721311475409836,
-        "max": 0.711864406779661
-      },
-      "serious_rated_low": 0.022448979591836733,
-      "confusion_rows_truth": [
-        [
-          207.5,
-          56.0,
-          3.5
-        ],
-        [
-          36.7,
-          81.9,
-          15.4
-        ],
-        [
-          1.1,
-          5.8,
-          42.1
-        ]
-      ],
-      "macro_f1_ci95": [
-        0.6760102203011065,
-        0.7647513976590056
-      ],
-      "accuracy_ci95": [
-        0.6991055555555554,
-        0.7742222222222221
-      ],
-      "by_round": {
-        "main 300": {
-          "macro_f1": {
-            "mean": 0.7111711070453398,
-            "min": 0.6937892856405753,
-            "max": 0.7362719061006272
-          },
-          "accuracy": {
-            "mean": 0.7663333333333334,
-            "min": 0.7366666666666667,
-            "max": 0.79
+            "mean": 0.8393333333333335,
+            "min": 0.83,
+            "max": 0.8533333333333334
           },
           "serious_caught": {
             "mean": 0.8038461538461539,
@@ -445,14 +267,192 @@
         },
         "later 150": {
           "macro_f1": {
-            "mean": 0.7034485543641316,
-            "min": 0.6744577884001602,
-            "max": 0.7262930998540754
+            "mean": 0.7021382403625493,
+            "min": 0.6831192247013748,
+            "max": 0.7272686275758155
           },
           "accuracy": {
-            "mean": 0.6773333333333335,
-            "min": 0.6466666666666666,
-            "max": 0.7066666666666667
+            "mean": 0.666,
+            "min": 0.64,
+            "max": 0.6933333333333334
+          },
+          "serious_caught": {
+            "mean": 0.9130434782608695,
+            "min": 0.8695652173913043,
+            "max": 0.9565217391304348
+          }
+        }
+      }
+    },
+    "refit": {
+      "macro_f1": {
+        "mean": 0.6490643694795948,
+        "min": 0.6300477400304277,
+        "max": 0.6625391612583731
+      },
+      "accuracy": {
+        "mean": 0.6773333333333333,
+        "min": 0.6666666666666666,
+        "max": 0.6822222222222222
+      },
+      "weighted_kappa": {
+        "mean": 0.637475773672318,
+        "min": 0.6217302772411633,
+        "max": 0.6540163394248774
+      },
+      "serious_caught": {
+        "mean": 0.7551020408163265,
+        "min": 0.7142857142857143,
+        "max": 0.7959183673469388
+      },
+      "serious_alarms_correct": {
+        "mean": 0.7187651092367281,
+        "min": 0.6862745098039216,
+        "max": 0.7450980392156863
+      },
+      "serious_rated_low": 0.0489795918367347,
+      "confusion_rows_truth": [
+        [
+          213.5,
+          52.8,
+          0.7
+        ],
+        [
+          65.9,
+          54.3,
+          13.8
+        ],
+        [
+          2.4,
+          9.6,
+          37.0
+        ]
+      ],
+      "macro_f1_ci95": [
+        0.6012583739606491,
+        0.6932066629395646
+      ],
+      "accuracy_ci95": [
+        0.6386555555555555,
+        0.717111111111111
+      ],
+      "by_round": {
+        "main 300": {
+          "macro_f1": {
+            "mean": 0.6995118460343379,
+            "min": 0.6723707467051945,
+            "max": 0.7287964313281007
+          },
+          "accuracy": {
+            "mean": 0.7573333333333333,
+            "min": 0.7433333333333333,
+            "max": 0.7766666666666666
+          },
+          "serious_caught": {
+            "mean": 0.8076923076923077,
+            "min": 0.7307692307692307,
+            "max": 0.8846153846153846
+          }
+        },
+        "later 150": {
+          "macro_f1": {
+            "mean": 0.5472905607889169,
+            "min": 0.5185943519276853,
+            "max": 0.5775445610528069
+          },
+          "accuracy": {
+            "mean": 0.5173333333333333,
+            "min": 0.49333333333333335,
+            "max": 0.54
+          },
+          "serious_caught": {
+            "mean": 0.6956521739130435,
+            "min": 0.6086956521739131,
+            "max": 0.7391304347826086
+          }
+        }
+      }
+    },
+    "logistic": {
+      "macro_f1": {
+        "mean": 0.7209816583596763,
+        "min": 0.7073782987900411,
+        "max": 0.7320493904718978
+      },
+      "accuracy": {
+        "mean": 0.736,
+        "min": 0.72,
+        "max": 0.7511111111111111
+      },
+      "weighted_kappa": {
+        "mean": 0.6997302674071408,
+        "min": 0.6822574991236416,
+        "max": 0.714955056405719
+      },
+      "serious_caught": {
+        "mean": 0.8551020408163265,
+        "min": 0.8163265306122449,
+        "max": 0.8775510204081632
+      },
+      "serious_alarms_correct": {
+        "mean": 0.6939820672408021,
+        "min": 0.6721311475409836,
+        "max": 0.7241379310344828
+      },
+      "serious_rated_low": 0.026530612244897955,
+      "confusion_rows_truth": [
+        [
+          208.1,
+          55.5,
+          3.4
+        ],
+        [
+          37.7,
+          81.2,
+          15.1
+        ],
+        [
+          1.3,
+          5.8,
+          41.9
+        ]
+      ],
+      "macro_f1_ci95": [
+        0.6753748219208057,
+        0.7643891279104597
+      ],
+      "accuracy_ci95": [
+        0.6984444444444444,
+        0.7731166666666667
+      ],
+      "by_round": {
+        "main 300": {
+          "macro_f1": {
+            "mean": 0.7095022245599322,
+            "min": 0.6937892856405753,
+            "max": 0.7238493822405875
+          },
+          "accuracy": {
+            "mean": 0.7653333333333333,
+            "min": 0.7433333333333333,
+            "max": 0.7833333333333333
+          },
+          "serious_caught": {
+            "mean": 0.7961538461538462,
+            "min": 0.7307692307692307,
+            "max": 0.8076923076923077
+          }
+        },
+        "later 150": {
+          "macro_f1": {
+            "mean": 0.7043818703334475,
+            "min": 0.6797467122571409,
+            "max": 0.7208436724565757
+          },
+          "accuracy": {
+            "mean": 0.6773333333333333,
+            "min": 0.6533333333333333,
+            "max": 0.7
           },
           "serious_caught": {
             "mean": 0.9217391304347826,
@@ -464,88 +464,88 @@
     },
     "forest": {
       "macro_f1": {
-        "mean": 0.7410989637705089,
-        "min": 0.7263180722112589,
-        "max": 0.7535933957672746
+        "mean": 0.7421539240551283,
+        "min": 0.7258499290912956,
+        "max": 0.7616639798984326
       },
       "accuracy": {
-        "mean": 0.7764444444444444,
-        "min": 0.7666666666666667,
-        "max": 0.7888888888888889
+        "mean": 0.7779999999999999,
+        "min": 0.7644444444444445,
+        "max": 0.7911111111111111
       },
       "weighted_kappa": {
-        "mean": 0.737815572472964,
-        "min": 0.7219189651265784,
-        "max": 0.7612780804309237
+        "mean": 0.7392829748978808,
+        "min": 0.7195409640167709,
+        "max": 0.7553896330331686
       },
       "serious_caught": {
-        "mean": 0.8163265306122449,
-        "min": 0.7755102040816326,
+        "mean": 0.8183673469387756,
+        "min": 0.7551020408163265,
         "max": 0.8571428571428571
       },
       "serious_alarms_correct": {
-        "mean": 0.7381494457214417,
-        "min": 0.7017543859649122,
-        "max": 0.7592592592592593
+        "mean": 0.7331652074248896,
+        "min": 0.7142857142857143,
+        "max": 0.7454545454545455
       },
-      "serious_rated_low": 0.03877551020408164,
+      "serious_rated_low": 0.0326530612244898,
       "confusion_rows_truth": [
         [
-          238.8,
-          25.9,
-          2.3
+          238.9,
+          25.4,
+          2.7
         ],
         [
-          51.5,
-          70.6,
+          51.0,
+          71.1,
           11.9
         ],
         [
-          1.9,
-          7.1,
-          40.0
+          1.6,
+          7.3,
+          40.1
         ]
       ],
       "macro_f1_ci95": [
-        0.6994457795612011,
-        0.7819780739617632
+        0.7007783815710512,
+        0.7836428049808182
       ],
       "accuracy_ci95": [
-        0.7406555555555556,
-        0.8115555555555556
+        0.7417777777777779,
+        0.8135611111111111
       ],
       "by_round": {
         "main 300": {
           "macro_f1": {
-            "mean": 0.7649267069961272,
-            "min": 0.7359000337723742,
-            "max": 0.7894376882863726
+            "mean": 0.763479694459803,
+            "min": 0.7449158414718652,
+            "max": 0.77752849002849
           },
           "accuracy": {
-            "mean": 0.842,
+            "mean": 0.8433333333333334,
             "min": 0.8333333333333334,
             "max": 0.8533333333333334
           },
           "serious_caught": {
-            "mean": 0.776923076923077,
-            "min": 0.6538461538461539,
+            "mean": 0.7692307692307693,
+            "min": 0.6923076923076923,
             "max": 0.8076923076923077
           }
         },
         "later 150": {
           "macro_f1": {
-            "mean": 0.6751598614903298,
-            "min": 0.6544853485665926,
-            "max": 0.6926348427104192
+            "mean": 0.6788349725452021,
+            "min": 0.6508290205098716,
+            "max": 0.7083059310680794
           },
           "accuracy": {
-            "mean": 0.6453333333333333,
-            "min": 0.6333333333333333,
-            "max": 0.66
+            "mean": 0.6473333333333333,
+            "min": 0.62,
+            "max": 0.6733333333333333
           },
           "serious_caught": {
-            "mean": 0.8608695652173914,
-            "min": 0.782608695652174,
+            "mean": 0.8739130434782609,
+            "min": 0.8260869565217391,
             "max": 0.9130434782608695
           }
         }
@@ -553,35 +553,35 @@
     },
     "extra": {
       "macro_f1": {
-        "mean": 0.7627015882920757,
-        "min": 0.7506437348763186,
-        "max": 0.7810989010989012
+        "mean": 0.7628199830984601,
+        "min": 0.7398639455782313,
+        "max": 0.778061210604474
       },
       "accuracy": {
-        "mean": 0.7833333333333332,
-        "min": 0.7733333333333333,
+        "mean": 0.7831111111111111,
+        "min": 0.7644444444444445,
         "max": 0.7955555555555556
       },
       "weighted_kappa": {
-        "mean": 0.7562595685631198,
-        "min": 0.7424965717761809,
-        "max": 0.7736557925640025
+        "mean": 0.7561483840232102,
+        "min": 0.735669993564139,
+        "max": 0.772638221525644
       },
       "serious_caught": {
-        "mean": 0.863265306122449,
-        "min": 0.8163265306122449,
+        "mean": 0.8653061224489795,
+        "min": 0.8367346938775511,
         "max": 0.8979591836734694
       },
       "serious_alarms_correct": {
-        "mean": 0.7762876519008595,
-        "min": 0.7407407407407407,
-        "max": 0.8113207547169812
+        "mean": 0.7767721237532558,
+        "min": 0.75,
+        "max": 0.8
       },
       "serious_rated_low": 0.01836734693877551,
       "confusion_rows_truth": [
         [
-          233.1,
-          32.2,
+          232.9,
+          32.4,
           1.7
         ],
         [
@@ -591,45 +591,45 @@
         ],
         [
           0.9,
-          5.8,
-          42.3
+          5.7,
+          42.4
         ]
       ],
       "macro_f1_ci95": [
-        0.7216867876037699,
-        0.8031290779917577
+        0.7213837662068938,
+        0.8028763476351756
       ],
       "accuracy_ci95": [
-        0.7471055555555555,
+        0.7473277777777777,
         0.8188888888888888
       ],
       "by_round": {
         "main 300": {
           "macro_f1": {
-            "mean": 0.7794208156352558,
-            "min": 0.7466545888109506,
-            "max": 0.7976861252888914
+            "mean": 0.7783116974313297,
+            "min": 0.7568544313425675,
+            "max": 0.7986277046176272
           },
           "accuracy": {
-            "mean": 0.842,
-            "min": 0.8333333333333334,
-            "max": 0.85
+            "mean": 0.8393333333333333,
+            "min": 0.83,
+            "max": 0.8466666666666667
           },
           "serious_caught": {
-            "mean": 0.8192307692307692,
-            "min": 0.7307692307692307,
+            "mean": 0.823076923076923,
+            "min": 0.7692307692307693,
             "max": 0.8846153846153846
           }
         },
         "later 150": {
           "macro_f1": {
-            "mean": 0.7054904879719814,
-            "min": 0.6854887337353222,
-            "max": 0.7288936372269705
+            "mean": 0.7088343716914516,
+            "min": 0.6796656496313246,
+            "max": 0.723912218568176
           },
           "accuracy": {
-            "mean": 0.6660000000000001,
-            "min": 0.64,
+            "mean": 0.6706666666666667,
+            "min": 0.6333333333333333,
             "max": 0.6933333333333334
           },
           "serious_caught": {
@@ -642,87 +642,87 @@
     },
     "mix": {
       "macro_f1": {
-        "mean": 0.7626482395036717,
-        "min": 0.7474525810440795,
-        "max": 0.789802290743097
+        "mean": 0.7622856191994531,
+        "min": 0.749334454252487,
+        "max": 0.7785919476608097
       },
       "accuracy": {
-        "mean": 0.7891111111111111,
+        "mean": 0.788888888888889,
         "min": 0.7822222222222223,
-        "max": 0.8133333333333334
+        "max": 0.8044444444444444
       },
       "weighted_kappa": {
-        "mean": 0.7583538800254527,
-        "min": 0.7403873140611845,
-        "max": 0.7913489675637803
+        "mean": 0.7565383961606618,
+        "min": 0.7344181438779167,
+        "max": 0.7750718842431801
       },
       "serious_caught": {
-        "mean": 0.846938775510204,
-        "min": 0.7755102040816326,
+        "mean": 0.8489795918367345,
+        "min": 0.8163265306122449,
         "max": 0.8775510204081632
       },
       "serious_alarms_correct": {
-        "mean": 0.7688124557474403,
-        "min": 0.7450980392156863,
-        "max": 0.803921568627451
+        "mean": 0.7640089279871518,
+        "min": 0.7272727272727273,
+        "max": 0.8163265306122449
       },
       "serious_rated_low": 0.026530612244897955,
       "confusion_rows_truth": [
         [
-          237.7,
-          27.5,
-          1.8
+          237.3,
+          27.6,
+          2.1
         ],
         [
-          47.4,
-          75.9,
-          10.7
+          47.1,
+          76.1,
+          10.8
         ],
         [
           1.3,
-          6.2,
-          41.5
+          6.1,
+          41.6
         ]
       ],
       "macro_f1_ci95": [
-        0.7220788348091101,
-        0.8034342806952393
+        0.7213560097747274,
+        0.8030915290803647
       ],
       "accuracy_ci95": [
-        0.7535555555555555,
-        0.8242277777777778
+        0.7542166666666665,
+        0.8239999999999998
       ],
       "by_round": {
         "main 300": {
           "macro_f1": {
-            "mean": 0.7829127953510329,
-            "min": 0.7446074474987735,
-            "max": 0.8055238095238094
+            "mean": 0.7825620884948484,
+            "min": 0.7557879032455302,
+            "max": 0.8053706358054183
           },
           "accuracy": {
-            "mean": 0.8486666666666667,
+            "mean": 0.8493333333333333,
             "min": 0.8366666666666667,
-            "max": 0.8666666666666667
+            "max": 0.8633333333333333
           },
           "serious_caught": {
             "mean": 0.8038461538461539,
-            "min": 0.6538461538461539,
-            "max": 0.8846153846153846
+            "min": 0.7307692307692307,
+            "max": 0.8461538461538461
           }
         },
         "later 150": {
           "macro_f1": {
-            "mean": 0.7027776435426193,
-            "min": 0.6867283950617283,
-            "max": 0.738805141225008
+            "mean": 0.702076172952206,
+            "min": 0.6739331965921854,
+            "max": 0.7281418597270707
           },
           "accuracy": {
-            "mean": 0.67,
+            "mean": 0.6679999999999999,
             "min": 0.6466666666666666,
-            "max": 0.7066666666666667
+            "max": 0.7
           },
           "serious_caught": {
-            "mean": 0.8956521739130434,
+            "mean": 0.8999999999999998,
             "min": 0.8260869565217391,
             "max": 0.9130434782608695
           }
@@ -734,63 +734,63 @@
     "refit": 0,
     "logistic": 2,
     "forest": 7,
-    "extra": 26,
-    "mix": 15
+    "extra": 25,
+    "mix": 16
   },
   "difference_to_the_app_until_now": {
     "macro_f1": {
-      "mean": 0.12660213640444223,
+      "mean": 0.13043255291946013,
       "ci95": [
-        0.06654221884159016,
-        0.18580480833149407
+        0.07075325390382847,
+        0.19018222749382585
       ]
     },
     "accuracy": {
-      "mean": 0.13059233333333334,
+      "mean": 0.13553044444444448,
       "ci95": [
-        0.08377777777777773,
-        0.17756111111111111
+        0.08843888888888889,
+        0.18178333333333324
       ]
     }
   },
   "adopted_by_the_rule": true,
-  "final_candidate": "mix",
+  "final_candidate": "extra",
   "final_choice_scores": {
-    "refit": 0.6160995341311687,
-    "logistic": 0.7110845828180681,
-    "forest": 0.7263180722112589,
-    "extra": 0.7536697708557994,
-    "mix": 0.7663553091952667
+    "refit": 0.6300477400304277,
+    "logistic": 0.7073782987900411,
+    "forest": 0.7258499290912956,
+    "extra": 0.7642466422466422,
+    "mix": 0.7587327378885682
   },
   "round_test": {
     "learn from the main 300, score the later 150": {
       "new": {
         "macro_f1": {
-          "mean": 0.634084465565056,
-          "min": 0.634084465565056,
-          "max": 0.634084465565056
+          "mean": 0.6726437976437976,
+          "min": 0.6726437976437976,
+          "max": 0.6726437976437976
         },
         "accuracy": {
-          "mean": 0.6,
-          "min": 0.6,
-          "max": 0.6
+          "mean": 0.6333333333333333,
+          "min": 0.6333333333333333,
+          "max": 0.6333333333333333
         },
         "weighted_kappa": {
-          "mean": 0.5882727345055296,
-          "min": 0.5882727345055296,
-          "max": 0.5882727345055296
+          "mean": 0.6536899928349653,
+          "min": 0.6536899928349653,
+          "max": 0.6536899928349653
         },
         "serious_caught": {
-          "mean": 0.8260869565217391,
-          "min": 0.8260869565217391,
-          "max": 0.8260869565217391
+          "mean": 0.9130434782608695,
+          "min": 0.9130434782608695,
+          "max": 0.9130434782608695
         },
         "serious_alarms_correct": {
-          "mean": 0.8260869565217391,
-          "min": 0.8260869565217391,
-          "max": 0.8260869565217391
+          "mean": 0.84,
+          "min": 0.84,
+          "max": 0.84
         },
-        "serious_rated_low": 0.13043478260869565,
+        "serious_rated_low": 0.043478260869565216,
         "confusion_rows_truth": [
           [
             49.0,
@@ -798,14 +798,14 @@
             0.0
           ],
           [
-            47.0,
-            22.0,
+            44.0,
+            25.0,
             4.0
           ],
           [
-            3.0,
             1.0,
-            19.0
+            1.0,
+            21.0
           ]
         ]
       },
@@ -858,46 +858,46 @@
     "learn from the later 150, score the main 300": {
       "new": {
         "macro_f1": {
-          "mean": 0.5922172849112128,
-          "min": 0.5922172849112128,
-          "max": 0.5922172849112128
+          "mean": 0.5735374469202856,
+          "min": 0.5735374469202856,
+          "max": 0.5735374469202856
         },
         "accuracy": {
-          "mean": 0.5733333333333334,
-          "min": 0.5733333333333334,
-          "max": 0.5733333333333334
+          "mean": 0.5566666666666666,
+          "min": 0.5566666666666666,
+          "max": 0.5566666666666666
         },
         "weighted_kappa": {
-          "mean": 0.5275760927056787,
-          "min": 0.5275760927056787,
-          "max": 0.5275760927056787
+          "mean": 0.5055384540805197,
+          "min": 0.5055384540805197,
+          "max": 0.5055384540805197
         },
         "serious_caught": {
-          "mean": 0.7692307692307693,
-          "min": 0.7692307692307693,
-          "max": 0.7692307692307693
+          "mean": 0.7307692307692307,
+          "min": 0.7307692307692307,
+          "max": 0.7307692307692307
         },
         "serious_alarms_correct": {
-          "mean": 0.6666666666666666,
-          "min": 0.6666666666666666,
-          "max": 0.6666666666666666
+          "mean": 0.6551724137931034,
+          "min": 0.6551724137931034,
+          "max": 0.6551724137931034
         },
         "serious_rated_low": 0.0,
         "confusion_rows_truth": [
           [
-            109.0,
-            103.0,
+            107.0,
+            105.0,
             1.0
           ],
           [
-            9.0,
-            43.0,
+            11.0,
+            41.0,
             9.0
           ],
           [
             0.0,
-            6.0,
-            20.0
+            7.0,
+            19.0
           ]
         ]
       },

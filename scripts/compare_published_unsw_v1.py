@@ -93,9 +93,9 @@ def ours() -> list[dict]:
     pick = lambda m: {k: float(m[k]) for k in ("accuracy", "macro_f1", "weighted_f1", "balanced_accuracy")}  # noqa: E731
     tree = baselines["decision_tree"]
     xgboost = load("results/unsw_xgboost_v1/summary.json")["official_test"]
-    now = load("results/app_classifier_v4/summary.json")["models"]["app"]["all_flows"]
+    now = load("results/app_classifier_v5/summary.json")["models"]["app"]["all_flows"]
     return [
-        {"source": "ours", "model": "Two Random Forests + XGBoost, averaged (the app)", **pick(now), "read_from": "results/app_classifier_v4"},
+        {"source": "ours", "model": "Two Random Forests + XGBoost, averaged (the app)", **pick(now), "read_from": "results/app_classifier_v5"},
         {"source": "ours", "model": "Random Forest, calibrated (the app before)", **pick(app["app_calibrated_rf"]), "read_from": "results/app_classifier_official_test_v1"},
         {"source": "ours", "model": "Random Forest, tuned for macro-F1", **pick(app["v2_selected"]), "read_from": "results/unsw_classifier_selection_v2"},
         {"source": "ours", "model": "Histogram gradient boosting", **pick(boosting.rename({"f1_macro": "macro_f1", "f1_weighted": "weighted_f1"})), "read_from": "results/unsw_model_comparison_v1"},

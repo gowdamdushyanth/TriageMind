@@ -534,7 +534,7 @@ def _render_integrated_triage(frame: pd.DataFrame) -> None:
         pipeline = _load_pipeline()
     except Exception as error:  # Missing artifacts or offline model cache.
         st.error(f"The integrated pipeline could not load: {error}")
-        st.caption(f"The files it needs are listed in configs/{DEFAULT_CONFIG.name}. Missing models can be rebuilt with scripts/build_app_models_v4.py.")
+        st.caption(f"The files it needs are listed in configs/{DEFAULT_CONFIG.name}. Missing models can be rebuilt with scripts/build_app_models_v5.py.")
         return
     index, shown = _choose_flow(frame)
     row = frame.iloc[index]

@@ -115,7 +115,7 @@ def render_settings() -> None:
     cut_text = ", ".join(f"{k.replace('_', '/')} {cuts[k]:.2f}" for k in ("low_medium", "medium_high", "high_critical") if k in cuts)
     tau = classifier.get("abstention_threshold")
     tau_map = mapping.get("tau_map")
-    details = "; not on this machine yet, see scripts/build_app_models_v4.py"
+    details = "; not on this machine yet, see scripts/build_app_models_v5.py"
     if classifier:
         share = classifier.get("expected_share_of_normal_traffic")
         details = (f"; calibration: {classifier.get('calibration_method', '?')}; " + (f"expects {share:.0%} normal traffic; " if share is not None else "")
@@ -181,7 +181,7 @@ def render_settings() -> None:
                 f"(coverage {point.get('coverage', float('nan')):.2f}) with top-1 precision "
                 f"{point.get('accepted_top1_precision', float('nan')):.2f}. More rated flows are needed to make it firm."
             )
-    tested = ((_read_json("results/app_classifier_v4/summary.json") or {}).get("models") or {}).get("app")
+    tested = ((_read_json("results/app_classifier_v5/summary.json") or {}).get("models") or {}).get("app")
     if tested:
         st.markdown("**Classifier abstention:** threshold chosen on held-out training flows only.")
         st.caption(f"Official test file: {tested['coverage_at_threshold']:.1%} of flows accepted, {1 - tested['error_at_threshold']:.1%} of those right; the rest go to "

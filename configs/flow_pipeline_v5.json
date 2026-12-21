@@ -1,0 +1,46 @@
+{
+  "pipeline_version": "flow_triage_v5",
+  "changes_from_v4": [
+    "Classifier: one factor per attack category, fitted on held-out training flows, balances rare and common categories (models/unsw_nb15_blend_v3). Its three members are unchanged. Official test file: macro-F1 0.542 against 0.532, accuracy 0.763 against 0.759 (results/category_balance_v1). This was the third look of this classifier at the test file.",
+    "Severity (models/flow_severity_v5) and the mapping confidence C(x) (models/flow_mapping_confidence_v3) were fitted again, because their inputs include the classifier's probabilities. The kind of model and all ratings are the same."
+  ],
+  "changes_from_v3": [
+    "Classifier: the average of a class-weighted Random Forest, an unweighted Random Forest and XGBoost (models/unsw_nb15_blend_v2), trained on the whole official training file. It expects 38% normal traffic, a share chosen on held-out training flows. Official test file: macro-F1 0.532 against 0.483, accuracy 0.759 against 0.746 (results/unsw_normal_share_v1). This was the second look of this classifier at the test file.",
+    "Severity: the level comes from a model trained on 450 alerts rated by people (configs/flow_risk_v4.json, results/severity_model_v4). R(x) and its level are still calculated and shown.",
+    "Mapping confidence C(x) was fitted again, because the evidence cards now carry the new classifier's category and probability (models/flow_mapping_confidence_v2)."
+  ],
+  "changes_from_v2": [
+    "Severity uses configs/flow_risk_v3.json, the candidate frozen on 13 Dec 2026, which met its adoption rule on 19 Dec 2026 (results/severity_final_labels_cv_v1/run_20261219_192349). T_I now counts traffic in both directions.",
+    "The classifier runs on one thread (classifier_threads). Outputs were identical on 913 flows in results/flow_pipeline_efficiency_v1.",
+    "The mapping-confidence step reuses the similarity scores retrieval has just computed instead of encoding the same query again."
+  ],
+  "changes_from_v1": [
+    "ATT&CK candidates are ranked by Sentence-BERT alone over the evidence card (v1: hybrid BM25 + Sentence-BERT). In the relevance study the reviewers rated this ranking better: strict MRR 0.611 vs 0.066 on 36 flows (results/human_study_v1/relevance, run_20261212_193333).",
+    "Mapping confidence C(x) comes from models/flow_mapping_confidence_v1, fitted on the 60 human-rated flows (PILOT; leave-one-out estimates in its metadata). v1 used the procedure-text estimator, which describes the hybrid top-1.",
+    "Plain-language query descriptions (src/pipeline/flow_context.py) were evaluated and not adopted: results/flow_retrieval_queries_v1.",
+    "Severity uses configs/flow_risk_v2.json: weights and the Low/Medium and Medium/High cut-offs fitted on the 237 flows two reviewers labelled identically, by the rule declared before results/severity_objectives_cv_v1/run_20261212_230600 (balanced-accuracy objective; cross-validated High recall 0.970 vs 0.570 for the macro-F1 objective, High precision 0.473). v1 used hand-set weights and the synopsis initial thresholds; on the same 237 flows it rated 152 High or Critical (reviewers: 20 High), giving High recall 0.75 at accuracy 0.20 (results/severity_fitting_cv_v1)."
+  ],
+  "study_note": "The relevance ratings, the Gemini run and the grounding ratings were made with pipeline v3's cards and candidates. Scripts that use them load configs/flow_pipeline_v3.json.",
+  "artifacts": {
+    "calibrated_classifier": "models/unsw_nb15_blend_v3/classifier.joblib",
+    "classifier_metadata": "models/unsw_nb15_blend_v3/metadata.json",
+    "component_bounds": "results/flow_component_bounds_v1/bounds.json",
+    "risk_config": "configs/flow_risk_v5.json",
+    "severity_model": "models/flow_severity_v5/model.joblib",
+    "retrieval_config": "configs/retrieval_v1.json",
+    "mapping_confidence_metadata": "models/flow_mapping_confidence_v3/metadata.json"
+  },
+  "classifier_threads": 1,
+  "classifier_description": "average of two Random Forests and XGBoost, calibrated and balanced on held-out training folds",
+  "classifier_threshold_source": "held-out training folds (lowest error with at least 80% of the flows decided)",
+  "retrieval_method": "semantic",
+  "mapping_confidence_dir": "models/flow_mapping_confidence_v3",
+  "top_k": 5,
+  "decision_rule": [
+    "classifier confidence max_c P_cal(c|x) < tau (0.5343, chosen on held-out training folds) -> Human Analyst Review Required",
+    "predicted Normal with confidence >= tau -> No attack indicated (no technique selected)",
+    "no verified candidate, missing mapping confidence, or mapping confidence < tau_map (flow estimator) -> Human Analyst Review Required",
+    "otherwise -> Recommendation with the top verified technique and its ATT&CK mitigations"
+  ],
+  "live_generation": "disabled; a generator callable is injected only after explicit approval"
+}

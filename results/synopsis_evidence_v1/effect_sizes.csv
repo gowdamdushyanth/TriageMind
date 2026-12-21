@@ -1,13 +1,13 @@
 comparison,measure,difference,effect_size_name,effect_size,n
 Random Forest minus Decision Tree,"macro-F1, 5 grouped training folds, balanced class weights",0.018358187034874796,standardised paired difference (Hedges),1.458776417698668,5
 Gradient boosting minus Random Forest,"macro-F1, 5 grouped training folds, balanced class weights",0.02240434171691017,standardised paired difference (Hedges),2.121044772919465,5
-The app's three averaged models minus its earlier Random Forest,"accuracy, official test flows",0.013239080794830604,matched odds ratio,1.4678111587982832,5750
+The app's three averaged models minus its earlier Random Forest,"accuracy, official test flows",0.01746586989262977,matched odds ratio,1.566364710515951,6516
 Hybrid minus Sentence-BERT,"reciprocal rank, ATT&CK procedure descriptions",0.05323971561691466,rank-biserial correlation,0.39868418696007785,1373
 Hybrid minus BM25,"reciprocal rank, ATT&CK procedure descriptions",0.09158749652089548,rank-biserial correlation,0.4657535804515065,1373
 Search with real attacks minus hybrid,"reciprocal rank, Splunk's detection rules",0.16749089314373392,rank-biserial correlation,0.6695275116932552,841
 Search with Sigma rules minus the search without them,"reciprocal rank, Splunk's detection rules",0.05726779806092017,rank-biserial correlation,0.31584355275624176,841
 Sentence-BERT minus hybrid,"reciprocal rank, network flows rated by two reviewers",0.5453703703703704,rank-biserial correlation,0.9243697478991597,36
-Severity model minus the formula R(x),"share of 450 rated alerts right, cross-validated",0.13,matched odds ratio,2.317567567567568,147
+Severity model minus the formula R(x),"share of 450 rated alerts right, cross-validated",0.13488888888888895,matched odds ratio,2.421545667447307,146
 Learned weights of R(x) minus the starting settings,share of 150 new alerts rated right,0.22000000000000003,matched odds ratio,2.03125,97
 Grounded claims: RAG minus LLM-only,share supported,-0.02471306923361709,Cohen's h,-0.20866564842661406,882
 Supported actions: RAG minus LLM-only,share supported,0.007493014986030033,Cohen's h,0.05392449972749125,251

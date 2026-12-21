@@ -24,7 +24,9 @@ Plan
   Final       the candidate picked by the inner rule on all 450, fitted on all 450. No unseen ratings remain, so the
               cross-validated score is the one to quote, and it is not an independent test.
 
-Usage: python scripts/select_severity_model_v4.py     -> results/severity_model_v4/, models/flow_severity_v4/
+Usage: python scripts/select_severity_model_v4.py                 -> results/severity_model_v4/, models/flow_severity_v4/
+       python scripts/select_severity_model_v4.py --version v5    -> the same plan with the classifier of pipeline v5 (21 Dec 2026):
+                                                                     results/severity_model_v5/, models/flow_severity_v5/
 """
 
 from __future__ import annotations
@@ -52,9 +54,10 @@ import severity_fresh150_v1 as fresh  # noqa: E402
 from src.risk.flow_components import FlowRiskScorer, load_bounds, load_flow_risk_config  # noqa: E402
 from src.risk.severity_model import LEVELS, build_row, field_names  # noqa: E402
 
-OUT, MODEL = ROOT / "results/severity_model_v4", ROOT / "models/flow_severity_v4"
-RATED = OUT / "rated_alerts.csv"
-OLD, NEW = ROOT / "models/unsw_nb15_multiclass_calibrated_v1", ROOT / "models/unsw_nb15_blend_v2"
+VERSION = "v5" if "--version" in sys.argv and sys.argv[sys.argv.index("--version") + 1] == "v5" else "v4"
+OUT, MODEL = ROOT / f"results/severity_model_{VERSION}", ROOT / f"models/flow_severity_{VERSION}"
+RATED = ROOT / "results/severity_model_v5/rated_alerts.csv"  # the 450 ratings, the same for both versions
+OLD, NEW = ROOT / "models/unsw_nb15_multiclass_calibrated_v1", ROOT / f"models/unsw_nb15_blend_{dict(v4='v2', v5='v3')[VERSION]}"
 FOLDS, REPEATS, SEED, DRAWS, JOBS = 5, 10, 20261220, 2000, 4
 CANDIDATES = ("refit", "logistic", "forest", "extra", "mix")
 
@@ -177,7 +180,7 @@ def main() -> None:
         rounds[title] = {"new": measures(y[test], [z]), "v3_as_the_app_had_it": measures(y[test], [runs["v3_as_the_app_had_it"][0][test]])}
     critical = score >= settings["severity_thresholds"]["high_critical"]
     held_out = np.mean([z == 2 for z in runs["chosen_inside"]], axis=0) > 0.5
-    summary = {"experiment": "severity_model_v4", "plan": __doc__, "alerts": 450,
+    summary = {"experiment": f"severity_model_{VERSION}", "plan": __doc__, "alerts": 450,
                "labels": {r: table[table["round"] == r]["label"].value_counts().to_dict() for r in ("main 300", "later 150")},
                "cross_validated": table_of, "picked_inside": {c: picked.count(c) for c in CANDIDATES}, "difference_to_the_app_until_now": gap,
                "adopted_by_the_rule": bool(adopt), "final_candidate": final, "final_choice_scores": inner, "round_test": rounds,
@@ -191,7 +194,7 @@ def main() -> None:
                   "v3_as_the_app_had_it": [LEVELS[i] for i in runs["v3_as_the_app_had_it"][0]],
                   **{f"held_out_repeat_{r + 1}": [LEVELS[i] for i in z] for r, z in enumerate(runs["chosen_inside"])}}
                  ).to_csv(OUT / "held_out_levels.csv", index=False)
-    table.rename_axis("case_id").reset_index().to_csv(RATED, index=False)
+    table.rename_axis("case_id").reset_index().to_csv(OUT / "rated_alerts.csv", index=False)
     for k, v in table_of.items():
         print(f"{k:24s} macro-F1 {v['macro_f1']['mean']:.3f} accuracy {v['accuracy']['mean']:.3f} caught {v['serious_caught']['mean']:.3f} "
               f"alarms right {v['serious_alarms_correct']['mean']:.3f} serious rated Low {v['serious_rated_low']:.3f}")
@@ -207,7 +210,7 @@ def main() -> None:
         "artifact": "model.joblib", "artifact_sha256": cv.sha256(MODEL / "model.joblib"), "levels": list(LEVELS), "fields": names, "candidate": final,
         "trained_on": "450 alerts with independent human severity labels (300 and 150), used as given",
         "classifier": NEW.relative_to(ROOT).as_posix(), "classifier_sha256": cv.sha256(NEW / "classifier.joblib"),
-        "built_by": "scripts/select_severity_model_v4.py", "results": "results/severity_model_v4/summary.json"}, indent=2), encoding="utf-8")
+        "built_by": "scripts/select_severity_model_v4.py", "results": f"results/severity_model_{VERSION}/summary.json"}, indent=2), encoding="utf-8")
 
 
 if __name__ == "__main__":

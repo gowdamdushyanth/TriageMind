@@ -1,4 +1,4 @@
-"""Pipeline v4: the blended classifier, the severity model learned from ratings, and the wider example search (small invented data)."""
+"""Pipelines v4 and v5: the blended classifier, the severity model learned from ratings, and the wider example search (small invented data)."""
 
 import json
 import tempfile
@@ -11,6 +11,7 @@ import numpy as np
 import pandas as pd
 from sklearn.ensemble import ExtraTreesClassifier, RandomForestClassifier
 
+import scripts.balance_categories_v1 as balance
 import scripts.fit_flow_mapping_confidence_v2 as mapping
 import scripts.select_severity_model_v4 as severity
 from scripts.evaluate_example_search_splunk_v1 import splunk_questions
@@ -123,17 +124,17 @@ class TestLearnedSeverity(unittest.TestCase):
 
 
 class TestSettings(unittest.TestCase):
-    def test_v4_is_the_default_and_the_study_keeps_v3(self):
+    def test_v5_is_the_default_and_the_study_keeps_v3(self):
         config = load_pipeline_config()
-        self.assertEqual(config["pipeline_version"], "flow_triage_v4")
-        self.assertEqual(config["artifacts"]["calibrated_classifier"], "models/unsw_nb15_blend_v2/classifier.joblib")
+        self.assertEqual(config["pipeline_version"], "flow_triage_v5")
+        self.assertEqual(config["artifacts"]["calibrated_classifier"], "models/unsw_nb15_blend_v3/classifier.joblib")
         self.assertEqual(load_pipeline_config(STUDY_CONFIG)["pipeline_version"], "flow_triage_v3")
 
     def test_the_formula_is_unchanged_and_the_texts_match_the_result(self):
-        old, new = (load_flow_risk_config(ROOT / f"configs/flow_risk_v{n}.json") for n in (3, 4))
+        old, new = (load_flow_risk_config(ROOT / f"configs/flow_risk_v{n}.json") for n in (3, 5))
         for key in ("weights", "severity_thresholds", "t_i_features", "extra_bounds_training_only", "category_criticality"):
             self.assertEqual(old[key], new[key])
-        scores = saved("severity_model_v4")["cross_validated"]["chosen_inside"]
+        scores = saved("severity_model_v5")["cross_validated"]["chosen_inside"]
         text = new["severity_level"]["validation_status"]
         self.assertIn(f"accuracy {scores['accuracy']['mean']:.2f}", text)
         self.assertIn(f"macro-F1 {scores['macro_f1']['mean']:.2f}", text)
@@ -190,30 +191,33 @@ class TestRebuildOnAnotherComputer(unittest.TestCase):
         with mock.patch.object(severity.cv, "KEY", ROOT / "no such file"):
             table = severity.labels()
         self.assertEqual((len(table), table["flow"].nunique()), (450, 450))
-        held_out = pd.read_csv(severity.OUT / "held_out_levels.csv").set_index("case_id")["label"]
-        self.assertEqual(table["label"].to_dict(), held_out.to_dict())
+        for held_out in sorted((ROOT / "results").glob("severity_model_v*/held_out_levels.csv")):
+            held_out = pd.read_csv(held_out).set_index("case_id")["label"]
+            self.assertEqual(table["label"].to_dict(), held_out.to_dict())
 
     def test_mapping_confidence_is_the_same_again(self):
-        before = saved("flow_mapping_confidence_v2")["mapping_confidence"]
-        _, now, _ = mapping.fit_confidence(pd.read_csv(mapping.OUT / "per_flow.csv"), before["corpus_version"])
+        before = saved("flow_mapping_confidence_v3")["mapping_confidence"]
+        _, now, _ = mapping.fit_confidence(pd.read_csv(ROOT / "results/flow_mapping_confidence_v3/per_flow.csv"), before["corpus_version"])
         self.assertAlmostEqual(now["tau_map"], before["tau_map"], places=6)
         self.assertEqual(now["leave_one_out"]["operating_point"], before["leave_one_out"]["operating_point"])
 
 
 class TestSavedResults(unittest.TestCase):
     def test_the_report_and_the_severity_table_repeat_the_recorded_scores(self):
-        report, chosen = saved("app_classifier_v4")["models"], saved("unsw_normal_share_v1")["official_test"]
-        for name, recorded in (("app", "new"), ("earlier_app", "app_until_now")):
-            self.assertAlmostEqual(report[name]["all_flows"]["macro_f1"], chosen[recorded]["macro_f1"])
+        report, chosen, first = saved("app_classifier_v5")["models"], saved("category_balance_v1")["official_test"], saved("unsw_normal_share_v1")["official_test"]
+        for name, recorded in (("app", chosen["with_factors"]), ("earlier_app", first["app_until_now"])):
+            self.assertAlmostEqual(report[name]["all_flows"]["macro_f1"], recorded["macro_f1"])
+        self.assertAlmostEqual(chosen["present"]["macro_f1"], first["new"]["macro_f1"])
         self.assertAlmostEqual(1 - report["app"]["error_at_threshold"], chosen["at_threshold"]["accuracy"])
-        settings, model = saved("severity_settings_v1")["settings"], saved("severity_model_v4")["cross_validated"]
-        for name, recorded in (("v4", "chosen_inside"), ("v3", "v3_as_the_app_had_it")):
+        settings, model = saved("severity_settings_v2")["settings"], saved("severity_model_v5")["cross_validated"]
+        for name, recorded in (("v5", "chosen_inside"), ("v3", "v3_as_the_app_had_it")):
             self.assertAlmostEqual(settings[name]["three_levels"]["macro_f1"]["mean"], model[recorded]["macro_f1"]["mean"])
 
     def test_every_change_met_its_rule(self):
         self.assertTrue(saved("unsw_normal_share_v1")["official_test"]["adopted_by_the_rule"])
-        self.assertTrue(saved("severity_model_v4")["adopted_by_the_rule"])
-        self.assertTrue(saved("flow_mapping_confidence_v2")["candidates"]["kept_by_the_rule"])
+        self.assertTrue(saved("category_balance_v1")["official_test"]["adopted_by_the_rule"])
+        self.assertTrue(saved("severity_model_v5")["adopted_by_the_rule"])
+        self.assertTrue(saved("flow_mapping_confidence_v3")["candidates"]["kept_by_the_rule"])
         search = saved("example_search_splunk_v1")
         self.assertGreater(search["test_half_mrr_differences"]["form"][f"{search['chosen']} - D"]["low"], 0)
 
@@ -222,6 +226,30 @@ class TestSavedResults(unittest.TestCase):
         self.assertEqual(saved("example_search_splunk_v1")["chosen"], "H")
         self.assertEqual((config["semantic_weight"], config["example_weight"], config["simple_sum"]), (0.5, 0.9, True))
         self.assertEqual(config["rules_sha256"], saved("example_search_splunk_v1")["sources"]["sigma"]["sha256"])
+
+
+
+class TestCategoryBalance(unittest.TestCase):
+    """The factors that balance the attack categories (scripts/balance_categories_v1.py)."""
+
+    def test_factors_help_a_category_that_is_always_second(self):
+        rng = np.random.default_rng(0)
+        y = np.repeat([0, 1, 2], [300, 60, 300])  # category 2 stands for normal traffic
+        p = np.eye(3)[y] * 0.2 + rng.dirichlet([1, 1, 1], len(y)) * 0.2 + np.array([0.35, 0.05, 0.2])
+        p /= p.sum(axis=1, keepdims=True)
+        factors = balance.fit_factors(p, y, normal=2)
+        self.assertEqual(factors[2], 1.0)
+        self.assertGreater(factors[1] / factors[0], 1.0)
+        after = balance.apply(p, factors)
+        np.testing.assert_allclose(after.sum(axis=1), 1.0)
+        self.assertGreater(balance.score(after.argmax(axis=1), y, 3), balance.score(p.argmax(axis=1), y, 3))
+
+    def test_the_saved_factors_leave_normal_traffic_alone(self):
+        result = saved("category_balance_v1")
+        self.assertEqual(result["factors"]["Normal"], 1.0)
+        self.assertEqual(result["looks_at_the_test_file"], 3)
+        better = [fold["with_factors"]["macro_f1"] > fold["present"]["macro_f1"] for fold in result["by_fold"]]
+        self.assertEqual(better, [True] * 5)
 
 
 if __name__ == "__main__":

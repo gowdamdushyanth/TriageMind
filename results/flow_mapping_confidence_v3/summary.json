@@ -1,10 +1,10 @@
 {
-  "experiment": "flow_mapping_confidence_v2",
-  "plan": "Mapping confidence C(x) for pipeline v4, and whether v4's ATT&CK candidates are still good (20 Dec 2026)\n\nPipeline v4 has a new classifier. Its category and attack probability stand in the evidence card that Sentence-BERT searches\nwith, so some candidates change. Nothing is rated again: the two reviewers' ratings of the 60 relevance-study flows are used.\n\nPlan\n  Candidates  the five closest techniques with v4's card against v3's card, the list the reviewers rated completely.\n              Relevant, strict = both reviewers rated >= 1; lenient = either did. Techniques that nobody rated count once\n              as wrong (lower bound) and once as right (upper bound).\n  C(x)        the model, features, label and threshold rule of fit_flow_mapping_confidence_v1.py, on v4's first candidates.\n              Flows whose first candidate nobody rated are left out. Performance by leave-one-out.\n  Reading     v4's cards are kept if the lower bound of the strict mean reciprocal rank is at least v3's.\n\nUsage: python scripts/fit_flow_mapping_confidence_v2.py [--rebuild]\n       -> models/flow_mapping_confidence_v2/, results/flow_mapping_confidence_v2/\n       --rebuild writes the model again and checks it against the saved results.\n",
+  "experiment": "flow_mapping_confidence_v3",
+  "plan": "Mapping confidence C(x) for pipeline v4, and whether v4's ATT&CK candidates are still good (20 Dec 2026)\n\nPipeline v4 has a new classifier. Its category and attack probability stand in the evidence card that Sentence-BERT searches\nwith, so some candidates change. Nothing is rated again: the two reviewers' ratings of the 60 relevance-study flows are used.\n\nPlan\n  Candidates  the five closest techniques with v4's card against v3's card, the list the reviewers rated completely.\n              Relevant, strict = both reviewers rated >= 1; lenient = either did. Techniques that nobody rated count once\n              as wrong (lower bound) and once as right (upper bound).\n  C(x)        the model, features, label and threshold rule of fit_flow_mapping_confidence_v1.py, on v4's first candidates.\n              Flows whose first candidate nobody rated are left out. Performance by leave-one-out.\n  Reading     v4's cards are kept if the lower bound of the strict mean reciprocal rank is at least v3's.\n\nUsage: python scripts/fit_flow_mapping_confidence_v2.py [--version v5] [--rebuild]\n       -> models/flow_mapping_confidence_v2/, results/flow_mapping_confidence_v2/\n       --version v5 (21 Dec 2026) runs the same plan for pipeline v5, whose classifier has balanced categories:\n       -> models/flow_mapping_confidence_v3/, results/flow_mapping_confidence_v3/. Read \"v5\" for \"v4\" above.\n       --rebuild fits the model again from the saved per_flow.csv and checks it against the saved results.\n",
   "candidates": {
-    "flows_whose_top_five_change": 32,
-    "flows_whose_first_candidate_changes": 11,
-    "pairs_nobody_rated": 17,
+    "flows_whose_top_five_change": 35,
+    "flows_whose_first_candidate_changes": 10,
+    "pairs_nobody_rated": 20,
     "strict": {
       "flows_scored": 36,
       "v3": {
@@ -38,57 +38,57 @@
           "judged_at_5": 1.0
         }
       },
-      "v4": {
+      "v5": {
         "lower": {
-          "recall_at_1": 0.5555555555555556,
+          "recall_at_1": 0.5277777777777778,
           "recall_at_3": 0.6111111111111112,
           "recall_at_5": 0.8888888888888888,
-          "mrr": 0.6384259259259258,
+          "mrr": 0.624537037037037,
           "queries_scored": 36,
           "queries_without_relevant_item": 0
         },
         "upper": {
-          "recall_at_1": 0.5555555555555556,
+          "recall_at_1": 0.5277777777777778,
           "recall_at_3": 0.6111111111111112,
           "recall_at_5": 0.9166666666666666,
-          "mrr": 0.6439814814814814,
+          "mrr": 0.6300925925925925,
           "queries_scored": 36,
           "queries_without_relevant_item": 0
         },
         "condensed": {
-          "recall_at_1": 0.5555555555555556,
+          "recall_at_1": 0.5277777777777778,
           "recall_at_3": 0.6111111111111112,
           "recall_at_5": 0.8888888888888888,
-          "mrr": 0.6384259259259258,
+          "mrr": 0.624537037037037,
           "queries_scored": 36,
           "queries_without_relevant_item": 0
         },
         "judged_at_k": {
           "judged_at_1": 1.0,
-          "judged_at_3": 0.9944444444444445,
-          "judged_at_5": 0.9433333333333334
+          "judged_at_3": 0.9888888888888889,
+          "judged_at_5": 0.9333333333333333
         }
       },
-      "v4_minus_v3": {
+      "v5_minus_v3": {
         "lower": {
           "n": 36,
-          "mean_difference": 0.027314814814814813,
+          "mean_difference": 0.013425925925925924,
           "ci95": [
-            -0.006493055555555558,
-            0.07083333333333333
+            -0.011111111111111112,
+            0.04675925925925926
           ],
           "wilcoxon_statistic": 3.0,
-          "wilcoxon_p": 0.2228009911811345
+          "wilcoxon_p": 0.4652088184521418
         },
         "upper": {
           "n": 36,
-          "mean_difference": 0.03287037037037036,
+          "mean_difference": 0.018981481481481478,
           "ci95": [
-            -0.0041666666666666675,
-            0.07734953703703684
+            -0.009722222222222222,
+            0.0537037037037037
           ],
           "wilcoxon_statistic": 3.5,
-          "wilcoxon_p": 0.140016503197169
+          "wilcoxon_p": 0.2785170238295782
         }
       }
     },
@@ -125,57 +125,57 @@
           "judged_at_5": 1.0
         }
       },
-      "v4": {
+      "v5": {
         "lower": {
-          "recall_at_1": 0.5106382978723404,
+          "recall_at_1": 0.48936170212765956,
           "recall_at_3": 0.6808510638297872,
           "recall_at_5": 0.8936170212765957,
-          "mrr": 0.6379432624113475,
+          "mrr": 0.6273049645390071,
           "queries_scored": 47,
           "queries_without_relevant_item": 0
         },
         "upper": {
-          "recall_at_1": 0.5106382978723404,
+          "recall_at_1": 0.48936170212765956,
           "recall_at_3": 0.6808510638297872,
-          "recall_at_5": 0.9361702127659575,
-          "mrr": 0.6475177304964538,
+          "recall_at_5": 0.9574468085106383,
+          "mrr": 0.6411347517730496,
           "queries_scored": 47,
           "queries_without_relevant_item": 0
         },
         "condensed": {
-          "recall_at_1": 0.5106382978723404,
+          "recall_at_1": 0.48936170212765956,
           "recall_at_3": 0.6808510638297872,
           "recall_at_5": 0.8936170212765957,
-          "mrr": 0.6379432624113475,
+          "mrr": 0.6273049645390071,
           "queries_scored": 47,
           "queries_without_relevant_item": 0
         },
         "judged_at_k": {
           "judged_at_1": 1.0,
-          "judged_at_3": 0.9944444444444445,
-          "judged_at_5": 0.9433333333333334
+          "judged_at_3": 0.9888888888888889,
+          "judged_at_5": 0.9333333333333333
         }
       },
-      "v4_minus_v3": {
+      "v5_minus_v3": {
         "lower": {
           "n": 47,
-          "mean_difference": 0.020921985815602836,
+          "mean_difference": 0.01028368794326241,
           "ci95": [
-            -0.029078014184397163,
-            0.07446808510638298
+            -0.027659574468085108,
+            0.04893617021276595
           ],
-          "wilcoxon_statistic": 16.0,
-          "wilcoxon_p": 0.4267047223481617
+          "wilcoxon_statistic": 8.0,
+          "wilcoxon_p": 0.5961126657233238
         },
         "upper": {
           "n": 47,
-          "mean_difference": 0.03049645390070922,
+          "mean_difference": 0.024113475177304965,
           "ci95": [
-            -0.023404255319148932,
-            0.0847606382978723
+            -0.014893617021276595,
+            0.06560283687943262
           ],
-          "wilcoxon_statistic": 20.5,
-          "wilcoxon_p": 0.2577619166067666
+          "wilcoxon_statistic": 12.0,
+          "wilcoxon_p": 0.2102948935393778
         }
       }
     },
@@ -184,7 +184,7 @@
   "mapping_confidence": {
     "status": "PILOT: fitted on the 60 of 60 human-rated network flows whose first candidate was rated; leave-one-out estimates below",
     "definition": "C(x) = P(semantic top-1 ATT&CK technique for the flow evidence card is relevant | retrieval features)",
-    "pipeline": "flow_triage_v4",
+    "pipeline": "flow_triage_v5",
     "retrieval_method": "semantic",
     "feature_names": [
       "cos_top1",
@@ -192,17 +192,17 @@
     ],
     "model": "StandardScaler + LogisticRegression (scikit-learn defaults, max_iter 1000)",
     "coefficients_standardised": {
-      "cos_top1": 1.260378291238195,
-      "cos_margin": -0.8171068491839351
+      "cos_top1": 1.4141073043090602,
+      "cos_margin": -0.8496081336226807
     },
-    "tau_map": 0.4049617411357615,
+    "tau_map": 0.4120587921469761,
     "tau_selection": "lowest threshold with accepted top-1 precision >= 0.7 on the 60 flows",
     "label": "top-1 rated relevant (>= 1) by both reviewers (strict)",
     "flows": 60,
-    "base_rate_top1_relevant": 0.3333333333333333,
+    "base_rate_top1_relevant": 0.31666666666666665,
     "leave_one_out": {
-      "auc": 0.70625,
-      "brier": 0.18779298821202212,
+      "auc": 0.730423620025674,
+      "brier": 0.1774918082146105,
       "operating_point": {
         "flows": 60,
         "accepted": 14,
@@ -212,27 +212,27 @@
           0.45350915474002584,
           0.8827862143729825
         ],
-        "rejected_top1_precision": 0.21739130434782608
+        "rejected_top1_precision": 0.1956521739130435
       },
       "tau_range": [
-        0.36540606018885513,
-        0.47014630628230364
+        0.35910465180292345,
+        0.4476410693618258
       ],
       "folds_without_feasible_tau": 0
     },
     "in_sample_operating_point_optimistic": {
       "flows": 60,
-      "accepted": 15,
-      "coverage": 0.25,
-      "accepted_top1_precision": 0.7333333333333333,
+      "accepted": 14,
+      "coverage": 0.23333333333333334,
+      "accepted_top1_precision": 0.7142857142857143,
       "accepted_top1_precision_wilson95": [
-        0.48049565748447975,
-        0.8910254675038264
+        0.45350915474002584,
+        0.8827862143729825
       ],
-      "rejected_top1_precision": 0.2
+      "rejected_top1_precision": 0.1956521739130435
     },
     "corpus_version": "19.2",
     "built_by": "scripts/fit_flow_mapping_confidence_v2.py",
-    "artifact_sha256": "dbc9e43c8550d1699043fd82d10fe19ab94b0dc2ad8cf646ed72f85a2d0c1283"
+    "artifact_sha256": "3c0ef2239e4e572baddb62d8441c249ab86c710b5ff0f42f9bbd042e3249e5a6"
   }
 }

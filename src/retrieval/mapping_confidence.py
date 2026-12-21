@@ -3,7 +3,7 @@
 Two estimators exist, one per ranking method; each describes the top-1 of its own ranking:
 - hybrid (models/attack_mapping_confidence_v1): fitted on MITRE procedure-text queries
   (``scripts/fit_mapping_confidence_v1.py``), features ``FEATURE_NAMES``;
-- semantic (models/flow_mapping_confidence_v2, v1 for pipelines v2 and v3): fitted on the human-rated network
+- semantic (models/flow_mapping_confidence_v3, v2 for pipeline v4, v1 for v2 and v3): fitted on the human-rated network
   flows (``scripts/fit_flow_mapping_confidence_v2.py``), features ``SEMANTIC_FEATURE_NAMES``.
 The same feature functions are used when fitting and at inference time, so the two cannot drift apart.
 """

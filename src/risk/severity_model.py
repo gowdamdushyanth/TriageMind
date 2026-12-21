@@ -1,4 +1,4 @@
-"""Severity level learned from people's ratings (pipeline v4). Chosen by scripts/select_severity_model_v4.py.
+"""Severity level learned from people's ratings (since pipeline v4). Chosen by scripts/select_severity_model_v4.py.
 
 The synopsis formula R(x) is still calculated and shown next to it. The level comes from tree models that learned from 450
 alerts rated by independent people. They see the five parts of R(x), the classifier's ten probabilities and the numeric flow

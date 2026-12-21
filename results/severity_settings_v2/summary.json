@@ -1,6 +1,6 @@
 {
-  "experiment": "severity_settings_v1",
-  "note": "All severity settings of the project on the same 450 rated alerts (20 Dec 2026). Nothing is fitted here.\n\n  starting settings  the synopsis's weights and cut-offs (configs/flow_risk_v1.json), classifier of pipeline v3\n  v2, v3             the two sets of weights learned from ratings, classifier of pipeline v3. Both were fitted on 237 of these\n                     alerts, so their scores are, if anything, too good\n  v4                 the model of pipeline v4: the held-out levels saved by select_severity_model_v4.py (ten repeats), so no\n                     alert was rated by a model that had seen it\n  always Low         the simplest possible answer\n\nThree levels (High and Critical together) and all four. 95% intervals: 2,000 bootstrap samples of alerts.\n\nUsage: python scripts/compare_severity_settings_v1.py    -> results/severity_settings_v1/summary.json\n",
+  "experiment": "severity_settings_v2",
+  "note": "All severity settings of the project on the same 450 rated alerts (20 Dec 2026). Nothing is fitted here.\n\n  starting settings  the synopsis's weights and cut-offs (configs/flow_risk_v1.json), classifier of pipeline v3\n  v2, v3             the two sets of weights learned from ratings, classifier of pipeline v3. Both were fitted on 237 of these\n                     alerts, so their scores are, if anything, too good\n  v4                 the model of pipeline v4: the held-out levels saved by select_severity_model_v4.py (ten repeats), so no\n                     alert was rated by a model that had seen it\n  always Low         the simplest possible answer\n\nThree levels (High and Critical together) and all four. 95% intervals: 2,000 bootstrap samples of alerts.\n\nUsage: python scripts/compare_severity_settings_v1.py                 -> results/severity_settings_v1/summary.json\n       python scripts/compare_severity_settings_v1.py --version v5    -> results/severity_settings_v2/summary.json, with \"v5\" in place of \"v4\"\n",
   "alerts": 450,
   "serious_alerts": 49,
   "labels": {
@@ -562,109 +562,109 @@
         ]
       }
     },
-    "v4": {
+    "v5": {
       "three_levels": {
         "macro_f1": {
-          "mean": 0.7532775664293838,
-          "min": 0.7121319674566996,
-          "max": 0.7780340714231405
+          "mean": 0.7569861893276544,
+          "min": 0.744886382459387,
+          "max": 0.7813679199245227
         },
         "accuracy": {
-          "mean": 0.7766666666666666,
-          "min": 0.7355555555555555,
-          "max": 0.8022222222222222
+          "mean": 0.7815555555555556,
+          "min": 0.7711111111111111,
+          "max": 0.8
         },
         "weighted_kappa": {
-          "mean": 0.7457547444120834,
-          "min": 0.7012070640001586,
-          "max": 0.7747609708261829
+          "mean": 0.7491199057051758,
+          "min": 0.7289669384463757,
+          "max": 0.7682511938574862
         },
         "serious_caught": {
-          "mean": 0.8510204081632653,
-          "min": 0.7959183673469388,
+          "mean": 0.8551020408163266,
+          "min": 0.8367346938775511,
           "max": 0.8775510204081632
         },
         "serious_alarms_correct": {
-          "mean": 0.7613215087826631,
-          "min": 0.6666666666666666,
-          "max": 0.803921568627451
+          "mean": 0.7605826568292533,
+          "min": 0.6935483870967742,
+          "max": 0.8076923076923077
         },
-        "serious_rated_low": 0.022448979591836733,
+        "serious_rated_low": 0.024489795918367342,
         "confusion_rows_truth": [
           [
-            232.2,
-            32.7,
-            2.1
+            234.2,
+            30.5,
+            2.3
           ],
           [
-            47.3,
+            47.4,
             75.6,
-            11.1
+            11.0
           ],
           [
-            1.1,
-            6.2,
-            41.7
+            1.2,
+            5.9,
+            41.9
           ]
         ],
         "macro_f1_ci95": [
-          0.7138707064085711,
-          0.7926935491905165
+          0.7169365575000602,
+          0.7970563228324746
         ],
-        "false_high_alerts": 13.2,
-        "right": 349.5,
-        "serious_medium_or_higher": 47.9
+        "false_high_alerts": 13.3,
+        "right": 351.7,
+        "serious_medium_or_higher": 47.8
       },
       "four_levels": {
         "accuracy": {
-          "mean": 0.77,
-          "min": 0.7288888888888889,
-          "max": 0.7955555555555556
+          "mean": 0.7748888888888891,
+          "min": 0.7644444444444445,
+          "max": 0.7933333333333333
         },
         "macro_f1": {
-          "mean": 0.6519043116477157,
-          "min": 0.6085475050042894,
-          "max": 0.6737636488054507
+          "mean": 0.6562216089802326,
+          "min": 0.6340187121984656,
+          "max": 0.6760218145308506
         },
         "cohen_kappa": {
-          "mean": 0.5760641966529727,
-          "min": 0.5052092721439129,
-          "max": 0.6217554566800362
+          "mean": 0.5838865575202997,
+          "min": 0.5634866163349348,
+          "max": 0.6168634990387256
         },
         "quadratic_weighted_kappa": {
-          "mean": 0.7486654927406365,
-          "min": 0.6991978609625669,
-          "max": 0.7780696700098635
+          "mean": 0.7527220322727658,
+          "min": 0.725544891494492,
+          "max": 0.7719367981715194
         },
         "recall_Low": {
-          "mean": 0.8696629213483147,
-          "min": 0.8239700374531835,
-          "max": 0.8951310861423221
+          "mean": 0.8771535580524346,
+          "min": 0.846441947565543,
+          "max": 0.9026217228464419
         },
         "precision_Low": {
-          "mean": 0.8274679024401725,
-          "min": 0.8118081180811808,
-          "max": 0.8415492957746479
+          "mean": 0.8282771550547962,
+          "min": 0.8169014084507042,
+          "max": 0.8401486988847584
         },
         "recall_Medium": {
           "mean": 0.5641791044776119,
-          "min": 0.5373134328358209,
-          "max": 0.5970149253731343
+          "min": 0.5223880597014925,
+          "max": 0.6044776119402985
         },
         "precision_Medium": {
-          "mean": 0.6617130587996025,
-          "min": 0.5714285714285714,
-          "max": 0.7181818181818181
+          "mean": 0.6752322202256403,
+          "min": 0.6517857142857143,
+          "max": 0.7043478260869566
         },
         "recall_High": {
-          "mean": 0.8377777777777776,
-          "min": 0.7777777777777778,
+          "mean": 0.8422222222222222,
+          "min": 0.8222222222222222,
           "max": 0.8666666666666667
         },
         "precision_High": {
-          "mean": 0.7034077235082676,
-          "min": 0.6229508196721312,
-          "max": 0.74
+          "mean": 0.7017495206729392,
+          "min": 0.65,
+          "max": 0.7450980392156863
         },
         "recall_Critical": {
           "mean": 0.25,
@@ -672,27 +672,27 @@
           "max": 0.25
         },
         "precision_Critical": {
-          "mean": 0.9,
+          "mean": 0.95,
           "min": 0.5,
           "max": 1.0
         },
         "confusion_mean_rows_truth": [
           [
-            232.2,
-            32.7,
-            1.9,
-            0.2
+            234.2,
+            30.5,
+            2.2,
+            0.1
           ],
           [
-            47.3,
+            47.4,
             75.6,
-            11.1,
+            11.0,
             0.0
           ],
           [
-            1.1,
-            6.2,
-            37.7,
+            1.2,
+            5.9,
+            37.9,
             0.0
           ],
           [
@@ -706,25 +706,25 @@
     }
   },
   "macro_f1_differences": {
-    "v4 minus initial": {
-      "mean": 0.515926670214939,
+    "v5 minus initial": {
+      "mean": 0.5197570867299569,
       "ci95": [
-        0.4629921156864557,
-        0.5684106501301849
+        0.4660094421519545,
+        0.5737787186907146
       ]
     },
-    "v4 minus v2": {
-      "mean": 0.21542455976501976,
+    "v5 minus v2": {
+      "mean": 0.21925497628003762,
       "ci95": [
-        0.15658760832267785,
-        0.27522124746021315
+        0.15884143838151368,
+        0.2785993539929272
       ]
     },
-    "v4 minus v3": {
-      "mean": 0.12660213640444223,
+    "v5 minus v3": {
+      "mean": 0.13043255291946013,
       "ci95": [
-        0.06654221884159016,
-        0.18580480833149407
+        0.07075325390382847,
+        0.19018222749382585
       ]
     }
   }

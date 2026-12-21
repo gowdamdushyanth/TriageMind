@@ -9,7 +9,7 @@ Implements the five synopsis components for flow input:
 * ``T_I`` = mean of normalised intensity indicators (the configuration's ``t_i_features`` if it lists any)
 
 Every definition, weight and threshold comes from a risk configuration, which the
-pipeline configuration names. flow_triage_v4 uses ``configs/flow_risk_v4.json``: the
+pipeline configuration names. flow_triage_v5 uses ``configs/flow_risk_v5.json``: the
 weights and cut-offs of ``flow_risk_v3.json``, learned from human severity labels. In v4
 the level itself comes from ``severity_model.py`` and this formula is shown next to it.
 ``flow_risk_v2.json`` and ``flow_risk_v1.json`` (hand-set, the default of this module) are

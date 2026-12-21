@@ -69,14 +69,14 @@ REVIEWERS = ("Who rated: three independent human reviewers filled in the review 
              "The project team confirms that no AI tool or software gave or changed any rating.")
 SEVERITY_TEST = "results/human_study_v1/severity_fresh150/summary.json"  # the formula on 150 new alerts
 SEVERITY_TEST_MODELS = {"v3": "R(x), learned weights", "v2": "R(x), earlier weights", "initial": "R(x), starting weights"}
-SEVERITY_SETTINGS = "results/severity_settings_v1/summary.json"  # every setting on all 450 rated alerts
+SEVERITY_SETTINGS = "results/severity_settings_v2/summary.json"  # every setting on all 450 rated alerts
 SEVERITY_NOW = "TriageMind now"
 
 
 def severity_rows(result: dict) -> pd.DataFrame:
     """One row per severity setting on the 450 rated alerts. The app's model is cross-validated over ten repeats, so its counts are averages."""
     rows = []
-    for key, name in {"v4": SEVERITY_NOW, **SEVERITY_TEST_MODELS, "always_low": "Always answering Low"}.items():
+    for key, name in {"v5": SEVERITY_NOW, **SEVERITY_TEST_MODELS, "always_low": "Always answering Low"}.items():
         scores = result["settings"][key]["three_levels"]
         low, high = scores["macro_f1_ci95"]
         rows.append({"settings": name, "macro-F1": scores["macro_f1"]["mean"], "95% interval": f"{low:.2f} to {high:.2f}", "accuracy": scores["accuracy"]["mean"],

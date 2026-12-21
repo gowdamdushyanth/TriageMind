@@ -1,6 +1,7 @@
-"""Attack-category classifier of pipeline v4: the average of a class-weighted forest, an unweighted forest and XGBoost.
+"""Attack-category classifier since pipeline v4: the average of a class-weighted forest, an unweighted forest and XGBoost.
 
-Built and tested by scripts/select_unsw_classifier_v3.py and scripts/set_normal_share_v1.py.
+Built and tested by scripts/select_unsw_classifier_v3.py and scripts/set_normal_share_v1.py. Pipeline v5 also multiplies one
+factor per attack category into the probabilities (scripts/balance_categories_v1.py).
 """
 
 from __future__ import annotations

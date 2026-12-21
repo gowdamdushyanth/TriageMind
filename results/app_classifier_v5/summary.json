@@ -1,0 +1,240 @@
+{
+  "experiment": "app_classifier_v5",
+  "note": "Full report of the classifier in pipeline v4 on the official test file (20 Dec 2026).\n\nNothing is chosen here. The model and its settings were fixed by select_unsw_classifier_v3.py and set_normal_share_v1.py; this\nscript checks that the saved model gives their scores and writes what the app shows: every measure, the confusion matrix, the\nscores per category, and how the error falls when unsure flows go to an analyst (AURC and AUGRC, Traub et al.,\narXiv 2407.01032, with 95% bootstrap intervals). The earlier classifier is measured the same way next to it.\n\nUsage: python scripts/report_app_classifier_v4.py                 -> results/app_classifier_v4/\n       python scripts/report_app_classifier_v4.py --version v5    -> results/app_classifier_v5/, for the classifier with balanced categories\n                                                                     (balance_categories_v1.py, 21 Dec 2026)\n",
+  "flows": 82332,
+  "models": {
+    "app": {
+      "model": "models/unsw_nb15_blend_v3/classifier.joblib",
+      "artifact_sha256": "e1921d7a434d0994814ee06f061ba29f1bf89c26cdad29e61a184542d4f6833e",
+      "all_flows": {
+        "macro_f1": 0.5416232348788597,
+        "accuracy": 0.763032599718214,
+        "balanced_accuracy": 0.5920162322692522,
+        "precision_macro": 0.5307764062494231,
+        "weighted_f1": 0.7875471719217707,
+        "right_in_first_two": 0.9207962881989992,
+        "attack_or_normal_accuracy": 0.8770465918476412,
+        "attacks_found": 0.9763963645989588,
+        "normal_kept": 0.7553243243243243,
+        "roc_auc_ovr_macro": 0.9609097876387617,
+        "pr_auc_ovr_macro": 0.5931237519310104,
+        "brier": 0.29706258837732813,
+        "calibration_error": 0.062031547365296605
+      },
+      "threshold": 0.5342541095652804,
+      "coverage_at_threshold": 0.8376087062138659,
+      "error_at_threshold": 0.15019866013166672,
+      "curve": {
+        "aurc": {
+          "value": 0.05437374077086494,
+          "ci95": [
+            0.053155910883295146,
+            0.055504076498776124
+          ]
+        },
+        "augrc": {
+          "value": 0.046011279049832265,
+          "ci95": [
+            0.04503764575910758,
+            0.046897291454909076
+          ]
+        },
+        "risk_at_100": {
+          "value": 0.23696740028177543,
+          "ci95": [
+            0.23390662196958462,
+            0.239913095758633
+          ]
+        },
+        "risk_at_90": {
+          "value": 0.1832818256656645,
+          "ci95": [
+            0.18027233835814177,
+            0.18628846527072226
+          ]
+        },
+        "risk_at_80": {
+          "value": 0.13460662557313327,
+          "ci95": [
+            0.1314862751647284,
+            0.1372715057844715
+          ]
+        },
+        "risk_at_70": {
+          "value": 0.08668795113825653,
+          "ci95": [
+            0.08418022973348138,
+            0.0892824299000555
+          ]
+        },
+        "risk_at_60": {
+          "value": 0.0263365655175206,
+          "ci95": [
+            0.023968096520172476,
+            0.029100285430879173
+          ]
+        },
+        "risk_at_50": {
+          "value": 0.0003157945877666035,
+          "ci95": [
+            0.00015728999659913524,
+            0.0005344216100665598
+          ]
+        },
+        "risk_at_40": {
+          "value": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ]
+        },
+        "risk_at_30": {
+          "value": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ]
+        }
+      },
+      "deferred_by_category": {
+        "Analysis": 0.9084,
+        "Backdoor": 0.9228,
+        "DoS": 0.6755,
+        "Exploits": 0.3078,
+        "Fuzzers": 0.3769,
+        "Generic": 0.0134,
+        "Normal": 0.0792,
+        "Reconnaissance": 0.1333,
+        "Shellcode": 0.2407,
+        "Worms": 0.0682
+      }
+    },
+    "earlier_app": {
+      "model": "models/unsw_nb15_multiclass_calibrated_v1/calibrated_random_forest.joblib",
+      "artifact_sha256": "3f5fe41c6f6fcdcc062ef75e93912dc41bbe023984ba066f3fe5d8bcc45f73c4",
+      "all_flows": {
+        "macro_f1": 0.483382562203355,
+        "accuracy": 0.7455667298255843,
+        "balanced_accuracy": 0.5140773702934976,
+        "precision_macro": 0.5209919640500543,
+        "weighted_f1": 0.7606773596648121,
+        "right_in_first_two": 0.9023830345430696,
+        "attack_or_normal_accuracy": 0.8620706408200942,
+        "attacks_found": 0.9650136768728492,
+        "normal_kept": 0.735945945945946,
+        "roc_auc_ovr_macro": 0.9498590430583971,
+        "pr_auc_ovr_macro": 0.5249625955970196,
+        "brier": 0.3141303700364495,
+        "calibration_error": 0.06014837284164991
+      },
+      "threshold": 0.5043157884032621,
+      "coverage_at_threshold": 0.8416654520720983,
+      "error_at_threshold": 0.173920572616024,
+      "curve": {
+        "aurc": {
+          "value": 0.06412993071302141,
+          "ci95": [
+            0.06283626226907393,
+            0.06532272622589715
+          ]
+        },
+        "augrc": {
+          "value": 0.053394863043077646,
+          "ci95": [
+            0.05237625117211057,
+            0.05430491697470122
+          ]
+        },
+        "risk_at_100": {
+          "value": 0.254433270174426,
+          "ci95": [
+            0.2514626755089125,
+            0.25706954768498114
+          ]
+        },
+        "risk_at_90": {
+          "value": 0.20282467055099598,
+          "ci95": [
+            0.19976233934780843,
+            0.20553525443233747
+          ]
+        },
+        "risk_at_80": {
+          "value": 0.15359973279081826,
+          "ci95": [
+            0.15064411077035245,
+            0.156312943450843
+          ]
+        },
+        "risk_at_70": {
+          "value": 0.11309689061632398,
+          "ci95": [
+            0.11009161576901715,
+            0.11581282967795621
+          ]
+        },
+        "risk_at_60": {
+          "value": 0.0433207149942306,
+          "ci95": [
+            0.0387447114314055,
+            0.046996396688192034
+          ]
+        },
+        "risk_at_50": {
+          "value": 0.0035466161395326266,
+          "ci95": [
+            0.002963610746732747,
+            0.0043725404459991225
+          ]
+        },
+        "risk_at_40": {
+          "value": 0.0003643761576534175,
+          "ci95": [
+            0.00018218807882670876,
+            0.0005769289162845778
+          ]
+        },
+        "risk_at_30": {
+          "value": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ]
+        }
+      },
+      "deferred_by_category": {
+        "Analysis": 0.9055,
+        "Backdoor": 0.9125,
+        "DoS": 0.5214,
+        "Exploits": 0.2604,
+        "Fuzzers": 0.4401,
+        "Generic": 0.0156,
+        "Normal": 0.0919,
+        "Reconnaissance": 0.1081,
+        "Shellcode": 0.291,
+        "Worms": 0.2045
+      }
+    }
+  },
+  "app_against_earlier_app": {
+    "macro_f1": {
+      "difference": 0.058240672675504646,
+      "ci95": [
+        0.04429630391256796,
+        0.07354132602358034
+      ]
+    },
+    "accuracy": {
+      "difference": 0.01746586989262977,
+      "ci95": [
+        0.015473934800563582,
+        0.01939737890492151
+      ]
+    },
+    "mcnemar": {
+      "only_new_right": 3977,
+      "only_old_right": 2539,
+      "p": 1.843303015435544e-71
+    }
+  }
+}

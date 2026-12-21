@@ -129,7 +129,7 @@ class AppPages(unittest.TestCase):
     def test_settings_name_every_stage_of_the_current_pipeline(self):
         app = self.open("Settings & Capabilities")
         tables = " ".join(t.value.to_string() for t in app.table)
-        built = (ROOT / "models/unsw_nb15_blend_v2/metadata.json").is_file()
+        built = (ROOT / "models/unsw_nb15_blend_v3/metadata.json").is_file()
         for part in ("two Random Forests and XGBoost", "expects 38% normal traffic" if built else "not on this machine yet", "450 alerts"):
             self.assertIn(part, tables.replace("\\", ""))
         self.assertNotIn("nan%", tables)

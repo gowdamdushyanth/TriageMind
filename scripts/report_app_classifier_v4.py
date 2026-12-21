@@ -5,7 +5,9 @@ script checks that the saved model gives their scores and writes what the app sh
 scores per category, and how the error falls when unsure flows go to an analyst (AURC and AUGRC, Traub et al.,
 arXiv 2407.01032, with 95% bootstrap intervals). The earlier classifier is measured the same way next to it.
 
-Usage: python scripts/report_app_classifier_v4.py    -> results/app_classifier_v4/
+Usage: python scripts/report_app_classifier_v4.py                 -> results/app_classifier_v4/
+       python scripts/report_app_classifier_v4.py --version v5    -> results/app_classifier_v5/, for the classifier with balanced categories
+                                                                     (balance_categories_v1.py, 21 Dec 2026)
 """
 
 from __future__ import annotations
@@ -25,8 +27,9 @@ import select_unsw_classifier_v3 as v3  # noqa: E402
 from analyze_unsw_limits_v1 import areas, curve  # noqa: E402
 from src.pipeline.flow_triage import load_pipeline_config  # noqa: E402
 
-OUT = ROOT / "results/app_classifier_v4"
-PIPELINES = {"app": "configs/flow_pipeline_v4.json", "earlier_app": "configs/flow_pipeline_v3.json"}
+VERSION = "v5" if "--version" in sys.argv and sys.argv[sys.argv.index("--version") + 1] == "v5" else "v4"
+OUT = ROOT / f"results/app_classifier_{VERSION}"
+PIPELINES = {"app": f"configs/flow_pipeline_{VERSION}.json", "earlier_app": "configs/flow_pipeline_v3.json"}
 BOOTSTRAPS = 500
 
 
@@ -39,14 +42,15 @@ def main() -> None:
     y, normal = truth.map({c: i for i, c in enumerate(classes)}).to_numpy(), classes.index("Normal")
     rng = np.random.default_rng(42)
     draws = [rng.integers(0, len(y), len(y)) for _ in range(BOOTSTRAPS)]
-    summary = {"experiment": "app_classifier_v4", "note": __doc__, "flows": len(y), "models": {}}
-    tables, curves = [], []
+    summary = {"experiment": f"app_classifier_{VERSION}", "note": __doc__, "flows": len(y), "models": {}}
+    tables, curves, answers = [], [], {}
     for name, path in PIPELINES.items():
         artifacts = load_pipeline_config(ROOT / path)["artifacts"]
         information = json.loads((ROOT / artifacts["classifier_metadata"]).read_text(encoding="utf-8"))
         model = joblib.load(ROOT / artifacts["calibrated_classifier"])
         p = model.predict_proba(test[information["feature_columns"]])[:, [information["classes"].index(c) for c in classes]]
         chosen, confidence = p.argmax(axis=1), p.max(axis=1)
+        answers[name] = chosen
         wrong, tau = chosen != y, float(information["abstention_threshold"])
         kept = confidence >= tau
         boot = pd.DataFrame([areas(confidence[i], wrong[i]) for i in draws])
@@ -62,7 +66,9 @@ def main() -> None:
         curves.append(pd.DataFrame({"model": name, "coverage": n[step] / len(n), "error_rate": errors[step] / n[step]}))
         if name == "app":
             matrix = pd.DataFrame(np.bincount(y * len(classes) + chosen, minlength=len(classes) ** 2).reshape(len(classes), -1), pd.Index(classes, name="true"), classes)
-    recorded = json.loads((ROOT / "results/unsw_normal_share_v1/summary.json").read_text(encoding="utf-8"))["official_test"]["new"]
+    summary["app_against_earlier_app"] = v3.compare(y, answers["app"], answers["earlier_app"], len(classes))
+    source, key = {"v4": ("unsw_normal_share_v1", "new"), "v5": ("category_balance_v1", "with_factors")}[VERSION]
+    recorded = json.loads((ROOT / "results" / source / "summary.json").read_text(encoding="utf-8"))["official_test"][key]
     if any(abs(summary["models"]["app"]["all_flows"][m] - recorded[m]) > 1e-9 for m in recorded):
         raise SystemExit("The saved model does not give the scores recorded when it was chosen.")
     OUT.mkdir(parents=True)

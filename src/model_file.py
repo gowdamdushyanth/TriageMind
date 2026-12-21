@@ -23,5 +23,5 @@ def load_recorded_model(path: Path, metadata: Mapping[str, Any]) -> Any:
     if not recorded:
         raise ValueError(f"No SHA-256 is recorded for the model {Path(path).name}.")
     if file_sha256(path) != recorded:
-        raise ValueError(f"The model {Path(path).name} is not the recorded one (its SHA-256 differs). Delete its folder and run scripts/build_app_models_v4.py.")
+        raise ValueError(f"The model {Path(path).name} is not the recorded one (its SHA-256 differs). Delete its folder and run scripts/build_app_models_v5.py.")
     return joblib.load(path)

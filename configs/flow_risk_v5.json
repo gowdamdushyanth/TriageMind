@@ -1,0 +1,141 @@
+{
+  "config_id": "flow_risk_v5",
+  "status": "The severity level comes from a model trained on 450 alerts rated by people. The formula R(x) keeps the weights and cut-offs of flow_risk_v3 and is shown next to it",
+  "supersedes": "configs/flow_risk_v4.json (kept for reproduction; same formula, older classifier)",
+  "formula": "R(x) = w1*P_A + w2*C_A + w3*E_X + w4*I_P + w5*T_I (synopsis section 14)",
+  "severity_level": {
+    "source": "extremely randomised trees (500 trees)",
+    "inputs": "the five parts of R(x), the classifier's ten probabilities and the numeric flow fields. The data set's own attack category is never an input",
+    "model_dir": "models/flow_severity_v5",
+    "chosen_by": "scripts/select_severity_model_v4.py --version v5, results/severity_model_v5/summary.json",
+    "labels": "450 alerts with a complete label from independent human reviewers (300 and 150), used as given",
+    "critical_rule": "High becomes Critical when R(x) is at least the high_critical cut-off below. Not validated: people rated only 4 of the 450 alerts Critical",
+    "validation_status": "Cross-validated on the 450 rated alerts, with the choice of model repeated inside: accuracy 0.78 (the formula alone 0.65), macro-F1 0.76 (0.63), serious alerts caught 86% (65%). High and Critical count as one level. This is not an independent test, because no unused ratings remain. Trained on one rating round and tested on the other it is weaker: macro-F1 0.67 and 0.57. Not checked on another data set"
+  },
+  "formula_validation_status": "On the 300 final human labels with High and Critical merged (26 flows): macro-F1 0.65, accuracy 0.69, catches 19 of the 26, 6 false High alerts, none of the 26 rated Low. These scores are optimistic, because 237 of the flows were used in the fit (with earlier labels). On the 63 other flows: macro-F1 0.58 over four classes, accuracy 0.49, with only 4 High or Critical flows. The same procedure refitted in repeated cross-validation: macro-F1 0.66, High/Critical recall 0.69. Not checked on another dataset",
+  "adopted": {
+    "date": "2026-12-19",
+    "candidate": "configs/flow_risk_v3_candidate.json",
+    "candidate_sha256": "824a31eb5a774cd78240c12dcc8a27643417aef8b6be169c8f144b79f943c51f",
+    "evidence": "results/severity_final_labels_cv_v1/run_20261219_192349/summary.json",
+    "evidence_sha256": "b7f4304006c20abfd6575474a8166b949b92d4069707fb604aad8ae6c2e68022",
+    "rule": "The candidate replaces the adopted configuration if, on the adjudicated cases, (1) its macro-F1 is at least the adopted configuration's and (2) its High recall is at least 0.80. Condition 2 is judged on the adjudicated High cases when there are at least 5; with fewer, on the candidate's cross-validated High recall. Declared before adjudication; the adjudicated cases are used only for this check.",
+    "deviation": "The rule was written for the 12 Dec adjudication; it was applied to the same 63 flows with their final labels (14 Dec reviews and R3 adjudication). Only 3 of them are High, so condition 2 used the candidate's earlier cross-validated High recall.",
+    "unchanged_from_candidate": "weights, cut-offs, T_I features and bounds are exactly those of the frozen candidate; nothing was refitted on the final labels",
+    "note": "Describes the weights and cut-offs of R(x), which v4 takes over from v3 unchanged."
+  },
+  "fitted_from": {
+    "summary": "results/severity_objectives_cv_v1/run_20261212_230600/summary.json",
+    "script": "scripts/evaluate_severity_objectives_cv_v1.py",
+    "labels": "the 237 flows on which the two reviewers of the 12 Dec forms gave the same label (Low 141, Medium 76, High 20)",
+    "procedure": "V: joint search, macro-F1; weight step 0.1, threshold step 0.05",
+    "selection_rule": "frozen as a candidate before adjudication; adopted if macro-F1 on the adjudicated cases is at least v2's and High recall is at least 0.80",
+    "adopted": "V"
+  },
+  "weights": {
+    "P_A": 0.1,
+    "C_A": 0.0,
+    "E_X": 0.1,
+    "I_P": 0.2,
+    "T_I": 0.6,
+    "status": "FITTED (procedure V). C_A has weight 0, so the category-criticality table does not affect the score"
+  },
+  "severity_thresholds": {
+    "low_medium": 0.45,
+    "medium_high": 0.55,
+    "high_critical": 0.75,
+    "status": "low_medium and medium_high FITTED with the weights. high_critical PROVISIONAL: only 3 of the 300 reviewed flows are Critical"
+  },
+  "components": {
+    "P_A": {
+      "meaning": "Attack probability",
+      "definition": "1 - P_calibrated(Normal | x) from the app's classifier",
+      "scale": "[0, 1]",
+      "direction": "higher = more likely malicious",
+      "source": "models/unsw_nb15_blend_v3"
+    },
+    "C_A": {
+      "meaning": "Attack-category criticality",
+      "definition": "Expected criticality sum_c P_calibrated(c | x) * criticality(c), using the table below (Normal = 0)",
+      "scale": "[0, 1]",
+      "direction": "higher = category with greater potential consequence",
+      "note": "Because Normal has criticality 0, C_A is partly correlated with P_A; report this when interpreting fitted weights."
+    },
+    "E_X": {
+      "meaning": "Exploitation evidence",
+      "definition": "max of normalised application-layer activity indicators: ct_ftp_cmd, is_ftp_login, ct_flw_http_mthd, trans_depth, response_body_len",
+      "aggregation": "max",
+      "scale": "[0, 1]",
+      "direction": "higher = more application-layer command/payload activity observed in the flow",
+      "limitation": "Flow counters show activity that exploitation would involve; they do not prove that exploitation occurred."
+    },
+    "I_P": {
+      "meaning": "Persistence / impact evidence",
+      "definition": "max of normalised connection-recurrence and loss indicators: ct_dst_src_ltm, ct_src_dport_ltm, ct_dst_sport_ltm, sloss, dloss",
+      "aggregation": "max",
+      "scale": "[0, 1]",
+      "direction": "higher = more repeated contact between the same endpoints/ports or more retransmitted/dropped packets",
+      "limitation": "Recurrence within the last 100 connections and packet loss are proxies; they do not confirm persistence mechanisms or damage."
+    },
+    "T_I": {
+      "meaning": "Traffic / behavioural intensity, both directions",
+      "definition": "mean of normalised rate, sload, dload, spkts, dpkts, sbytes, dbytes, ct_srv_src",
+      "aggregation": "mean",
+      "scale": "[0, 1]",
+      "direction": "higher = more intense traffic, sent or returned"
+    }
+  },
+  "t_i_features": [
+    "rate",
+    "sload",
+    "dload",
+    "spkts",
+    "dpkts",
+    "sbytes",
+    "dbytes",
+    "ct_srv_src"
+  ],
+  "extra_bounds_training_only": {
+    "dload": 15795929.0,
+    "dpkts": 746.0,
+    "dbytes": 799644.52
+  },
+  "normalisation": {
+    "rule": "n(x) = clip(log1p(max(x, 0)) / log1p(B), 0, 1), where B is the 99th percentile of the strictly positive values of that feature in the official UNSW-NB15 training file",
+    "bounds_file": "results/flow_component_bounds_v1/bounds.json",
+    "data_used": "official training file only (no test rows)"
+  },
+  "category_criticality": {
+    "status": "Draft table carried over unchanged from flow_risk_v1. NOT USED IN THE SCORE: C_A has weight 0. C_A is still shown for transparency",
+    "category_description_source": "Moustafa, N. and Slay, J. (2015) UNSW-NB15: a comprehensive data set for network intrusion detection systems. MilCIS 2015. The numeric values below are NOT taken from that paper; they are a draft judgement.",
+    "values": {
+      "Normal": 0.0,
+      "Reconnaissance": 0.3,
+      "Analysis": 0.3,
+      "Fuzzers": 0.4,
+      "Generic": 0.5,
+      "DoS": 0.6,
+      "Exploits": 0.8,
+      "Backdoor": 0.8,
+      "Shellcode": 0.8,
+      "Worms": 0.9
+    },
+    "rationale": {
+      "Normal": "No attack.",
+      "Reconnaissance": "Information gathering; no direct compromise.",
+      "Analysis": "Port scans, spam and HTML-file penetration attempts; mostly probing.",
+      "Fuzzers": "Attempts to crash or suspend a service with malformed input.",
+      "Generic": "Attacks against block ciphers irrespective of implementation; confidentiality impact.",
+      "DoS": "Availability impact on the targeted service.",
+      "Exploits": "Exploitation of known vulnerabilities; possible code execution.",
+      "Backdoor": "Bypasses authentication to obtain covert access.",
+      "Shellcode": "Payload used to execute code on the target.",
+      "Worms": "Self-replicating propagation to other hosts."
+    }
+  },
+  "validation_status": "The level: Cross-validated on the 450 rated alerts, with the choice of model repeated inside: accuracy 0.78 (the formula alone 0.65), macro-F1 0.76 (0.63), serious alerts caught 86% (65%). High and Critical count as one level. This is not an independent test, because no unused ratings remain. Trained on one rating round and tested on the other it is weaker: macro-F1 0.67 and 0.57. Not checked on another data set",
+  "strict_mode": {
+    "description": "If true the pipeline refuses to compute R(x) while any element above is PROVISIONAL.",
+    "enabled": false
+  }
+}

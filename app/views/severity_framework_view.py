@@ -99,7 +99,7 @@ def _calculator(risk: dict) -> None:
             st.markdown(f"With the synopsis's starting settings: {ui.badge(old.severity)} &nbsp;R(x) = {old.score:.2f}", unsafe_allow_html=True)
 
 
-LEVEL_MODEL = "results/severity_model_v4/summary.json"
+LEVEL_MODEL = "results/severity_model_v5/summary.json"
 LEVEL_ROWS = (("chosen_inside", "Model in the app"), ("v3_as_the_app_had_it", "Formula R(x) alone"))
 
 

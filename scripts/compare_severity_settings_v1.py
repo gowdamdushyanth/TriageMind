@@ -9,7 +9,8 @@
 
 Three levels (High and Critical together) and all four. 95% intervals: 2,000 bootstrap samples of alerts.
 
-Usage: python scripts/compare_severity_settings_v1.py    -> results/severity_settings_v1/summary.json
+Usage: python scripts/compare_severity_settings_v1.py                 -> results/severity_settings_v1/summary.json
+       python scripts/compare_severity_settings_v1.py --version v5    -> results/severity_settings_v2/summary.json, with "v5" in place of "v4"
 """
 
 from __future__ import annotations
@@ -29,7 +30,7 @@ import select_severity_model_v4 as v4  # noqa: E402
 import severity_fresh150_v1 as fresh  # noqa: E402
 from src.risk.flow_components import FlowRiskScorer, load_bounds, load_flow_risk_config  # noqa: E402
 
-OUT = ROOT / "results/severity_settings_v1"
+OUT = ROOT / {"v4": "results/severity_settings_v1", "v5": "results/severity_settings_v2"}[v4.VERSION]
 
 
 def main() -> None:
@@ -47,10 +48,10 @@ def main() -> None:
         levels[name] = [np.array([cv.SEVERITY_ORDER.index(scorer.assess(f, dict(zip(classes, map(float, q)))).severity) for f, q in zip(flows[columns].to_dict("records"), p)])]
     held_out = pd.read_csv(v4.OUT / "held_out_levels.csv").set_index("case_id").loc[table.index]
     critical = (held_out["r_x"] >= load_flow_risk_config(fresh.RISK["v3"])["severity_thresholds"]["high_critical"]).to_numpy()
-    levels["v4"] = []
+    levels[v4.VERSION] = []
     for repeat in range(v4.REPEATS):
         z = held_out[f"held_out_repeat_{repeat + 1}"].map(cv.SEVERITY_ORDER.index).to_numpy()
-        levels["v4"].append(np.where((z == 2) & critical, 3, z))
+        levels[v4.VERSION].append(np.where((z == 2) & critical, 3, z))
     if not np.array_equal(np.minimum(levels["v3"][0], 2), held_out["v3_as_the_app_had_it"].map(cv.SEVERITY_ORDER.index).to_numpy()):
         raise RuntimeError("v3 is not reproduced")
     sample = np.random.default_rng(v4.SEED).integers(0, len(truth), (v4.DRAWS, len(truth)))
@@ -64,8 +65,9 @@ def main() -> None:
                                          "right": float(np.mean([(z == three).sum() for z in merged])),
                                          "serious_medium_or_higher": float(np.mean([((z >= 1) & (three == 2)).sum() for z in merged]))},
                         "four_levels": cv.report(truth, runs, cv.SCHEMES["four_class"])}
-    gap = {f"v4 minus {k}": {"mean": float((boot["v4"] - boot[k]).mean()), "ci95": np.percentile(boot["v4"] - boot[k], [2.5, 97.5]).tolist()} for k in ("initial", "v2", "v3")}
-    summary = {"experiment": "severity_settings_v1", "note": __doc__, "alerts": len(table), "serious_alerts": int((three == 2).sum()),
+    now = boot[v4.VERSION]
+    gap = {f"{v4.VERSION} minus {k}": {"mean": float((now - boot[k]).mean()), "ci95": np.percentile(now - boot[k], [2.5, 97.5]).tolist()} for k in ("initial", "v2", "v3")}
+    summary = {"experiment": OUT.name, "note": __doc__, "alerts": len(table), "serious_alerts": int((three == 2).sum()),
                "labels": table["label"].value_counts().to_dict(), "settings": result, "macro_f1_differences": gap}
     OUT.mkdir(parents=True)
     (OUT / "summary.json").write_text(json.dumps(summary, indent=2), encoding="utf-8")

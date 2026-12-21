@@ -280,10 +280,10 @@ class TestRankingMethod(unittest.TestCase):
         from src.pipeline.flow_triage import load_pipeline_config
 
         config = load_pipeline_config()
-        self.assertEqual(config["pipeline_version"], "flow_triage_v4")
+        self.assertEqual(config["pipeline_version"], "flow_triage_v5")
         self.assertEqual(config["retrieval_method"], "semantic")
-        self.assertEqual(config["mapping_confidence_dir"], "models/flow_mapping_confidence_v2")
-        self.assertEqual(make_pipeline({"Normal": 1.0}).pipeline_version, "flow_triage_v4")
+        self.assertEqual(config["mapping_confidence_dir"], "models/flow_mapping_confidence_v3")
+        self.assertEqual(make_pipeline({"Normal": 1.0}).pipeline_version, "flow_triage_v5")
 
 
 class TestRealArtifacts(unittest.TestCase):
@@ -297,7 +297,7 @@ class TestRealArtifacts(unittest.TestCase):
         root = Path(__file__).resolve().parents[1]
         meta_path = root / "models/unsw_nb15_multiclass_calibrated_v1/metadata.json"
         test_csv = root / "data/datasets/unsw_nb15/UNSW_NB15_testing-set.csv"
-        if not meta_path.exists() or not test_csv.exists() or not (root / "models/flow_severity_v4").exists():
+        if not meta_path.exists() or not test_csv.exists() or not (root / "models/flow_severity_v5").exists():
             self.skipTest("calibrated model or UNSW test file not available")
         meta = json.loads(meta_path.read_text(encoding="utf-8"))
         self.assertTrue(meta["reproduction_check_vs_v2"]["reproduced_within_tolerance"])

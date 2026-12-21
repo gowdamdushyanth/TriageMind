@@ -21,17 +21,17 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 OUT = ROOT / "results/synopsis_evidence_v1"
 SOURCES = {
-    "ablation": "results/ablation_v8/run_001/summary.json",
+    "ablation": "results/ablation_v9/run_001/summary.json",
     "ablation_hybrid": "results/ablation_v5/run_001/summary.json",
-    "severity": "results/severity_settings_v1/summary.json",
+    "severity": "results/severity_settings_v2/summary.json",
     "severity_cases": "results/human_study_v1/severity_fresh150/per_case.csv",
-    "relevance": "results/flow_mapping_confidence_v2/summary.json",
+    "relevance": "results/flow_mapping_confidence_v3/summary.json",
     "relevance_v3": "results/human_study_v1/relevance/run_20261212_193333/summary.json",
     "grounding": "results/human_study_v1/grounding/run_20261220_095937/summary.json",
     "grounding_conditions": "results/grounding_conditions_v1/summary.json",
     "generation": "results/generation_evaluation_v1/gemini_20261213_102830/summary.json",
-    "app_classifier": "results/unsw_normal_share_v1/summary.json",
-    "levels": "results/severity_model_v4/held_out_levels.csv",
+    "app_classifier": "results/app_classifier_v5/summary.json",
+    "levels": "results/severity_model_v5/held_out_levels.csv",
     "typed_search": "results/example_search_splunk_v1/per_rule.csv",
     "folds": "results/unsw_grouped_three_model_v1/run_balanced/fold_metrics.csv",
     "seeds": "results/unsw_nb15_multiclass/random_forest_seed_results.csv",
@@ -65,7 +65,7 @@ def ablation_table() -> list[dict]:
     severity, rates = read("severity")["settings"], read("grounding")["rates"]
     arms = run["arms"]
     f1 = arms["A1"]["classification"]["macro_f1"]
-    semantic = read("relevance")["candidates"]["strict"]["v4"]["lower"]
+    semantic = read("relevance")["candidates"]["strict"]["v5"]["lower"]
     fused = read("relevance_v3")["strict_both_raters_ge_1"]["A5_hybrid_with_classifier_context"]
     a1 = arms["A1"]["latency_seconds"]["p50"]
     a2 = a1 + arms["A2"]["latency_seconds_representation"]["p50"]
@@ -89,7 +89,7 @@ def ablation_table() -> list[dict]:
         row("A2", "A1 + contextual representation", offline=a2),
         row("A3", "A2 + Sentence-BERT retrieval", retrieval=semantic, offline=a3),
         row("A4", "A3 + Gemini explanation (RAG)", retrieval=semantic, rate="rag", fabricated="rag", offline=a3, gemini=call),
-        row("A5 (as built)", "A4 + severity model + verifier + abstention, Sentence-BERT retrieval", retrieval=semantic, risk="v4",
+        row("A5 (as built)", "A4 + severity model + verifier + abstention, Sentence-BERT retrieval", retrieval=semantic, risk="v5",
             rate="complete_framework", fabricated="complete_framework", offline=arms["A5"]["latency_seconds_total"]["p50"], gemini=call,
             decisions=arms["A5"]["decision_distribution"]),
         row("A5 (synopsis)", "The same with hybrid retrieval and the starting severity settings", retrieval=fused, risk="initial",
@@ -117,7 +117,7 @@ def effect_sizes() -> list[dict]:
         rows.append({"comparison": text, "measure": "macro-F1, 5 grouped training folds, balanced class weights", "difference": d.mean(),
                      "effect_size_name": "standardised paired difference (Hedges)",
                      "effect_size": d.mean() / d.std(ddof=1) * (1 - 3 / (4 * (len(d) - 1) - 1)), "n": len(d)})
-    test = read("app_classifier")["official_test"]["difference"]
+    test = read("app_classifier")["app_against_earlier_app"]
     wins, losses = test["mcnemar"]["only_new_right"], test["mcnemar"]["only_old_right"]
     rows.append({"comparison": "The app's three averaged models minus its earlier Random Forest", "measure": "accuracy, official test flows",
                  "difference": test["accuracy"]["difference"], "effect_size_name": "matched odds ratio", "effect_size": wins / losses, "n": wins + losses})

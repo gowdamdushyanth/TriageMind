@@ -22,11 +22,12 @@ FIGURE_TITLES = {
 }
 SOURCES = {
     "classification": "results/unsw_nb15_multiclass/multiclass_metrics.json",
-    "app_classifier": "results/app_classifier_v4/summary.json",
+    "app_classifier": "results/app_classifier_v5/summary.json",
     "normal_share": "results/unsw_normal_share_v1/summary.json",
-    "severity_model": "results/severity_model_v4/summary.json",
-    "severity_settings": "results/severity_settings_v1/summary.json",
-    "flow_search": "results/flow_mapping_confidence_v2/summary.json",
+    "category_balance": "results/category_balance_v1/summary.json",
+    "severity_model": "results/severity_model_v5/summary.json",
+    "severity_settings": "results/severity_settings_v2/summary.json",
+    "flow_search": "results/flow_mapping_confidence_v3/summary.json",
     "procedure_retrieval": "results/attack_procedure_retrieval_v1/run_003_shared_module_parity/benchmark_summary.json",
     "cross_dataset": "results/cross_dataset_adaptation_v1/summary.json",
     "severity_recall": "results/severity_recall_v1/summary.json",
@@ -34,7 +35,7 @@ SOURCES = {
     "classifier_context": "results/classifier_context_v1/summary.json",
     "example_search": "results/example_search_splunk_v1/summary.json",
     "xgboost": "results/unsw_xgboost_v1/summary.json",
-    "ablation": "results/ablation_v8/run_001/summary.json",
+    "ablation": "results/ablation_v9/run_001/summary.json",
     "importance_agreement": "results/feature_importance_agreement_v1/agreement.json",
     "importance_cross_dataset": "results/cross_dataset_feature_consistency_v1/summary.json",
     "efficiency": "results/efficiency_benchmark_v1/benchmark_report.json",
@@ -136,17 +137,16 @@ APP_SHOWN = ("macro_f1", "accuracy", "balanced_accuracy", "right_in_first_two", 
 
 def _app_classifier() -> None:
     """The classifier the app uses, against the one it used before."""
-    data, choice = _load(SOURCES["app_classifier"]), _load(SOURCES["normal_share"])
-    if not data or not choice:
+    data, choice, balance = (_load(SOURCES[name]) for name in ("app_classifier", "normal_share", "category_balance"))
+    if not data or not choice or not balance:
         st.info("The report of the app's classifier is not available on this machine.")
         return
     versions = {"Now: three models averaged": data["models"]["app"]["all_flows"], "Before: one Random Forest": data["models"]["earlier_app"]["all_flows"]}
     st.write(f"The app averages two Random Forests and XGBoost. Ten traffic types from UNSW-NB15, scored on all {data['flows']:,} official test flows.")
     long = pd.DataFrame([{"measure": APP_MEASURES[m], "classifier": name, "score": scores[m]} for m in APP_SHOWN for name, scores in versions.items()])
     ui.show(ui.grouped_bars(long, "measure", "score", "classifier", list(versions), fmt=".1%", domain=(0, 1)), "The app's classifier, now and before")
-    gap = choice["official_test"]["difference"]
-    st.caption(f"The gain is {gap['macro_f1']['difference']:+.3f} macro-F1 (95% interval {gap['macro_f1']['ci95'][0]:+.3f} to {gap['macro_f1']['ci95'][1]:+.3f}) and "
-               f"{gap['accuracy']['difference']:+.3f} accuracy ({gap['accuracy']['ci95'][0]:+.3f} to {gap['accuracy']['ci95'][1]:+.3f}). Macro-F1 counts every type equally, "
+    now, before = versions.values()
+    st.caption(f"The gain is {now['macro_f1'] - before['macro_f1']:+.3f} macro-F1 and {now['accuracy'] - before['accuracy']:+.3f} accuracy. Macro-F1 counts every type equally, "
                "so rare types pull it down.")
     ui.table(pd.DataFrame([{"measure": title, **{name: scores[m] for name, scores in versions.items()}} for m, title in APP_MEASURES.items()]), "Show all measures")
     _source(SOURCES["app_classifier"])
@@ -158,8 +158,11 @@ def _app_classifier() -> None:
             "2. **First look at the test file:** macro-F1 rose, but accuracy did not, because the model expected too many attacks. The rule written beforehand asked for both.\n"
             f"3. The share of normal traffic that the model expects was set to {picked['share']:.0%}, on held-out training flows: the largest share with which it still finds as "
             "many attacks as the app did before.\n"
-            "4. **Second look at the test file:** both scores rose, and the model was adopted. Because it was a second look, the test score may be slightly too good.")
-        st.write("The chart shows what other shares would have given on the test file. It is information only and was not used to choose.")
+            "4. **Second look at the test file:** both scores rose, and the model was adopted.\n"
+            "5. **Third look at the test file:** each attack type got a factor, learned on held-out training flows, so that rare types are not overlooked. "
+            f"Macro-F1 rose by {balance['official_test']['difference']['macro_f1']['difference']:.3f} and accuracy by {balance['official_test']['difference']['accuracy']['difference']:.3f}, both with "
+            "95% intervals above zero. Because the file was used three times, the test score may be slightly too good.")
+        st.write("The chart shows what other shares would have given on the test file, before step 5. It is information only and was not used to choose.")
         curve = pd.DataFrame(choice["test_scores_for_other_shares"])
         names = {"accuracy": "Accuracy", "macro_f1": "Macro-F1", "attacks_found": "Attacks found", "normal_kept": "Normal flows left alone"}
         plot = curve.rename(columns=names).melt("normal_share", list(names.values()), "measure", "score")
@@ -236,7 +239,7 @@ def _confusion() -> None:
 
 def _data_limits() -> None:
     data, app = _load("results/unsw_limits_v1/summary.json"), _load(SOURCES["app_classifier"])
-    curves = store.load_csv("results/app_classifier_v4/risk_coverage.csv")
+    curves = store.load_csv("results/app_classifier_v5/risk_coverage.csv")
     if not data or not app or curves is None:
         return
     ceiling, now = data["ceiling"], app["models"]["app"]
@@ -312,14 +315,14 @@ def _severity_now() -> None:
     st.write("The level comes from a model that learned from the reviewers' ratings. Every alert here was scored by a model trained without it (cross-validation, ten "
              "repeats). High and Critical count as one level.")
     _severity_bars(frame, serious, store.SEVERITY_NOW, 340.0)
-    keys = {store.SEVERITY_NOW: "v4", **{name: key for key, name in store.SEVERITY_TEST_MODELS.items()}}
+    keys = {store.SEVERITY_NOW: "v5", **{name: key for key, name in store.SEVERITY_TEST_MODELS.items()}}
     chosen = st.segmented_control("Compare with the reviewers, using", list(keys), default=store.SEVERITY_NOW, key="sev_now_matrix") or store.SEVERITY_NOW
     left, right = st.columns([1.3, 1], gap="large")
     with left:
         _severity_matrix(data["settings"][keys[chosen]]["three_levels"]["confusion_rows_truth"])
     with right:
         now, formula = frame.iloc[0], frame.iloc[1]
-        gap = data["macro_f1_differences"]["v4 minus v3"]
+        gap = data["macro_f1_differences"]["v5 minus v3"]
         rounds = [block["new"]["macro_f1"]["mean"] for block in model["round_test"].values()]
         st.markdown(
             f"- It agrees with people on **{now['accuracy']:.0%}** of the alerts; the formula R(x) alone on {formula['accuracy']:.0%}.\n"
@@ -439,7 +442,7 @@ def _retrieval() -> None:
         frame = pd.DataFrame(rows).sort_values("MRR", ascending=False)
         new = _load(SOURCES["flow_search"])
         if new:
-            now = new["candidates"]["strict"]["v4"]["lower"]
+            now = new["candidates"]["strict"]["v5"]["lower"]
             frame = pd.concat([pd.DataFrame([{"ranking": APP_RANKING, "Recall@1": now["recall_at_1"], "Recall@3": now["recall_at_3"], "Recall@5": now["recall_at_5"],
                                               "MRR": now["mrr"], "flows scored": now["queries_scored"]}]), frame], ignore_index=True)
         ui.show(ui.bars(frame, "ranking", "MRR", highlight=APP_RANKING, domain=(0, 1)),

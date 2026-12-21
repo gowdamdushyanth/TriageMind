@@ -11,8 +11,10 @@ Plan
               Flows whose first candidate nobody rated are left out. Performance by leave-one-out.
   Reading     v4's cards are kept if the lower bound of the strict mean reciprocal rank is at least v3's.
 
-Usage: python scripts/fit_flow_mapping_confidence_v2.py [--rebuild]
+Usage: python scripts/fit_flow_mapping_confidence_v2.py [--version v5] [--rebuild]
        -> models/flow_mapping_confidence_v2/, results/flow_mapping_confidence_v2/
+       --version v5 (21 Dec 2026) runs the same plan for pipeline v5, whose classifier has balanced categories:
+       -> models/flow_mapping_confidence_v3/, results/flow_mapping_confidence_v3/. Read "v5" for "v4" above.
        --rebuild fits the model again from the saved per_flow.csv and checks it against the saved results.
 """
 
@@ -39,8 +41,10 @@ from src.retrieval.mapping_confidence import SEMANTIC_FEATURE_NAMES, semantic_ma
 from src.retrieval.ranking import bounded_relevance_metrics  # noqa: E402
 from src.triage.mitre_retrieval import MitreRetriever  # noqa: E402
 
-CONFIG = ROOT / "configs/flow_pipeline_v4.json"
-MODEL, OUT = ROOT / "models/flow_mapping_confidence_v2", ROOT / "results/flow_mapping_confidence_v2"
+NAME = "v5" if "--version" in sys.argv and sys.argv[sys.argv.index("--version") + 1] == "v5" else "v4"
+CONFIG = ROOT / f"configs/flow_pipeline_{NAME}.json"
+FOLDER = {"v4": "flow_mapping_confidence_v2", "v5": "flow_mapping_confidence_v3"}[NAME]
+MODEL, OUT = ROOT / "models" / FOLDER, ROOT / "results" / FOLDER
 
 
 def fit_confidence(data: pd.DataFrame, corpus_version: str) -> tuple[object, dict, pd.DataFrame]:
@@ -61,7 +65,7 @@ def fit_confidence(data: pd.DataFrame, corpus_version: str) -> tuple[object, dic
     metadata = {
         "status": f"PILOT: fitted on the {len(y)} of 60 human-rated network flows whose first candidate was rated; leave-one-out estimates below",
         "definition": "C(x) = P(semantic top-1 ATT&CK technique for the flow evidence card is relevant | retrieval features)",
-        "pipeline": "flow_triage_v4", "retrieval_method": "semantic", "feature_names": SEMANTIC_FEATURE_NAMES,
+        "pipeline": f"flow_triage_{NAME}", "retrieval_method": "semantic", "feature_names": SEMANTIC_FEATURE_NAMES,
         "model": "StandardScaler + LogisticRegression (scikit-learn defaults, max_iter 1000)",
         "coefficients_standardised": dict(zip(SEMANTIC_FEATURE_NAMES, final[-1].coef_[0].tolist())),
         "tau_map": tau if np.isfinite(tau) else 1.01,
@@ -95,6 +99,7 @@ def rebuild() -> None:
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     parser.add_argument("--rebuild", action="store_true")
+    parser.add_argument("--version", choices=("v4", "v5"), default="v4")
     again = parser.parse_args().rebuild
     if MODEL.exists() or (OUT.exists() and not again):
         raise SystemExit("Already fitted.")
@@ -107,9 +112,9 @@ def main() -> None:
     test = pd.read_csv(study.TEST, low_memory=False).set_index("id")
     retriever = MitreRetriever()
     ids = [t["id"] for t in retriever.techniques]
-    lists: dict[str, dict[str, list[str]]] = {"v3": {}, "v4": {}}
+    lists: dict[str, dict[str, list[str]]] = {"v3": {}, NAME: {}}
     rows = []
-    for name, config in (("v3", load_pipeline_config(STUDY_CONFIG)), ("v4", load_pipeline_config(CONFIG))):
+    for name, config in (("v3", load_pipeline_config(STUDY_CONFIG)), (NAME, load_pipeline_config(CONFIG))):
         pipeline = FlowTriagePipeline({k: v for k, v in config.items() if k != "mapping_confidence_dir"}, retriever=retriever)
         for case in cases:
             record = test.loc[int(key.loc[case, "official_test_id"])]
@@ -119,7 +124,7 @@ def main() -> None:
             card = "\n".join(format_flow_evidence_card(frame.iloc[0].to_dict(), pipeline.feature_names, predicted,
                                                        min(1.0, max(0.0, 1.0 - float(p[pipeline.classes.index("Normal")])))))
             lists[name][case] = [r["id"] for r in retriever.retrieve(card, top_k=5, method="semantic")]
-            if name == "v4":
+            if name == NAME:
                 features, top = semantic_mapping_features(retriever._semantic_scores(card))
                 if ids[top] != lists[name][case][0]:
                     raise RuntimeError(f"{case}: the features do not describe the first candidate")
@@ -127,24 +132,24 @@ def main() -> None:
                 rows.append({"case_id": case, "dataset_category": record["attack_cat"], "predicted": predicted, "top1": ids[top],
                              **dict(zip(SEMANTIC_FEATURE_NAMES, features)), "top1_rated": rated,
                              "relevant_strict": int(rated and r1[case, ids[top]] >= 1 and r2[case, ids[top]] >= 1)})
-    ranking = {"flows_whose_top_five_change": sum(lists["v3"][c] != lists["v4"][c] for c in cases),
-               "flows_whose_first_candidate_changes": sum(lists["v3"][c][0] != lists["v4"][c][0] for c in cases),
-               "pairs_nobody_rated": sum(t not in judged[c] for c in cases for t in lists["v4"][c])}
+    ranking = {"flows_whose_top_five_change": sum(lists["v3"][c] != lists[NAME][c] for c in cases),
+               "flows_whose_first_candidate_changes": sum(lists["v3"][c][0] != lists[NAME][c][0] for c in cases),
+               "pairs_nobody_rated": sum(t not in judged[c] for c in cases for t in lists[NAME][c])}
     for rule, agreed in study.RULES.items():
         relevant = {c: {t for t in judged[c] if agreed(r1[(c, t)], r2[(c, t)])} for c in cases}
         scored = [c for c in cases if relevant[c]]
         before = study.reciprocal_ranks(lists["v3"], relevant, judged, scored, False)
         ranking[rule] = {"flows_scored": len(scored),
                          **{n: bounded_relevance_metrics([by[c] for c in cases], [relevant[c] for c in cases], [judged[c] for c in cases]) for n, by in lists.items()},
-                         "v4_minus_v3": {bound: paired_reciprocal_rank_test(study.reciprocal_ranks(lists["v4"], relevant, judged, scored, unjudged), before)
+                         f"{NAME}_minus_v3": {bound: paired_reciprocal_rank_test(study.reciprocal_ranks(lists[NAME], relevant, judged, scored, unjudged), before)
                                          for bound, unjudged in (("lower", False), ("upper", True))}}
-    ranking["kept_by_the_rule"] = ranking["strict"]["v4"]["lower"]["mrr"] >= ranking["strict"]["v3"]["lower"]["mrr"]
+    ranking["kept_by_the_rule"] = ranking["strict"][NAME]["lower"]["mrr"] >= ranking["strict"]["v3"]["lower"]["mrr"]
 
     data = pd.DataFrame(rows)
     final, metadata, fit = fit_confidence(data, retriever.corpus_version)
     save(final, metadata)
     OUT.mkdir(parents=True)
-    (OUT / "summary.json").write_text(json.dumps({"experiment": "flow_mapping_confidence_v2", "plan": __doc__, "candidates": ranking,
+    (OUT / "summary.json").write_text(json.dumps({"experiment": FOLDER, "plan": __doc__, "candidates": ranking,
                                                   "mapping_confidence": metadata}, indent=2, default=float), encoding="utf-8")
     data.merge(fit[["case_id", "loo_probability", "loo_tau", "loo_accepted"]], on="case_id", how="left").assign(
         **{f"{n}_top5": ["|".join(by[c]) for c in cases] for n, by in lists.items()}).to_csv(OUT / "per_flow.csv", index=False)

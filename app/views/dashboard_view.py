@@ -9,7 +9,7 @@ from src.database.db_manager import DatabaseManager
 
 from . import data, ui
 
-CLASSIFIER = "results/app_classifier_v4/summary.json"
+CLASSIFIER = "results/app_classifier_v5/summary.json"
 
 
 def _go(page: str) -> None:

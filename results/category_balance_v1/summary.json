@@ -1,0 +1,203 @@
+{
+  "experiment": "category_balance_v1",
+  "plan": "Can the classifier gain macro-F1 by balancing its attack categories? Follow-up to set_normal_share_v1.py (21 Dec 2026).\n\nWhy: the most likely category is the best answer for accuracy, but not for macro-F1, where a rare category counts as much as a\ncommon one. A usual remedy is one factor per category, multiplied into the probabilities.\n\nWhat was known before this plan (training folds only, the test file was not opened)\n  Members    five more members were tried: extremely randomised trees, XGBoost with square-root class weights, LightGBM with and\n             without them, and CatBoost with them. All averages of one to five were scored. The best score was 0.747 against 0.742\n             for the present three. With factors the present three reach 0.746 and the best average 0.748.\n  Choice     the present three members plus factors: within 0.002 of the best, nothing is trained again and no library is added.\n  The test file has been scored twice with this classifier, and test scores for other shares of normal traffic are known.\n\nPlan\n  Factors    for the nine attack categories, fitted on the held-out training probabilities as the app uses them (normal share\n             0.38). Coordinate search for the highest (macro-F1 + accuracy) / 2. The factor of normal traffic is not touched.\n  Score      cross-fitted: factors from four folds, scored on the fifth.\n  Threshold  for sending a flow to an analyst: the app's rule (lowest error, at least 80% decided) on all held-out folds.\n  Test       one look, the THIRD of this classifier: with factors against the app's present classifier.\n  Adoption   macro-F1 and accuracy both higher with both 95% intervals above 0, and at most one percentage point fewer attacks found.\n\nUsage: python scripts/balance_categories_v1.py          -> prints the training-fold scores only\n       python scripts/balance_categories_v1.py --test   -> also results/category_balance_v1/summary.json (one time)\n",
+  "classes": [
+    "Analysis",
+    "Backdoor",
+    "DoS",
+    "Exploits",
+    "Fuzzers",
+    "Generic",
+    "Normal",
+    "Reconnaissance",
+    "Shellcode",
+    "Worms"
+  ],
+  "looks_at_the_test_file": 3,
+  "training_folds_cross_fitted": {
+    "present": {
+      "macro_f1": 0.6497940920098342,
+      "accuracy": 0.8346308051168865,
+      "balanced_accuracy": 0.6436413622908022,
+      "precision_macro": 0.7075751129338879,
+      "weighted_f1": 0.831188661956899,
+      "right_in_first_two": 0.9517625655151961,
+      "attack_or_normal_accuracy": 0.9568726082319594,
+      "attacks_found": 0.976219404898568,
+      "normal_kept": 0.9156428571428571,
+      "roc_auc_ovr_macro": 0.9716815968912197,
+      "pr_auc_ovr_macro": 0.6884176829055695,
+      "brier": 0.21361178144851248,
+      "calibration_error": 0.0075624068555421985
+    },
+    "with_factors": {
+      "macro_f1": 0.6582929203689429,
+      "accuracy": 0.8322069567300289,
+      "balanced_accuracy": 0.6561303026079776,
+      "precision_macro": 0.7053718038730079,
+      "weighted_f1": 0.8325550108072471,
+      "right_in_first_two": 0.9519279575227699,
+      "attack_or_normal_accuracy": 0.9568954209226592,
+      "attacks_found": 0.971057725341668,
+      "normal_kept": 0.9267142857142857,
+      "roc_auc_ovr_macro": 0.9716643731254063,
+      "pr_auc_ovr_macro": 0.6878916281812996,
+      "brier": 0.2140194694615706,
+      "calibration_error": 0.006300205429828149
+    }
+  },
+  "by_fold": [
+    {
+      "present": {
+        "macro_f1": 0.6440392444915481,
+        "accuracy": 0.8356906581498802
+      },
+      "with_factors": {
+        "macro_f1": 0.6502751253224437,
+        "accuracy": 0.8335804722253907
+      }
+    },
+    {
+      "present": {
+        "macro_f1": 0.658072580107745,
+        "accuracy": 0.8330149134563289
+      },
+      "with_factors": {
+        "macro_f1": 0.6670018440995469,
+        "accuracy": 0.8322735179218113
+      }
+    },
+    {
+      "present": {
+        "macro_f1": 0.647095311643407,
+        "accuracy": 0.8331242158092849
+      },
+      "with_factors": {
+        "macro_f1": 0.6594068836641801,
+        "accuracy": 0.8310140298847952
+      }
+    },
+    {
+      "present": {
+        "macro_f1": 0.6557620130664209,
+        "accuracy": 0.8345785331356222
+      },
+      "with_factors": {
+        "macro_f1": 0.6630261778858506,
+        "accuracy": 0.8302440971826166
+      }
+    },
+    {
+      "present": {
+        "macro_f1": 0.6444242091837145,
+        "accuracy": 0.836745751112125
+      },
+      "with_factors": {
+        "macro_f1": 0.6525573133365947,
+        "accuracy": 0.8339226645374701
+      }
+    }
+  ],
+  "factors": {
+    "Analysis": 1.1388283833246218,
+    "Backdoor": 1.0,
+    "DoS": 1.1274968515793757,
+    "Exploits": 1.0,
+    "Fuzzers": 0.8780954309205613,
+    "Generic": 2.0959355144943643,
+    "Normal": 1.0,
+    "Reconnaissance": 0.6907343306373547,
+    "Shellcode": 0.6838614092123558,
+    "Worms": 2.117000016612675
+  },
+  "operating_point": {
+    "threshold": 0.5342541095652804,
+    "coverage": 0.800001140634535,
+    "accuracy": 0.9321965025343437
+  },
+  "official_test": {
+    "with_factors": {
+      "macro_f1": 0.5416232348788597,
+      "accuracy": 0.763032599718214,
+      "balanced_accuracy": 0.5920162322692522,
+      "precision_macro": 0.5307764062494231,
+      "weighted_f1": 0.7875471719217707,
+      "right_in_first_two": 0.9207962881989992,
+      "attack_or_normal_accuracy": 0.8770465918476412,
+      "attacks_found": 0.9763963645989588,
+      "normal_kept": 0.7553243243243243,
+      "roc_auc_ovr_macro": 0.9609097876387617,
+      "pr_auc_ovr_macro": 0.5931237519310104,
+      "brier": 0.29706258837732813,
+      "calibration_error": 0.062031547365296605
+    },
+    "present": {
+      "macro_f1": 0.5315741867751236,
+      "accuracy": 0.7588058106204149,
+      "balanced_accuracy": 0.5850087644916828,
+      "precision_macro": 0.5408492819170015,
+      "weighted_f1": 0.7811419337845769,
+      "right_in_first_two": 0.9192294612058495,
+      "attack_or_normal_accuracy": 0.8729169703153088,
+      "attacks_found": 0.9800582370069708,
+      "normal_kept": 0.7416486486486487,
+      "roc_auc_ovr_macro": 0.9608859757854653,
+      "pr_auc_ovr_macro": 0.5924998866803615,
+      "brier": 0.30466263897987456,
+      "calibration_error": 0.06954687387512537
+    },
+    "difference": {
+      "macro_f1": {
+        "difference": 0.01004904810373608,
+        "ci95": [
+          0.002913326719224912,
+          0.017600125627085256
+        ]
+      },
+      "accuracy": {
+        "difference": 0.004226789097799166,
+        "ci95": [
+          0.003194080066073948,
+          0.005295935966574367
+        ]
+      },
+      "mcnemar": {
+        "only_new_right": 1158,
+        "only_old_right": 810,
+        "p": 4.4291619449551e-15
+      }
+    },
+    "attacks_found_lost": 0.003661872408011968,
+    "adopted_by_the_rule": true,
+    "at_threshold": {
+      "coverage": 0.8376087062138659,
+      "accuracy": 0.8498013398683333
+    },
+    "f1_per_class": {
+      "with_factors": {
+        "Analysis": 0.041146216017634095,
+        "Backdoor": 0.049473202015574896,
+        "DoS": 0.2938903991987409,
+        "Exploits": 0.7169409645459756,
+        "Fuzzers": 0.4010243874046912,
+        "Generic": 0.985257853543476,
+        "Normal": 0.8466607086053592,
+        "Reconnaissance": 0.8668415367998765,
+        "Shellcode": 0.49920760697305866,
+        "Worms": 0.7157894736842105
+      },
+      "present": {
+        "Analysis": 0.05470804839558127,
+        "Backdoor": 0.03844833504977686,
+        "DoS": 0.2534858777261351,
+        "Exploits": 0.7096368989205103,
+        "Fuzzers": 0.4025268757619417,
+        "Generic": 0.9846591977647027,
+        "Normal": 0.8398806335603336,
+        "Reconnaissance": 0.8628813047417698,
+        "Shellcode": 0.45522898154477104,
+        "Worms": 0.7142857142857143
+      }
+    }
+  }
+}

@@ -2,7 +2,7 @@
 
     flow record
       -> input validation (feature contract, finite numerics)
-      -> calibrated classifier                                   P(c | x)   (v4: two forests and XGBoost, averaged)
+      -> calibrated classifier                                   P(c | x)   (v5: two forests and XGBoost, averaged, with balanced attack categories)
       -> P_A, C_A, E_X, I_P, T_I -> R(x) -> severity band        (section 14; risk config from the pipeline config)
       -> severity level learned from people's ratings            (v4; R(x) and its band stay in the report)
       -> evidence-preserving flow evidence card                 (section 16)
@@ -40,9 +40,9 @@ from src.risk.abstention import ABSTENTION_MESSAGE
 from src.risk.flow_components import FlowRiskScorer, load_bounds, load_flow_risk_config
 from src.risk.severity_model import LearnedSeverity
 
-PIPELINE_VERSION = "flow_triage_v4"
+PIPELINE_VERSION = "flow_triage_v5"
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
-DEFAULT_CONFIG = PROJECT_ROOT / "configs" / "flow_pipeline_v4.json"
+DEFAULT_CONFIG = PROJECT_ROOT / "configs" / "flow_pipeline_v5.json"
 # Pipeline v3 made the evidence cards and ATT&CK candidates that people rated and that Gemini answered. Scripts that use
 # those ratings or answers load this file, so their results can be repeated.
 STUDY_CONFIG = PROJECT_ROOT / "configs" / "flow_pipeline_v3.json"
