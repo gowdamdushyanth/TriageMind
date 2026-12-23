@@ -7,6 +7,7 @@ saved scores and stops if they differ. It never replaces an existing model.
   1. classifier          models/unsw_nb15_blend_v3          needs the UNSW-NB15 files (fetch_and_verify_data_v1.py)
   2. severity model      models/flow_severity_v5            needs step 1; the ratings come from results/severity_model_v5/rated_alerts.csv
   3. mapping confidence  models/flow_mapping_confidence_v3  from the saved ratings in results/flow_mapping_confidence_v3
+  3b. Critical rule      models/critical_rule_v6             the setting chosen in results/critical_rule_v6/summary.json (pipeline v6)
   4. search data         data/cache/attack_embeddings       the sentence vectors of the attack examples, so that the app's first search is quick
 
 Usage: python scripts/build_app_models_v5.py [--folder models]    (about 8 minutes)
@@ -36,7 +37,7 @@ sys.argv[1:1] = ["--version", "v5"]  # the severity script reads its version fro
 import select_severity_model_v4 as severity  # noqa: E402
 
 del sys.argv[1:3]
-from src.risk.severity_model import LEVELS, LearnedSeverity  # noqa: E402
+from src.risk.severity_model import LEVELS, CriticalRule, LearnedSeverity  # noqa: E402
 from src.triage.flow_classifier import BlendedFlowClassifier, FlowFeatures, share_factors  # noqa: E402
 from src.triage.mitre_retrieval import MitreRetriever  # noqa: E402
 
@@ -95,6 +96,19 @@ def severity_model(folder: Path, artifact: Path) -> None:
     LearnedSeverity.load(folder)
 
 
+def critical_rule(folder: Path) -> None:
+    """The rule of pipeline v6 that turns High into Critical: only a setting, read from the saved result."""
+    saved = json.loads((ROOT / "results/critical_rule_v6/summary.json").read_text(encoding="utf-8"))
+    if saved["final_rule"] != "rubric" or not saved["adopted_by_the_rule"]:
+        raise SystemExit("The saved Critical rule is not one this script can rebuild.")
+    folder.mkdir(parents=True)
+    (folder / "metadata.json").write_text(json.dumps({
+        "rule": "rubric", "setting": saved["final_setting"], "services": ["http", "ftp", "ftp-data", "smtp", "pop3", "ssh"], "state": "FIN",
+        "trained_on": "530 alerts with independent human severity labels (300, 150 and 80), used as given",
+        "built_by": "scripts/build_app_models_v5.py", "results": "results/critical_rule_v6/summary.json"}, indent=2), encoding="utf-8")
+    CriticalRule.load(folder)
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     parser.add_argument("--folder", type=Path, default=ROOT / "models")
@@ -104,6 +118,10 @@ def main() -> None:
             print(f"{name}: already there, not replaced")
         else:
             build(folder / name)
+    if (folder / "critical_rule_v6").exists():
+        print("critical_rule_v6: already there, not replaced")
+    else:
+        critical_rule(folder / "critical_rule_v6")
     mapping = folder / "flow_mapping_confidence_v3"
     if folder == ROOT / "models" and not mapping.exists():
         subprocess.run([sys.executable, str(ROOT / "scripts/fit_flow_mapping_confidence_v2.py"), "--version", "v5", "--rebuild"], check=True)

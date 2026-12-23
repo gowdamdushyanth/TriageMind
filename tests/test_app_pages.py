@@ -47,6 +47,10 @@ class FakePipelineV4(FakePipeline):
              "level_reasons": [{"field": "P(Exploits)", "value": 0.9, "moved": 0.2}, {"field": "ct_srv_src", "value": 12.0, "moved": 0.1}]}
 
 
+class FakePipelineV6(FakePipelineV4):
+    level = {**FakePipelineV4.level, "critical_reason": "completed session (FIN) on http; the server returned 150,000 bytes (at least 100,000)"}
+
+
 def flows(protocols, kinds):
     return pd.DataFrame({"id": range(1, len(protocols) + 1), "proto": protocols, "service": "-", "state": "INT", "dur": 0.1, "spkts": 2,
                          "dpkts": 0, "sbytes": 100, "dbytes": 0, "attack_cat": kinds, "label": 1})
@@ -145,6 +149,35 @@ class AppPages(unittest.TestCase):
                 app.run()
                 self.assertClean(app)
 
+    def test_analysts_section_shows_the_saved_workload_study(self):
+        import json
+
+        path = ROOT / "results/human_study_v1/workload_v1/summary.json"
+        if not path.is_file() or not (path.parent / "followup.json").is_file():
+            self.skipTest("workload study results not available")
+        alone = json.loads(path.read_text(encoding="utf-8"))["by_condition"]["alone"]
+        app = self.open("Research Results")
+        app.session_state["results_section"] = "Analysts"
+        app.run()
+        self.assertClean(app)
+        shown = " ".join(m.value for m in app.markdown)
+        self.assertIn(f"{alone['median_seconds']:.1f}", shown)
+        self.assertIn("Did they follow TriageMind?", " ".join(s.value for s in app.subheader))
+
+    def test_classification_section_shows_the_fresh_test(self):
+        import json
+
+        path = ROOT / "results/unsw_full_independent_v1/summary.json"
+        if not path.is_file():
+            self.skipTest("fresh test results not available")
+        flows = json.loads(path.read_text(encoding="utf-8"))["flows"]
+        app = self.open("Research Results")
+        app.session_state["results_section"] = "Classification"
+        app.run()
+        self.assertClean(app)
+        self.assertIn("A fresh test on flows the official files do not contain", " ".join(s.value for s in app.subheader))
+        self.assertIn(f"{flows['Normal']:,} normal", " ".join(m.value for m in app.markdown))
+
     def test_unknown_page_in_the_address_opens_the_dashboard(self):
         app = AppTest.from_file(str(ROOT / "app/app.py"), default_timeout=120)
         app.query_params["page"] = "No such page"
@@ -216,6 +249,18 @@ class AppPages(unittest.TestCase):
         text = " ".join([m.value for m in app.markdown] + [c.value for c in app.caption])
         for part in ("What speaks for High", "High becomes Critical because R(x) is at least 0.75", "Here the two differ"):
             self.assertIn(part, text)
+
+    def test_report_names_the_critical_rule_and_the_priority(self):
+        app = self.flow_app(flows(["tcp"], ["DoS"]), FakePipelineV6)
+        app.button(key="integrated_triage_button").click().run()
+        self.assertClean(app)
+        text = " ".join([m.value for m in app.markdown] + [c.value for c in app.caption])
+        self.assertIn("rule learned from 530 rated alerts: completed session (FIN) on http", text)
+        self.assertIn("Priority for your organisation", text)
+        app.selectbox(key="importance_").set_value("Low").run()
+        self.assertClean(app)
+        text = " ".join([m.value for m in app.markdown] + [c.value for c in app.caption])
+        self.assertIn("Flow severity Critical; the target's importance is Low, which gives one level lower.", text)
 
     def test_diagnostics_tab_without_the_original_model(self):
         def page():

@@ -1,0 +1,270 @@
+{
+  "experiment": "support_check_v1",
+  "created_local": "2026-12-22T12:03:57",
+  "plan": "Can unsupported statements of the LLM be found automatically, and how long does verification take? (22 Dec 2026)\n\nAsked by the project guide: a semantic-support check, the significance of the lower grounded-claim rate with RAG, and the time\nof the verification step. No LLM is called; nothing in the app is chosen from these numbers.\n\nData    the 1,133 statements of the Gemini run gemini_20261213_102830 that two reviewers judged against their cited lines\n        (data/human_study_v1/grounding/...): the label is the reviewers' common answer, or the third person's where they\n        differed. Claims (summary, observed facts, hypotheses) are judged \"supported by the cited evidence\"; recommended\n        actions \"supported\". The rates must equal results/human_study_v1/grounding/run_20261220_095937.\nChecks\n  1 mention check   src/ai/support_check.py: fields, numbers, attack categories and ATT&CK identifiers in a statement that its\n                    cited lines do not contain. Its rules were written AFTER the unsupported statements had been read, so\n                    its score here is optimistic; it needs a fresh set of judged statements.\n  2 similarity      Sentence-BERT (the app's model) between the statement and each cited line, highest value; how well a low\n                    value points to an unsupported statement (area under the ROC curve).\n  3 significance    Fisher's exact test of unsupported claims and actions, RAG against LLM only.\n  4 time            the verifier (src/ai/grounding_verifier_v2.py, with the mention check) on the 120 saved answers:\n                    median and 95th percentile of 20 repetitions each.\nUsage: python scripts/evaluate_support_check_v1.py   -> results/support_check_v1/summary.json\n",
+  "rates_reproduced": {
+    "llm_only": {
+      "claims": 438,
+      "grounded_claim_rate_percent": 99.54337899543378,
+      "recommendations": 127,
+      "unsupported_action_rate_percent": 2.3622047244094486
+    },
+    "rag": {
+      "claims": 444,
+      "grounded_claim_rate_percent": 97.07207207207207,
+      "recommendations": 124,
+      "unsupported_action_rate_percent": 1.6129032258064515
+    }
+  },
+  "mention_check": {
+    "all": {
+      "statements": 1133,
+      "unsupported": 20,
+      "flagged": 127,
+      "unsupported_flagged": 7,
+      "supported_flagged": 120,
+      "recall": 0.35,
+      "precision": 0.05511811023622047,
+      "false_flag_rate": 0.1078167115902965
+    },
+    "claims": {
+      "statements": 882,
+      "unsupported": 15,
+      "flagged": 89,
+      "unsupported_flagged": 5,
+      "supported_flagged": 84,
+      "recall": 0.3333333333333333,
+      "precision": 0.056179775280898875,
+      "false_flag_rate": 0.09688581314878893
+    },
+    "actions": {
+      "statements": 251,
+      "unsupported": 5,
+      "flagged": 38,
+      "unsupported_flagged": 2,
+      "supported_flagged": 36,
+      "recall": 0.4,
+      "precision": 0.05263157894736842,
+      "false_flag_rate": 0.14634146341463414
+    },
+    "claims_llm_only": {
+      "statements": 438,
+      "unsupported": 2,
+      "flagged": 42,
+      "unsupported_flagged": 0,
+      "supported_flagged": 42,
+      "recall": 0.0,
+      "precision": 0.0,
+      "false_flag_rate": 0.0963302752293578
+    },
+    "claims_rag": {
+      "statements": 444,
+      "unsupported": 13,
+      "flagged": 47,
+      "unsupported_flagged": 5,
+      "supported_flagged": 42,
+      "recall": 0.38461538461538464,
+      "precision": 0.10638297872340426,
+      "false_flag_rate": 0.09744779582366589
+    }
+  },
+  "mention_kinds": {
+    "category": 100,
+    "field": 43,
+    "value": 16
+  },
+  "unsupported_statements": [
+    {
+      "item_id": "G00011",
+      "condition": "rag",
+      "claim_type": "hypotheses",
+      "claim_text": "The flow may be benign network communication that matched statistical patterns associated with backdoors.",
+      "mentions": "category:Backdoor"
+    },
+    {
+      "item_id": "G00021",
+      "condition": "rag",
+      "claim_type": "summary_claims",
+      "claim_text": "The flow utilized the 'mobile' protocol in an interrupted or initialization state (INT), consisting of 2 source packets (200 bytes) and 0 return packets.",
+      "mentions": ""
+    },
+    {
+      "item_id": "G00046",
+      "condition": "llm_only",
+      "claim_type": "recommendation",
+      "claim_text": "Review application-level FTP daemon logs and packet capture (PCAP) data around the flow timestamp to inspect payloads for malicious fuzzing inputs.",
+      "mentions": "category:Fuzzers"
+    },
+    {
+      "item_id": "G00118",
+      "condition": "rag",
+      "claim_type": "hypotheses",
+      "claim_text": "The flow may be a benign brief connection misclassified as reconnaissance by the heuristic model.",
+      "mentions": "category:Reconnaissance"
+    },
+    {
+      "item_id": "G00186",
+      "condition": "rag",
+      "claim_type": "summary_claims",
+      "claim_text": "An automated network flow classifier flagged a short TCP flow as a potential Backdoor attack with a 0.9983 probability score.",
+      "mentions": ""
+    },
+    {
+      "item_id": "G00195",
+      "condition": "rag",
+      "claim_type": "recommendation",
+      "claim_text": "[Requires Human Approval] Review firewall and perimeter filter logs to evaluate whether outbound UDP DNS traffic from the source host was intentionally dropped or blocked.",
+      "mentions": ""
+    },
+    {
+      "item_id": "G00199",
+      "condition": "rag",
+      "claim_type": "summary_claims",
+      "claim_text": "A network flow record classifies a brief UDP DNS transaction as a 'Generic' attack with a reported probability of 1.0000.",
+      "mentions": ""
+    },
+    {
+      "item_id": "G00200",
+      "condition": "rag",
+      "claim_type": "summary_claims",
+      "claim_text": "The flow consisted of a single 60-byte packet using the 'sun-nd' protocol in an interrupted or initialization state ('INT') with zero return packets.",
+      "mentions": ""
+    },
+    {
+      "item_id": "G00282",
+      "condition": "rag",
+      "claim_type": "summary_claims",
+      "claim_text": "An automated model classified a single TCP flow as Reconnaissance with a reported attack probability of 0.9976.",
+      "mentions": ""
+    },
+    {
+      "item_id": "G00395",
+      "condition": "rag",
+      "claim_type": "hypotheses",
+      "claim_text": "The traffic may be benign or non-exploit network noise (e.g., standard UDP probe, discovery broadcast, or dropped packet) that was falsely classified as shellcode.",
+      "mentions": "category:Exploits; category:Reconnaissance; category:Shellcode"
+    },
+    {
+      "item_id": "G00562",
+      "condition": "rag",
+      "claim_type": "hypotheses",
+      "claim_text": "The flow may reflect an aborted or non-standard connection handshake rather than malicious activity.",
+      "mentions": ""
+    },
+    {
+      "item_id": "G00616",
+      "condition": "rag",
+      "claim_type": "observed_facts",
+      "claim_text": "The flow duration was 1.1e-05 seconds with a flow state of 'INT' (interrupted/attempted).",
+      "mentions": ""
+    },
+    {
+      "item_id": "G00627",
+      "condition": "llm_only",
+      "claim_type": "recommendation",
+      "claim_text": "Review DNS server logs for repetitive unanswered queries originating from the host involved in flow counts of 29 (human approval required).",
+      "mentions": ""
+    },
+    {
+      "item_id": "G00635",
+      "condition": "rag",
+      "claim_type": "hypotheses",
+      "claim_text": "The transaction may represent normal or benign HTTP traffic that matched statistical heuristics of known exploit patterns.",
+      "mentions": "category:Exploits"
+    },
+    {
+      "item_id": "G00679",
+      "condition": "llm_only",
+      "claim_type": "summary_claims",
+      "claim_text": "The flow consisted of a brief, unidirectional transmission using the legacy protocol 'vines' with no return traffic.",
+      "mentions": ""
+    },
+    {
+      "item_id": "G00910",
+      "condition": "rag",
+      "claim_type": "recommendation",
+      "claim_text": "Review endpoint and network security logs associated with the destination host during the timeframe of the flow to check for crash events or service anomalies.",
+      "mentions": "field:service"
+    },
+    {
+      "item_id": "G00930",
+      "condition": "rag",
+      "claim_type": "hypotheses",
+      "claim_text": "The flow may be benign transient network communication misclassified by the automated model due to statistical similarities with backdoor traffic.",
+      "mentions": "category:Backdoor"
+    },
+    {
+      "item_id": "G01002",
+      "condition": "rag",
+      "claim_type": "hypotheses",
+      "claim_text": "The network connection represents an attempted web application exploit against an HTTP service.",
+      "mentions": ""
+    },
+    {
+      "item_id": "G01003",
+      "condition": "llm_only",
+      "claim_type": "recommendation",
+      "claim_text": "Correlate with firewall and IDS logs across the timeframe of the flow to evaluate whether recurring unidirectional DNS requests originate from the same host (requires human review).",
+      "mentions": ""
+    },
+    {
+      "item_id": "G01066",
+      "condition": "llm_only",
+      "claim_type": "hypotheses",
+      "claim_text": "The flow represents an automated HTTP reconnaissance probe or vulnerability scan against a web service.",
+      "mentions": ""
+    }
+  ],
+  "similarity": {
+    "claims": {
+      "auc_low_similarity_means_unsupported": 0.7726259131103422,
+      "median_supported": 0.5035101771354675,
+      "median_unsupported": 0.34432995319366455
+    },
+    "actions": {
+      "auc_low_similarity_means_unsupported": 0.7715447154471545,
+      "median_supported": 0.35469450056552887,
+      "median_unsupported": 0.17086178064346313
+    },
+    "all": {
+      "auc_low_similarity_means_unsupported": 0.7522911051212938,
+      "median_supported": 0.45968738198280334,
+      "median_unsupported": 0.29207710921764374
+    }
+  },
+  "significance": {
+    "claims": {
+      "rag_unsupported_supported": [
+        13,
+        431
+      ],
+      "llm_only_unsupported_supported": [
+        2,
+        436
+      ],
+      "odds_ratio": 6.575406032482599,
+      "p_two_sided": 0.006939129006185698
+    },
+    "actions": {
+      "rag_unsupported_supported": [
+        2,
+        122
+      ],
+      "llm_only_unsupported_supported": [
+        3,
+        124
+      ],
+      "odds_ratio": 0.6775956284153005,
+      "p_two_sided": 1.0
+    }
+  },
+  "verification_time": {
+    "answers": 120,
+    "prompts_reproduced": 60,
+    "same_status_as_saved": 120,
+    "median_ms": 1.5567499976896215,
+    "p95_ms": 2.049334997718688,
+    "max_ms": 2.2693999999319203,
+    "answers_with_a_mention_flag": 77
+  }
+}

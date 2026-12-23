@@ -1,0 +1,99 @@
+{
+ "experiment": "report_test_cases_v1",
+ "created_local": "2026-12-22T12:14:43",
+ "plan": "Actual results for the test-case table of the report (22 Dec 2026). No LLM is called.\n\nAsked by the project guide: the table of test cases should show the actual result next to the expected one, with Pass/Fail.\nThe unit tests already check these cases; this script runs the cases that can be shown with the real models and data once\nmore and records what the system actually returned, so that the table quotes observed output and not the expectation.\n\nCases     input check (missing, text, empty, negative, infinite, too large, free text in a code field), numbers as text,\n          the same flow twice, one real test flow for each outcome of the decision rule, a failing generator, R(x) at its\n          extremes and with wrong weights, masking, passwords, roles, the audit log and a changed ATT&CK file.\nFlows     from results/analyst_workload_v1/per_flow.csv.gz, the first test flow of each kind (no choice by hand).\nPass      when the actual result is the expected one.\n\nUsage: python scripts/run_report_test_cases_v1.py   -> results/report_test_cases_v1/summary.json\n",
+ "flows_used": {
+  "TC-04": 1,
+  "TC-05": 9,
+  "TC-06": 5316,
+  "TC-07": 2
+ },
+ "cases": [
+  {
+   "case": "TC-01",
+   "expected": "every variant refused with the field named",
+   "actual": "{\"rate missing\": \"refused: Flow is missing 1 required feature(s): rate\", \"sbytes text\": \"refused: Feature sbytes is not numeric: 'abc'\", \"sbytes empty\": \"refused: Feature sbytes must be finite.\", \"sbytes negative\": \"refused: Feature sbytes must be non-negative in UNSW-NB15 flows.\", \"sbytes infinite\": \"refused: Feature sbytes must be finite.\", \"sbytes too large\": \"refused: Feature sbytes is too large.\"}",
+   "pass": true
+  },
+  {
+   "case": "TC-02",
+   "expected": "same report as with numbers",
+   "actual": "same decision, category and confidence: True",
+   "pass": true
+  },
+  {
+   "case": "TC-03",
+   "expected": "same input fingerprint",
+   "actual": "388f746c55d1... both times",
+   "pass": true
+  },
+  {
+   "case": "TC-04",
+   "expected": "Human Analyst Review Required",
+   "actual": "flow 1 (Fuzzers, 0.446): Human Analyst Review Required; technique None; classifier confidence 0.446 < validated threshold 0.534",
+   "pass": true
+  },
+  {
+   "case": "TC-05",
+   "expected": "No attack indicated",
+   "actual": "flow 9 (Normal, 1.000): No attack indicated; technique None; classifier predicts Normal with confidence 1.000 >= 0.534",
+   "pass": true
+  },
+  {
+   "case": "TC-06",
+   "expected": "Recommendation",
+   "actual": "flow 5316 (Exploits, 0.893): Recommendation; technique T1190; classifier 0.893 >= 0.534; mapping 0.681 >= 0.412; technique ID verified in local corpus",
+   "pass": true
+  },
+  {
+   "case": "TC-07",
+   "expected": "Human Analyst Review Required",
+   "actual": "flow 2 (Fuzzers, 0.773): Human Analyst Review Required; technique None; mapping confidence 0.173 < threshold 0.412",
+   "pass": true
+  },
+  {
+   "case": "TC-17",
+   "expected": "complete report without an explanation",
+   "actual": "generation GENERATION_FAILED:ConnectionError; decision Recommendation",
+   "pass": true
+  },
+  {
+   "case": "TC-09",
+   "expected": "Low, or Critical",
+   "actual": "Low, Critical (cut-offs (0.45, 0.55, 0.75))",
+   "pass": true
+  },
+  {
+   "case": "TC-10",
+   "expected": "error; no score",
+   "actual": "refused: Risk weights must sum to 1.",
+   "pass": true
+  },
+  {
+   "case": "TC-31",
+   "expected": "addresses and names replaced, the same value by the same placeholder; times kept",
+   "actual": "Login by user=[USER-1] from [IP-1] to [IP-1] and mail [EMAIL-1] at 12:30:45, version 1.2.3.4.5",
+   "pass": true
+  },
+  {
+   "case": "TC-32",
+   "expected": "sign-in refused",
+   "actual": "wrong password: None; unknown name: None",
+   "pass": true
+  },
+  {
+   "case": "TC-33",
+   "expected": "viewer may read but not triage, use Gemini or delete",
+   "actual": "{\"view\": true, \"triage\": false, \"use_llm\": false, \"delete_incident\": false}",
+   "pass": true
+  },
+  {
+   "case": "TC-35",
+   "expected": "known action recorded; unknown action refused; no delete function",
+   "actual": "1 row (flow_triage); refused: Unknown audit action 'erase_everything'; delete function: False",
+   "pass": true
+  }
+ ],
+ "passed": 14,
+ "total": 14
+}

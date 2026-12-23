@@ -1,0 +1,259 @@
+{
+  "experiment": "critical_rule_v6",
+  "plan": "When should a High alert become Critical? A rule learned from 530 human ratings (22 Dec 2026).\n\nWhy: the app turns High into Critical when R(x) is at least 0.75, a cut-off from the synopsis that was never validated. On the\n80 alerts of the third severity round (results/human_study_v1/severity_critical80), which no model had seen, the reviewers\nrated 11 alerts Critical and the app called none of them Critical (all 11 were High).\n\nRatings  All 530 alerts with a complete human label: 300 (main round), 150 (later round) and 80 (third round). Used as given.\n         Critical: 3 + 1 + 11 = 15 alerts.\nLevels   The model of pipeline v5 (models/flow_severity_v5) gives Low, Medium or High and is not changed here. This plan only\n         decides which High alerts become Critical. Its level for each rated alert is one it did not learn from: for the 450\n         alerts the majority of its 10 cross-validated repeats (results/severity_model_v5/held_out_levels.csv; a tie goes to\n         the first repeat), for the 80 the\n         level the app gave (the model never saw them).\nRules    old     R(x) >= 0.75 (the app until now)\n(fixed   risk    R(x) >= t; t from 0.50 to 0.80 in steps of 0.01\nbefore          the best Critical F1 among the training alerts at level High\nthe run) rubric  the reviewers' guide: \"exploitation or payload with a completed session and data returned on an important\n                 service\". Connection state FIN, service http, ftp, ftp-data, smtp, pop3 or ssh, and the server returned at least\n                 d bytes or there was an FTP login; d from 10 values between 1,000 and 1,000,000 (log steps), chosen as for risk\n         forest  extremely randomised trees (500 trees, at least 2 alerts per leaf, balanced) on the inputs of the level model,\n                 learned from the training alerts rated High or Critical; Critical if its probability is at least 0.5\nScore    Stratified 5-fold, 10 repeats over the 530 alerts, seed 20261222, strata = the four levels. In each training part an\n         inner 5-fold run picks risk, rubric or forest by Critical F1 (\"chosen inside\"). Measures: Critical recall, precision\n         and F1 over all 530, four-level macro-F1. Paired bootstrap over alerts, 2,000 draws, for the F1 gain over old.\nAdoption The chosen-inside rule replaces old if its Critical F1 gain has a 95% interval above 0.\nFinal    The rule picked by the inner run on all 530, fitted on all 530. This is a cross-validated score, not an independent\n         test: no unused ratings remain.\n\nUsage: python scripts/select_critical_rule_v6.py   -> results/critical_rule_v6/, models/critical_rule_v6/\n",
+  "alerts": 530,
+  "labels": {
+    "main 300": {
+      "Low": 213,
+      "Medium": 61,
+      "High": 23,
+      "Critical": 3
+    },
+    "later 150": {
+      "Low": 54,
+      "Medium": 73,
+      "High": 22,
+      "Critical": 1
+    },
+    "third 80": {
+      "Low": 8,
+      "Medium": 21,
+      "High": 40,
+      "Critical": 11
+    }
+  },
+  "level_model_high": {
+    "alerts_at_high": 119,
+    "critical_among_them": 15,
+    "critical_total": 15
+  },
+  "cross_validated": {
+    "old": {
+      "critical_recall": 0.06666666666666667,
+      "critical_precision": 0.5,
+      "critical_f1": 0.11764705882352941,
+      "said_critical": 2.0,
+      "macro_f1_four_levels": 0.5746036445965491,
+      "accuracy_four_levels": 0.750943396226415,
+      "critical_f1_ci95": [
+        0.0,
+        0.3478260869565217
+      ],
+      "by_round": {
+        "main 300": {
+          "critical_recall": 0.3333333333333333,
+          "critical_precision": 1.0,
+          "critical_f1": 0.5,
+          "said_critical": 1.0,
+          "macro_f1_four_levels": 0.7035002653246976,
+          "accuracy_four_levels": 0.8466666666666667
+        },
+        "later 150": {
+          "critical_recall": 0.0,
+          "critical_precision": 0.0,
+          "critical_f1": 0.0,
+          "said_critical": 0.0,
+          "macro_f1_four_levels": 0.5234236260022296,
+          "accuracy_four_levels": 0.66
+        },
+        "third 80": {
+          "critical_recall": 0.0,
+          "critical_precision": 0.0,
+          "critical_f1": 0.0,
+          "said_critical": 1.0,
+          "macro_f1_four_levels": 0.39938725490196075,
+          "accuracy_four_levels": 0.5625
+        }
+      }
+    },
+    "risk": {
+      "critical_recall": 0.35333333333333333,
+      "critical_precision": 0.2611937035272948,
+      "critical_f1": 0.29696392088738427,
+      "said_critical": 20.5,
+      "macro_f1_four_levels": 0.610296757521571,
+      "accuracy_four_levels": 0.739811320754717,
+      "critical_f1_ci95": [
+        0.11497527089858633,
+        0.4650032252834065
+      ],
+      "by_round": {
+        "main 300": {
+          "critical_recall": 0.3333333333333333,
+          "critical_precision": 0.21000000000000002,
+          "critical_f1": 0.25595238095238093,
+          "said_critical": 4.9,
+          "macro_f1_four_levels": 0.626181002713993,
+          "accuracy_four_levels": 0.8366666666666667
+        },
+        "later 150": {
+          "critical_recall": 0.0,
+          "critical_precision": 0.0,
+          "critical_f1": 0.0,
+          "said_critical": 0.9,
+          "macro_f1_four_levels": 0.5177483253546812,
+          "accuracy_four_levels": 0.654
+        },
+        "third 80": {
+          "critical_recall": 0.3909090909090909,
+          "critical_precision": 0.2925485625485626,
+          "critical_f1": 0.3306997051327709,
+          "said_critical": 14.7,
+          "macro_f1_four_levels": 0.47364404307706554,
+          "accuracy_four_levels": 0.5375
+        }
+      }
+    },
+    "rubric": {
+      "critical_recall": 0.9333333333333333,
+      "critical_precision": 0.6086956521739131,
+      "critical_f1": 0.7368421052631577,
+      "said_critical": 23.0,
+      "macro_f1_four_levels": 0.7288417147781974,
+      "accuracy_four_levels": 0.7603773584905661,
+      "critical_f1_ci95": [
+        0.5499999999999999,
+        0.8727840909090907
+      ],
+      "by_round": {
+        "main 300": {
+          "critical_recall": 1.0,
+          "critical_precision": 0.5999999999999999,
+          "critical_f1": 0.75,
+          "said_critical": 5.0,
+          "macro_f1_four_levels": 0.7602243700609318,
+          "accuracy_four_levels": 0.8466666666666667
+        },
+        "later 150": {
+          "critical_recall": 0.0,
+          "critical_precision": 0.0,
+          "critical_f1": 0.0,
+          "said_critical": 1.0,
+          "macro_f1_four_levels": 0.517179407685856,
+          "accuracy_four_levels": 0.6533333333333333
+        },
+        "third 80": {
+          "critical_recall": 1.0,
+          "critical_precision": 0.6470588235294119,
+          "critical_f1": 0.7857142857142857,
+          "said_critical": 17.0,
+          "macro_f1_four_levels": 0.599577796234773,
+          "accuracy_four_levels": 0.6375
+        }
+      }
+    },
+    "forest": {
+      "critical_recall": 0.5933333333333334,
+      "critical_precision": 0.4580873753009976,
+      "critical_f1": 0.5163484636278753,
+      "said_critical": 19.5,
+      "macro_f1_four_levels": 0.6666682658267232,
+      "accuracy_four_levels": 0.7483018867924528,
+      "critical_f1_ci95": [
+        0.2889776469379917,
+        0.7015110158809849
+      ],
+      "by_round": {
+        "main 300": {
+          "critical_recall": 0.39999999999999997,
+          "critical_precision": 0.36666666666666664,
+          "critical_f1": 0.38095238095238093,
+          "said_critical": 3.3,
+          "macro_f1_four_levels": 0.6611401363674544,
+          "accuracy_four_levels": 0.8403333333333333
+        },
+        "later 150": {
+          "critical_recall": 0.0,
+          "critical_precision": 0.0,
+          "critical_f1": 0.0,
+          "said_critical": 3.0,
+          "macro_f1_four_levels": 0.5038394867372393,
+          "accuracy_four_levels": 0.6399999999999999
+        },
+        "third 80": {
+          "critical_recall": 0.7000000000000001,
+          "critical_precision": 0.5885514485514485,
+          "critical_f1": 0.6377752102969494,
+          "said_critical": 13.2,
+          "macro_f1_four_levels": 0.5593565964513693,
+          "accuracy_four_levels": 0.60625
+        }
+      }
+    },
+    "chosen_inside": {
+      "critical_recall": 0.9333333333333333,
+      "critical_precision": 0.6086956521739131,
+      "critical_f1": 0.7368421052631577,
+      "said_critical": 23.0,
+      "macro_f1_four_levels": 0.7288417147781974,
+      "accuracy_four_levels": 0.7603773584905661,
+      "critical_f1_ci95": [
+        0.5499999999999999,
+        0.8727840909090907
+      ],
+      "by_round": {
+        "main 300": {
+          "critical_recall": 1.0,
+          "critical_precision": 0.5999999999999999,
+          "critical_f1": 0.75,
+          "said_critical": 5.0,
+          "macro_f1_four_levels": 0.7602243700609318,
+          "accuracy_four_levels": 0.8466666666666667
+        },
+        "later 150": {
+          "critical_recall": 0.0,
+          "critical_precision": 0.0,
+          "critical_f1": 0.0,
+          "said_critical": 1.0,
+          "macro_f1_four_levels": 0.517179407685856,
+          "accuracy_four_levels": 0.6533333333333333
+        },
+        "third 80": {
+          "critical_recall": 1.0,
+          "critical_precision": 0.6470588235294119,
+          "critical_f1": 0.7857142857142857,
+          "said_critical": 17.0,
+          "macro_f1_four_levels": 0.599577796234773,
+          "accuracy_four_levels": 0.6375
+        }
+      }
+    }
+  },
+  "picked_inside": {
+    "risk": 0,
+    "rubric": 50,
+    "forest": 0
+  },
+  "gain_over_old": {
+    "mean": 0.6258953965740492,
+    "ci95": [
+      0.3237593984962407,
+      0.8316347270615563
+    ]
+  },
+  "adopted_by_the_rule": true,
+  "final_rule": "rubric",
+  "final_choice_scores": {
+    "risk": 0.32558139534883723,
+    "rubric": 0.7368421052631579,
+    "forest": 0.5142857142857142
+  },
+  "final_setting": 100000.0,
+  "whole_test_file": {
+    "flows": 82332,
+    "critical_until_now": 76,
+    "critical_with_new_rule": 622,
+    "by_dataset_category": {
+      "Analysis": 0,
+      "Backdoor": 0,
+      "DoS": 34,
+      "Exploits": 532,
+      "Fuzzers": 0,
+      "Generic": 33,
+      "Normal": 13,
+      "Reconnaissance": 3,
+      "Shellcode": 0,
+      "Worms": 7
+    }
+  }
+}

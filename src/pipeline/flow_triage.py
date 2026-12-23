@@ -38,16 +38,18 @@ from src.model_file import file_sha256, load_recorded_model
 from src.retrieval.mapping_confidence import MappingConfidenceEstimator, features_for
 from src.risk.abstention import ABSTENTION_MESSAGE
 from src.risk.flow_components import FlowRiskScorer, load_bounds, load_flow_risk_config
-from src.risk.severity_model import LearnedSeverity
+from src.risk.severity_model import CriticalRule, LearnedSeverity
 
-PIPELINE_VERSION = "flow_triage_v5"
+PIPELINE_VERSION = "flow_triage_v6"
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
-DEFAULT_CONFIG = PROJECT_ROOT / "configs" / "flow_pipeline_v5.json"
+DEFAULT_CONFIG = PROJECT_ROOT / "configs" / "flow_pipeline_v6.json"
 # Pipeline v3 made the evidence cards and ATT&CK candidates that people rated and that Gemini answered. Scripts that use
 # those ratings or answers load this file, so their results can be repeated.
 STUDY_CONFIG = PROJECT_ROOT / "configs" / "flow_pipeline_v3.json"
 EXCLUDED_COLUMNS = {"id", "label", "attack_cat"}
 LARGEST_NUMBER = float(np.finfo(np.float32).max)  # the models store numbers as float32
+# proto, service and state hold short codes in UNSW-NB15 (longest 11 characters, e.g. "tp++", "a/n", "ftp-data").
+CATEGORY_VALUE_RE = re.compile(r"[A-Za-z0-9_.+/\-]{1,32}")
 
 DECISION_RECOMMEND = "Recommendation"
 DECISION_NO_ATTACK = "No attack indicated"
@@ -169,6 +171,8 @@ class FlowTriagePipeline:
         level = self.risk_scorer.config.get("severity_level")
         self.severity_model = severity_model or (LearnedSeverity.load(PROJECT_ROOT / level["model_dir"]) if level else None)
         self.severity_status = (level or {}).get("validation_status", "Not validated")
+        rule_dir = (level or {}).get("critical_rule_dir")
+        self.critical_rule = CriticalRule.load(PROJECT_ROOT / rule_dir) if rule_dir else None  # None: R(x) cut-off, as in v5
         self.pipeline_version = str(self.config.get("pipeline_version", PIPELINE_VERSION))
         self.retriever = retriever
         self.retrieval_method = self.config.get("retrieval_method")
@@ -217,6 +221,9 @@ class FlowTriagePipeline:
                 if value is None or (isinstance(value, float) and math.isnan(value)) or not str(value).strip():
                     raise FlowInputError(f"Categorical feature {name} is empty.")
                 text = str(value).strip()
+                if not CATEGORY_VALUE_RE.fullmatch(text):  # short codes only: free text here would reach the LLM's prompt
+                    raise FlowInputError(f"Categorical feature {name} must be a short code such as tcp, http or FIN "
+                                         f"(letters, digits and _ . + / - only, at most 32).")
                 values[name] = text if name == "state" else text.lower()  # the dataset writes "tcp", some tools write "TCP"
             else:
                 try:
@@ -276,7 +283,8 @@ class FlowTriagePipeline:
         severity = risk.as_dict()
         if self.severity_model is not None:
             severity |= {"formula_severity": risk.severity, "validation_status": self.severity_status,
-                         **self.severity_model.assess(features, class_probabilities, risk.components, risk.score, risk.thresholds[2])}
+                         **self.severity_model.assess(features, class_probabilities, risk.components, risk.score, risk.thresholds[2],
+                                                     critical_rule=self.critical_rule)}
         timings["risk"] = time.perf_counter() - t
 
         card = format_flow_evidence_card(

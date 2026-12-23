@@ -1,0 +1,367 @@
+{
+  "experiment": "independent_validation_v1",
+  "created_local": "2026-12-22T11:33:24",
+  "plan": "Two checks of the classifier's test score that the project guide asked for (22 Dec 2026). Nothing is chosen or changed here.\n\n1 REPEATED FLOWS   10.4% of the official test flows have exactly the same 42 field values as a training flow, and 10.7% have a\n                   twin in the test file with another category (results/unsw_limits_v1). Does the app's classifier score\n                   differently on test flows whose values never occur in training? Scores on: all flows; flows whose values\n                   occur in training; flows whose values do not; one copy of each distinct (values, category) of the test file.\n\n2 REUSE OF THE     The official test file was scored three times to decide whether a change was adopted:\n  TEST FILE          look 1  models/unsw_nb15_blend_v1 against the earlier app  -> not adopted (accuracy interval included 0)\n                     look 2  models/unsw_nb15_blend_v2 against the earlier app  -> adopted\n                     look 3  models/unsw_nb15_blend_v3 against blend_v2         -> adopted (the app's classifier)\n                   Every change was chosen on the training file; the rule was: macro-F1 and accuracy both higher, both 95%\n                   intervals above 0. Choosing with a test file makes its score optimistic (Cawley and Talbot, JMLR 11, 2010).\n                   How much? Bootstrap estimate of the optimism of the whole sequence (Efron and Tibshirani 1993; Harrell et al.\n                   1996): on each of 2,000 resamples of the test file the three looks are run again with the same rule, and\n                   the score of the model chosen on the resample is compared with that model's score on the whole file.\n                   The rule's intervals are approximated by the difference minus 1.96 standard errors (standard errors from\n                   the same resamples). Also shown: the worst case, keeping whichever of the four models scores highest.\n                   Not covered: that the plan of a later change could follow what an earlier look showed (look 2 followed\n                   the many normal flows called attacks in look 1). The report says so.\n\nUsage: python scripts/evaluate_independent_validation_v1.py   -> results/independent_validation_v1/summary.json\n",
+  "classes": [
+    "Analysis",
+    "Backdoor",
+    "DoS",
+    "Exploits",
+    "Fuzzers",
+    "Generic",
+    "Normal",
+    "Reconnaissance",
+    "Shellcode",
+    "Worms"
+  ],
+  "repeated_flows": {
+    "all": {
+      "flows": 82332,
+      "macro_f1": 0.5416232348788597,
+      "accuracy": 0.763032599718214,
+      "attacks_found": 0.9763963645989588,
+      "normal_kept": 0.7553243243243243,
+      "decided": 0.8376087062138659,
+      "accuracy_of_decided": 0.8498013398683333,
+      "f1_per_class": {
+        "Analysis": 0.0411,
+        "Backdoor": 0.0495,
+        "DoS": 0.2939,
+        "Exploits": 0.7169,
+        "Fuzzers": 0.401,
+        "Generic": 0.9853,
+        "Normal": 0.8467,
+        "Reconnaissance": 0.8668,
+        "Shellcode": 0.4992,
+        "Worms": 0.7158
+      },
+      "flows_per_class": {
+        "Analysis": 677,
+        "Backdoor": 583,
+        "DoS": 4089,
+        "Exploits": 11132,
+        "Fuzzers": 6062,
+        "Generic": 18871,
+        "Normal": 37000,
+        "Reconnaissance": 3496,
+        "Shellcode": 378,
+        "Worms": 44
+      }
+    },
+    "values_seen_in_training": {
+      "flows": 8541,
+      "macro_f1": 0.4586636115660381,
+      "accuracy": 0.5242945790890996,
+      "attacks_found": 0.998160984580563,
+      "normal_kept": 0.6616847826086957,
+      "decided": 0.5605900948366702,
+      "accuracy_of_decided": 0.7456140350877193,
+      "f1_per_class": {
+        "Analysis": 0.0,
+        "Backdoor": 0.0,
+        "DoS": 0.19,
+        "Exploits": 0.3759,
+        "Fuzzers": 0.0413,
+        "Generic": 0.9918,
+        "Normal": 0.7922,
+        "Reconnaissance": 0.8701,
+        "Shellcode": 0.8667
+      },
+      "flows_per_class": {
+        "Analysis": 125,
+        "Backdoor": 4,
+        "DoS": 2004,
+        "Exploits": 1802,
+        "Fuzzers": 261,
+        "Generic": 1722,
+        "Normal": 1472,
+        "Reconnaissance": 1138,
+        "Shellcode": 13
+      }
+    },
+    "values_not_in_training": {
+      "flows": 73791,
+      "macro_f1": 0.5660684180047515,
+      "accuracy": 0.7906655283164613,
+      "attacks_found": 0.9723754018242166,
+      "normal_kept": 0.7592040081062824,
+      "decided": 0.8696724532802104,
+      "accuracy_of_decided": 0.8575747187334435,
+      "f1_per_class": {
+        "Analysis": 0.0612,
+        "Backdoor": 0.1404,
+        "DoS": 0.355,
+        "Exploits": 0.7736,
+        "Fuzzers": 0.418,
+        "Generic": 0.9846,
+        "Normal": 0.8488,
+        "Reconnaissance": 0.8654,
+        "Shellcode": 0.4903,
+        "Worms": 0.7234
+      },
+      "flows_per_class": {
+        "Analysis": 552,
+        "Backdoor": 579,
+        "DoS": 2085,
+        "Exploits": 9330,
+        "Fuzzers": 5801,
+        "Generic": 17149,
+        "Normal": 35528,
+        "Reconnaissance": 2358,
+        "Shellcode": 365,
+        "Worms": 44
+      }
+    },
+    "one_copy_of_each_test_flow": {
+      "flows": 55945,
+      "macro_f1": 0.5584126347564826,
+      "accuracy": 0.7565108588792564,
+      "attacks_found": 0.9565757394544367,
+      "normal_kept": 0.7639010699877214,
+      "decided": 0.8674769863258558,
+      "accuracy_of_decided": 0.818713811790402,
+      "f1_per_class": {
+        "Analysis": 0.0416,
+        "Backdoor": 0.1164,
+        "DoS": 0.3929,
+        "Exploits": 0.7813,
+        "Fuzzers": 0.4162,
+        "Generic": 0.9263,
+        "Normal": 0.8528,
+        "Reconnaissance": 0.8417,
+        "Shellcode": 0.4992,
+        "Worms": 0.7158
+      },
+      "flows_per_class": {
+        "Analysis": 446,
+        "Backdoor": 346,
+        "DoS": 1718,
+        "Exploits": 7609,
+        "Fuzzers": 4838,
+        "Generic": 3657,
+        "Normal": 34206,
+        "Reconnaissance": 2703,
+        "Shellcode": 378,
+        "Worms": 44
+      }
+    },
+    "no_conflicting_twin_in_test": {
+      "flows": 73523,
+      "macro_f1": 0.6372331533873323,
+      "accuracy": 0.8272241339444799,
+      "attacks_found": 0.9715584024527114,
+      "normal_kept": 0.7554876730103807,
+      "decided": 0.9266896073337595,
+      "accuracy_of_decided": 0.8589670203865968,
+      "f1_per_class": {
+        "Analysis": 0.0,
+        "Backdoor": 0.6355,
+        "DoS": 0.4939,
+        "Exploits": 0.8451,
+        "Fuzzers": 0.4325,
+        "Generic": 0.9863,
+        "Normal": 0.8472,
+        "Reconnaissance": 0.9156,
+        "Shellcode": 0.4988,
+        "Worms": 0.7174
+      },
+      "flows_per_class": {
+        "Analysis": 58,
+        "Backdoor": 57,
+        "DoS": 1259,
+        "Exploits": 7942,
+        "Fuzzers": 4805,
+        "Generic": 18840,
+        "Normal": 36992,
+        "Reconnaissance": 3150,
+        "Shellcode": 377,
+        "Worms": 43
+      }
+    },
+    "not_in_training_and_no_conflicting_twin": {
+      "flows": 69315,
+      "macro_f1": 0.6380888460073945,
+      "accuracy": 0.8257375748395008,
+      "attacks_found": 0.9696368855612442,
+      "normal_kept": 0.7592894944263033,
+      "decided": 0.9232777898001876,
+      "accuracy_of_decided": 0.8587433785958717,
+      "f1_per_class": {
+        "Analysis": 0.0,
+        "Backdoor": 0.6355,
+        "DoS": 0.5164,
+        "Exploits": 0.8502,
+        "Fuzzers": 0.4459,
+        "Generic": 0.9856,
+        "Normal": 0.8492,
+        "Reconnaissance": 0.883,
+        "Shellcode": 0.4898,
+        "Worms": 0.7253
+      },
+      "flows_per_class": {
+        "Analysis": 58,
+        "Backdoor": 57,
+        "DoS": 1170,
+        "Exploits": 7931,
+        "Fuzzers": 4777,
+        "Generic": 17123,
+        "Normal": 35524,
+        "Reconnaissance": 2268,
+        "Shellcode": 364,
+        "Worms": 43
+      }
+    },
+    "share_of_test_flows": {
+      "all": 1.0,
+      "values_seen_in_training": 0.10373852208132925,
+      "values_not_in_training": 0.8962614779186707,
+      "one_copy_of_each_test_flow": 0.6795049312539474,
+      "no_conflicting_twin_in_test": 0.893006364475538,
+      "not_in_training_and_no_conflicting_twin": 0.8418962250400817
+    },
+    "earlier_app_for_comparison": {
+      "all": {
+        "flows": 82332,
+        "macro_f1": 0.483382562203355,
+        "accuracy": 0.7455667298255843,
+        "attacks_found": 0.9650136768728492,
+        "normal_kept": 0.735945945945946,
+        "decided": 0.8416654520720983,
+        "accuracy_of_decided": 0.826079427383976,
+        "f1_per_class": {
+          "Analysis": 0.013,
+          "Backdoor": 0.0217,
+          "DoS": 0.1463,
+          "Exploits": 0.6709,
+          "Fuzzers": 0.3705,
+          "Generic": 0.9813,
+          "Normal": 0.8275,
+          "Reconnaissance": 0.8482,
+          "Shellcode": 0.4544,
+          "Worms": 0.5
+        },
+        "flows_per_class": {
+          "Analysis": 677,
+          "Backdoor": 583,
+          "DoS": 4089,
+          "Exploits": 11132,
+          "Fuzzers": 6062,
+          "Generic": 18871,
+          "Normal": 37000,
+          "Reconnaissance": 3496,
+          "Shellcode": 378,
+          "Worms": 44
+        }
+      },
+      "values_not_in_training": {
+        "flows": 73791,
+        "macro_f1": 0.5015002401840165,
+        "accuracy": 0.7720995785393883,
+        "attacks_found": 0.9589159239996864,
+        "normal_kept": 0.7390508894393155,
+        "decided": 0.8544537951782738,
+        "accuracy_of_decided": 0.850375093178538,
+        "f1_per_class": {
+          "Analysis": 0.0176,
+          "Backdoor": 0.0928,
+          "DoS": 0.2125,
+          "Exploits": 0.7131,
+          "Fuzzers": 0.3859,
+          "Generic": 0.9803,
+          "Normal": 0.8289,
+          "Reconnaissance": 0.8388,
+          "Shellcode": 0.4452,
+          "Worms": 0.5
+        },
+        "flows_per_class": {
+          "Analysis": 552,
+          "Backdoor": 579,
+          "DoS": 2085,
+          "Exploits": 9330,
+          "Fuzzers": 5801,
+          "Generic": 17149,
+          "Normal": 35528,
+          "Reconnaissance": 2358,
+          "Shellcode": 365,
+          "Worms": 44
+        }
+      }
+    }
+  },
+  "reuse_of_the_test_file": {
+    "scores_on_the_whole_test_file": {
+      "earlier_app": {
+        "macro_f1": 0.483382562203355,
+        "accuracy": 0.7455667298255843
+      },
+      "look_1": {
+        "macro_f1": 0.5280903336206146,
+        "accuracy": 0.7456760433367342
+      },
+      "look_2": {
+        "macro_f1": 0.5315741867751236,
+        "accuracy": 0.7588058106204149
+      },
+      "look_3_app": {
+        "macro_f1": 0.5416232348788597,
+        "accuracy": 0.763032599718214
+      }
+    },
+    "sequence_on_the_whole_file": "look 1 not adopted, look 2 adopted, look 3 adopted -> look_3_app",
+    "resamples": 2000,
+    "how_often_each_model_ends_the_sequence": {
+      "earlier_app": 0.0,
+      "look_1": 0.0,
+      "look_2": 0.2375,
+      "look_3_app": 0.7625
+    },
+    "optimism_of_the_sequence": {
+      "macro_f1": 0.0009579296737439746,
+      "accuracy": 6.885536607884385e-05
+    },
+    "reported_minus_optimism": {
+      "macro_f1": 0.5406653052051157,
+      "accuracy": 0.7629637443521352
+    },
+    "worst_case_best_of_four": {
+      "how_often_each_model_wins": {
+        "earlier_app": 0.0,
+        "look_1": 0.0,
+        "look_2": 0.0,
+        "look_3_app": 1.0
+      },
+      "optimism": {
+        "macro_f1": -0.00013771081371970068,
+        "accuracy": 3.100859932958277e-05
+      }
+    },
+    "standard_error_of_differences": {
+      "look_3_app - look_1": [
+        0.003818150970302271,
+        0.0007061972788635582
+      ],
+      "look_2 - look_1": [
+        0.0003120734132640978,
+        0.0004866631229768919
+      ],
+      "look_3_app - look_2": [
+        0.0038093757173942745,
+        0.0005402257809001905
+      ],
+      "look_1 - earlier_app": [
+        0.0074074174937368885,
+        0.0009084967144669454
+      ],
+      "look_2 - earlier_app": [
+        0.0074179401334328494,
+        0.0009192718102484843
+      ],
+      "look_3_app - earlier_app": [
+        0.007556095156638039,
+        0.000978515070161695
+      ]
+    },
+    "untouched_estimate": "look_1 was chosen on the training file alone and scored once: macro-F1 0.528, accuracy 0.746"
+  },
+  "seconds": 25.8
+}

@@ -20,10 +20,12 @@ from src.triage.network_classifier import (
 from src.ai.grounding_verifier_v2 import decode_model_response
 from src.ai.live_generator import DEFAULT_MODEL, gemini_configured, make_gemini_generator
 from src.pipeline.flow_triage import DECISION_NO_ATTACK, DEFAULT_CONFIG, FlowInputError, FlowTriagePipeline
+from src.risk.priority import IMPORTANCE, organisational_priority
 from src.risk.abstention import ABSTENTION_MESSAGE
 
 from . import data as store
 from . import ui
+from .access import audit, require
 from .severity_framework_view import PLAIN, score_scale
 
 PIPELINE_EXCLUDED = ["id", "label", "attack_cat"]
@@ -357,7 +359,10 @@ def _render_level(severity: dict) -> None:
     frame = pd.DataFrame([{"level": k, "chance": v} for k, v in chances.items()])
     ui.show(ui.bars(frame, "level", "chance", fmt=".0%", domain=(0, 1.15), colors={k: ui.SEVERITY_COLORS[k] for k in chances}), "How likely each level is")
     if severity["severity"] == "Critical":
-        st.caption(f"High becomes Critical because R(x) is at least {severity['severity_thresholds'][2]:.2f}.")
+        if severity.get("critical_reason"):
+            st.caption(f"High becomes Critical because of a rule learned from 530 rated alerts: {severity['critical_reason']}.")
+        else:
+            st.caption(f"High becomes Critical because R(x) is at least {severity['severity_thresholds'][2]:.2f}.")
     reasons = pd.DataFrame([{"reason": _field_words(r["field"]), "field": r["field"], "value": f"{r['value']:,.6g}", "adds": r["moved"]} for r in severity["level_reasons"]])
     if not reasons.empty:
         ui.show(ui.bars(reasons, "reason", "adds", fmt="+.1%", title="adds to the chance of this level", tooltip=["reason", "field", "value", "adds"],
@@ -371,6 +376,16 @@ def _render_formula(severity: dict) -> None:
                            "weight": severity["weights"][k]} for k in severity["components"]])
     ui.show(ui.bars(parts, "part", "adds", fmt=".3f", title="adds to R(x)", tooltip=["part", "value", "weight", "adds"],
                     domain=(0, max(parts["adds"].max(), .01) * 1.2)), "What adds up to R(x)")
+
+
+def _render_priority(report: dict) -> None:
+    """Flow severity combined with the importance of the target, which only the analyst knows (src/risk/priority.py)."""
+    choice = st.selectbox("How important is the targeted machine to your organisation? (what the business loses if it is harmed)",
+                          ("not given", *IMPORTANCE), key=f"importance_{report.get('flow_id', '')}",
+                          help="The data set has no information about the machines, so you choose it. The table is fixed and not validated.")
+    result = organisational_priority(report["severity"]["severity"], None if choice == "not given" else choice)
+    st.markdown(f"#### Priority for your organisation: {ui.badge(result['priority'])}", unsafe_allow_html=True)
+    st.caption(f"{result['explanation']} {result['status']}")
 
 
 def _render_severity(report: dict) -> None:
@@ -387,6 +402,7 @@ def _render_severity(report: dict) -> None:
     else:
         with left:
             _render_formula(severity)
+    _render_priority(report)
     left, right = st.columns(2, gap="large")
     with left:
         top = pd.DataFrame(report["attack_category"]["top3"])
@@ -544,10 +560,15 @@ def _render_integrated_triage(frame: pd.DataFrame) -> None:
     if st.button("Run triage on this flow", key="integrated_triage_button", type="primary", icon=":material/play_arrow:"):
         flow_id = str(row["id"]) if "id" in frame.columns else f"row-{index + 1}"
         generator = None
+        if not require("triage"):
+            return
         if mode == MODE_GEMINI:
             if not consent:
                 st.warning("Tick the approval box to use Gemini analysis, or switch to offline analysis.")
                 return
+            if not require("use_llm"):
+                return
+            audit("llm_run_approved", f"flow {flow_id}", "Gemini, network flow")
             try:
                 generator = _gemini_generator_for_session()
             except Exception as error:  # Missing key or client library problem.
@@ -568,6 +589,7 @@ def _render_integrated_triage(frame: pd.DataFrame) -> None:
             st.error(f"Triage failed: {error}")
         else:
             st.session_state["integrated_report"] = (key, report)
+            audit("flow_triage", f"flow {flow_id}", f"{report['decision']['outcome']}; {report['analysis_mode']}")
             st.session_state.setdefault("triage_history", []).append(_summary_row(report, flow_id) | {
                 "time": pd.Timestamp.now().strftime("%H:%M:%S"), "mode": report["analysis_mode"]})
     stored = st.session_state.get("integrated_report")
@@ -595,7 +617,8 @@ def _render_batch(frame: pd.DataFrame, pipeline: FlowTriagePipeline) -> None:
         limit = min(MAX_BATCH_TRIAGE, len(frame))
         count = int(st.number_input("How many of the flows shown above, from the top", min_value=1, max_value=limit, value=min(20, limit)))
         source = f"{len(frame)}-{_row_key(frame.iloc[0])}-{_row_key(frame.iloc[-1])}"
-        if st.button("Run batch triage", key="batch_triage_button"):
+        if st.button("Run batch triage", key="batch_triage_button") and require("triage"):
+            audit("batch_triage", f"{count} flows", "offline")
             rows, progress = [], st.progress(0.0, text="Starting...")
             for i in range(count):
                 record = frame.iloc[i]

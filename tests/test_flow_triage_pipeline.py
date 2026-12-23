@@ -280,10 +280,10 @@ class TestRankingMethod(unittest.TestCase):
         from src.pipeline.flow_triage import load_pipeline_config
 
         config = load_pipeline_config()
-        self.assertEqual(config["pipeline_version"], "flow_triage_v5")
+        self.assertEqual(config["pipeline_version"], "flow_triage_v6")
         self.assertEqual(config["retrieval_method"], "semantic")
         self.assertEqual(config["mapping_confidence_dir"], "models/flow_mapping_confidence_v3")
-        self.assertEqual(make_pipeline({"Normal": 1.0}).pipeline_version, "flow_triage_v5")
+        self.assertEqual(make_pipeline({"Normal": 1.0}).pipeline_version, "flow_triage_v6")
 
 
 class TestRealArtifacts(unittest.TestCase):

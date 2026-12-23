@@ -1,0 +1,119 @@
+{
+  "experiment": "workload_v1",
+  "created_local": "2026-12-22T20:02:00",
+  "plan": "Analyst workload with and without TriageMind: a timed study for two reviewers (prepared 22 Dec 2026).\n\nAsked by the project guide (point 42): measure the actual workload of an analyst. The earlier measures (results/analyst_workload_v1)\ncount how many alerts go to an analyst; they do not say how long an analyst needs, or whether the analyst is right more often.\n\nAlerts   40 flows drawn at random (seed 20261223) from the official test file, none of them used in an earlier study and no\n         two with the same field values. They are split at random into block A and block B of 20.\nDesign   crossover; each reviewer works alone and sees one alert at a time:\n           reviewer 1   part 1: block A without TriageMind   part 2: block B with TriageMind's output\n           reviewer 2   part 1: block A with TriageMind      part 2: block B without TriageMind\n         So every alert is triaged once without and once with TriageMind, by different people, and the order of the two\n         conditions differs between the reviewers. The dataset category is never shown. With TriageMind the reviewer also\n         sees its category and confidence, severity, decision with reasons and the first five techniques (pipeline v6).\nAnswers  per alert: attack or normal (or cannot tell), close or escalate, the attack type, the severity. The page measures the\n         time while the alert is on screen and the page is visible; a Pause button stops the clock.\nMeasures per condition: median and total time, decisions right (attack vs normal against the dataset label), attacks closed\n         (false dismissals), category right on attacks. Paired by alert: time without minus time with TriageMind, Wilcoxon\n         signed-rank test. Following TriageMind when it was wrong (automation bias). Evaluated once, after both files are back.\n\nUsage: python scripts/workload_study_v1.py build | check | evaluate\n         build     -> data/human_study_v1/workload_v1/ (forms, PRIVATE_key.csv, manifest.json, COORDINATOR_README.md)\n         check     checks the returned files in data/human_study_v1/workload_v1/returned/\n         evaluate  -> results/human_study_v1/workload_v1/summary.json, per_answer.csv (runs once)\n",
+  "alerts": 40,
+  "by_condition": {
+    "alone": {
+      "answers": 40,
+      "median_seconds": 11.1,
+      "mean_seconds": 15.545000000000002,
+      "total_minutes": 10.363333333333335,
+      "decision_right": 0.475,
+      "cannot_tell": 0.15,
+      "action_right": 0.525,
+      "attacks_closed": [
+        14,
+        15
+      ],
+      "category_right_on_attacks": 0.0
+    },
+    "with": {
+      "answers": 40,
+      "median_seconds": 14.1,
+      "mean_seconds": 21.93,
+      "total_minutes": 14.620000000000001,
+      "decision_right": 0.675,
+      "cannot_tell": 0.15,
+      "action_right": 0.775,
+      "attacks_closed": [
+        9,
+        15
+      ],
+      "category_right_on_attacks": 0.13333333333333333
+    }
+  },
+  "by_reviewer": {
+    "reviewer 1": {
+      "alone": {
+        "answers": 20,
+        "median_seconds": 12.649999999999999,
+        "mean_seconds": 20.580000000000002,
+        "total_minutes": 6.86,
+        "decision_right": 0.45,
+        "cannot_tell": 0.0,
+        "action_right": 0.45,
+        "attacks_closed": [
+          9,
+          9
+        ],
+        "category_right_on_attacks": 0.0
+      },
+      "with": {
+        "answers": 20,
+        "median_seconds": 13.95,
+        "mean_seconds": 18.034999999999997,
+        "total_minutes": 6.011666666666666,
+        "decision_right": 0.9,
+        "cannot_tell": 0.0,
+        "action_right": 0.9,
+        "attacks_closed": [
+          2,
+          6
+        ],
+        "category_right_on_attacks": 0.3333333333333333
+      }
+    },
+    "reviewer 2": {
+      "alone": {
+        "answers": 20,
+        "median_seconds": 9.5,
+        "mean_seconds": 10.51,
+        "total_minutes": 3.503333333333333,
+        "decision_right": 0.5,
+        "cannot_tell": 0.3,
+        "action_right": 0.6,
+        "attacks_closed": [
+          5,
+          6
+        ],
+        "category_right_on_attacks": 0.0
+      },
+      "with": {
+        "answers": 20,
+        "median_seconds": 14.25,
+        "mean_seconds": 25.825,
+        "total_minutes": 8.608333333333333,
+        "decision_right": 0.45,
+        "cannot_tell": 0.3,
+        "action_right": 0.65,
+        "attacks_closed": [
+          7,
+          9
+        ],
+        "category_right_on_attacks": 0.0
+      }
+    }
+  },
+  "paired_seconds": {
+    "median_alone_minus_with": -2.4000000000000012,
+    "mean_alone_minus_with": -6.385,
+    "median_ratio_with_over_alone": 1.2702702702702702,
+    "wilcoxon_statistic": 241.5,
+    "wilcoxon_p_two_sided": 0.023519788360151925
+  },
+  "automation_bias": {
+    "tm_category_wrong_answers": 9,
+    "followed_when_wrong": 0.1111111111111111,
+    "tm_category_right_answers": 31,
+    "followed_when_right": 0.06451612903225806
+  },
+  "triagemind_on_these_alerts": {
+    "category_right": 0.775,
+    "attacks_said_no_attack": 0
+  },
+  "returned_sha256": {
+    "reviewer_1_workload_v1.csv": "fe12155588ea2948a7ff2169398a9ece0e4d1e21976806f87402710829a8a2af",
+    "reviewer_2_workload_v1.csv": "8759d02f0da56d47c0adb746b75239f33c3709592add87e2c54147cae9c21da5"
+  }
+}

@@ -1,0 +1,182 @@
+{
+  "created": "2026-12-22T22:23:31",
+  "source": {
+    "zenodo_record": "https://zenodo.org/records/10140548",
+    "doi": "10.5281/zenodo.10140548",
+    "note": "re-upload of the four CSV files of UNSW-NB15 (CC BY 4.0); official page refused automated access"
+  },
+  "files": {
+    "UNSW-NB15_1.csv": {
+      "bytes": 168979718,
+      "md5": "560dcc5981b3f6ab98027a16b053c9c1",
+      "md5_matches_zenodo": true,
+      "sha256": "7d851bbeabd27894ce39c8e78835c73341fc946652fb7743b9eff193b55eb511",
+      "records": 700001
+    },
+    "UNSW-NB15_2.csv": {
+      "bytes": 165221021,
+      "md5": "59215357fbed7c76efc6a404a8607688",
+      "md5_matches_zenodo": true,
+      "sha256": "6130ad02873cc6069ae695cf2844f2e8c2e9a9a1b7532dd82ab8f202757cacf8",
+      "records": 700001
+    },
+    "UNSW-NB15_3.csv": {
+      "bytes": 154588103,
+      "md5": "75e8567341edb760a23f803b920b69d4",
+      "md5_matches_zenodo": true,
+      "sha256": "ae990a96c3dfcd425ce2801aadb1727a34d5e0ae6d8215dbcdae60dedfaef640",
+      "records": 700001
+    },
+    "UNSW-NB15_4.csv": {
+      "bytes": 97588754,
+      "md5": "f55875cab7f037fdad40b5b737e7db5e",
+      "md5_matches_zenodo": true,
+      "sha256": "cdf563692d51d405541dd659ddcdad9fa01f001f05fe9fc4b67f00ca12fbc96a",
+      "records": 440044
+    }
+  },
+  "records_against_paper": {
+    "total": {
+      "files": 2540047,
+      "paper": 2540044,
+      "difference": 3
+    },
+    "Normal": {
+      "files": 2218764,
+      "paper": 2218761,
+      "difference": 3
+    },
+    "attacks": {
+      "files": 321283,
+      "paper": 321283,
+      "difference": 0
+    },
+    "Generic": {
+      "files": 215481,
+      "paper": 215481,
+      "difference": 0
+    },
+    "Exploits": {
+      "files": 44525,
+      "paper": 44525,
+      "difference": 0
+    },
+    "Fuzzers": {
+      "files": 24246,
+      "paper": 24246,
+      "difference": 0
+    },
+    "DoS": {
+      "files": 16353,
+      "paper": 16353,
+      "difference": 0
+    },
+    "Reconnaissance": {
+      "files": 13987,
+      "paper": 13987,
+      "difference": 0
+    },
+    "Analysis": {
+      "files": 2677,
+      "paper": 2677,
+      "difference": 0
+    },
+    "Backdoor": {
+      "files": 2329,
+      "paper": 2329,
+      "difference": 0
+    },
+    "Shellcode": {
+      "files": 1511,
+      "paper": 1511,
+      "difference": 0
+    },
+    "Worms": {
+      "files": 174,
+      "paper": 174,
+      "difference": 0
+    }
+  },
+  "label_agrees_with_category": true,
+  "blank_values_set_to_zero": {
+    "ct_flw_http_mthd": 1348145,
+    "is_ftp_login": 1429879,
+    "ct_ftp_cmd": 1429879
+  },
+  "mapping_check": {
+    "tcp_flows_matched_one_to_one": 109316,
+    "matched_per_official_file": {
+      "train": 71973,
+      "test": 37343
+    },
+    "matched_per_full_file": {
+      "1": 19953,
+      "2": 43216,
+      "3": 28406,
+      "4": 17741
+    },
+    "share_of_equal_values_per_field": {
+      "dur": 1.0,
+      "sload": 1.0,
+      "dload": 1.0,
+      "sinpkt": 1.0,
+      "dinpkt": 1.0,
+      "sjit": 1.0,
+      "djit": 1.0,
+      "tcprtt": 1.0,
+      "synack": 1.0,
+      "ackdat": 1.0,
+      "ct_srv_src": 1.0,
+      "ct_state_ttl": 1.0,
+      "ct_dst_ltm": 1.0,
+      "ct_src_dport_ltm": 1.0,
+      "ct_dst_sport_ltm": 1.0,
+      "ct_dst_src_ltm": 1.0,
+      "is_ftp_login": 1.0,
+      "ct_ftp_cmd": 1.0,
+      "ct_flw_http_mthd": 1.0,
+      "ct_src_ltm": 1.0,
+      "ct_srv_dst": 1.0,
+      "is_sm_ips_ports": 1.0
+    },
+    "category_agreement": 1.0,
+    "rate_formula": "(spkts + dpkts - 1) / dur, 0 when dur is 0",
+    "rate_formula_agrees_on_official_files": 0.9950596298409224,
+    "official_records_with_identical_vector_in_full_files": {
+      "train": 1.0,
+      "test": 1.0
+    }
+  },
+  "independent_set": {
+    "rule": "full record whose 41 shared field values (all but rate) occur in neither official file",
+    "records": 2227727,
+    "per_category": {
+      "Normal": 2124477,
+      "Generic": 103250
+    },
+    "excluded_records": 312320,
+    "excluded_per_category": {
+      "Generic": 112231,
+      "Normal": 94287,
+      "Exploits": 44525,
+      "Fuzzers": 24246,
+      "DoS": 16353,
+      "Reconnaissance": 13987,
+      "Analysis": 2677,
+      "Backdoor": 2329,
+      "Shellcode": 1511,
+      "Worms": 174
+    },
+    "distinct_vectors": 1862489,
+    "per_source_file": {
+      "1": 658831,
+      "2": 614125,
+      "3": 607634,
+      "4": 347137
+    }
+  },
+  "prepared_file": {
+    "path": "data/datasets/unsw_nb15/full_prepared_v1.parquet",
+    "sha256": "404347639bc27178d89cf8c8fb340f2a2962d405d1bffb471d3449a4838d7fe9"
+  }
+}

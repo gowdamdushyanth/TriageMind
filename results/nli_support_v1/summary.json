@@ -1,0 +1,62 @@
+{
+  "experiment": "nli_support_v1",
+  "created_local": "2026-12-22T17:50:06",
+  "plan": "Does the cited evidence entail the statement? An entailment (NLI) model as a semantic support check (22 Dec 2026).\n\nAsked by the project guide (point 39): the verifier should check whether the cited evidence supports a statement, not only that\nthe citation exists. The mention check (src/ai/support_check.py) finds named items that are missing from the cited lines; the\nSentence-BERT similarity separates supported from unsupported claims with an AUC of 0.77 (results/support_check_v1). Here a\nmodel trained for natural language inference reads each claim with its cited lines and says whether they entail it.\n\nData     the same 1,133 judged statements as results/support_check_v1 (labels: the reviewers' common answer, or the third\n         person's). Only the 882 claims are scored: an action (\"review the logs\") is not a statement that evidence can entail.\nModel    cross-encoder/nli-deberta-v3-xsmall (Apache 2.0, about 70 million parameters, a classifier, not a language model that\n         writes text), on the processor. Premise: the cited lines; hypothesis: the claim.\nMeasures AUC of 1 - P(entailment) for \"unsupported\", against the similarity of results/support_check_v1, with a paired bootstrap\n         over claims (2,000 draws, seed 20261222). Flag at the model's own answer (not \"entailment\"): unsupported claims\n         flagged, supported claims flagged, and the same for \"mention check or NLI\".\nAdoption the NLI flag joins the verifier as a review flag if its AUC is at least 0.80 and the AUC gain over the similarity has a\n         95% interval above 0. It never rejects an answer on its own: there are only 15 unsupported claims.\n\nUsage: python scripts/evaluate_nli_support_v1.py   -> results/nli_support_v1/summary.json, per_claim.csv\n",
+  "model": "cross-encoder/nli-deberta-v3-xsmall",
+  "labels": [
+    "contradiction",
+    "entailment",
+    "neutral"
+  ],
+  "claims": 882,
+  "unsupported_claims": 15,
+  "auc_unsupported": {
+    "nli": 0.7203383314109958,
+    "similarity": 0.7726259131103422,
+    "gain_nli_minus_similarity": {
+      "mean": -0.05339166105068825,
+      "ci95": [
+        -0.1846792011203065,
+        0.07882078809667423
+      ],
+      "draws": 2000
+    }
+  },
+  "flags": {
+    "nli": {
+      "unsupported_flagged": 13,
+      "unsupported": 15,
+      "supported_flagged": 501,
+      "supported": 867,
+      "recall": 0.8666666666666667,
+      "false_flag_rate": 0.5778546712802768,
+      "precision": 0.02529182879377432
+    },
+    "mention_check": {
+      "unsupported_flagged": 5,
+      "unsupported": 15,
+      "supported_flagged": 84,
+      "supported": 867,
+      "recall": 0.3333333333333333,
+      "false_flag_rate": 0.09688581314878893,
+      "precision": 0.056179775280898875
+    },
+    "mention_or_nli": {
+      "unsupported_flagged": 13,
+      "unsupported": 15,
+      "supported_flagged": 504,
+      "supported": 867,
+      "recall": 0.8666666666666667,
+      "false_flag_rate": 0.5813148788927336,
+      "precision": 0.025145067698259187
+    }
+  },
+  "nli_answers": {
+    "neutral": 462,
+    "entailment": 368,
+    "contradiction": 52
+  },
+  "seconds_for_all_claims": 24.7,
+  "milliseconds_per_claim": 28.0,
+  "adopted_by_the_rule": false
+}

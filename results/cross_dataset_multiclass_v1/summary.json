@@ -1,0 +1,250 @@
+{
+  "experiment": "cross_dataset_multiclass_v1",
+  "created_local": "2026-12-22T17:43:36",
+  "plan": "Cross-dataset test beyond attack against normal: the categories that UNSW-NB15 and ToN-IoT share (22 Dec 2026).\n\nAsked by the project guide (point 47). The earlier test (scripts/evaluate_cross_dataset_adaptation_v1.py) separated only\nattack from normal traffic, because the category lists differ. Four categories have the same meaning in both datasets:\n  Normal          UNSW-NB15 Normal          ToN-IoT normal\n  DoS             UNSW-NB15 DoS             ToN-IoT dos and ddos\n  Reconnaissance  UNSW-NB15 Reconnaissance  ToN-IoT scanning\n  Backdoor        UNSW-NB15 Backdoor        ToN-IoT backdoor\nThe other categories (Exploits, Fuzzers, Generic, ... and injection, password, ransomware, xss, mitm) have no counterpart\nand are left out. Fields: the six shared fields of the earlier test (protocol, duration, packets and bytes in each\ndirection), mapped in the same way; each dataset is de-duplicated on (fields, category).\n\nRuns (Random Forest, 200 trees, at least 2 flows per leaf, balanced class weights, seed 42)\n  unsw_reference    UNSW-NB15 official training file -> official test file (what the six fields allow on one network)\n  zero_shot         all UNSW-NB15 flows -> all ToN-IoT flows, no ToN-IoT label used\n  zero_shot_rank    the same after each numeric field is replaced by its percentile within its own dataset (no labels)\n  few_shot          k labelled ToN-IoT flows per category (k = 25, 100, 500; seeds 1, 2, 3), with and without the UNSW-NB15\n                    flows, tested on the remaining ToN-IoT flows\n  ton_reference     a random half of ToN-IoT -> the other half (not grouped, so optimistic)\nMeasures: macro-F1 over the four categories, recall per category and the confusion matrix (rows = truth).\nThe severity model and the technique mapping cannot be tested here: the severity model needs 42 UNSW-NB15 fields that\nToN-IoT does not have and no ToN-IoT alert has a human severity rating; the mapping was tested on UWF-ZeekData (Section 5.3).\n\nUsage: python scripts/evaluate_cross_dataset_multiclass_v1.py   -> results/cross_dataset_multiclass_v1/summary.json\n",
+  "classes": [
+    "Normal",
+    "DoS",
+    "Reconnaissance",
+    "Backdoor"
+  ],
+  "fields": [
+    "proto",
+    "dur",
+    "spkts",
+    "dpkts",
+    "sbytes",
+    "dbytes"
+  ],
+  "rows_after_dedup": {
+    "UNSW-NB15": {
+      "Normal": 68034,
+      "Reconnaissance": 7766,
+      "DoS": 4564,
+      "Backdoor": 1171
+    },
+    "ToN-IoT": {
+      "Normal": 23082,
+      "DoS": 18254,
+      "Reconnaissance": 4427,
+      "Backdoor": 1966
+    }
+  },
+  "unsw_reference": {
+    "macro_f1": 0.6586769434313183,
+    "recall": {
+      "Normal": 0.9131471268457569,
+      "DoS": 0.6974900924702774,
+      "Reconnaissance": 0.8630923887027285,
+      "Backdoor": 0.889795918367347
+    },
+    "confusion_rows_truth": [
+      [
+        25664,
+        1724,
+        644,
+        73
+      ],
+      [
+        79,
+        1056,
+        53,
+        326
+      ],
+      [
+        34,
+        62,
+        1803,
+        190
+      ],
+      [
+        4,
+        17,
+        6,
+        218
+      ]
+    ],
+    "train_rows": 51391,
+    "test_rows": 31953
+  },
+  "zero_shot": {
+    "macro_f1": 0.19057272342378911,
+    "recall": {
+      "Normal": 0.5425872974612252,
+      "DoS": 0.2574778130820642,
+      "Reconnaissance": 0.0,
+      "Backdoor": 0.00508646998982706
+    },
+    "confusion_rows_truth": [
+      [
+        12524,
+        7822,
+        206,
+        2530
+      ],
+      [
+        13277,
+        4700,
+        102,
+        175
+      ],
+      [
+        3936,
+        478,
+        0,
+        13
+      ],
+      [
+        1940,
+        16,
+        0,
+        10
+      ]
+    ],
+    "train_rows": 81535,
+    "test_rows": 47729
+  },
+  "zero_shot_rank": {
+    "macro_f1": 0.18589366098889618,
+    "recall": {
+      "Normal": 0.21250324928515726,
+      "DoS": 0.5370877615865016,
+      "Reconnaissance": 0.0,
+      "Backdoor": 0.08341810783316378
+    },
+    "confusion_rows_truth": [
+      [
+        4905,
+        18173,
+        0,
+        4
+      ],
+      [
+        8400,
+        9804,
+        0,
+        50
+      ],
+      [
+        1783,
+        792,
+        0,
+        1852
+      ],
+      [
+        1764,
+        38,
+        0,
+        164
+      ]
+    ],
+    "train_rows": 81535,
+    "test_rows": 47729
+  },
+  "few_shot_per_category": {
+    "25": {
+      "ton_only": {
+        "macro_f1_mean": 0.8732120197973935,
+        "macro_f1_sd": 0.010520499926748483,
+        "recall_mean": {
+          "Normal": 0.9235806913301818,
+          "DoS": 0.8098816903468831,
+          "Reconnaissance": 0.9497198243222776,
+          "Backdoor": 0.9304482225656878
+        }
+      },
+      "with_unsw": {
+        "macro_f1_mean": 0.7530171139851921,
+        "macro_f1_sd": 0.01952492604025927,
+        "recall_mean": {
+          "Normal": 0.6070896763094361,
+          "DoS": 0.7951066981183829,
+          "Reconnaissance": 0.937074057246706,
+          "Backdoor": 0.9321655504035721
+        }
+      }
+    },
+    "100": {
+      "ton_only": {
+        "macro_f1_mean": 0.9277301560892829,
+        "macro_f1_sd": 0.008992670703545673,
+        "recall_mean": {
+          "Normal": 0.9455225828909581,
+          "DoS": 0.9060629429694099,
+          "Reconnaissance": 0.9708805176796856,
+          "Backdoor": 0.956413004644516
+        }
+      },
+      "with_unsw": {
+        "macro_f1_mean": 0.8814153285507412,
+        "macro_f1_sd": 0.00571435488557712,
+        "recall_mean": {
+          "Normal": 0.8418327386650422,
+          "DoS": 0.904373691748375,
+          "Reconnaissance": 0.9577844542022956,
+          "Backdoor": 0.978206502322258
+        }
+      }
+    },
+    "500": {
+      "ton_only": {
+        "macro_f1_mean": 0.9645043995063217,
+        "macro_f1_sd": 0.0011416770771914637,
+        "recall_mean": {
+          "Normal": 0.9718212145366515,
+          "DoS": 0.9683827118771356,
+          "Reconnaissance": 0.9738562091503269,
+          "Backdoor": 0.994088221919054
+        }
+      },
+      "with_unsw": {
+        "macro_f1_mean": 0.9481678501275314,
+        "macro_f1_sd": 0.004856020769743925,
+        "recall_mean": {
+          "Normal": 0.9236707702299768,
+          "DoS": 0.9745972738537794,
+          "Reconnaissance": 0.9591715474068415,
+          "Backdoor": 0.992269213278763
+        }
+      }
+    }
+  },
+  "ton_reference": {
+    "macro_f1": 0.9835644330304535,
+    "recall": {
+      "Normal": 0.9889862110831671,
+      "DoS": 0.9777146602578108,
+      "Reconnaissance": 0.9895168641750228,
+      "Backdoor": 0.9969574036511156
+    },
+    "confusion_rows_truth": [
+      [
+        11404,
+        109,
+        14,
+        4
+      ],
+      [
+        91,
+        8950,
+        110,
+        3
+      ],
+      [
+        8,
+        15,
+        2171,
+        0
+      ],
+      [
+        3,
+        0,
+        0,
+        983
+      ]
+    ],
+    "train_rows": 23864,
+    "test_rows": 23865
+  },
+  "seconds": 125.6
+}

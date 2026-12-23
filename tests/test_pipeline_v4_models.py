@@ -124,9 +124,9 @@ class TestLearnedSeverity(unittest.TestCase):
 
 
 class TestSettings(unittest.TestCase):
-    def test_v5_is_the_default_and_the_study_keeps_v3(self):
+    def test_v6_is_the_default_and_the_study_keeps_v3(self):
         config = load_pipeline_config()
-        self.assertEqual(config["pipeline_version"], "flow_triage_v5")
+        self.assertEqual(config["pipeline_version"], "flow_triage_v6")
         self.assertEqual(config["artifacts"]["calibrated_classifier"], "models/unsw_nb15_blend_v3/classifier.joblib")
         self.assertEqual(load_pipeline_config(STUDY_CONFIG)["pipeline_version"], "flow_triage_v3")
 

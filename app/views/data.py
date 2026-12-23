@@ -65,8 +65,9 @@ def retriever():
     return MitreRetriever()
 
 
-REVIEWERS = ("Who rated: three independent human reviewers filled in the review forms. Two worked alone, the third decided where they differed. "
-             "The project team confirms that no AI tool or software gave or changed any rating.")
+REVIEWERS = ("Who rated: human reviewers found through a contact of the team, who described them as interns and a security analyst. "
+             "Two rated separately and a third decided where they differed. They were asked not to use AI tools, which the team could not "
+             "check. The team did not change any rating.")
 SEVERITY_TEST = "results/human_study_v1/severity_fresh150/summary.json"  # the formula on 150 new alerts
 SEVERITY_TEST_MODELS = {"v3": "R(x), learned weights", "v2": "R(x), earlier weights", "initial": "R(x), starting weights"}
 SEVERITY_SETTINGS = "results/severity_settings_v2/summary.json"  # every setting on all 450 rated alerts

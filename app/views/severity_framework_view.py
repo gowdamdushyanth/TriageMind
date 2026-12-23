@@ -103,7 +103,22 @@ LEVEL_MODEL = "results/severity_model_v5/summary.json"
 LEVEL_ROWS = (("chosen_inside", "Model in the app"), ("v3_as_the_app_had_it", "Formula R(x) alone"))
 
 
-def _level_model(critical_from: float) -> None:
+def _critical_words(level: dict, critical_from: float) -> str:
+    """The rule that turns High into Critical, in words, with how it was checked."""
+    if not level.get("critical_rule_dir"):
+        return f"when R(x) is at least {critical_from:.2f}. This step is not validated, because people rated only 4 alerts Critical."
+    rule = data.load(f"{level['critical_rule_dir']}/metadata.json") or {}
+    words = (f"when the session was completed on an important service ({', '.join(rule.get('services', []))}) and the server returned at least "
+             f"{float(rule.get('setting', 0)):,.0f} bytes or there was an FTP login. This follows the reviewers' guide for Critical and was learned "
+             "from 530 rated alerts. The earlier rule, R(x) at least 0.75, found none of the 11 Critical alerts of the third rating round.")
+    checked = (data.load(rule.get("results")) or {}).get("cross_validated", {}).get("chosen_inside")
+    if checked:
+        words += (f" Cross-validated, the new rule finds {checked['critical_recall']:.0%} of the Critical alerts, and {checked['critical_precision']:.0%} "
+                  "of the alerts it calls Critical are Critical for the reviewers.")
+    return words
+
+
+def _level_model(critical_from: float, level: dict) -> None:
     """How the model that gives the level works and how it was checked."""
     st.header("Where the level comes from")
     result = data.load(LEVEL_MODEL)
@@ -111,7 +126,7 @@ def _level_model(critical_from: float) -> None:
              "**A model learned from them.** For each alert it reads the five parts of R(x), the classifier's ten chances and the flow's own numbers. It never "
              "sees the data set's attack type.",
              "**It gives each level a chance** and the highest one wins. The Network Flow page shows what moved it there.",
-             f"**High becomes Critical** when R(x) is at least {critical_from:.2f}. This step is not validated, because people rated only 4 alerts Critical.")
+             f"**High becomes Critical** {_critical_words(level, critical_from)}")
     left, right = st.columns([1.1, 1], gap="large")
     with left:
         st.markdown("\n".join(f"{i}. {step}" for i, step in enumerate(steps, 1)))
@@ -142,7 +157,7 @@ def render_severity_framework() -> None:
     weights = risk["weights"]
     level = risk.get("severity_level")
     if level:
-        _level_model(cut_points(risk)[2])
+        _level_model(cut_points(risk)[2], level)
         st.header("The formula R(x)")
         st.write("R(x) is the synopsis's severity formula. It is easy to check by hand, so every report shows it as a second opinion. Where the two differ, look at the "
                  "alert yourself.")

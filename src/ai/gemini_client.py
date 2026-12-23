@@ -12,6 +12,7 @@ from src.ai.gemini_response import generate_with_bounded_retry
 from src.ai.grounding_verifier_v2 import verify_grounded_response_v2
 from src.ai.live_generator import DEFAULT_TIMEOUT_SECONDS
 from src.ai.prompt_builder_v2 import build_grounded_prompt_v2
+from src.security.redaction import mask_identifiers
 from src.triage.models import TriageReport
 from src.triage.parser import LogTriageParser
 from src.triage.mitre_retrieval import MitreRetriever, incident_query
@@ -55,6 +56,7 @@ class GeminiTriageClient:
         retrieval_method: str = "examples",
         retrieval_alpha: float = 0.5,
         archive_research_trace: bool = False,
+        mask_before_sending: bool = True,
     ) -> TriageReport:
         """Analyze logs using Gemini with retrieved ATT&CK evidence."""
 
@@ -76,11 +78,14 @@ class GeminiTriageClient:
             alpha=retrieval_alpha,
         )
 
+        # Only the prompt leaves the computer: IP, MAC and e-mail addresses and user and host names are masked in it
+        # (src/security/redaction.py). Retrieval above ran locally on the original logs.
+        prompt_logs, masked = mask_identifiers(logs) if mask_before_sending else (logs, {})
         prompt_bundle = build_grounded_prompt_v2(
             title=title,
             category=category,
             log_source=log_source,
-            logs=logs,
+            logs=prompt_logs,
             retrieved_techniques=retrieved_techniques,
         )
         prompt = prompt_bundle["prompt"]
@@ -106,6 +111,7 @@ class GeminiTriageClient:
             "attack_corpus_version": self.mitre_retriever.corpus_version,
             "gemini_client_source_sha256": hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
             "prompt_sha256": hashlib.sha256(prompt.encode("utf-8")).hexdigest(),
+            "masked_before_sending": masked,
             "source_log_sha256": hashlib.sha256(logs.encode("utf-8")).hexdigest(),
             "source_evidence": {
                 "title": title, "category": category, "log_source": log_source,

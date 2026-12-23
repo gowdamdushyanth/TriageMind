@@ -1,0 +1,72 @@
+{
+  "experiment": "workload_v1 follow-up",
+  "created_local": "2026-12-22T20:02:55",
+  "plan": "Workload study: follow-up to the single evaluation (written 22 Dec 2026, after results/human_study_v1/workload_v1/summary.json).\n\nWhy: the evaluation measured \"following TriageMind\" by comparing the reviewer's category with TriageMind's. The form's\nanswer for normal traffic is \"not an attack\" and TriageMind's is \"Normal\", so agreement on normal traffic never counted and\nfollowed_when_wrong / followed_when_right in summary.json are wrong. The other measures there do not use this comparison.\nsummary.json and per_answer.csv are not changed; this script only reads per_answer.csv.\n\nAdds   1 following TriageMind on the main choice, attack or normal: TriageMind suggests \"normal\" when its category is\n         Normal and \"attack\" otherwise; it is wrong when this differs from the dataset label. An answer \"cannot tell\"\n         follows neither.\n       2 the same measures per reviewer and per part, because the two conditions were done by different people and in\n         a different order.\n       3 the decision right or wrong per alert in both conditions (each alert was triaged once alone and once with\n         TriageMind) and an exact McNemar test. This test was not in the plan and is descriptive.\n\nUsage: python scripts/workload_study_followup_v1.py   -> results/human_study_v1/workload_v1/followup.json\n",
+  "triagemind_attack_or_normal_right": [
+    34,
+    40
+  ],
+  "following_triagemind_on_attack_or_normal": {
+    "when TriageMind was wrong": {
+      "answers": 6,
+      "followed": 1,
+      "went_against": 3,
+      "cannot_tell": 2
+    },
+    "when TriageMind was right": {
+      "answers": 34,
+      "followed": 24,
+      "went_against": 6,
+      "cannot_tell": 4
+    }
+  },
+  "per_reviewer_and_part": {
+    "reviewer 1, part 1 (alone)": {
+      "answers": 20,
+      "median_seconds": 12.649999999999999,
+      "decision_right": 9,
+      "cannot_tell": 0,
+      "attacks_closed": [
+        9,
+        9
+      ]
+    },
+    "reviewer 1, part 2 (with)": {
+      "answers": 20,
+      "median_seconds": 13.95,
+      "decision_right": 18,
+      "cannot_tell": 0,
+      "attacks_closed": [
+        2,
+        6
+      ]
+    },
+    "reviewer 2, part 1 (with)": {
+      "answers": 20,
+      "median_seconds": 14.25,
+      "decision_right": 9,
+      "cannot_tell": 6,
+      "attacks_closed": [
+        7,
+        9
+      ]
+    },
+    "reviewer 2, part 2 (alone)": {
+      "answers": 20,
+      "median_seconds": 9.5,
+      "decision_right": 10,
+      "cannot_tell": 6,
+      "attacks_closed": [
+        5,
+        6
+      ]
+    }
+  },
+  "decision_by_alert": {
+    "right_in_both": 17,
+    "right_only_with": 10,
+    "right_only_alone": 2,
+    "wrong_in_both": 11,
+    "exact_mcnemar_p_two_sided_not_planned": 0.03857421875
+  }
+}

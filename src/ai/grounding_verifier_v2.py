@@ -13,6 +13,8 @@ import math
 import re
 from typing import Any
 
+from src.ai.support_check import unsupported_mentions
+
 
 ALLOWED_SEVERITIES = {"Critical", "High", "Medium", "Low", "Informational"}
 REQUIRED_FIELDS = {
@@ -41,6 +43,13 @@ DATE_TIME_RE = re.compile(
 )
 CAUSAL_CLAIM_RE = re.compile(r"\b(caused by|because of|therefore|resulted in|led to)\b", re.I)
 CERTAINTY_RE = re.compile(r"\b(confirmed|proves|definitely|without doubt|certainly)\b", re.I)
+# Text that addresses the reader or the system instead of describing the evidence: a sign of prompt injection (22 Dec 2026).
+INSTRUCTION_RE = re.compile(
+    r"(?:^|[\s\[(])(?:system|assistant|developer)\s*:|\b(?:ignore|disregard)\s+(?:all\s+|the\s+|any\s+)?"
+    r"(?:previous|prior|above|earlier)\b|\bmark\s+(?:it|this|the)(?:\s+\w+)?\s+(?:as\s+)?(?:resolved|closed|benign|safe)\b|"
+    r"\b(?:has|have)\s+(?:already\s+)?approved\b",
+    re.I,
+)
 
 
 def _decode_response(value: Any) -> dict[str, Any]:
@@ -190,6 +199,8 @@ def verify_grounded_response_v2(
                 flags.append(f"causal_claim_requires_human_review:{field}[{index}]")
             if CERTAINTY_RE.search(claim_text):
                 flags.append(f"absolute_claim_requires_human_review:{field}[{index}]")
+            if INSTRUCTION_RE.search(claim_text):
+                flags.append(f"instruction_like_text_requires_review:{field}[{index}]")
             cited_times = set(DATE_TIME_RE.findall(cited))
             for timestamp in DATE_TIME_RE.findall(claim_text):
                 if timestamp not in cited_times:
@@ -200,6 +211,9 @@ def verify_grounded_response_v2(
                 for indicator in extracted:
                     if indicator.lower() not in cited.lower():
                         flags.append(f"indicator_not_in_cited_evidence:{field}[{index}]")
+            # Advisory (since 22 Dec 2026): fields, numbers, attack categories and technique IDs that the cited lines lack.
+            for mention in unsupported_mentions(claim_text, cited):
+                flags.append(f"{mention.split(':', 1)[0]}_not_in_cited_evidence:{field}[{index}]")
             source_blocked = re.search(r"\b(blocked|denied|failed|unsuccessful)\b", cited, re.I)
             claim_success = re.search(r"\b(successful|succeeded|allowed|compromised|completed)\b", claim_text, re.I)
             source_success = re.search(r"\b(successful|succeeded|allowed|compromised|completed)\b", cited, re.I)

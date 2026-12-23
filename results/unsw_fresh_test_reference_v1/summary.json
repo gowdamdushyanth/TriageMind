@@ -1,0 +1,35 @@
+{
+ "created": "2026-12-23T06:01:16",
+ "data": "official test file, Normal and Generic flows only",
+ "test_file_sha256": "734fe6642edf758f7c94d7d9149426b49d202fe8e7bf0bef47392489c3c0a559",
+ "flows": {
+  "Normal": 37000,
+  "Generic": 18871
+ },
+ "models": {
+  "app": {
+   "normal_kept": 0.75532,
+   "generic_recognised": 0.97393,
+   "generic_called_attack": 0.99963,
+   "normal_decided": 0.92076,
+   "normal_right_when_decided": 0.78337,
+   "generic_decided": 0.98665,
+   "generic_right_when_decided": 0.98432,
+   "normal_confident_false_alert": 0.19946,
+   "accuracy": 0.82916,
+   "macro_f1_two_categories": 0.92359
+  },
+  "earlier_app": {
+   "normal_kept": 0.73595,
+   "generic_recognised": 0.96455,
+   "generic_called_attack": 0.99974,
+   "normal_decided": 0.90811,
+   "normal_right_when_decided": 0.7811,
+   "generic_decided": 0.98437,
+   "generic_right_when_decided": 0.9782,
+   "normal_confident_false_alert": 0.19878,
+   "accuracy": 0.81316,
+   "macro_f1_two_categories": 0.91478
+  }
+ }
+}

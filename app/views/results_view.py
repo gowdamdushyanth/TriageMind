@@ -41,6 +41,11 @@ SOURCES = {
     "efficiency": "results/efficiency_benchmark_v1/benchmark_report.json",
     "evidence": "results/synopsis_evidence_v1/summary.json",
     "usefulness": "results/human_study_v1/usefulness/summary.json",
+    "workload": "results/human_study_v1/workload_v1/summary.json",
+    "workload_followup": "results/human_study_v1/workload_v1/followup.json",
+    "severity_round3": "results/human_study_v1/severity_critical80/summary.json",
+    "critical_rule": "results/critical_rule_v6/summary.json",
+    "fresh_test": "results/unsw_full_independent_v1/summary.json",
 }
 STAGE_NAMES = {
     "classifier_inference_real_test_row": "Classifier on one flow",
@@ -181,6 +186,7 @@ def _classification() -> None:
     st.header("Classifying the attack type")
     _app_classifier()
     _data_limits()
+    _fresh_test()
     data = _load(SOURCES["classification"])
     if not data:
         st.info("The comparison with simpler models is not available on this machine.")
@@ -259,9 +265,37 @@ def _data_limits() -> None:
     _source("results/unsw_limits_v1/summary.json")
 
 
+FRESH_MEASURES = {"normal_kept": "normal flows left alone", "generic_recognised": "Generic flows recognised",
+                  "generic_called_attack": "Generic flows called an attack", "normal_confident_false_alert": "normal flows with a confident false alert",
+                  "accuracy": "accuracy, two types", "macro_f1_two_categories": "macro-F1, two types"}
+
+
+def _fresh_test() -> None:
+    """The app's classifier once on UNSW-NB15 flows that neither official file contains."""
+    data = _load(SOURCES["fresh_test"])
+    if not data:
+        return
+    flows, models = data["flows"], data["secondary"]["S1_per_model"]
+    gain = data["secondary"]["S1_adoption_holds_on_fresh_data"]["app_vs_earlier_app"]
+    st.subheader("A fresh test on flows the official files do not contain")
+    st.write(f"The full UNSW-NB15 capture holds {sum(flows.values()):,} flows that are in neither official file: {flows['Normal']:,} normal and "
+             f"{flows['Generic']:,} Generic ones. Every flow of the other eight attack types is already in the official files, so only these two types "
+             "could be tested again. The classifier was run on them once, unchanged, with a plan written beforehand.")
+    reading = data["reading_against_test_file"]
+    long = pd.DataFrame([{"measure": FRESH_MEASURES[m], "flows": where, "score": value} for m in ("normal_kept", "generic_recognised")
+                         for where, value in (("Official test file", reading[m]["test_file"]), ("Unseen flows", reading[m]["fresh"]))])
+    ui.show(ui.grouped_bars(long, "measure", "score", "flows", ["Official test file", "Unseen flows"], fmt=".1%", domain=(0, 1)), "The app's classifier on unseen flows")
+    st.caption(f"The decision to adopt this classifier also holds here: against the one used before, accuracy {gain['accuracy']['value']:+.3f} and macro-F1 "
+               f"{gain['macro_f1_two_categories']['value']:+.3f}, both with 95% intervals above zero. Same testbed and the same two days, so this is not a test on another network.")
+    names = {"app": "Now: three models averaged", "earlier_app": "Before: one Random Forest"}
+    ui.table(pd.DataFrame([{"measure": title, **{names[m]: models[m][key]["value"] for m in names}} for key, title in FRESH_MEASURES.items()]), digits=4)
+    _source(SOURCES["fresh_test"])
+
+
 def _severity() -> None:
     st.header("Scoring severity")
     _severity_now()
+    _severity_round3()
     _severity_independent()
     st.subheader("Earlier check of R(x) on the 300 alerts used to develop it")
     labels_path = _latest("results/human_study_v1/severity_main/run_*_r3_adjudication_v1/summary.json")
@@ -338,6 +372,25 @@ def _severity_now() -> None:
     st.caption("Only four alerts are Critical, so Critical recall says little. R(x)'s learned weights come from 237 of these alerts, so its score here is, if anything, too good.")
     _source(store.SEVERITY_SETTINGS)
     _source(SOURCES["severity_model"])
+
+
+def _severity_round3() -> None:
+    test, rule = _load(SOURCES["severity_round3"]), _load(SOURCES["critical_rule"])
+    if not test or not rule:
+        return
+    app, counts = test["models"]["app"], test["level_counts"]
+    old, new = rule["cross_validated"]["old"], rule["cross_validated"]["rubric"]
+    st.subheader(f"Test on {test['flows']} new alerts, and a new rule for Critical")
+    st.write(f"A third round chose {test['flows']} new alerts by signs of seriousness in their fields. People rated them "
+             + ", ".join(f"{k} {v}" for k, v in counts.items()) + f". The model found {app['high_plus_recall'][0]} of {app['high_plus_recall'][1]} serious "
+             f"alerts, but {app['critical_recall'][0]} of {app['critical_recall'][1]} Critical ones: R(x) never reached 0.75. A rule from the reviewers' "
+             f"guide, with its byte limit learned from all {rule['alerts']} ratings, replaced that step.")
+    ui.kpis([("Critical found, old rule", f"{old['critical_recall']:.0%}", "R(x) at least 0.75"),
+             ("Critical found, new rule", f"{new['critical_recall']:.0%}", f"{new['critical_precision']:.0%} of its Critical alarms right"),
+             ("F1 for Critical", f"{old['critical_f1']:.2f} → {new['critical_f1']:.2f}", "old → new rule")])
+    st.caption("The new rule is cross-validated, not tested on new alerts: no unused ratings are left. Most of its Critical examples come from the "
+               "third round, which was chosen by similar signs.")
+    _source(f"{SOURCES['severity_round3']}; {SOURCES['critical_rule']}")
 
 
 def _severity_independent() -> None:
@@ -651,6 +704,36 @@ def _cross_dataset() -> None:
     _source(SOURCES["cross_dataset"])
 
 
+def _analysts() -> None:
+    st.header("Does TriageMind save an analyst's time?")
+    data, follow = _load(SOURCES["workload"]), _load(SOURCES["workload_followup"])
+    if not data or not follow:
+        st.info("The timed study with two reviewers is not available on this machine.")
+        return
+    alone, helped, paired = data["by_condition"]["alone"], data["by_condition"]["with"], data["paired_seconds"]
+    right = lambda part: round(part["decision_right"] * part["answers"])  # noqa: E731
+    st.write(f"Two reviewers triaged {data['alerts']} alerts, one at a time and timed. Every alert was triaged once without and once with TriageMind's "
+             f"output, by different reviewers. With the output each alert took {'longer' if helped['median_seconds'] > alone['median_seconds'] else 'less time'}: "
+             f"a median of {helped['median_seconds']:.1f} s against {alone['median_seconds']:.1f} s (Wilcoxon p = {paired['wilcoxon_p_two_sided']:.3f}).")
+    tm_right, alerts = follow["triagemind_attack_or_normal_right"]
+    ui.kpis([("Seconds per alert, median", f"{alone['median_seconds']:.1f} → {helped['median_seconds']:.1f}", "alone → with TriageMind"),
+             ("Attack or normal right", f"{right(alone)} → {right(helped)} of {alone['answers']}", "alone → with TriageMind"),
+             ("Attacks closed as harmless", f"{alone['attacks_closed'][0]} → {helped['attacks_closed'][0]} of {alone['attacks_closed'][1]}", "alone → with TriageMind"),
+             ("TriageMind on its own", f"{tm_right} of {alerts} right", "attack or normal")])
+    st.subheader("Each reviewer")
+    st.dataframe(pd.DataFrame([{"reviewer and part": name, "median seconds": part["median_seconds"], "attack or normal right": part["decision_right"],
+                                "cannot tell": part["cannot_tell"], "attacks closed": f"{part['attacks_closed'][0]} of {part['attacks_closed'][1]}"}
+                               for name, part in follow["per_reviewer_and_part"].items()]), hide_index=True, width="stretch")
+    st.subheader("Did they follow TriageMind?")
+    st.dataframe(pd.DataFrame([{"TriageMind's attack-or-normal call": name, "answers": part["answers"], "followed": part["followed"],
+                                "went against it": part["went_against"], "cannot tell": part["cannot_tell"]}
+                               for name, part in follow["following_triagemind_on_attack_or_normal"].items()]), hide_index=True, width="stretch")
+    st.caption("Two reviewers and 40 alerts are a small study. The reviewer and the order of the two parts cannot be separated from the condition, and the "
+               "first alerts include time to learn the form. The planned measure of following compared categories and counted 'not an attack' as "
+               "different from 'Normal'; the table above corrects this on the saved answers.")
+    _source(f"{SOURCES['workload']}; {SOURCES['workload_followup']}")
+
+
 def _decisions() -> None:
     a5 = ((_load(SOURCES["ablation"]) or {}).get("arms") or {}).get("A5") or {}
     counts = a5.get("decision_distribution")
@@ -834,8 +917,16 @@ def _summary() -> None:
         now, formula, start = rows.iloc[0], rows.iloc[1], rows.iloc[3]
         good.append(f"**Severity learned from people's ratings works best:** macro-F1 {now['macro-F1']:.2f}, against {formula['macro-F1']:.2f} for the formula with learned weights and "
                     f"{start['macro-F1']:.2f} with the starting weights. It catches {now['serious alerts caught']} of {serious} serious alerts.")
-        weak.append(f"**The severity model has not been tested on new alerts:** all {rated['alerts']} rated alerts were used, so its score comes from cross-validation. It also still misses "
-                    f"{serious - now['serious alerts caught']} of {serious} serious alerts.")
+        round3, rule = _load(SOURCES["severity_round3"]), _load(SOURCES["critical_rule"])
+        if round3 and rule:
+            test = round3["models"]["app"]
+            weak.append(f"**Critical was the weak step:** on {round3['flows']} new alerts the model found {test['high_plus_recall'][0]} of {test['high_plus_recall'][1]} "
+                        f"serious ones, but {test['critical_recall'][0]} of {test['critical_recall'][1]} Critical ones. The rule used since then finds "
+                        f"{rule['cross_validated']['rubric']['critical_recall']:.0%} of the {rule['level_model_high']['critical_total']} Critical alerts, "
+                        "but only in cross-validation.")
+        else:
+            weak.append(f"**The severity model has not been tested on new alerts:** all {rated['alerts']} rated alerts were used, so its score comes from cross-validation. "
+                        f"It also still misses {serious - now['serious alerts caught']} of {serious} serious alerts.")
     if study:
         rag = study["rates"]["rag"]
         good.append(f"**Gemini stays close to the evidence:** people judged {rag['grounded_claim_rate_percent']:.1f}% of its claims supported, and it invented "
@@ -852,6 +943,12 @@ def _summary() -> None:
         ceiling = limits["ceiling"]
         weak.append(f"**Some attack types cannot be told apart:** {ceiling['test_flows_with_conflicting_twin']:.0%} of test flows have an exact twin with a different "
                     "label.")
+    work = _load(SOURCES["workload"])
+    if work:
+        alone, helped = work["by_condition"]["alone"], work["by_condition"]["with"]
+        weak.append(f"**It did not save time in a first small study:** two reviewers needed a median of {helped['median_seconds']:.1f} s per alert with its output and "
+                    f"{alone['median_seconds']:.1f} s without. Their attack-or-normal calls were right more often with it ({helped['decision_right']:.0%} against "
+                    f"{alone['decision_right']:.0%}), mainly for one of the two.")
     if comparison:
         gap = comparison["claims"]["rag_minus_llm_only_points"]
         weak.append(f"**Retrieval did not improve Gemini's claims:** they were supported slightly less often than without it ({gap['estimate']:+.1f} points).")
@@ -877,7 +974,7 @@ def _summary() -> None:
 
 
 SECTIONS = {"Summary": _summary, "Classification": _classification, "Severity": _severity, "ATT&CK": _retrieval, "Gemini": _grounding,
-            "Other networks": _cross_dataset, "Ablation": _ablation, "Explainability": _explainability, "Speed": _efficiency, "Figures": _figures}
+            "Analysts": _analysts, "Other networks": _cross_dataset, "Ablation": _ablation, "Explainability": _explainability, "Speed": _efficiency, "Figures": _figures}
 
 
 def render_results() -> None:

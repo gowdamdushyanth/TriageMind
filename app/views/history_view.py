@@ -8,6 +8,7 @@ import streamlit as st
 from src.database.db_manager import DatabaseManager
 
 from . import ui
+from .access import audit, require
 
 
 def _open(incident_id: str) -> None:
@@ -64,8 +65,9 @@ def render_history() -> None:
             with delete.popover("Delete", icon=":material/delete:", width="stretch"):
                 st.write("This removes the record from this computer. It cannot be undone.")
                 sure = st.checkbox("Yes, delete it", key=f"confirm_delete_{incident['incident_id']}")
-                if st.button("Delete this incident", disabled=not sure, key="delete_incident"):
+                if st.button("Delete this incident", disabled=not sure, key="delete_incident") and require("delete_incident"):
                     if database.delete_incident(incident["incident_id"]):
+                        audit("incident_deleted", incident["incident_id"])
                         st.session_state["history_notice"] = f"Incident {incident['incident_id']} was deleted."
                         st.rerun()
                     st.error("It could not be deleted. It may already be gone.")

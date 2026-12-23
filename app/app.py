@@ -35,6 +35,9 @@ st.markdown(get_soc_css(), unsafe_allow_html=True)
 
 def main() -> None:
     """Render the sidebar and the chosen page. The address keeps ?page=, so a page can be bookmarked or shared."""
+    from views.access import sidebar_badge, sign_in_gate
+
+    sign_in_gate()  # only when a users file exists (src/security/access.py)
     if "nav" not in st.session_state:
         wanted = st.query_params.get("page", "")
         st.session_state["nav"] = wanted if wanted in PAGES else "Dashboard"
@@ -52,6 +55,7 @@ def main() -> None:
                     + ("Gemini ready, asks before each run" if gemini else "Gemini off: no key in .env") + "</div>",
                     unsafe_allow_html=True)
         st.caption("Research prototype. An analyst makes every decision.")
+        sidebar_badge()
 
     if st.query_params.get("page") != page:
         st.query_params["page"] = page

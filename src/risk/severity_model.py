@@ -2,7 +2,8 @@
 
 The synopsis formula R(x) is still calculated and shown next to it. The level comes from tree models that learned from 450
 alerts rated by independent people. They see the five parts of R(x), the classifier's ten probabilities and the numeric flow
-fields. Ratings are only read, never changed.
+fields. Since pipeline v6 a rule learned from 530 ratings (scripts/select_critical_rule_v6.py) decides which High alerts
+become Critical. Ratings are only read, never changed.
 """
 
 from __future__ import annotations
@@ -65,15 +66,52 @@ class LearnedSeverity:
         return dict(zip(LEVELS, (answer / answer.sum()).tolist())), dict(zip(self.names, moves))
 
     def assess(self, flow: Mapping[str, Any], probabilities: Mapping[str, float], parts: Mapping[str, float], score: float,
-               critical_from: float, top: int = 5) -> dict[str, Any]:
+               critical_from: float, top: int = 5, critical_rule: "CriticalRule | None" = None) -> dict[str, Any]:
+        """``critical_rule`` decides which High alerts become Critical; without it, R(x) >= ``critical_from`` does (pipeline v5)."""
         chances, moves = self.explain(build_row(flow, probabilities, parts, self.names))
         level = max(LEVELS, key=lambda name: chances[name])
         at = LEVELS.index(level)
         ranked = sorted(moves, key=lambda n: -moves[n][at])[:top]
-        return {"severity": "Critical" if level == "High" and score >= critical_from else level,
+        if critical_rule is not None:
+            reason = critical_rule.reason(flow) if level == "High" else None
+        else:
+            reason = f"R(x) = {score:.2f} is at least {critical_from:.2f}" if level == "High" and score >= critical_from else None
+        return {"severity": "Critical" if reason else level,
+                "critical_reason": reason,
                 "level_probabilities": {k: round(v, 6) for k, v in chances.items()},
                 "level_reasons": [{"field": n, "value": _shown(n, flow, probabilities, parts), "moved": round(float(moves[n][at]), 4)}
                                   for n in ranked if moves[n][at] > 0]}
+
+
+class CriticalRule:
+    """Which High alerts become Critical (pipeline v6), learned from 530 human ratings by scripts/select_critical_rule_v6.py.
+
+    The rule follows the reviewers' guide for Critical: a completed session (connection state FIN) on an important service,
+    in which the server returned at least ``least_bytes`` bytes or an FTP login took place.
+    """
+
+    def __init__(self, least_bytes: float, services: Sequence[str], state: str = "FIN", information: dict[str, Any] | None = None):
+        self.least_bytes, self.services, self.state = float(least_bytes), tuple(services), state
+        self.information = information or {}
+
+    @classmethod
+    def load(cls, directory: Path) -> "CriticalRule":
+        information = json.loads((Path(directory) / "metadata.json").read_text(encoding="utf-8"))
+        if information.get("rule") != "rubric":
+            raise ValueError(f"Unsupported Critical rule: {information.get('rule')!r}")
+        return cls(information["setting"], information["services"], information.get("state", "FIN"), information)
+
+    def reason(self, flow: Mapping[str, Any]) -> str | None:
+        """A sentence that says why the alert is Critical, or None if the rule does not apply."""
+        service, state = str(flow.get("service", "")).strip().lower(), str(flow.get("state", "")).strip().upper()
+        returned, login = float(flow.get("dbytes", 0) or 0), float(flow.get("is_ftp_login", 0) or 0)
+        if state != self.state or service not in self.services:
+            return None
+        if returned >= self.least_bytes:
+            return f"completed session ({state}) on {service}; the server returned {returned:,.0f} bytes (at least {self.least_bytes:,.0f})"
+        if login >= 1:
+            return f"completed session ({state}) on {service} with an FTP login"
+        return None
 
 
 def _shown(name: str, flow: Mapping[str, Any], probabilities: Mapping[str, float], parts: Mapping[str, float]) -> float:

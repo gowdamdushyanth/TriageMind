@@ -3,7 +3,7 @@
 TriageMind helps a security analyst decide what to do with a network alert. For each alert it gives:
 
 - the **type of attack**, from two Random Forests and XGBoost, averaged and calibrated
-- the **severity** (Low, Medium, High or Critical), from a model that learned from independent human ratings, with the risk formula R(x) shown next to it
+- the **severity** (Low, Medium, High or Critical), from a model that learned from independent human ratings and a rule for Critical learned from 530 rated alerts, with the risk formula R(x) shown next to it
 - the most likely **MITRE ATT&CK techniques**, found with Sentence-BERT and checked against the ATT&CK database
 - a **decision**: recommend a technique, or send the alert to an analyst when the system is not sure
 - an optional **explanation written by Gemini** from the retrieved evidence, with its sources checked
@@ -52,7 +52,15 @@ streamlit run app/app.py
 
 Open **Network Flow Classifier**, pick one of the sample flows and run it. You can also upload a CSV file with the 42 UNSW-NB15 fields.
 
-Gemini is optional. To use it, copy `.env.example` to `.env` and put your own key in it. The app asks for your approval before it sends anything to Gemini. Never commit `.env`.
+Gemini is optional. To use it, copy `.env.example` to `.env` and put your own key in it. The app asks for your approval before it sends anything to Gemini, and it masks IP addresses, e-mail addresses and user names first. Never commit `.env`.
+
+Sign-in is optional too. Add the first user with
+
+```powershell
+python scripts/manage_users.py add <user name> <viewer|analyst|admin>
+```
+
+The password is asked for and stored only as a salted hash in `data/users.json`. As soon as that file exists, the app asks everyone to sign in: a viewer can only read, an analyst can triage and use Gemini, and an admin can also delete incidents and read the audit log. Delete the file to turn sign-in off.
 
 ## Run the tests
 
@@ -60,7 +68,7 @@ Gemini is optional. To use it, copy `.env.example` to `.env` and put your own ke
 python scripts/check_everything_v1.py
 ```
 
-This runs the 399 unit tests and the checks of the app's pages. Tests that need the reviewers' private files or an older model are skipped.
+This runs the 427 unit tests and the checks of the app's pages. Tests that need the reviewers' private files or an older model are skipped.
 
 ## Folders
 
@@ -68,7 +76,7 @@ This runs the 399 unit tests and the checks of the app's pages. Tests that need 
 |---|---|
 | `app/` | The Streamlit app, one file per page in `app/views/` |
 | `src/` | The main program: classifier, severity, ATT&CK search, decision, Gemini, evaluation |
-| `configs/` | Settings. The app uses `flow_pipeline_v5.json`, `flow_risk_v5.json`, `retrieval_v1.json` and `attack_example_search_v2.json` |
+| `configs/` | Settings. The app uses `flow_pipeline_v6.json`, `flow_risk_v6.json`, `retrieval_v1.json` and `attack_example_search_v2.json` |
 | `scripts/` | Setup, training and experiments |
 | `tests/` | Unit tests |
 | `results/` | The saved results that the app shows and the models are built from |
@@ -80,26 +88,32 @@ Some experiment scripts also need larger datasets or the reviewers' private file
 | Question | Result |
 |---|---|
 | How well are the ten traffic types recognised? | Macro-F1 0.54 and accuracy 0.76 on all 82,332 official test flows |
+| Does the score hold on flows never used for choosing? | The full capture has 2,227,727 flows that neither official file contains, but only normal and Generic ones. On them, 99.9% of normal flows are left alone (75.5% on the test file) and 98.7% of Generic flows are recognised (97.4%) |
 | Does it help to leave unsure alerts to an analyst? | Accuracy 0.85 on the 84% of flows it decides itself |
 | How well does the severity model agree with people? | Macro-F1 0.76 in cross-validation on 450 rated alerts. It finds 42 of the 49 serious ones |
 | How good is the risk formula R(x) on new alerts? | Macro-F1 0.58 on 150 new alerts with learned weights, 0.32 with the starting weights |
+| When is an alert Critical? | On 80 new alerts the old rule (R(x) at least 0.75) found none of 11 Critical ones. The new rule (a completed session on an important service with at least 100,000 bytes returned, or an FTP login) finds 14 of 15 in cross-validation on 530 rated alerts |
+| How much work is left for an analyst? | On all 82,332 test flows: 57.6% go to an analyst, 33.2% are closed as "no attack" (1.45% of the attacks are missed this way) and 9.2% get a recommended technique |
 | Are Gemini's statements supported by the evidence? | Two reviewers judged 60 alerts: 97.1% supported with retrieval, 99.5% without. Retrieval makes the sources checkable, but does not make the text better supported |
+| Does it save an analyst's time? | Not in a first small study: two reviewers needed a median of 14.1 s per alert with its output and 11.1 s without. Their attack-or-normal calls were right more often with it (27 against 19 of 40), mainly for one of the two |
+| Can text in a log steer Gemini? | In a live test with 12 injected instructions in one synthetic incident, Gemini followed none and pointed out 8 |
 
 The app's **Research Results** page shows every experiment with charts and tables.
 
 ### Limitations
 
-- The classifier saw the official test file three times while its settings were chosen.
-- The severity score of 0.76 comes from cross-validation, not from a test on new alerts.
+- The classifier saw the official test file three times while its settings were chosen. A fresh test was possible only for normal and Generic flows, because the official files contain every flow of the other eight types.
+- The severity score of 0.76 comes from cross-validation. The rule for Critical is cross-validated only, and most of its Critical examples share one pattern. A fourth rating round of 80 new alerts to test it is prepared (`scripts/severity_round4_v1.py`) but not yet rated.
 - The rare attack types are often confused with each other.
 - A model trained on one network does not work well on another without some labelled flows from it.
-- The system has not been used by analysts in a real security team.
+- The system has not been used by analysts in a real security team. The only timed study had two reviewers and 40 alerts, and TriageMind did not save them time.
 
 ## Data sources
 
 | Source | Used for |
 |---|---|
 | [UNSW-NB15](https://research.unsw.edu.au/projects/unsw-nb15-dataset) (Moustafa and Slay, 2015) | Training and testing |
+| [UNSW-NB15, the four full CSV files](https://doi.org/10.5281/zenodo.10140548) (copy on Zenodo, CC BY 4.0) | Final test on unseen flows |
 | [MITRE ATT&CK](https://attack.mitre.org/) Enterprise 19.2 | Technique search |
 | [Atomic Red Team](https://github.com/redcanaryco/atomic-red-team) (MIT licence) | Examples for typed incidents |
 | [Sigma](https://github.com/SigmaHQ/sigma) (Detection Rule License 1.1) | Examples for typed incidents |

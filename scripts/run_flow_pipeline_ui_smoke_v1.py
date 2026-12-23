@@ -6,6 +6,7 @@ the SYNTHETIC mock generator substituted for the live client (consent gate,
 verifier banner, narrative rendering). Writes
 results/ui_checks/flow_page/apptest_summary_v2_offline_and_gemini_mode.json
 (the v1 summary from the offline-only page is preserved).
+The page writes audit rows; they go to a temporary database, never to data/triage_mind.db.
 """
 
 from __future__ import annotations
@@ -13,6 +14,7 @@ from __future__ import annotations
 import json
 import os
 import sys
+import tempfile
 import time
 from pathlib import Path
 
@@ -46,6 +48,31 @@ def main(OUTPUT: Path = OUTPUT) -> None:
     os.environ["TRIAGEMIND_ROOT"] = str(ROOT)
     os.environ.setdefault("HF_HUB_OFFLINE", "1")
     os.environ.setdefault("TRANSFORMERS_OFFLINE", "1")
+    sys.path.insert(0, str(ROOT))
+    import src.database.db_manager as dbm
+
+    temporary = tempfile.TemporaryDirectory(prefix="triagemind_flow_page_smoke_")
+    original_init = dbm.DatabaseManager.__init__
+
+    def temporary_database_init(self, db_path=None):  # the page's audit rows must not reach the real database
+        original_init(self, db_path or Path(temporary.name) / "temporary.sqlite3")
+
+    dbm.DatabaseManager.__init__ = temporary_database_init
+    try:
+        checks = run_page()
+        checks["audit_rows_in_temporary_database"] = len(dbm.DatabaseManager().get_audit_log(200))
+    finally:
+        dbm.DatabaseManager.__init__ = original_init
+        temporary.cleanup()
+    checks["passed"] = checks["passed"] and checks["audit_rows_in_temporary_database"] > 0
+    OUTPUT.mkdir(parents=True, exist_ok=True)
+    checks["note"] = "Gemini mode exercised with the SYNTHETIC mock generator; no live API call. Audit rows went to a temporary database."
+    (OUTPUT / "apptest_summary_v2_offline_and_gemini_mode.json").write_text(json.dumps(checks, indent=2), encoding="utf-8")
+    print(json.dumps(checks, indent=2))
+    sys.exit(0 if checks["passed"] else 1)
+
+
+def run_page() -> dict:
     from streamlit.testing.v1 import AppTest
 
     start = time.time()
@@ -80,11 +107,7 @@ def main(OUTPUT: Path = OUTPUT) -> None:
                         and checks["gemini_without_consent_warned"] and not checks["gemini_exceptions"]
                         and checks["gemini_narrative_heading"] and len(checks["gemini_verifier_banner"]) == 1
                         and checks["gemini_decision_banners"] == checks["decision_banners"])
-    OUTPUT.mkdir(parents=True, exist_ok=True)
-    checks["note"] = "Gemini mode exercised with the SYNTHETIC mock generator; no live API call."
-    (OUTPUT / "apptest_summary_v2_offline_and_gemini_mode.json").write_text(json.dumps(checks, indent=2), encoding="utf-8")
-    print(json.dumps(checks, indent=2))
-    sys.exit(0 if checks["passed"] else 1)
+    return checks
 
 
 if __name__ == "__main__":

@@ -1,0 +1,130 @@
+{
+  "experiment": "ensemble_importance_v1",
+  "created_local": "2026-12-22T11:55:41",
+  "plan": "Which fields does the app's whole classifier rely on? (22 Dec 2026)\n\nAsked by the project guide: the SHAP analysis of Chapter 5 explains one Random Forest, not the app's classifier (the average\nof two forests and XGBoost, with one calibration power and one factor per category). Exact TreeSHAP values of that whole\nmodel do not exist in one space: the forests give probabilities, XGBoost log-odds, and the power and factors act after the\naverage. Permutation importance (Breiman 2001; Fisher et al. 2019) needs only the model's answers, so it covers the whole\nclassifier as the app uses it.\n\nPlan   20,000 flows drawn at random (seed 20261222) from the official test file. For each of the 42 input fields, its\n       values are shuffled among these flows (3 repetitions) and the fall in macro-F1 and accuracy is measured. Nothing is\n       refitted. The ranking is compared with the single forest's SHAP ranking (results/shap_v6/stratified_500) and its\n       permutation ranking (results/unsw_multiclass_permutation_importance_v1): Spearman correlation and shared top ten.\nUsage: python scripts/explain_ensemble_v1.py   -> results/ensemble_importance_v1/\n",
+  "model": "models/unsw_nb15_blend_v3",
+  "flows": 20000,
+  "repeats": 3,
+  "score_without_shuffling": {
+    "macro_f1": 0.5499139595486648,
+    "accuracy": 0.76675
+  },
+  "top10": [
+    {
+      "field": "sbytes",
+      "macro_f1_drop": 0.2077,
+      "accuracy_drop": 0.0819
+    },
+    {
+      "field": "sttl",
+      "macro_f1_drop": 0.0901,
+      "accuracy_drop": 0.0307
+    },
+    {
+      "field": "service",
+      "macro_f1_drop": 0.0653,
+      "accuracy_drop": 0.0384
+    },
+    {
+      "field": "dbytes",
+      "macro_f1_drop": 0.0502,
+      "accuracy_drop": 0.0128
+    },
+    {
+      "field": "smean",
+      "macro_f1_drop": 0.0316,
+      "accuracy_drop": 0.0044
+    },
+    {
+      "field": "proto",
+      "macro_f1_drop": 0.0266,
+      "accuracy_drop": -0.0019
+    },
+    {
+      "field": "ct_dst_src_ltm",
+      "macro_f1_drop": 0.0192,
+      "accuracy_drop": 0.0102
+    },
+    {
+      "field": "spkts",
+      "macro_f1_drop": 0.0149,
+      "accuracy_drop": 0.0059
+    },
+    {
+      "field": "ct_srv_dst",
+      "macro_f1_drop": 0.01,
+      "accuracy_drop": 0.001
+    },
+    {
+      "field": "dload",
+      "macro_f1_drop": 0.0066,
+      "accuracy_drop": -0.0003
+    }
+  ],
+  "fields_whose_shuffling_changes_macro_f1_by_less_than_0.001": [
+    "ct_srv_src",
+    "dmean",
+    "ct_ftp_cmd",
+    "is_sm_ips_ports",
+    "is_ftp_login",
+    "dtcpb",
+    "stcpb",
+    "sload",
+    "state",
+    "dur",
+    "dwin",
+    "swin",
+    "ct_flw_http_mthd"
+  ],
+  "comparison": {
+    "single_forest_shap": {
+      "fields_compared": 42,
+      "spearman": 0.40961024228182485,
+      "shared_top10": [
+        "ct_dst_src_ltm",
+        "ct_srv_dst",
+        "proto",
+        "sbytes",
+        "service",
+        "smean",
+        "sttl"
+      ],
+      "top10_there": [
+        "service",
+        "proto",
+        "sttl",
+        "sbytes",
+        "ct_dst_src_ltm",
+        "smean",
+        "ct_srv_dst",
+        "dttl",
+        "state",
+        "ct_state_ttl"
+      ]
+    },
+    "single_forest_permutation": {
+      "fields_compared": 42,
+      "spearman": 0.49598897982335316,
+      "shared_top10": [
+        "dbytes",
+        "sbytes",
+        "service",
+        "smean",
+        "sttl"
+      ],
+      "top10_there": [
+        "service",
+        "smean",
+        "sbytes",
+        "sttl",
+        "synack",
+        "dloss",
+        "response_body_len",
+        "dbytes",
+        "sloss",
+        "ct_dst_ltm"
+      ]
+    }
+  },
+  "seconds": 100.0
+}

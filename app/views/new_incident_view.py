@@ -25,6 +25,7 @@ from src.pipeline.flow_triage import safe_error_detail
 from src.triage.mitre_retrieval import load_retrieval_config
 
 from . import data, ui
+from .access import audit, require
 from .incident import as_record, render_incident, review_notice
 
 
@@ -232,6 +233,8 @@ def render_new_incident() -> None:
             gemini_consent = st.checkbox(
                 "I approve sending these logs to the Gemini API (Gemini AI Analysis only)",
                 value=False,
+                help="Before sending, IP, MAC and e-mail addresses and the values of user and host fields are replaced "
+                     "by placeholders such as [IP-1]. The original logs stay on this computer.",
             )
 
         submitted = st.form_submit_button(
@@ -265,6 +268,13 @@ def render_new_incident() -> None:
             "Offline Analysis."
         )
         return
+
+    if not require("triage"):
+        return
+    if analysis_mode != "Offline Analysis":
+        if not require("use_llm"):
+            return
+        audit("llm_run_approved", title.strip()[:80], "Gemini, typed incident; addresses and names masked before sending")
 
     # ---------------------------------------------------------
     # INCIDENT ANALYSIS
@@ -315,7 +325,10 @@ def render_new_incident() -> None:
             else None
         )
 
-        saved = DatabaseManager().save_incident(report)
+        saved = require("save_incident") and DatabaseManager().save_incident(report)
+        audit("incident_analysis", title.strip()[:80], analysis_mode)
+        if saved:
+            audit("incident_saved", getattr(report, "incident_id", ""))
         st.session_state["incident_result"] = {
             "incident": as_record(report), "mode": analysis_mode, "saved": saved, "mapping_confidence": mapping_confidence,
             "abstention": abstention, "category": category, "logs": logs,

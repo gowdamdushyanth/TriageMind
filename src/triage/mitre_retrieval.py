@@ -23,6 +23,7 @@ from src.retrieval.attack_examples import ExampleIndex, atomic_commands, build_q
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 MITRE_FILE = PROJECT_ROOT / "mitre" / "enterprise-attack.json"
+DEFAULT_MITRE_FILE = MITRE_FILE  # the file whose SHA-256 the search settings record
 RETRIEVAL_CONFIG_FILE = PROJECT_ROOT / "configs" / "retrieval_v1.json"
 MODEL_NAME = "sentence-transformers/all-MiniLM-L6-v2"
 EXAMPLE_CONFIG_FILE = PROJECT_ROOT / "configs" / "attack_example_search_v2.json"
@@ -92,6 +93,16 @@ def _verified(config: dict, name: str) -> Path | None:
     return path if path.is_file() and hashlib.sha256(path.read_bytes()).hexdigest() == config[f"{name}_sha256"] else None
 
 
+def check_corpus(config: dict) -> None:
+    """Refuse an ATT&CK file that is not the recorded one (a changed or poisoned knowledge base). Added 22 Dec 2026."""
+    expected = str(config.get("corpus_expected_sha256", "")).lower()
+    if expected and MITRE_FILE == DEFAULT_MITRE_FILE and MITRE_FILE.is_file():
+        actual = hashlib.sha256(MITRE_FILE.read_bytes()).hexdigest()
+        if actual != expected:
+            raise ValueError(f"The ATT&CK file {MITRE_FILE.name} is not the recorded version (SHA-256 {actual[:12]}..., "
+                             f"expected {expected[:12]}...). Restore it, or record the new file's SHA-256 in the search settings.")
+
+
 class MitreRetriever:
     """Retrieve relevant MITRE ATT&CK techniques from the local corpus."""
 
@@ -99,6 +110,7 @@ class MitreRetriever:
 
     def __init__(self, model_name: str | None = None, config: dict | None = None):
         self.config = config if config is not None else load_retrieval_config()
+        check_corpus(self.config)
         self.techniques, self.corpus_version = self._load_corpus()
         model_name = model_name or self.config.get("embedding_model", MODEL_NAME)
         encoder_kwargs = {"device": self.config.get("model_device", "cpu")}

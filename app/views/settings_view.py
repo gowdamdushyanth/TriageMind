@@ -11,10 +11,12 @@ import pandas as pd
 import streamlit as st
 
 from src.ai.live_generator import DEFAULT_MODEL, gemini_configured
-from src.database.db_manager import DEFAULT_DB_PATH
+from src.database.db_manager import DEFAULT_DB_PATH, DatabaseManager
+from src.security.access import allowed
 from src.pipeline.flow_triage import load_pipeline_config
 
 from . import ui
+from .access import current_user
 from .network_flow_view import SESSION_GEMINI_CALL_LIMIT
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -218,6 +220,21 @@ def render_settings() -> None:
              "Network-flow reports are not stored; download them as JSON from the Network Flow page.")
     st.code(str(DEFAULT_DB_PATH), language="text")
     st.caption("The file exists." if DEFAULT_DB_PATH.exists() else "The file is created on the first saved incident.")
+
+    # ------------------------------------------------------------------ access and audit
+    st.subheader("Sign-in, roles and audit log")
+    st.write("Sign-in is optional. When the file data/users.json exists (create it with scripts/manage_users.py), everyone must "
+             "sign in. A viewer may read; an analyst may also triage, approve Gemini runs and save incidents; an admin may also "
+             "delete incidents and read this log. Passwords are kept only as salted PBKDF2 hashes. Before Gemini AI Analysis, "
+             "IP, MAC and e-mail addresses and user and host names in the logs are masked.")
+    if allowed(current_user(), "read_audit_log"):
+        rows = DatabaseManager().get_audit_log(200)
+        if rows:
+            ui.text_table(pd.DataFrame(rows)[["created_at", "username", "role", "action", "target", "detail"]])
+        else:
+            st.caption("No action has been logged yet.")
+    else:
+        st.caption("Only an admin can read the audit log.")
 
     # ------------------------------------------------------------------ stack
     st.subheader("Technology stack (synopsis section 35)")

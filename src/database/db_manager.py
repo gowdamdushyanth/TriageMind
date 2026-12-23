@@ -8,6 +8,7 @@ Uses Python's built-in sqlite3 module.
 import json
 import sqlite3
 from contextlib import contextmanager
+from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Iterator
 
@@ -204,3 +205,52 @@ class DatabaseManager:
         except sqlite3.Error as error:
             print(f"[DatabaseManager] Could not delete incident: {error}")
             return False
+
+    # ------------------------------------------------------------------
+    # Audit log (added 22 Dec 2026): who did what, and when. Rows are only added, never changed or deleted by the app.
+    AUDIT_ACTIONS = ("sign_in", "sign_in_failed", "sign_out", "flow_triage", "batch_triage", "llm_run_approved", "incident_analysis",
+                     "incident_saved", "incident_deleted", "permission_denied")
+
+    def _initialize_audit(self, connection: sqlite3.Connection) -> None:
+        connection.execute(
+            """
+            CREATE TABLE IF NOT EXISTS audit_log (
+                event_id INTEGER PRIMARY KEY AUTOINCREMENT,
+                created_at TEXT NOT NULL,
+                username TEXT NOT NULL,
+                role TEXT NOT NULL,
+                action TEXT NOT NULL,
+                target TEXT NOT NULL,
+                detail TEXT NOT NULL
+            )
+            """
+        )
+
+    def log_event(self, user: dict | None, action: str, target: str = "", detail: str = "") -> bool:
+        """Add one row. ``detail`` is short text for a person; never put secrets, prompts or logs in it."""
+        if action not in self.AUDIT_ACTIONS:
+            raise ValueError(f"Unknown audit action {action!r}")
+        user = user or {}
+        try:
+            with self._connection() as connection:
+                self._initialize_audit(connection)
+                connection.execute(
+                    "INSERT INTO audit_log (created_at, username, role, action, target, detail) VALUES (?, ?, ?, ?, ?, ?)",
+                    (datetime.now(timezone.utc).isoformat(timespec="seconds"), str(user.get("username", "unknown"))[:64],
+                     str(user.get("role", "unknown"))[:16], action, str(target)[:200], str(detail)[:500]),
+                )
+            return True
+        except sqlite3.Error as error:
+            print(f"[DatabaseManager] Could not write the audit log: {error}")
+            return False
+
+    def get_audit_log(self, limit: int = 200) -> list[dict[str, Any]]:
+        """The newest ``limit`` rows, newest first."""
+        try:
+            with self._connection() as connection:
+                self._initialize_audit(connection)
+                rows = connection.execute("SELECT * FROM audit_log ORDER BY event_id DESC LIMIT ?", (int(limit),)).fetchall()
+            return [dict(row) for row in rows]
+        except sqlite3.Error as error:
+            print(f"[DatabaseManager] Could not read the audit log: {error}")
+            return []

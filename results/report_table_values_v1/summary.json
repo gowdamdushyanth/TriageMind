@@ -1,0 +1,39 @@
+{
+ "created": "2026-12-23T06:05:05",
+ "gemini_answer_time": {
+  "rag": {
+   "source": "results/generation_evaluation_v1/gemini_20261213_102830/generations_rag.jsonl",
+   "answers": 60,
+   "median_seconds": 18.22,
+   "p95_seconds": 52.23,
+   "note": "Wall-clock time of one API call, answered calls only. Live runs on the free tier span several days, and the time includes the service's queueing and retries, so it describes the service on those days rather than the model or the pipeline (the offline pipeline takes about 0.1 s per flow: results/ablation_v6)."
+  },
+  "llm_only": {
+   "source": "results/generation_evaluation_v1/gemini_20261213_102830/generations_llm_only.jsonl",
+   "answers": 60,
+   "median_seconds": 15.09,
+   "p95_seconds": 66.28,
+   "note": "Wall-clock time of one API call, answered calls only. Live runs on the free tier span several days, and the time includes the service's queueing and retries, so it describes the service on those days rather than the model or the pipeline (the offline pipeline takes about 0.1 s per flow: results/ablation_v6)."
+  }
+ },
+ "accuracy_when_decided": {
+  "source": "results/independent_validation_v1/summary.json",
+  "one_copy_of_each_test_flow": 0.8187,
+  "no_conflicting_twin_in_test": 0.859
+ },
+ "hybrid_distinct_techniques_in_top5": {
+  "source": "results/attack_mapping_baselines_v1/summary.json",
+  "value": 11
+ },
+ "highest_mapping_threshold_in_sweep": {
+  "source": "results/analyst_workload_v1/tradeoff_tau_map.csv",
+  "tau_map": 0.8,
+  "review": 0.6636,
+  "recommendations_really_attacks": 0.9859
+ },
+ "unsw_model_on_own_data": {
+  "source": "results/cross_dataset_adaptation_v1/summary.json",
+  "split": "two random halves of UNSW-NB15",
+  "roc_auc": 0.9644
+ }
+}

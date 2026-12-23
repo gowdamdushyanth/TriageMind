@@ -1,0 +1,41 @@
+Independent final test on unseen UNSW-NB15 records - protocol, written 22 Dec 2026 before any model was run on these records.
+
+Why. The guide's point 24: avoid using the official test file for model selection; conduct independent final validation.
+The official test file was used three times to adopt a change (report, Section 4.3.2).
+
+Data (scripts/prepare_unsw_full_v1.py, results/unsw_full_preparation_v1/summary.json). The four full CSV files
+(2,540,047 records; Zenodo record 10140548, MD5 checked; counts equal to Moustafa and Slay 2015 except 3 more Normal).
+Independent set = full records whose 41 shared field values occur in neither the official training file nor the official
+test file: 2,124,477 Normal and 103,250 Generic flows. Every record of the other eight attack categories already occurs in
+the official files, so no fresh test of those categories is possible with this dataset. 'rate' is recomputed as
+(spkts + dpkts - 1) / dur (0 when dur is 0), which reproduces 99.5% of the official values.
+
+Model. The app's classifier (models/unsw_nb15_blend_v3, SHA-256 e1921d7a...) with its threshold tau = 0.534, unchanged.
+Nothing is fitted, tuned or chosen in this test. The script runs once; it refuses to run if summary.json exists.
+
+Primary measures (app's classifier)
+P1 Normal kept as normal: share of the unseen Normal flows predicted Normal (official test file: 0.755).
+P2 Generic recognised: share of the unseen Generic flows predicted Generic (official test file: 0.974).
+P3 Generic flows called some attack (any category except Normal).
+P4 With deferral: share decided (confidence >= tau) and share right among the decided, for each of the two categories;
+   share of unseen Normal flows that raise a confident false alert (predicted an attack with confidence >= tau).
+P5 Accuracy and macro-F1 over the two categories present, on all unseen flows together.
+Intervals: 95%, bootstrap by flow within each category (1,000 resamples of the cell counts, seed 20261222).
+Reading fixed in advance: P1 and P2 are "consistent with the test file" if within 5 percentage points of the test-file
+value, "better" if higher by more, "worse" if lower by more. The class mix differs from the test file (95% Normal here
+against 45%); no setting is adapted to it.
+
+Secondary
+S1 The same measures for the three earlier versions (earlier app, look 1, look 2). The adoption decided on the test file
+   "holds on fresh data" if the app's classifier has higher accuracy and higher macro-F1 (P5) than the earlier app, both
+   95% intervals of the differences above zero - the rule used for the adoption itself. Same check against look 2.
+S2 P1, P2 and P5 on one copy of each distinct (field values, category).
+S3 P1 and P2 per full source file (1 to 4).
+S4 The five categories most often given to unseen Normal flows.
+S5 Field-value vectors of the independent set that occur both as Normal and as Generic.
+S6 Check of the recomputed rate: on the official test file, the share of the app classifier's predictions that change
+   when 'rate' is replaced by the recomputed value; macro-F1 and accuracy with both.
+
+Limits stated in advance. Same testbed and same two capture days as the official files, so this is not a test on another
+network. Only Normal and Generic can be tested. Value-duplicates of official records are excluded, so the set leans
+towards flows that differ from the training data.

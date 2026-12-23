@@ -1,0 +1,723 @@
+{
+  "created": "2026-12-22T22:28:16",
+  "protocol_sha256": "782837f2c82b6a81dd35bde5ba5de4182214f2d544724d21de6be266a54df70f",
+  "prepared_file_sha256": "404347639bc27178d89cf8c8fb340f2a2962d405d1bffb471d3449a4838d7fe9",
+  "models": {
+    "earlier_app": {
+      "folder": "models/unsw_nb15_multiclass_calibrated_v1",
+      "tau": 0.5043
+    },
+    "look_1": {
+      "folder": "models/unsw_nb15_blend_v1",
+      "tau": 0.5409
+    },
+    "look_2": {
+      "folder": "models/unsw_nb15_blend_v2",
+      "tau": 0.5396
+    },
+    "app": {
+      "folder": "models/unsw_nb15_blend_v3",
+      "tau": 0.5343
+    }
+  },
+  "flows": {
+    "Normal": 2124477,
+    "Generic": 103250
+  },
+  "primary_app": {
+    "normal_kept": {
+      "value": 0.99871,
+      "ci95": [
+        0.99866,
+        0.99875
+      ]
+    },
+    "generic_recognised": {
+      "value": 0.98729,
+      "ci95": [
+        0.98658,
+        0.98799
+      ]
+    },
+    "generic_called_attack": {
+      "value": 0.99972,
+      "ci95": [
+        0.99961,
+        0.99982
+      ]
+    },
+    "normal_decided": {
+      "value": 0.99889,
+      "ci95": [
+        0.99885,
+        0.99894
+      ]
+    },
+    "normal_right_when_decided": {
+      "value": 0.9993,
+      "ci95": [
+        0.99926,
+        0.99933
+      ]
+    },
+    "generic_decided": {
+      "value": 0.99304,
+      "ci95": [
+        0.99253,
+        0.99351
+      ]
+    },
+    "generic_right_when_decided": {
+      "value": 0.99205,
+      "ci95": [
+        0.99152,
+        0.99264
+      ]
+    },
+    "normal_confident_false_alert": {
+      "value": 0.0007,
+      "ci95": [
+        0.00067,
+        0.00073
+      ]
+    },
+    "accuracy": {
+      "value": 0.99818,
+      "ci95": [
+        0.99812,
+        0.99823
+      ]
+    },
+    "macro_f1_two_categories": {
+      "value": 0.99647,
+      "ci95": [
+        0.99629,
+        0.99664
+      ]
+    }
+  },
+  "reading_against_test_file": {
+    "normal_kept": {
+      "test_file": 0.755,
+      "fresh": 0.99871,
+      "reading": "better"
+    },
+    "generic_recognised": {
+      "test_file": 0.974,
+      "fresh": 0.98729,
+      "reading": "consistent with the test file"
+    }
+  },
+  "secondary": {
+    "S1_per_model": {
+      "app": {
+        "normal_kept": {
+          "value": 0.99871,
+          "ci95": [
+            0.99866,
+            0.99875
+          ]
+        },
+        "generic_recognised": {
+          "value": 0.98729,
+          "ci95": [
+            0.98658,
+            0.98799
+          ]
+        },
+        "generic_called_attack": {
+          "value": 0.99972,
+          "ci95": [
+            0.99961,
+            0.99982
+          ]
+        },
+        "normal_decided": {
+          "value": 0.99889,
+          "ci95": [
+            0.99885,
+            0.99894
+          ]
+        },
+        "normal_right_when_decided": {
+          "value": 0.9993,
+          "ci95": [
+            0.99926,
+            0.99933
+          ]
+        },
+        "generic_decided": {
+          "value": 0.99304,
+          "ci95": [
+            0.99253,
+            0.99351
+          ]
+        },
+        "generic_right_when_decided": {
+          "value": 0.99205,
+          "ci95": [
+            0.99152,
+            0.99264
+          ]
+        },
+        "normal_confident_false_alert": {
+          "value": 0.0007,
+          "ci95": [
+            0.00067,
+            0.00073
+          ]
+        },
+        "accuracy": {
+          "value": 0.99818,
+          "ci95": [
+            0.99812,
+            0.99823
+          ]
+        },
+        "macro_f1_two_categories": {
+          "value": 0.99647,
+          "ci95": [
+            0.99629,
+            0.99664
+          ]
+        }
+      },
+      "earlier_app": {
+        "normal_kept": {
+          "value": 0.90032,
+          "ci95": [
+            0.89992,
+            0.90072
+          ]
+        },
+        "generic_recognised": {
+          "value": 0.97845,
+          "ci95": [
+            0.97753,
+            0.97934
+          ]
+        },
+        "generic_called_attack": {
+          "value": 0.99979,
+          "ci95": [
+            0.99969,
+            0.99987
+          ]
+        },
+        "normal_decided": {
+          "value": 0.89793,
+          "ci95": [
+            0.89752,
+            0.89835
+          ]
+        },
+        "normal_right_when_decided": {
+          "value": 0.99922,
+          "ci95": [
+            0.99918,
+            0.99926
+          ]
+        },
+        "generic_decided": {
+          "value": 0.99128,
+          "ci95": [
+            0.99071,
+            0.99184
+          ]
+        },
+        "generic_right_when_decided": {
+          "value": 0.98555,
+          "ci95": [
+            0.98482,
+            0.9863
+          ]
+        },
+        "normal_confident_false_alert": {
+          "value": 0.0007,
+          "ci95": [
+            0.00067,
+            0.00074
+          ]
+        },
+        "accuracy": {
+          "value": 0.90394,
+          "ci95": [
+            0.90356,
+            0.90432
+          ]
+        },
+        "macro_f1_two_categories": {
+          "value": 0.71875,
+          "ci95": [
+            0.71812,
+            0.71936
+          ]
+        }
+      },
+      "look_1": {
+        "normal_kept": {
+          "value": 0.99841,
+          "ci95": [
+            0.99836,
+            0.99847
+          ]
+        },
+        "generic_recognised": {
+          "value": 0.9844,
+          "ci95": [
+            0.98366,
+            0.98509
+          ]
+        },
+        "generic_called_attack": {
+          "value": 0.99985,
+          "ci95": [
+            0.99976,
+            0.99991
+          ]
+        },
+        "normal_decided": {
+          "value": 0.99879,
+          "ci95": [
+            0.99874,
+            0.99883
+          ]
+        },
+        "normal_right_when_decided": {
+          "value": 0.99908,
+          "ci95": [
+            0.99904,
+            0.99912
+          ]
+        },
+        "generic_decided": {
+          "value": 0.99151,
+          "ci95": [
+            0.99096,
+            0.99198
+          ]
+        },
+        "generic_right_when_decided": {
+          "value": 0.99018,
+          "ci95": [
+            0.98959,
+            0.99077
+          ]
+        },
+        "normal_confident_false_alert": {
+          "value": 0.00092,
+          "ci95": [
+            0.00087,
+            0.00096
+          ]
+        },
+        "accuracy": {
+          "value": 0.99776,
+          "ci95": [
+            0.99771,
+            0.99783
+          ]
+        },
+        "macro_f1_two_categories": {
+          "value": 0.99567,
+          "ci95": [
+            0.99548,
+            0.99585
+          ]
+        }
+      },
+      "look_2": {
+        "normal_kept": {
+          "value": 0.99864,
+          "ci95": [
+            0.99859,
+            0.99869
+          ]
+        },
+        "generic_recognised": {
+          "value": 0.9844,
+          "ci95": [
+            0.98364,
+            0.98516
+          ]
+        },
+        "generic_called_attack": {
+          "value": 0.99976,
+          "ci95": [
+            0.99966,
+            0.99985
+          ]
+        },
+        "normal_decided": {
+          "value": 0.99889,
+          "ci95": [
+            0.99884,
+            0.99893
+          ]
+        },
+        "normal_right_when_decided": {
+          "value": 0.99922,
+          "ci95": [
+            0.99919,
+            0.99926
+          ]
+        },
+        "generic_decided": {
+          "value": 0.99142,
+          "ci95": [
+            0.99086,
+            0.99201
+          ]
+        },
+        "generic_right_when_decided": {
+          "value": 0.99027,
+          "ci95": [
+            0.98965,
+            0.99088
+          ]
+        },
+        "normal_confident_false_alert": {
+          "value": 0.00078,
+          "ci95": [
+            0.00074,
+            0.00081
+          ]
+        },
+        "accuracy": {
+          "value": 0.99798,
+          "ci95": [
+            0.99792,
+            0.99804
+          ]
+        },
+        "macro_f1_two_categories": {
+          "value": 0.99572,
+          "ci95": [
+            0.99553,
+            0.99592
+          ]
+        }
+      }
+    },
+    "S1_differences_app_minus": {
+      "earlier_app": {
+        "normal_kept": {
+          "value": 0.09839,
+          "ci95": [
+            0.09798,
+            0.09881
+          ]
+        },
+        "generic_recognised": {
+          "value": 0.00884,
+          "ci95": [
+            0.00826,
+            0.00942
+          ]
+        },
+        "generic_called_attack": {
+          "value": -7e-05,
+          "ci95": [
+            -0.00016,
+            2e-05
+          ]
+        },
+        "normal_decided": {
+          "value": 0.10096,
+          "ci95": [
+            0.10054,
+            0.10138
+          ]
+        },
+        "normal_right_when_decided": {
+          "value": 8e-05,
+          "ci95": [
+            5e-05,
+            0.00011
+          ]
+        },
+        "generic_decided": {
+          "value": 0.00175,
+          "ci95": [
+            0.0012,
+            0.00233
+          ]
+        },
+        "generic_right_when_decided": {
+          "value": 0.0065,
+          "ci95": [
+            0.00597,
+            0.00706
+          ]
+        },
+        "normal_confident_false_alert": {
+          "value": -0.0,
+          "ci95": [
+            -3e-05,
+            2e-05
+          ]
+        },
+        "accuracy": {
+          "value": 0.09424,
+          "ci95": [
+            0.09385,
+            0.09463
+          ]
+        },
+        "macro_f1_two_categories": {
+          "value": 0.27772,
+          "ci95": [
+            0.2771,
+            0.27835
+          ]
+        }
+      },
+      "look_1": {
+        "normal_kept": {
+          "value": 0.00029,
+          "ci95": [
+            0.00027,
+            0.00032
+          ]
+        },
+        "generic_recognised": {
+          "value": 0.0029,
+          "ci95": [
+            0.00259,
+            0.00322
+          ]
+        },
+        "generic_called_attack": {
+          "value": -0.00013,
+          "ci95": [
+            -0.00019,
+            -6e-05
+          ]
+        },
+        "normal_decided": {
+          "value": 0.0001,
+          "ci95": [
+            7e-05,
+            0.00013
+          ]
+        },
+        "normal_right_when_decided": {
+          "value": 0.00022,
+          "ci95": [
+            0.0002,
+            0.00024
+          ]
+        },
+        "generic_decided": {
+          "value": 0.00153,
+          "ci95": [
+            0.00109,
+            0.00201
+          ]
+        },
+        "generic_right_when_decided": {
+          "value": 0.00187,
+          "ci95": [
+            0.00159,
+            0.00217
+          ]
+        },
+        "normal_confident_false_alert": {
+          "value": -0.00022,
+          "ci95": [
+            -0.00024,
+            -0.0002
+          ]
+        },
+        "accuracy": {
+          "value": 0.00041,
+          "ci95": [
+            0.00039,
+            0.00044
+          ]
+        },
+        "macro_f1_two_categories": {
+          "value": 0.0008,
+          "ci95": [
+            0.00072,
+            0.00089
+          ]
+        }
+      },
+      "look_2": {
+        "normal_kept": {
+          "value": 6e-05,
+          "ci95": [
+            5e-05,
+            8e-05
+          ]
+        },
+        "generic_recognised": {
+          "value": 0.0029,
+          "ci95": [
+            0.00256,
+            0.00324
+          ]
+        },
+        "generic_called_attack": {
+          "value": -4e-05,
+          "ci95": [
+            -8e-05,
+            0.0
+          ]
+        },
+        "normal_decided": {
+          "value": 1e-05,
+          "ci95": [
+            -1e-05,
+            2e-05
+          ]
+        },
+        "normal_right_when_decided": {
+          "value": 8e-05,
+          "ci95": [
+            7e-05,
+            9e-05
+          ]
+        },
+        "generic_decided": {
+          "value": 0.00162,
+          "ci95": [
+            0.00119,
+            0.00207
+          ]
+        },
+        "generic_right_when_decided": {
+          "value": 0.00178,
+          "ci95": [
+            0.00152,
+            0.00206
+          ]
+        },
+        "normal_confident_false_alert": {
+          "value": -8e-05,
+          "ci95": [
+            -9e-05,
+            -6e-05
+          ]
+        },
+        "accuracy": {
+          "value": 0.00019,
+          "ci95": [
+            0.00018,
+            0.00022
+          ]
+        },
+        "macro_f1_two_categories": {
+          "value": 0.00075,
+          "ci95": [
+            0.00066,
+            0.00084
+          ]
+        }
+      }
+    },
+    "S1_adoption_holds_on_fresh_data": {
+      "app_vs_earlier_app": {
+        "accuracy": {
+          "value": 0.09424,
+          "ci95": [
+            0.09385,
+            0.09463
+          ]
+        },
+        "macro_f1_two_categories": {
+          "value": 0.27772,
+          "ci95": [
+            0.2771,
+            0.27835
+          ]
+        },
+        "holds": true
+      },
+      "app_vs_look_2": {
+        "accuracy": {
+          "value": 0.00019,
+          "ci95": [
+            0.00018,
+            0.00022
+          ]
+        },
+        "macro_f1_two_categories": {
+          "value": 0.00075,
+          "ci95": [
+            0.00066,
+            0.00084
+          ]
+        },
+        "holds": true
+      }
+    },
+    "S2_one_copy_per_distinct_flow": {
+      "flows": {
+        "Normal": 1852585,
+        "Generic": 9904
+      },
+      "normal_kept": 0.9986,
+      "generic_recognised": 0.86904,
+      "generic_called_attack": 0.99707,
+      "normal_decided": 0.99875,
+      "normal_right_when_decided": 0.99927,
+      "generic_decided": 0.92761,
+      "generic_right_when_decided": 0.91292,
+      "normal_confident_false_alert": 0.00073,
+      "accuracy": 0.99791,
+      "macro_f1_two_categories": 0.96456
+    },
+    "S3_per_source_file": {
+      "1": {
+        "normal_kept": 0.9963,
+        "generic_recognised": NaN,
+        "Normal": 658831,
+        "Generic": 0
+      },
+      "2": {
+        "normal_kept": 0.9999,
+        "generic_recognised": 0.977,
+        "Normal": 598091,
+        "Generic": 16034
+      },
+      "3": {
+        "normal_kept": 0.9997,
+        "generic_recognised": 0.9904,
+        "Normal": 526391,
+        "Generic": 81243
+      },
+      "4": {
+        "normal_kept": 0.9998,
+        "generic_recognised": 0.9732,
+        "Normal": 341164,
+        "Generic": 5973
+      }
+    },
+    "S4_categories_given_to_normal_flows": {
+      "Normal": 2121730,
+      "Fuzzers": 1484,
+      "Exploits": 766,
+      "Shellcode": 248,
+      "DoS": 231
+    },
+    "S5_vectors_with_both_labels": {
+      "vectors": 0,
+      "flows": 0,
+      "flows_per_category": {}
+    },
+    "S6_rate_check_on_official_test_file": {
+      "share_of_predictions_changed": 0.00102,
+      "with_official_rate": {
+        "macro_f1": 0.5416,
+        "accuracy": 0.763
+      },
+      "with_recomputed_rate": {
+        "macro_f1": 0.5416,
+        "accuracy": 0.763
+      }
+    }
+  },
+  "seconds": 147
+}
