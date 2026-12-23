@@ -1,6 +1,8 @@
 import sqlite3
 import tempfile
 import unittest
+
+import temporary_key  # noqa: F401  (a throw-away encryption key, never the user's own)
 from pathlib import Path
 
 from src.database.db_manager import DatabaseManager

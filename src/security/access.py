@@ -1,12 +1,19 @@
-"""Optional sign-in with three roles (added 22 Dec 2026).
+"""Sign-in with three roles (added 22 Dec 2026; on by default since 23 Dec 2026, point 53 of the guide's review).
 
-Sign-in is OFF until a users file exists (data/users.json, not in git; create it with scripts/manage_users.py). Then every
-visitor must sign in, and each role may do only what is listed in PERMISSIONS:
+Every visitor must sign in, and each role may do only what is listed in PERMISSIONS:
   viewer    read dashboards, results and saved incidents
   analyst   also triage flows and incidents, approve a Gemini run, save incidents
   admin     also delete incidents and read the audit log
+Users live in data/users.json (not in git). The first administrator is created on the computer itself with
+scripts/manage_users.py, never through the web page, so nobody who reaches the page first can make themselves administrator.
+Until a user exists the app shows only how to create one.
 Passwords are stored as PBKDF2-HMAC-SHA256 hashes with a random salt (OWASP Password Storage Cheat Sheet); the password itself
-is never stored or logged. With sign-in off the app behaves as before for the one person at the computer ("local user", admin).
+is never stored or logged. After MAX_FAILURES wrong passwords for one name within LOCKOUT_MINUTES that name is locked for the
+rest of that time, and a session ends after IDLE_MINUTES without use.
+Sign-in can be switched off only on purpose, for a single-user demo on one computer: start the app with TRIAGEMIND_SIGN_IN=off.
+The person at the computer is then the "local user" with every permission, and the sidebar says so.
+Limits: users are local to this file. There is no link to a company directory (LDAP, Active Directory, single sign-on) and no
+second factor; a SOC would put the app behind its own sign-in service for that.
 """
 
 from __future__ import annotations
@@ -32,6 +39,12 @@ PERMISSIONS = {
 }
 ITERATIONS = 600_000
 LOCAL_USER = {"username": "local user", "role": "admin", "sign_in": "off"}
+MAX_FAILURES, LOCKOUT_MINUTES, IDLE_MINUTES = 5, 15, 30
+
+
+def sign_in_required() -> bool:
+    """On unless the app was started with TRIAGEMIND_SIGN_IN=off (or 0, false, no)."""
+    return os.environ.get("TRIAGEMIND_SIGN_IN", "on").strip().lower() not in ("off", "0", "false", "no")
 
 
 def hash_password(password: str, salt: bytes | None = None, iterations: int = ITERATIONS) -> dict[str, Any]:
@@ -51,7 +64,7 @@ def verify_password(password: str, record: dict[str, Any]) -> bool:
 
 
 def load_users(path: Path | None = None) -> dict[str, dict[str, Any]]:
-    """The users file, or {} when sign-in is off. A damaged file is refused rather than ignored."""
+    """The users file, or {} when there is none yet. A damaged file is refused rather than ignored."""
     path = Path(path or os.environ.get("TRIAGEMIND_USERS_FILE") or USERS_FILE)
     if not path.is_file():
         return {}

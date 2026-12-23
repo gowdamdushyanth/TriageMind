@@ -1,6 +1,7 @@
 """The interface: every page and results section opens, and bugs found on 20 Dec 2026 stay fixed. No network, no Gemini, no real database."""
 
 import sqlite3
+import os
 import tempfile
 import unittest
 from pathlib import Path
@@ -16,6 +17,9 @@ from src.triage import mitre_retrieval
 from src.triage.parser import LogTriageParser
 
 ROOT = Path(__file__).resolve().parents[1]
+# These checks test the pages, not the sign-in (tests/test_sign_in.py does that), and never use the real encryption key.
+os.environ["TRIAGEMIND_SIGN_IN"] = "off"
+os.environ.setdefault("TRIAGEMIND_DB_KEY_FILE", str(Path(tempfile.gettempdir()) / "triagemind_check_db.key"))
 
 
 class FakePipeline:
@@ -178,6 +182,27 @@ class AppPages(unittest.TestCase):
         self.assertIn("A fresh test on flows the official files do not contain", " ".join(s.value for s in app.subheader))
         self.assertIn(f"{flows['Normal']:,} normal", " ".join(m.value for m in app.markdown))
 
+    def test_checks_added_after_the_review_are_shown(self):
+        blocks = (("Classification", "Would port numbers help the small categories?", "results/minority_ports_v1/summary.json"),
+                  ("Severity", "Compared with established ways of rating alerts", "results/severity_established_v1/summary.json"),
+                  ("Severity", "Signs that an attack succeeded", "results/success_signs_v1/summary.json"),
+                  ("Gemini", "Bigger entailment models as an automatic support check", "results/nli_support_v2/summary.json"),
+                  ("Analysts", "Can fewer alerts go to an analyst without less safety?", "results/review_reduction_v1/summary.json"),
+                  ("Other networks", "Splits by capture, time and host", "results/disjoint_splits_v1/summary.json"),
+                  ("Other networks", "Severity on inputs that UNSW-NB15 and ToN-IoT both record", "results/severity_shared_fields_v1/summary.json"),
+                  ("Ablation", "The framework as first planned, on the 60 Gemini flows", "results/first_planned_decisions_v1/summary.json"),
+                  ("Explainability", "SHAP values for the app's whole classifier", "results/ensemble_shap_v1/summary.json"))
+        app = self.open("Research Results")
+        for section, title, path in blocks:
+            with self.subTest(section=section, block=title):
+                if not (ROOT / path).is_file():
+                    self.skipTest(f"{path} not available")
+                app.session_state["results_section"] = section
+                app.run()
+                self.assertClean(app)
+                self.assertIn(title, [s.value for s in app.subheader])
+                self.assertIn(f"Source: {path}", " ".join(c.value for c in app.caption))
+
     def test_unknown_page_in_the_address_opens_the_dashboard(self):
         app = AppTest.from_file(str(ROOT / "app/app.py"), default_timeout=120)
         app.query_params["page"] = "No such page"
@@ -329,9 +354,10 @@ class Backend(unittest.TestCase):
             database = db_manager.DatabaseManager(path)
             for title in ("good", "damaged"):
                 database.save_incident(LogTriageParser.analyze_offline(title, "Other", "Other", "failed login"))
+            damaged = next(i["incident_id"] for i in database.get_all_incidents() if i["title"] == "damaged")  # titles are encrypted
             connection = sqlite3.connect(path)
             with connection:
-                connection.execute("UPDATE incidents SET iocs = '{broken' WHERE title = 'damaged'")
+                connection.execute("UPDATE incidents SET iocs = '{broken' WHERE incident_id = ?", (damaged,))
             connection.close()
             with mock.patch("builtins.print"):
                 self.assertEqual([i["title"] for i in database.get_all_incidents()], ["good"])

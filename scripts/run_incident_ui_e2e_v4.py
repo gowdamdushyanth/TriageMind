@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import os
 import argparse
 import json
 import sqlite3
@@ -11,6 +12,9 @@ from pathlib import Path
 from types import SimpleNamespace
 
 ROOT = Path(__file__).resolve().parents[1]
+# These checks test the pages, not the sign-in (tests/test_sign_in.py does that), and never use the real encryption key.
+os.environ["TRIAGEMIND_SIGN_IN"] = "off"
+os.environ.setdefault("TRIAGEMIND_DB_KEY_FILE", str(Path(tempfile.gettempdir()) / "triagemind_check_db.key"))
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 OUTPUT = ROOT / "results/ui_checks/incident_page"
@@ -182,7 +186,10 @@ def main() -> None:
             connection.close()
         if integrity != "ok" or row[0] != 1:
             raise RuntimeError(f"Temporary database check failed: integrity={integrity}, rows={row[0]}")
-        if "LOG-L000001" not in row[1] or "REVIEW REQUIRED" not in row[2]:
+        from src.security.storage_crypto import decrypt, is_encrypted
+        if not (is_encrypted(row[1]) and is_encrypted(row[2])):
+            raise RuntimeError("The saved report is not encrypted at rest")
+        if "LOG-L000001" not in decrypt(row[1]) or "REVIEW REQUIRED" not in decrypt(row[2]):
             raise RuntimeError("Persisted report lost references or review status")
         result.update({
             "status": "PASS",

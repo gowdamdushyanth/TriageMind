@@ -5,6 +5,7 @@ from __future__ import annotations
 import hashlib
 import importlib.metadata
 import json
+import os
 from pathlib import Path
 
 import pandas as pd
@@ -12,7 +13,8 @@ import streamlit as st
 
 from src.ai.live_generator import DEFAULT_MODEL, gemini_configured
 from src.database.db_manager import DEFAULT_DB_PATH, DatabaseManager
-from src.security.access import allowed
+from src.security.access import IDLE_MINUTES, LOCKOUT_MINUTES, MAX_FAILURES, allowed, sign_in_required
+from src.security.storage_crypto import key_file
 from src.pipeline.flow_triage import load_pipeline_config
 
 from . import ui
@@ -220,13 +222,22 @@ def render_settings() -> None:
              "Network-flow reports are not stored; download them as JSON from the Network Flow page.")
     st.code(str(DEFAULT_DB_PATH), language="text")
     st.caption("The file exists." if DEFAULT_DB_PATH.exists() else "The file is created on the first saved incident.")
+    st.write("The text of every saved incident is encrypted (Fernet: AES with an integrity check). The key is kept outside the "
+             "project folder, so a copied database file or a zipped project shows no incident. Someone who can use this "
+             "computer's account can still read the key. The Gemini key stays in the git-ignored .env file and is never saved "
+             "in the database, the audit log or a report.")
+    st.code(str(key_file()) if not os.environ.get("TRIAGEMIND_DB_KEY") else "key from TRIAGEMIND_DB_KEY", language="text")
 
     # ------------------------------------------------------------------ access and audit
     st.subheader("Sign-in, roles and audit log")
-    st.write("Sign-in is optional. When the file data/users.json exists (create it with scripts/manage_users.py), everyone must "
-             "sign in. A viewer may read; an analyst may also triage, approve Gemini runs and save incidents; an admin may also "
-             "delete incidents and read this log. Passwords are kept only as salted PBKDF2 hashes. Before Gemini AI Analysis, "
-             "IP, MAC and e-mail addresses and user and host names in the logs are masked.")
+    st.write("Sign-in is on by default. The first administrator is created on this computer with scripts/manage_users.py, "
+             "never through this page. A viewer may read; an analyst may also triage, approve Gemini runs and save incidents; "
+             "an admin may also delete incidents and read this log. Passwords are kept only as salted PBKDF2 hashes. After "
+             f"{MAX_FAILURES} wrong passwords a name is locked for {LOCKOUT_MINUTES} minutes, and a session ends after "
+             f"{IDLE_MINUTES} minutes without use. Users are local: there is no company directory or single sign-on and no "
+             "second factor. Before Gemini AI Analysis, IP, MAC and e-mail addresses and user and host names in the logs are masked.")
+    if not sign_in_required():
+        st.warning("Sign-in was switched off when the app started (TRIAGEMIND_SIGN_IN=off).")
     if allowed(current_user(), "read_audit_log"):
         rows = DatabaseManager().get_audit_log(200)
         if rows:

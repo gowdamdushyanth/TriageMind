@@ -1,0 +1,117 @@
+{
+ "experiment": "ensemble_shap_v1",
+ "created_local": "2026-12-23T07:31:45",
+ "plan": "SHAP values for the app's whole classifier, not only one Random Forest (23 Dec 2026).\n\nAsked by the project guide (point 43): extend the SHAP explanation to the complete ensemble. The app's classifier averages two\nRandom Forests and XGBoost and then applies one calibration power, the share of normal traffic and one factor per category.\nTreeSHAP cannot explain that chain in one space, so this uses a model-agnostic SHAP method: the permutation explainer of the\nshap library, which estimates Shapley values from the model's final answers only (Strumbelj and Kononenko 2014; Lundberg and\nLee 2017). It therefore explains exactly the probabilities that the app shows.\n\nPlan     300 flows of the official test file, 30 per category (fewer where a category has fewer distinct flows), drawn with seed\n         20261223. Background (the values a \"missing\" field takes): 100 flows drawn at random from the training file.\n         max_evals 600 per flow (7 forward and backward permutations of the 42 fields). Explained output: the probability of\n         the category the app predicts for that flow.\nMeasures mean absolute SHAP value per field, averaged with equal weight per true category (as for the single forest), with a\n         95% bootstrap interval over flows (1,000 draws); the fields' rank; the additivity check (base value plus the sum of\n         a flow's SHAP values must equal the model's probability); Spearman correlation and shared top ten with the single\n         forest's SHAP ranking (results/shap_v6/stratified_500) and with the whole classifier's permutation importance\n         (results/ensemble_importance_v1). Nothing is refitted or chosen.\n\nUsage: python -I scripts/explain_ensemble_shap_v1.py [--smoke]   -> results/ensemble_shap_v1/ (--smoke: two flows, writes nothing)\n",
+ "model": "models/unsw_nb15_blend_v3 (the app's classifier, artifact hash checked)",
+ "shap_version": "0.53.0",
+ "flows_explained": 300,
+ "flows_per_category": {
+  "Analysis": 30,
+  "Backdoor": 30,
+  "DoS": 30,
+  "Exploits": 30,
+  "Fuzzers": 30,
+  "Generic": 30,
+  "Normal": 30,
+  "Reconnaissance": 30,
+  "Shellcode": 30,
+  "Worms": 30
+ },
+ "background_flows": 100,
+ "max_evals": 600,
+ "additivity_max_abs_error": 2.55351295663786e-15,
+ "additivity_mean_abs_error": 8.78001375307728e-16,
+ "top10": [
+  {
+   "field": "sbytes",
+   "mean_abs_shap": 0.10911,
+   "ci95_low": 0.10329,
+   "ci95_high": 0.11533
+  },
+  {
+   "field": "sttl",
+   "mean_abs_shap": 0.07835,
+   "ci95_low": 0.07189,
+   "ci95_high": 0.08454
+  },
+  {
+   "field": "dbytes",
+   "mean_abs_shap": 0.06244,
+   "ci95_low": 0.05737,
+   "ci95_high": 0.06746
+  },
+  {
+   "field": "service",
+   "mean_abs_shap": 0.05478,
+   "ci95_low": 0.05076,
+   "ci95_high": 0.05829
+  },
+  {
+   "field": "ct_dst_src_ltm",
+   "mean_abs_shap": 0.03277,
+   "ci95_low": 0.03012,
+   "ci95_high": 0.03535
+  },
+  {
+   "field": "smean",
+   "mean_abs_shap": 0.03214,
+   "ci95_low": 0.02955,
+   "ci95_high": 0.03489
+  },
+  {
+   "field": "spkts",
+   "mean_abs_shap": 0.03106,
+   "ci95_low": 0.02876,
+   "ci95_high": 0.03396
+  },
+  {
+   "field": "dttl",
+   "mean_abs_shap": 0.02405,
+   "ci95_low": 0.02206,
+   "ci95_high": 0.02592
+  },
+  {
+   "field": "dpkts",
+   "mean_abs_shap": 0.02351,
+   "ci95_low": 0.02143,
+   "ci95_high": 0.02588
+  },
+  {
+   "field": "proto",
+   "mean_abs_shap": 0.02312,
+   "ci95_low": 0.02025,
+   "ci95_high": 0.02611
+  }
+ ],
+ "comparison": {
+  "single_forest_shap": {
+   "fields_compared": 42,
+   "spearman": 0.875,
+   "shared_top10": [
+    "ct_dst_src_ltm",
+    "dttl",
+    "proto",
+    "sbytes",
+    "service",
+    "smean",
+    "sttl"
+   ]
+  },
+  "whole_classifier_permutation": {
+   "fields_compared": 42,
+   "spearman": 0.447,
+   "shared_top10": [
+    "ct_dst_src_ltm",
+    "dbytes",
+    "proto",
+    "sbytes",
+    "service",
+    "smean",
+    "spkts",
+    "sttl"
+   ]
+  },
+  "permutation_column_used": "macro_f1_drop"
+ },
+ "seconds": 831.9
+}

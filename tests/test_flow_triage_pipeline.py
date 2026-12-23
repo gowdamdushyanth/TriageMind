@@ -6,6 +6,7 @@ import unittest
 import numpy as np
 
 from src.pipeline.flow_triage import (
+    DECISION_CATEGORY_ONLY,
     DECISION_NO_ATTACK,
     DECISION_RECOMMEND,
     FlowInputError,
@@ -65,9 +66,10 @@ class FakeEstimator:
         return self.value
 
 
-def make_pipeline(distribution, mapping=0.9, retriever=True, mitigations=None, method=None, estimator_method=None):
+def make_pipeline(distribution, mapping=0.9, retriever=True, mitigations=None, method=None, estimator_method=None, category_only=None):
     scorer = FlowRiskScorer({name: 10.0 for name in ALL_COMPONENT_FEATURES})
-    config = {"artifacts": {}, "top_k": 3, **({"retrieval_method": method} if method else {})}
+    config = {"artifacts": {}, "top_k": 3, **({"retrieval_method": method} if method else {}),
+              **({"confident_category_without_technique": category_only} if category_only is not None else {})}
     return FlowTriagePipeline(
         config=config,
         classifier=FakeClassifier(distribution),
@@ -118,6 +120,33 @@ class TestDecisions(unittest.TestCase):
         report = make_pipeline({"Exploits": 0.9, "Normal": 0.1}, retriever=False).triage(row())
         self.assertEqual(report["decision"]["outcome"], ABSTENTION_MESSAGE)
         self.assertEqual(report["evidence"]["retrieval_status"], "NOT_RUN_NO_RETRIEVER")
+
+    def test_category_only_setting_is_off_by_default(self):
+        report = make_pipeline({"Generic": 0.9, "Normal": 0.1}, mapping=0.2).triage(row())
+        self.assertEqual(report["decision"]["outcome"], ABSTENTION_MESSAGE)
+
+    def test_category_only_setting_replaces_only_technique_reviews_of_listed_categories(self):
+        # Technique uncertain (low C(x), no estimator, no retriever): a listed category is reported without a technique.
+        for kwargs in ({"mapping": 0.2}, {"mapping": None}, {"retriever": False}):
+            report = make_pipeline({"Generic": 0.9, "Normal": 0.1}, category_only=["Generic"], **kwargs).triage(row())
+            self.assertEqual(report["decision"]["outcome"], DECISION_CATEGORY_ONLY, kwargs)
+            self.assertIsNone(report["selected_technique"])
+            self.assertEqual(report["recommendation"]["actions"], [])
+            self.assertIn("analyst approval", report["recommendation"]["text"])
+        # Other categories, unsure classifier, Normal and confident mappings are unchanged.
+        self.assertEqual(make_pipeline({"Exploits": 0.9, "Normal": 0.1}, mapping=0.2, category_only=["Generic"]).triage(row())
+                         ["decision"]["outcome"], ABSTENTION_MESSAGE)
+        self.assertEqual(make_pipeline({"Generic": 0.45, "Normal": 0.35, "DoS": 0.2}, mapping=0.2, category_only=["Generic"]).triage(row())
+                         ["decision"]["outcome"], ABSTENTION_MESSAGE)
+        self.assertEqual(make_pipeline({"Normal": 0.95, "DoS": 0.05}, category_only=["Generic"]).triage(row())["decision"]["outcome"],
+                         DECISION_NO_ATTACK)
+        self.assertEqual(make_pipeline({"Generic": 0.9, "Normal": 0.1}, mapping=0.8, category_only=["Generic"]).triage(row())
+                         ["decision"]["outcome"], DECISION_RECOMMEND)
+
+    def test_category_only_setting_refuses_normal_and_unknown_categories(self):
+        for bad in (["Normal"], ["Generik"]):
+            with self.assertRaises(ValueError):
+                make_pipeline({"Generic": 0.9, "Normal": 0.1}, category_only=bad)
 
     def test_unverifiable_ids_are_rejected_not_shown(self):
         report = make_pipeline({"Exploits": 0.9, "Normal": 0.1}).triage(row())

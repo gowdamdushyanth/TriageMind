@@ -1,0 +1,43 @@
+Fresh-download test, run 1 (23 Dec 2026, 07:00 to 07:23 local time), GitHub commit 4e97a89, Windows 11, Python 3.13.14.
+Steps as in scripts/fresh_download_test_v1.sh (this first run used an earlier copy of it that printed more of the data check).
+Local folder names are replaced by <work>.
+
+=== 0s  clone
+4e97a89 Add sign-in, an audit log, masking, a learned rule for Critical and the experiments asked for in the review
+=== 3s  venv
+=== 18s  pip
+
+=== 562s  fetch
+    "Atomic Red Team commands (optional)": {
+      "path": "data/datasets/atomic_red_team/index-a0e3f9bc69fe.yaml",
+      "status": "OK"
+    },
+    "Sigma detection rules (optional)": {
+      "path": "data/datasets/sigma/sigma-5ba74f214919.zip",
+      "status": "OK"
+    }
+  }
+}
+
+Other datasets are only needed for the secondary experiments and are not checked here:
+  BoT-IoT: https://research.unsw.edu.au/projects/bot-iot-dataset -> data/datasets/bot_iot/raw.zip
+  ToN-IoT: https://research.unsw.edu.au/projects/toniot-datasets -> data/datasets/ton_iot/train_test_network.csv
+  GUIDE (data/datasets/guide/GUIDE_Train.csv), VCDB (data/datasets/vcdb/raw/VCDB-master.zip) and WitFoo (data/datasets/WitFoo_Precinct6/raw/signals/signals.parquet) are used only by the earlier alert-severity pilot scripts.
+=== 663s  build
+classifier: macro-F1 0.5416, accuracy 0.7630; largest difference from the saved scores 0.000000
+severity: extra on 450 rated alerts; largest difference in R(x) 0.000000
+mapping confidence: fitted on 60 rated flows, threshold 0.412059 as saved
+search data: turning the attack examples into sentence vectors (quick if they are already saved)
+Loading weights:   0%|          | 0/103 [00:00<?, ?it/s]Loading weights: 100%|##########| 103/103 [00:00<00:00, 2212.30it/s]
+Done.
+=== 1239s  tests
+Ran 427 tests in 41.055s
+OK (skipped=7)
+=== 1309s  checks
+PASS  flow page            25 s
+PASS  every page opens     23 s
+PASS  unit tests           53 s
+PASS  incident page         6 s
+PASS  risk inputs          33 s
+PASS  saved incidents unchanged
+=== 1396s  done

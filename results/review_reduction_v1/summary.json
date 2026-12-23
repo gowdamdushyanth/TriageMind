@@ -1,0 +1,107 @@
+{
+  "experiment": "review_reduction_v1",
+  "created_local": "2026-12-23T07:22:34",
+  "plan": "Can the framework send fewer alerts to an analyst without making it less safe? (23 Dec 2026)\n\nAsked by the project guide (point 41): investigate ways to reduce unnecessary human intervention without compromising security.\nOn the whole official test file, 41.3% of all flows go to review only because no ATT&CK technique passes the mapping check,\nalthough the classifier is confident of the category (results/analyst_workload_v1). Two options for exactly those flows are\ncompared here, on the app's own saved decisions (results/analyst_workload_v1/per_flow.csv.gz, 82,332 flows; pipeline v6 has\nthe same classifier, search and decision rule as v5 there, only severity changed). Nothing else is changed: flows the\nclassifier is unsure about still go to review, and flows it calls Normal are closed exactly as before.\n\nOptions (fixed here, before any is computed)\n  A  category_only     a confident attack whose technique is uncertain is answered \"Attack confirmed; technique not verified\":\n                       the category is reported, no technique is proposed, and every action still needs an analyst's approval.\n  B  generic_list      only flows predicted Generic get a fixed list instead of review: the techniques that any reviewer judged\n                       relevant for a Generic alert in the relevance study (data/human_study_v1/relevance): T1190 and T1499.\n                       Every other flow is handled as now.\nMeasures for each option\n  workload   share of all flows sent to review, before and after\n  safety     (1) attacks closed as \"No attack indicated\" (must stay the same); (2) of the alerts newly answered without review:\n             how many are really attacks and how many have the right category, with 95% Wilson intervals, against the app's\n             present recommendations; (3) the true categories of the newly answered alerts\n  list (B)   on the five rated Generic alerts: how many have a technique of the list judged relevant by both reviewers (strict)\n             or by either (lenient). Their reviewers' judgements are the source of the list, so this is a best case.\nRule (fixed here) An option \"does not compromise security\" if (1) holds and the newly answered alerts are really attacks and of\n             the right category at least as often as the present recommendations (93.8% and 81.5%). A technique list is\n             \"supported by the ratings\" if its techniques are relevant for both reviewers on at least half of the rated alerts.\n             The app's default does not change in either case: accepting alerts without a verified technique is a choice for the\n             SOC that runs the system, so an option that passes is offered as a setting (configs/flow_pipeline_v6.json,\n             \"confident_category_without_technique\"), off by default.\n\nUsage: python scripts/evaluate_review_reduction_v1.py   -> results/review_reduction_v1/summary.json, by_true_category.csv\n",
+  "flows": 82332,
+  "attacks": 45332,
+  "tau": 0.5342541095652804,
+  "technique_uncertain_reviews": 34031,
+  "baseline": {
+    "review_share": 0.5757,
+    "attacks_closed_as_no_attack": 656,
+    "present_recommendations_really_attacks": {
+      "count": 7113,
+      "of": 7587,
+      "share": 0.9375,
+      "ci95": [
+        0.9319,
+        0.9428
+      ]
+    },
+    "present_recommendations_right_category": {
+      "count": 6180,
+      "of": 7587,
+      "share": 0.8146,
+      "ci95": [
+        0.8056,
+        0.8231
+      ]
+    }
+  },
+  "options": {
+    "A_category_only": {
+      "newly_answered_without_review": 34031,
+      "share_of_all_flows": 0.4133,
+      "review_share_after": 0.1624,
+      "attacks_closed_as_no_attack_after": 656,
+      "newly_answered_really_attacks": {
+        "count": 27125,
+        "of": 34031,
+        "share": 0.7971,
+        "ci95": [
+          0.7928,
+          0.8013
+        ]
+      },
+      "newly_answered_right_category": {
+        "count": 25736,
+        "of": 34031,
+        "share": 0.7563,
+        "ci95": [
+          0.7517,
+          0.7608
+        ]
+      },
+      "normal_flows_newly_answered_as_attacks": 6906,
+      "does_not_compromise_security_by_the_rule": false
+    },
+    "B_generic_list": {
+      "newly_answered_without_review": 18316,
+      "share_of_all_flows": 0.2225,
+      "review_share_after": 0.3533,
+      "attacks_closed_as_no_attack_after": 656,
+      "newly_answered_really_attacks": {
+        "count": 18312,
+        "of": 18316,
+        "share": 0.9998,
+        "ci95": [
+          0.9994,
+          0.9999
+        ]
+      },
+      "newly_answered_right_category": {
+        "count": 18291,
+        "of": 18316,
+        "share": 0.9986,
+        "ci95": [
+          0.998,
+          0.9991
+        ]
+      },
+      "normal_flows_newly_answered_as_attacks": 4,
+      "does_not_compromise_security_by_the_rule": true,
+      "list": [
+        "T1190",
+        "T1499"
+      ],
+      "rated_generic_alerts": 5,
+      "alerts_with_a_relevant_listed_technique": {
+        "strict": 1,
+        "lenient": 5
+      },
+      "per_technique": {
+        "T1190": {
+          "strict": 0,
+          "lenient": 5,
+          "judged": 5
+        },
+        "T1499": {
+          "strict": 1,
+          "lenient": 1,
+          "judged": 5
+        }
+      },
+      "supported_by_the_ratings": false
+    }
+  }
+}

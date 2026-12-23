@@ -9,7 +9,7 @@ from pathlib import Path
 
 from src.pipeline.flow_triage import load_pipeline_config
 from src.risk.flow_components import load_flow_risk_config
-from src.risk.priority import organisational_priority
+from src.risk.priority import organisational_priority, success_signs
 from src.risk.severity_model import CriticalRule, LearnedSeverity
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -79,6 +79,31 @@ class TestPriority(unittest.TestCase):
             organisational_priority("Severe", "High")
         with self.assertRaises(ValueError):
             organisational_priority("High", "Very high")
+
+
+class TestSuccessSigns(unittest.TestCase):
+    @staticmethod
+    def met(row: dict) -> dict:
+        return {s["sign"]: s["met"] for s in success_signs(row)}
+
+    def test_each_sign(self):
+        self.assertEqual(self.met(flow()), {"completed_session": True, "important_service": True, "data_returned": True, "ftp_login": False})
+        self.assertEqual(self.met(flow(state="INT", service="-", dbytes=9_999, is_ftp_login=1)),
+                         {"completed_session": False, "important_service": False, "data_returned": False, "ftp_login": True})
+
+    def test_text_values_are_compared_without_case_or_spaces(self):
+        self.assertTrue(self.met(flow(state=" fin ", service="HTTP "))["completed_session"])
+        self.assertTrue(self.met(flow(state=" fin ", service="HTTP "))["important_service"])
+
+    def test_missing_fields_count_as_not_met(self):
+        self.assertFalse(any(self.met({}).values()))
+
+    def test_the_pipeline_reports_the_signs(self):
+        from tests.test_flow_triage_pipeline import make_pipeline, row  # noqa: PLC0415
+        report = make_pipeline({"Exploits": 0.9, "Normal": 0.1}).triage(row())
+        signs = report["severity"]["success_signs"]
+        self.assertEqual([s["sign"] for s in signs], ["completed_session", "important_service", "data_returned", "ftp_login"])
+        self.assertEqual([s["met"] for s in signs], [True, False, False, True])  # row(): FIN, service "-", 1 byte back, FTP login 1
 
 
 class TestSettingsV6(unittest.TestCase):

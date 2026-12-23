@@ -38,6 +38,7 @@ from src.model_file import file_sha256, load_recorded_model
 from src.retrieval.mapping_confidence import MappingConfidenceEstimator, features_for
 from src.risk.abstention import ABSTENTION_MESSAGE
 from src.risk.flow_components import FlowRiskScorer, load_bounds, load_flow_risk_config
+from src.risk.priority import success_signs
 from src.risk.severity_model import CriticalRule, LearnedSeverity
 
 PIPELINE_VERSION = "flow_triage_v6"
@@ -53,6 +54,9 @@ CATEGORY_VALUE_RE = re.compile(r"[A-Za-z0-9_.+/\-]{1,32}")
 
 DECISION_RECOMMEND = "Recommendation"
 DECISION_NO_ATTACK = "No attack indicated"
+# Optional, off by default: a confident alert of a listed category whose technique is uncertain reports the category without a
+# technique instead of going to review (setting "confident_category_without_technique"; results/review_reduction_v1).
+DECISION_CATEGORY_ONLY = "Attack confirmed; technique not verified"
 
 
 class FlowInputError(ValueError):
@@ -174,6 +178,10 @@ class FlowTriagePipeline:
         rule_dir = (level or {}).get("critical_rule_dir")
         self.critical_rule = CriticalRule.load(PROJECT_ROOT / rule_dir) if rule_dir else None  # None: R(x) cut-off, as in v5
         self.pipeline_version = str(self.config.get("pipeline_version", PIPELINE_VERSION))
+        self.category_only = frozenset(str(c) for c in self.config.get("confident_category_without_technique") or [])
+        unknown = sorted(self.category_only - set(self.classes))
+        if unknown or "Normal" in self.category_only:
+            raise ValueError(f"confident_category_without_technique lists categories the classifier cannot use: {unknown or ['Normal']}")
         self.retriever = retriever
         self.retrieval_method = self.config.get("retrieval_method")
         if retriever is not None and self.retrieval_method is None:
@@ -285,6 +293,7 @@ class FlowTriagePipeline:
             severity |= {"formula_severity": risk.severity, "validation_status": self.severity_status,
                          **self.severity_model.assess(features, class_probabilities, risk.components, risk.score, risk.thresholds[2],
                                                      critical_rule=self.critical_rule)}
+        severity["success_signs"] = success_signs(features)  # shown to the analyst; signs, not proof (point 18)
         timings["risk"] = time.perf_counter() - t
 
         card = format_flow_evidence_card(
@@ -390,13 +399,20 @@ class FlowTriagePipeline:
             return ABSTENTION_MESSAGE, reasons, None
         if predicted == "Normal":
             return DECISION_NO_ATTACK, [f"classifier predicts Normal with confidence {classifier_confidence:.3f} >= {self.tau_classifier:.3f}"], None
+
+        def technique_uncertain(reason: str):
+            if predicted in getattr(self, "category_only", ()):  # tests may pass a minimal stand-in
+                return DECISION_CATEGORY_ONLY, [f"classifier {classifier_confidence:.3f} >= {self.tau_classifier:.3f}", reason,
+                                                f"setting: confident {predicted} alerts are reported without a technique"], None
+            return ABSTENTION_MESSAGE, [reason], None
+
         if not candidates:
-            return ABSTENTION_MESSAGE, ["no verified ATT&CK candidate was retrieved"], None
+            return technique_uncertain("no verified ATT&CK candidate was retrieved")
         if mapping_confidence is None or not math.isfinite(mapping_confidence):
-            return ABSTENTION_MESSAGE, ["mapping confidence unavailable (missing confidence is never treated as high)"], None
+            return technique_uncertain("mapping confidence unavailable (missing confidence is never treated as high)")
         tau_map = self.mapping_estimator.tau_map
         if mapping_confidence < tau_map:
-            return ABSTENTION_MESSAGE, [f"mapping confidence {mapping_confidence:.3f} < threshold {tau_map:.3f}"], None
+            return technique_uncertain(f"mapping confidence {mapping_confidence:.3f} < threshold {tau_map:.3f}")
         top = candidates[0]
         selected = {"technique_id": top["id"], "name": top["name"], "evidence_ref": "ATTACK-CAND-001",
                     "mapping_confidence": round(mapping_confidence, 6)}
@@ -409,6 +425,10 @@ class FlowTriagePipeline:
         if decision == DECISION_NO_ATTACK:
             return {"text": "No action recommended by the model; retain the record for routine monitoring.", "actions": [],
                     "source": "classifier output (Normal)"}
+        if decision == DECISION_CATEGORY_ONLY:
+            return {"text": "The classifier is confident of the attack category, but no ATT&CK technique passed the mapping check, "
+                            "so none is proposed. Handle the alert as an attack of this category; actions require analyst approval.",
+                    "actions": [], "source": "classifier output (setting: confident_category_without_technique)"}
         mitigations = self.mitigation_index.get(selected["technique_id"], [])
         return {
             "text": f"Review ATT&CK mitigations linked to {selected['technique_id']} ({selected['name']}). Actions require analyst approval.",

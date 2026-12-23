@@ -1,0 +1,25 @@
+{
+  "supplements": "results/ablation_v9/run_001/summary.json (unchanged)",
+  "written_local": "2026-12-23",
+  "why": "summary.json was written on its run day with the status 'PARTIAL: machine-measurable metrics computed; human-judged grounding metrics pending'. The human-judged values were measured later; this file says where they come from, so the old status is not mistaken for the current one. summary.json itself is kept as it was written.",
+  "status_now": "COMPLETE for every arm that has the measured part",
+  "grounding_values": {
+    "source": "results/human_study_v1/grounding/run_20261220_095937/summary.json (two reviewers, 1,133 items, agreement 98.8%, kappa 0.66, 14 disagreements adjudicated), generation run results/generation_evaluation_v1/gemini_20261213_102830",
+    "A4_rag": {
+      "grounded_claim_rate_percent": 97.07,
+      "unsupported_action_rate_percent": 1.61
+    },
+    "A5_complete_as_built": {
+      "grounded_claim_rate_percent": 98.68,
+      "unsupported_action_rate_percent": 0.0,
+      "note": "complete_framework (leave-one-out decisions); as deployed: 98.73 and 0.0"
+    }
+  },
+  "A5_as_first_planned": {
+    "source": "results/first_planned_decisions_v1/summary.json",
+    "value": "no explanation reaches the analyst: all 60 flows go to Human Analyst Review (41 at the mapping-confidence gate, highest value 0.35 against tau_map 0.575; 19 at the classifier-confidence gate)",
+    "why_no_grounding_rate": "the gates are decided before any text is generated, so the complete framework as first planned shows no Gemini text to rate on these flows",
+    "early_trials": "Two trial runs of 11 Dec 2026 (results/generation_evaluation_v1/gemini_20261211_195155, 5 flows; gemini_20261211_201348, stopped after 28 distinct flows) used the first-planned pipeline (flow_triage_v1, hybrid retrieval). Their answers were never rated, and every one of the 28 flows had the decision Human Analyst Review Required there too. The plan text saved in results/first_planned_decisions_v1/summary.json says Gemini was never run with this pipeline on these flows; these two unrated trials are the exception."
+  },
+  "arms_without_the_part": "A1 to A3 have no LLM, so they have no grounding value; A1 to A4 have no severity model"
+}

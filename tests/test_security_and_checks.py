@@ -6,6 +6,8 @@ from __future__ import annotations
 import json
 import tempfile
 import unittest
+
+import temporary_key  # noqa: F401  (a throw-away encryption key, never the user's own)
 from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import patch

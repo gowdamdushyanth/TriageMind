@@ -21,6 +21,21 @@ Generators:
 Every new Gemini answer records its call metadata under generation.call, including the model version Google
 reports (the request sets temperature 0, but gemini-3.8-flash ignores it; see src/ai/live_generator.py).
 
+--pipeline app (added 23 Dec 2026) uses the app's current pipeline (configs/flow_pipeline_v6.json: the blended classifier and
+its evidence cards) instead of the study's (configs/flow_pipeline_v3.json), on the same 60 flows. Its folder is
+app_<generator>_<timestamp>, so it never replaces the reported run; its complete framework uses the leave-one-out decisions
+of the app's mapping confidence (results/flow_mapping_confidence_v3/per_flow.csv). This measures RAG and LLM-only with the
+cards the app makes today (point 44 of the guide's review).
+--pipeline planned (added 23 Dec 2026) uses the framework as first planned (configs/flow_pipeline_v1.json: the first calibrated
+Random Forest, hybrid retrieval and its mapping confidence, models/attack_mapping_confidence_v1), on the same 60 flows. Its
+folder is planned_<generator>_<timestamp>. It measures the grounding of the last row of the ablation table, which was never
+measured (only two trial runs of 11 Dec 2026 used hybrid retrieval: 5 flows, and an unfinished run on 28 flows; their answers
+were never rated). No leave-one-out
+decisions exist for this pipeline (its mapping confidence was fitted on procedure texts, not on these flows), so its complete
+framework is the pipeline's own decision.
+--model names the language model. A second model family through the same Google key and API is Gemma, Google's open-weight
+model (for example --model gemma-3-27b-it); its free daily quota is separate from Gemini's. A run records its model, and
+--resume refuses another one, so one run never mixes two models.
 --strict-evidence adds the optional STRICT_EVIDENCE_RULES to both conditions. The rules were written after reading the
 errors of the reported run, so such a run uses 60 other flows (a fixed random choice from the severity test of 150
 alerts), and its folder is strict_<generator>_<timestamp>, so it never replaces the reported run in the app or Figure 6.
@@ -100,11 +115,22 @@ def saved_prompt_mismatches(pipeline, saved: dict[str, dict[str, dict]], row_for
     return changed
 
 
-def run_settings(strict_evidence: bool = False) -> dict:
+def pipeline_config(name: str) -> Path:
+    from src.pipeline.flow_triage import DEFAULT_CONFIG, STUDY_CONFIG
+
+    return {"app": DEFAULT_CONFIG, "study": STUDY_CONFIG, "planned": ROOT / "configs/flow_pipeline_v1.json"}[name]
+
+
+def run_settings(strict_evidence: bool = False, pipeline: str = "study") -> dict:
     """Everything a resumed run must share with the run it continues (src/evaluation/generation_protocol.py)."""
     from src.evaluation.generation_protocol import generation_settings
 
-    return generation_settings(strict_evidence)
+    return generation_settings(strict_evidence, pipeline_config(pipeline))
+
+
+LEAVE_ONE_OUT = {"study": "results/flow_mapping_confidence_v1/loo_predictions.csv",
+                 "app": "results/flow_mapping_confidence_v3/per_flow.csv",
+                 "planned": None}  # its mapping confidence was not fitted on these flows: nothing to leave out
 
 
 def flows_to_explain(count: int, strict_evidence: bool) -> tuple[list[str], list[int], pd.Series]:
@@ -199,9 +225,12 @@ def main() -> None:
                         help="finish even if some flows still have a failed call (recorded as GENERATION_FAILED)")
     parser.add_argument("--strict-evidence", action="store_true",
                         help="add the optional strict evidence rules to both prompts and use 60 other flows")
+    parser.add_argument("--pipeline", choices=["study", "app", "planned"], default="study",
+                        help="study: the pipeline of the reported run (v3); app: the app's current pipeline (v6); "
+                             "planned: the framework as first planned (v1, hybrid retrieval)")
     args = parser.parse_args()
-    settings = run_settings(args.strict_evidence)
-    prefix = ("strict_" if args.strict_evidence else "") + args.generator + "_"
+    settings = run_settings(args.strict_evidence, args.pipeline)
+    prefix = ("" if args.pipeline == "study" else f"{args.pipeline}_") + ("strict_" if args.strict_evidence else "") + args.generator + "_"
     partial_files = {"llm_only": "generations_llm_only.partial.jsonl", "rag": "generations_rag.partial.jsonl"}
     out = None
     done: dict[str, dict[str, dict]] = {"llm_only": {}, "rag": {}}
@@ -210,12 +239,16 @@ def main() -> None:
         if not out.is_dir() or (out / "summary.json").exists():
             raise SystemExit(f"Cannot resume {out}: missing, or already finished.")
         if not out.name.startswith(prefix):
-            raise SystemExit("Resume folder was made by a different generator, or with the other setting of --strict-evidence.")
+            raise SystemExit("Resume folder was made by a different generator, or with another setting of --strict-evidence "
+                             "or --pipeline.")
         protocol = out / PROTOCOL_FILE
         saved = json.loads(protocol.read_text(encoding="utf-8")) if protocol.exists() else {}
         if any(saved.get(name) != value for name, value in settings.items()):
             raise SystemExit(f"Cannot resume {out.name}: it was made with different prompts or a different pipeline "
                              f"(no matching {PROTOCOL_FILE}). Start a new run without --resume.")
+        if args.generator == "gemini" and saved.get("model") not in (None, args.model):
+            raise SystemExit(f"Cannot resume {out.name}: it was made with the model {saved.get('model')}, not {args.model}. "
+                             f"Add --model {saved.get('model')} to the command.")
         for condition, name in partial_files.items():
             if (out / name).exists():
                 for line in (out / name).read_text(encoding="utf-8").splitlines():
@@ -245,12 +278,12 @@ def main() -> None:
     from src.evaluation.grounding_metrics import (REVIEWER_FIELDS, blinded_claim_forms, claim_rows, fabricated_id_rate,
                                                   framework_generation_ids, generation_id,
                                                   load_leave_one_out_decisions, passes_verifier)
-    from src.pipeline.flow_triage import STUDY_CONFIG, FlowTriagePipeline
+    from src.pipeline.flow_triage import FlowTriagePipeline
 
     rel_cases, ids, test_id = flows_to_explain(args.flows, args.strict_evidence)
     test = pd.read_csv(ROOT / "data/datasets/unsw_nb15/UNSW_NB15_testing-set.csv", low_memory=False).set_index("id")
     print(f"Loading the triage pipeline and {len(rel_cases)} flows (about 30 s)...", flush=True)
-    pipeline = FlowTriagePipeline.from_defaults(config_path=STUDY_CONFIG)
+    pipeline = FlowTriagePipeline.from_defaults(config_path=pipeline_config(args.pipeline))
     retriever = pipeline.retriever
     if any(done.values()):
         print(f"Checking the {sum(len(c) for c in done.values())} saved answers against the current pipeline "
@@ -277,7 +310,9 @@ def main() -> None:
                        f"  $env:TRIAGEMIND_ALLOW_LIVE_LLM = \"1\"\n"
                        f"  $env:HF_HUB_OFFLINE = \"1\"\n") if live else f"  cd {ROOT}\n") + (
         f"  .\\.venv\\Scripts\\python.exe scripts\\run_generation_evaluation_v1.py --generator {args.generator} "
-        f"{'--live-approved ' if live else ''}{'--strict-evidence ' if args.strict_evidence else ''}--flows {args.flows} --resume {out.name}")
+        f"{'--live-approved ' if live else ''}{'--strict-evidence ' if args.strict_evidence else ''}"
+        f"{'' if args.pipeline == 'study' else f'--pipeline {args.pipeline} '}"
+        f"{f'--model {args.model} ' if live and args.model != 'gemini-3.8-flash' else ''}--flows {args.flows} --resume {out.name}")
 
     def call(condition_record: dict) -> dict:
         """Attach the metadata of the call that produced this answer (None if the call failed before a reply)."""
@@ -391,9 +426,10 @@ def main() -> None:
     # Synopsis Figure 6 'complete framework' (A5): RAG + verifier + confidence abstention, from the same rag outputs.
     # C(x) was fitted on these same flows, so its gate uses each flow's leave-one-out decision; the pipeline's own
     # (in-sample, optimistic) decision is reported alongside as 'as deployed'.
-    loo_file = ROOT / "results/flow_mapping_confidence_v1/loo_predictions.csv"
-    loo_accepted, loo_problems = (load_leave_one_out_decisions(loo_file, records["rag"]) if loo_file.exists()
-                                  else (None, [f"{loo_file.relative_to(ROOT)} not found"]))
+    loo_name = LEAVE_ONE_OUT[args.pipeline]
+    loo_accepted, loo_problems = (load_leave_one_out_decisions(ROOT / loo_name, records["rag"]) if loo_name and (ROOT / loo_name).exists()
+                                  else (None, [f"{loo_name} not found" if loo_name else
+                                               "not needed: this pipeline's C(x) was not fitted on these flows; use complete_framework_as_deployed"]))
     if args.strict_evidence:  # these flows were not used to fit C(x), so there is nothing to leave out
         loo_accepted, loo_problems = None, ["not needed: C(x) was not fitted on these flows; use complete_framework_as_deployed"]
     subsets = framework_generation_ids(records["rag"], loo_accepted)
@@ -412,7 +448,7 @@ def main() -> None:
             "RAG output that passed the verifier, whose flow passed the classifier gates (confidence at or above the "
             "validated threshold, attack category predicted, verified candidates) AND whose top-1 candidate passed the "
             "LEAVE-ONE-OUT mapping-confidence gate (model and threshold fitted on the other 59 flows; "
-            "results/flow_mapping_confidence_v1/loo_predictions.csv); every other flow goes to Human Analyst Review")),
+            f"{LEAVE_ONE_OUT[args.pipeline] or 'none for this pipeline'}); every other flow goes to Human Analyst Review")),
         "leave_one_out_problems": loo_problems,
         "pipeline_decision_counts": pd.Series([(r.get("decision") or {}).get("outcome") for r in records["rag"]])
         .value_counts().to_dict(),

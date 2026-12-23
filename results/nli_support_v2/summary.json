@@ -1,0 +1,111 @@
+{
+  "experiment": "nli_support_v2",
+  "created_local": "2026-12-23T08:12:31",
+  "plan": "Bigger entailment (NLI) models as the semantic support check (23 Dec 2026).\n\nAsked by the project guide (point 39). Round 1 (results/nli_support_v1) used the smallest model, nli-deberta-v3-xsmall: AUC 0.72,\nbelow the Sentence-BERT similarity (0.77), so it was not adopted. Round 2 asks whether a bigger model changes that. Two models are\nfixed here, before any is run:\n\n  base   cross-encoder/nli-deberta-v3-base                         (about 184 million parameters; SNLI and MultiNLI; Apache 2.0)\n  large  MoritzLaurer/DeBERTa-v3-large-mnli-fever-anli-ling-wanli  (about 435 million parameters; five NLI datasets, so it is\n                                                                    meant for text unlike its training data; MIT licence)\n\nData     exactly as round 1: the 882 claims among the 1,133 judged statements, 15 of them unsupported; premise = the cited lines,\n         hypothesis = the claim; the processor only.\nMeasures as round 1: AUC of 1 - P(entailment) for \"unsupported\"; paired bootstrap of the gain over the similarity (2,000 draws,\n         seed 20261223); flags at the model's own answer; the same for \"mention check or NLI\"; time per claim.\nAdoption as round 1 (AUC at least 0.80 and the gain over the similarity above 0), but because two models are tried the gain's\n         interval is 97.5% (Bonferroni: 1.25 and 98.75 percentiles). If both pass, the one with the higher AUC is named. An\n         adopted model joins the verifier as a review flag only; it never rejects an answer on its own.\n\nUsage: python -I scripts/evaluate_nli_support_v2.py   -> results/nli_support_v2/summary.json, per_claim.csv\n",
+  "claims": 882,
+  "unsupported_claims": 15,
+  "auc_similarity": 0.7726259131103422,
+  "auc_round1_xsmall": 0.7203383314109958,
+  "mention_check_flags": {
+    "unsupported_flagged": 5,
+    "unsupported": 15,
+    "supported_flagged": 84,
+    "supported": 867,
+    "recall": 0.3333333333333333,
+    "false_flag_rate": 0.09688581314878893,
+    "precision": 0.056179775280898875
+  },
+  "models": {
+    "base": {
+      "model": "cross-encoder/nli-deberta-v3-base",
+      "labels": [
+        "contradiction",
+        "entailment",
+        "neutral"
+      ],
+      "auc_unsupported": 0.8225297962322182,
+      "gain_over_similarity": {
+        "mean": 0.05121890916878608,
+        "ci97_5": [
+          -0.09912925702666446,
+          0.22922547609185057
+        ],
+        "draws": 2000
+      },
+      "flags": {
+        "nli": {
+          "unsupported_flagged": 13,
+          "unsupported": 15,
+          "supported_flagged": 454,
+          "supported": 867,
+          "recall": 0.8666666666666667,
+          "false_flag_rate": 0.5236447520184544,
+          "precision": 0.027837259100642397
+        },
+        "mention_or_nli": {
+          "unsupported_flagged": 13,
+          "unsupported": 15,
+          "supported_flagged": 456,
+          "supported": 867,
+          "recall": 0.8666666666666667,
+          "false_flag_rate": 0.5259515570934256,
+          "precision": 0.02771855010660981
+        }
+      },
+      "answers": {
+        "neutral": 448,
+        "entailment": 415,
+        "contradiction": 19
+      },
+      "seconds_for_all_claims": 107.2,
+      "milliseconds_per_claim": 121.6,
+      "passes_the_rule": false
+    },
+    "large": {
+      "model": "MoritzLaurer/DeBERTa-v3-large-mnli-fever-anli-ling-wanli",
+      "labels": [
+        "entailment",
+        "neutral",
+        "contradiction"
+      ],
+      "auc_unsupported": 0.872241445597847,
+      "gain_over_similarity": {
+        "mean": 0.10064089150497638,
+        "ci97_5": [
+          -0.03899436177301957,
+          0.25659122344028934
+        ],
+        "draws": 2000
+      },
+      "flags": {
+        "nli": {
+          "unsupported_flagged": 12,
+          "unsupported": 15,
+          "supported_flagged": 246,
+          "supported": 867,
+          "recall": 0.8,
+          "false_flag_rate": 0.2837370242214533,
+          "precision": 0.046511627906976744
+        },
+        "mention_or_nli": {
+          "unsupported_flagged": 12,
+          "unsupported": 15,
+          "supported_flagged": 270,
+          "supported": 867,
+          "recall": 0.8,
+          "false_flag_rate": 0.31141868512110726,
+          "precision": 0.0425531914893617
+        }
+      },
+      "answers": {
+        "entailment": 624,
+        "neutral": 256,
+        "contradiction": 2
+      },
+      "seconds_for_all_claims": 2941.6,
+      "milliseconds_per_claim": 3335.2,
+      "passes_the_rule": false
+    }
+  },
+  "adopted": null
+}

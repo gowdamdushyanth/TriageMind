@@ -1,0 +1,260 @@
+{
+  "experiment": "severity_established_v1",
+  "created_local": "2026-12-23T07:42:33",
+  "plan": "The learned severity level against two established ways of prioritising alerts (23 Dec 2026).\n\nAsked by the project guide (point 34): compare the severity model with established incident-prioritisation approaches. The first\ncomparison (results/severity_baselines_v1) used a fixed level per category learned from the ratings, and parts of R(x). Here two\nschemes that others defined are added. Nothing in the app is chosen or changed.\n\nData   exactly as results/severity_baselines_v1: the 450 alerts with independent human labels, the app's classifier, the same\n       folds (stratified 5-fold, 10 repeats, seed 20261220) and the same levels Low / Medium / High+.\nWays of rating (fixed here, before the run)\n  suricata_priority  the default priority of the Suricata IDS (etc/classification.config of OISF/suricata, unchanged since\n                     February 2021): every rule has a class type, and every class type a priority from 1 (most urgent) to 4.\n                     Each predicted UNSW-NB15 category is given the class type that matches its definition in the data set's\n                     paper (Moustafa and Slay 2015). Priority 1 is High+, 2 is Medium, 3 and 4 are Low. Nothing is fitted.\n                       Normal          not-suspicious       3      Reconnaissance  attempted-recon       2\n                       Analysis        network-scan         3      DoS             attempted-dos         2\n                       Fuzzers         misc-attack          2      Generic         misc-attack           2\n                       Backdoor        trojan-activity      1      Exploits        attempted-admin       1\n                       Shellcode       shellcode-detect     1      Worms           trojan-activity       1\n  impact_x_confidence  the score of risk-based alerting (Splunk Enterprise Security: risk = impact x confidence): impact from\n                     the Suricata priority above (1 -> 1, 2 -> 2/3, 3 or 4 -> 1/3), confidence = the classifier's probability\n                     of its category. Two cut-offs are searched on the training part of each fold (macro-F1), as a SOC would\n                     tune its risk thresholds (among 101 quantiles of the training scores), and scored on the held-out part.\n  learned            the app's level, as in results/severity_baselines_v1 (held-out levels of results/severity_model_v5)\nMeasures as results/severity_baselines_v1 (macro-F1 with a 95% bootstrap interval, accuracy, weighted kappa, serious alerts\n       caught), and the paired bootstrap of learned minus each scheme (2,000 draws).\n\nUsage: python scripts/evaluate_severity_established_v1.py   -> results/severity_established_v1/summary.json\n",
+  "alerts": 450,
+  "levels": {
+    "Low": 267,
+    "Medium": 134,
+    "High+": 49
+  },
+  "classtype_by_category": {
+    "Normal": {
+      "classtype": "not-suspicious",
+      "priority": 3
+    },
+    "Analysis": {
+      "classtype": "network-scan",
+      "priority": 3
+    },
+    "Reconnaissance": {
+      "classtype": "attempted-recon",
+      "priority": 2
+    },
+    "DoS": {
+      "classtype": "attempted-dos",
+      "priority": 2
+    },
+    "Fuzzers": {
+      "classtype": "misc-attack",
+      "priority": 2
+    },
+    "Generic": {
+      "classtype": "misc-attack",
+      "priority": 2
+    },
+    "Backdoor": {
+      "classtype": "trojan-activity",
+      "priority": 1
+    },
+    "Exploits": {
+      "classtype": "attempted-admin",
+      "priority": 1
+    },
+    "Shellcode": {
+      "classtype": "shellcode-detect",
+      "priority": 1
+    },
+    "Worms": {
+      "classtype": "trojan-activity",
+      "priority": 1
+    }
+  },
+  "cross_validated": {
+    "suricata_priority": {
+      "macro_f1": {
+        "mean": 0.3131536397483335,
+        "min": 0.3131536397483335,
+        "max": 0.3131536397483335
+      },
+      "accuracy": {
+        "mean": 0.31333333333333335,
+        "min": 0.31333333333333335,
+        "max": 0.31333333333333335
+      },
+      "weighted_kappa": {
+        "mean": 0.15268208874928413,
+        "min": 0.15268208874928413,
+        "max": 0.15268208874928413
+      },
+      "serious_caught": {
+        "mean": 0.8571428571428571,
+        "min": 0.8571428571428571,
+        "max": 0.8571428571428571
+      },
+      "serious_alarms_correct": {
+        "mean": 0.18340611353711792,
+        "min": 0.18340611353711792,
+        "max": 0.18340611353711792
+      },
+      "serious_rated_low": 0.0,
+      "confusion_rows_truth": [
+        [
+          42.0,
+          111.0,
+          114.0
+        ],
+        [
+          4.0,
+          57.0,
+          73.0
+        ],
+        [
+          0.0,
+          7.0,
+          42.0
+        ]
+      ],
+      "macro_f1_ci95": [
+        0.268901800105725,
+        0.3534986546719816
+      ],
+      "learned_minus_this": {
+        "macro_f1": 0.4438810492389849,
+        "ci95": [
+          0.39536100002186875,
+          0.49355480358993037
+        ]
+      }
+    },
+    "learned": {
+      "macro_f1": {
+        "mean": 0.7569861893276544,
+        "min": 0.744886382459387,
+        "max": 0.7813679199245227
+      },
+      "accuracy": {
+        "mean": 0.7815555555555556,
+        "min": 0.7711111111111111,
+        "max": 0.8
+      },
+      "weighted_kappa": {
+        "mean": 0.7491199057051758,
+        "min": 0.7289669384463757,
+        "max": 0.7682511938574862
+      },
+      "serious_caught": {
+        "mean": 0.8551020408163266,
+        "min": 0.8367346938775511,
+        "max": 0.8775510204081632
+      },
+      "serious_alarms_correct": {
+        "mean": 0.7605826568292533,
+        "min": 0.6935483870967742,
+        "max": 0.8076923076923077
+      },
+      "serious_rated_low": 0.024489795918367342,
+      "confusion_rows_truth": [
+        [
+          234.2,
+          30.5,
+          2.3
+        ],
+        [
+          47.4,
+          75.6,
+          11.0
+        ],
+        [
+          1.2,
+          5.9,
+          41.9
+        ]
+      ],
+      "macro_f1_ci95": [
+        0.7169365575000602,
+        0.7970563228324746
+      ],
+      "learned_minus_this": {
+        "macro_f1": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    "impact_x_confidence": {
+      "macro_f1": {
+        "mean": 0.5362610062883288,
+        "min": 0.5296730170372497,
+        "max": 0.5452525837921375
+      },
+      "accuracy": {
+        "mean": 0.599111111111111,
+        "min": 0.5911111111111111,
+        "max": 0.6088888888888889
+      },
+      "weighted_kappa": {
+        "mean": 0.41635400753838275,
+        "min": 0.4072848993820314,
+        "max": 0.423603545243073
+      },
+      "serious_caught": {
+        "mean": 0.6306122448979592,
+        "min": 0.5918367346938775,
+        "max": 0.6530612244897959
+      },
+      "serious_alarms_correct": {
+        "mean": 0.4691443928996855,
+        "min": 0.45588235294117646,
+        "max": 0.4838709677419355
+      },
+      "serious_rated_low": 0.1836734693877551,
+      "confusion_rows_truth": [
+        [
+          197.0,
+          50.7,
+          19.3
+        ],
+        [
+          76.6,
+          41.7,
+          15.7
+        ],
+        [
+          9.0,
+          9.1,
+          30.9
+        ]
+      ],
+      "macro_f1_ci95": [
+        0.48555600003547705,
+        0.5899388425797767
+      ],
+      "learned_minus_this": {
+        "macro_f1": 0.2202863464304936,
+        "ci95": [
+          0.16598268507628486,
+          0.2747366437670078
+        ]
+      }
+    }
+  },
+  "impact_x_confidence_cut_offs_found": {
+    "[0.6641, 0.8796]": 1,
+    "[0.6639, 0.8941]": 1,
+    "[0.6665, 0.8766]": 1,
+    "[0.6645, 0.8848]": 1,
+    "[0.6639, 0.8789]": 1
+  },
+  "for_reference_from_severity_baselines_v1": {
+    "always_low": {
+      "macro_f1": 0.2482566248256625,
+      "ci95": [
+        0.23563218390804597,
+        0.2596110357304387
+      ]
+    },
+    "category_table": {
+      "macro_f1": 0.414625622165238,
+      "ci95": [
+        0.3862640502622754,
+        0.4429224122800501
+      ]
+    },
+    "r_x_app": {
+      "macro_f1": 0.6355038451212259,
+      "ci95": [
+        0.5805063410013109,
+        0.6843199084812668
+      ]
+    },
+    "r_x_refit": {
+      "macro_f1": 0.6490643694795948,
+      "ci95": [
+        0.6012583739606491,
+        0.6932066629395646
+      ]
+    }
+  }
+}

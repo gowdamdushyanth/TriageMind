@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import os
 import gc
 import argparse
 import json
@@ -10,6 +11,9 @@ import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+# These checks test the pages, not the sign-in (tests/test_sign_in.py does that), and never use the real encryption key.
+os.environ["TRIAGEMIND_SIGN_IN"] = "off"
+os.environ.setdefault("TRIAGEMIND_DB_KEY_FILE", str(Path(tempfile.gettempdir()) / "triagemind_check_db.key"))
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 

@@ -1,0 +1,355 @@
+{
+  "experiment": "success_signs_v1",
+  "created_local": "2026-12-23T08:05:57",
+  "plan": "How do the signs of success in a flow record relate to the reviewers' severity levels? (23 Dec 2026)\n\nAsked by the project guide (point 18): use attack success indicators in severity wherever feasible. A flow record cannot show\nthat an attack worked; src/risk/priority.py success_signs() lists four signs of it: a completed session (state FIN), a service\nthat carries data or a login (http, ftp, ftp-data, smtp, pop3, ssh), at least 10,000 bytes sent back by the server, and an FTP\nlogin. The Critical rule of pipeline v6 already uses them. This measures, on all 530 alerts with a complete human label, how\noften an alert was rated High or Critical with and without each sign, and with 0 to 4 signs.\n\nRead with care: the reviewers' guide names completed sessions and returned data as signs of impact, so a link is expected and\nthis is not an independent test. The third round (80 alerts) was chosen to hold more likely Critical alerts, so the shares\nare not those of all traffic. Nothing in the app changes.\n\nMeasures per sign and per number of signs: alerts, share High or Critical and share Critical (Wilson 95% intervals); Kendall's\ntau-b between the number of signs and the four-level label, with a bootstrap 95% interval (2,000 draws, seed 20261223); and,\namong the alerts that the level model (held-out level, as in scripts/select_critical_rule_v6.py) calls High, the share rated\nCritical with and without \"completed session on such a service with data returned or an FTP login\".\n\nUsage: python scripts/evaluate_success_signs_v1.py   -> results/success_signs_v1/summary.json\n",
+  "alerts": 530,
+  "rounds": {
+    "main 300": 300,
+    "later 150": 150,
+    "third 80": 80
+  },
+  "per_sign": {
+    "completed_session": {
+      "met": {
+        "alerts": 379,
+        "high_or_critical": [
+          98,
+          [
+            0.21707112892359262,
+            0.3049242146979009
+          ]
+        ],
+        "critical": [
+          15,
+          [
+            0.02412903841665306,
+            0.06426645297078545
+          ]
+        ],
+        "labels": {
+          "Low": 177,
+          "Medium": 104,
+          "High": 83,
+          "Critical": 15
+        }
+      },
+      "not_met": {
+        "alerts": 151,
+        "high_or_critical": [
+          2,
+          [
+            0.0036398128293334765,
+            0.047002043285619494
+          ]
+        ],
+        "critical": [
+          0,
+          [
+            0.0,
+            0.024808981451414282
+          ]
+        ],
+        "labels": {
+          "Low": 98,
+          "Medium": 51,
+          "High": 2,
+          "Critical": 0
+        }
+      }
+    },
+    "important_service": {
+      "met": {
+        "alerts": 207,
+        "high_or_critical": [
+          87,
+          [
+            0.35509936125755787,
+            0.48838493175058784
+          ]
+        ],
+        "critical": [
+          15,
+          [
+            0.0444026567878762,
+            0.11610400571036036
+          ]
+        ],
+        "labels": {
+          "Low": 66,
+          "Medium": 54,
+          "High": 72,
+          "Critical": 15
+        }
+      },
+      "not_met": {
+        "alerts": 323,
+        "high_or_critical": [
+          13,
+          [
+            0.023669414513795704,
+            0.06763313621962877
+          ]
+        ],
+        "critical": [
+          0,
+          [
+            0.0,
+            0.011753279080458274
+          ]
+        ],
+        "labels": {
+          "Low": 209,
+          "Medium": 101,
+          "High": 13,
+          "Critical": 0
+        }
+      }
+    },
+    "data_returned": {
+      "met": {
+        "alerts": 77,
+        "high_or_critical": [
+          59,
+          [
+            0.6604617138185155,
+            0.8467037996119458
+          ]
+        ],
+        "critical": [
+          14,
+          [
+            0.1115125323874842,
+            0.2823628296102573
+          ]
+        ],
+        "labels": {
+          "Low": 7,
+          "Medium": 11,
+          "High": 45,
+          "Critical": 14
+        }
+      },
+      "not_met": {
+        "alerts": 453,
+        "high_or_critical": [
+          41,
+          [
+            0.06741746525091293,
+            0.12048461152535607
+          ]
+        ],
+        "critical": [
+          1,
+          [
+            0.0003897852667882316,
+            0.012396836366897215
+          ]
+        ],
+        "labels": {
+          "Low": 268,
+          "Medium": 144,
+          "High": 40,
+          "Critical": 1
+        }
+      }
+    },
+    "ftp_login": {
+      "met": {
+        "alerts": 5,
+        "high_or_critical": [
+          4,
+          [
+            0.375534627029995,
+            0.9637758917743693
+          ]
+        ],
+        "critical": [
+          1,
+          [
+            0.03622410822563068,
+            0.624465372970005
+          ]
+        ],
+        "labels": {
+          "Low": 1,
+          "Medium": 0,
+          "High": 3,
+          "Critical": 1
+        }
+      },
+      "not_met": {
+        "alerts": 525,
+        "high_or_critical": [
+          96,
+          [
+            0.1521353356641698,
+            0.2181863469353305
+          ]
+        ],
+        "critical": [
+          14,
+          [
+            0.015950043644549286,
+            0.044259794949900164
+          ]
+        ],
+        "labels": {
+          "Low": 274,
+          "Medium": 155,
+          "High": 82,
+          "Critical": 14
+        }
+      }
+    }
+  },
+  "per_number_of_signs": {
+    "0": {
+      "alerts": 149,
+      "high_or_critical": [
+        2,
+        [
+          0.003688772490783498,
+          0.04761575534276755
+        ]
+      ],
+      "critical": [
+        0,
+        [
+          0.0,
+          0.02513361825654557
+        ]
+      ],
+      "labels": {
+        "Low": 98,
+        "Medium": 49,
+        "High": 2,
+        "Critical": 0
+      }
+    },
+    "1": {
+      "alerts": 158,
+      "high_or_critical": [
+        3,
+        [
+          0.006478083670284911,
+          0.0543311734219556
+        ]
+      ],
+      "critical": [
+        0,
+        [
+          0.0,
+          0.023735938293250006
+        ]
+      ],
+      "labels": {
+        "Low": 105,
+        "Medium": 50,
+        "High": 3,
+        "Critical": 0
+      }
+    },
+    "2": {
+      "alerts": 159,
+      "high_or_critical": [
+        40,
+        [
+          0.19052993568835577,
+          0.3243356240854154
+        ]
+      ],
+      "critical": [
+        0,
+        [
+          0.0,
+          0.0235901772661976
+        ]
+      ],
+      "labels": {
+        "Low": 70,
+        "Medium": 49,
+        "High": 40,
+        "Critical": 0
+      }
+    },
+    "3": {
+      "alerts": 64,
+      "high_or_critical": [
+        55,
+        [
+          0.7538371816113041,
+          0.9242142748069226
+        ]
+      ],
+      "critical": [
+        15,
+        [
+          0.14749895538818128,
+          0.35133257682443364
+        ]
+      ],
+      "labels": {
+        "Low": 2,
+        "Medium": 7,
+        "High": 40,
+        "Critical": 15
+      }
+    }
+  },
+  "kendall_tau_b_signs_vs_label": {
+    "tau": 0.418421542002836,
+    "ci95": [
+      0.34551199369491314,
+      0.48189126979028646
+    ]
+  },
+  "model_level_high": {
+    "with_strong_signs": {
+      "alerts": 60,
+      "high_or_critical": [
+        53,
+        [
+          0.7782121187599428,
+          0.9423227939138163
+        ]
+      ],
+      "critical": [
+        15,
+        [
+          0.15776522471268753,
+          0.37232070180442606
+        ]
+      ],
+      "labels": {
+        "Low": 0,
+        "Medium": 7,
+        "High": 38,
+        "Critical": 15
+      }
+    },
+    "without": {
+      "alerts": 59,
+      "high_or_critical": [
+        38,
+        [
+          0.5165549588041702,
+          0.7539670867153656
+        ]
+      ],
+      "critical": [
+        0,
+        [
+          0.0,
+          0.06112937143219893
+        ]
+      ],
+      "labels": {
+        "Low": 3,
+        "Medium": 18,
+        "High": 38,
+        "Critical": 0
+      }
+    }
+  },
+  "note": "Not an independent test: the reviewers' guide names these signs. The third round was enriched for likely Critical alerts."
+}

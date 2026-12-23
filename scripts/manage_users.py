@@ -1,8 +1,9 @@
-"""Add or list the users of the optional sign-in (src/security/access.py). The password is asked for, never passed as an argument.
+"""Add or list the users of the sign-in (src/security/access.py). The password is asked for, never passed as an argument.
 
 Usage: python scripts/manage_users.py add <user name> <viewer|analyst|admin>
        python scripts/manage_users.py list
-Sign-in turns on as soon as data/users.json exists. Delete that file to turn it off again.
+Sign-in is on by default: until a user exists, the app shows only how to create the first administrator with this script.
+To switch sign-in off for a single-user demo on one computer, start the app with TRIAGEMIND_SIGN_IN=off.
 """
 
 from __future__ import annotations
@@ -28,7 +29,7 @@ def main() -> None:
     if password != getpass.getpass("The same password again: "):
         raise SystemExit("The two passwords differ.")
     save_user(name, password, role)
-    print(f"Saved {name} as {role} in {USERS_FILE.relative_to(ROOT)}. Sign-in is now on.")
+    print(f"Saved {name} as {role} in {USERS_FILE.relative_to(ROOT)}. They can sign in now.")
 
 
 if __name__ == "__main__":

@@ -19,6 +19,9 @@ import time
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+# These checks test the pages, not the sign-in (tests/test_sign_in.py does that), and never use the real encryption key.
+os.environ["TRIAGEMIND_SIGN_IN"] = "off"
+os.environ.setdefault("TRIAGEMIND_DB_KEY_FILE", str(Path(tempfile.gettempdir()) / "triagemind_check_db.key"))
 OUTPUT = ROOT / "results/ui_checks/flow_page"
 
 

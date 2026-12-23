@@ -1,0 +1,243 @@
+{
+  "experiment": "severity_shared_fields_v1",
+  "created_local": "2026-12-23T08:14:55",
+  "plan": "Severity on another network: a model on the fields UNSW-NB15 and ToN-IoT share, and a rating form for ToN-IoT (23 Dec 2026).\n\nAsked by the project guide (point 47): extend cross-dataset validation beyond binary classification. The classifier (four\nshared categories) and the technique mapping (UWF-ZeekData) were tested on other data. The severity model was not: it needs\n42 UNSW-NB15 fields and the UNSW-NB15 classifier's probabilities, and no alert of another data set has a human rating.\n\nShared   inputs that both data sets record: duration, packets and bytes in each direction (as in the cross-dataset tests:\ninputs   ToN-IoT src_ip_bytes and dst_ip_bytes for sbytes and dbytes), HTTP exchanges and response size, TCP, UDP, DNS,\n         \"important service\" (http, ftp, ftp-data, smtp, pop3, ssh) and \"completed session\" (UNSW-NB15 state FIN, ToN-IoT\n         Zeek state SF). Two versions: raw (log scale) and percentile (each number as its percentile among the normal flows\n         of its own data set: the UNSW-NB15 training file, or ToN-IoT's normal flows; the rating cards compare in the same way).\nModel    extremely randomised trees as the app's level model (500 trees, at least 2 alerts per leaf, balanced), three levels\n         (High and Critical as one), trained on the 530 alerts with a complete human label.\n\ncv        (runs once) cross-validation on the 530 alerts: stratified 5-fold, 10 repeats, seed 20261223, majority level over\n          the repeats. Compared with the app's level model (held-out levels, as in scripts/select_critical_rule_v6.py) by a\n          paired bootstrap of macro-F1 (2,000 draws). This says what the restriction to shared fields costs on UNSW-NB15.\n          Then both versions are fitted on all 530 and frozen in models/severity_shared_fields_v1/.\nbuild     a severity form of 80 ToN-IoT flows: 8 per type (normal and the 9 attack types), half of them, where possible,\n          completed sessions (SF) with at least 10,000 bytes back or an HTTP response body, so that serious cases occur;\n          de-duplicated, seed 20261223. Same guide and questions as the UNSW-NB15 rounds, adapted to the ToN-IoT fields. The\n          frozen models' levels are saved before any rating (PRIVATE_predictions.csv), with a fixed level per type (the\n          Suricata-style table below) and \"always Low\".\ncheck / third / evaluate   as in scripts/severity_round4_v1.py: two reviewers, a third for the disagreements, evaluated once.\nRule     (fixed now) the severity model \"carries over\" to ToN-IoT if (1) the macro-F1 of the raw shared-field model on the\n         ToN-IoT labels is at least the lower end of its UNSW-NB15 cross-validated 95% interval, and (2) its macro-F1 gain over\n         the fixed level per type has a 95% interval above 0; \"partly\" if one holds; \"does not carry over\" if neither.\n\nFixed level per ToN-IoT type (Suricata classification.config priorities, as in scripts/evaluate_severity_established_v1.py;\npriority 1 = High, 2 = Medium, 3 = Low): normal not-suspicious 3; scanning attempted-recon 2; dos and ddos attempted-dos 2;\nmitm misc-attack 2; backdoor and ransomware trojan-activity 1; injection and xss web-application-attack 1; password\nattempted-user 1.\n\nUsage: python scripts/severity_shared_fields_v1.py cv | build | check | third | evaluate\n",
+  "alerts": 530,
+  "levels": {
+    "Low": 275,
+    "Medium": 155,
+    "High": 100
+  },
+  "cv": {
+    "shared_raw": {
+      "accuracy": {
+        "mean": 0.7113207547169811,
+        "min": 0.7113207547169811,
+        "max": 0.7113207547169811
+      },
+      "macro_f1": {
+        "mean": 0.7005366550711041,
+        "min": 0.7005366550711041,
+        "max": 0.7005366550711041
+      },
+      "cohen_kappa": {
+        "mean": 0.5309056199924798,
+        "min": 0.5309056199924798,
+        "max": 0.5309056199924798
+      },
+      "quadratic_weighted_kappa": {
+        "mean": 0.7023387074240688,
+        "min": 0.7023387074240688,
+        "max": 0.7023387074240688
+      },
+      "recall_Low": {
+        "mean": 0.7672727272727272,
+        "min": 0.7672727272727272,
+        "max": 0.7672727272727272
+      },
+      "precision_Low": {
+        "mean": 0.7728937728937729,
+        "min": 0.7728937728937729,
+        "max": 0.7728937728937729
+      },
+      "recall_Medium": {
+        "mean": 0.4838709677419355,
+        "min": 0.4838709677419355,
+        "max": 0.4838709677419355
+      },
+      "precision_Medium": {
+        "mean": 0.5681818181818182,
+        "min": 0.5681818181818182,
+        "max": 0.5681818181818182
+      },
+      "recall_High": {
+        "mean": 0.91,
+        "min": 0.91,
+        "max": 0.91
+      },
+      "precision_High": {
+        "mean": 0.728,
+        "min": 0.728,
+        "max": 0.728
+      },
+      "confusion_mean_rows_truth": [
+        [
+          211.0,
+          51.0,
+          13.0
+        ],
+        [
+          59.0,
+          75.0,
+          21.0
+        ],
+        [
+          3.0,
+          6.0,
+          91.0
+        ]
+      ],
+      "macro_f1_95": [
+        0.6598923154594776,
+        0.739726915075071
+      ],
+      "minus_app_macro_f1": -0.05525044916257602,
+      "minus_app_95": [
+        -0.09640827846087324,
+        -0.011738078123692524
+      ]
+    },
+    "shared_percentile": {
+      "accuracy": {
+        "mean": 0.6849056603773584,
+        "min": 0.6849056603773584,
+        "max": 0.6849056603773584
+      },
+      "macro_f1": {
+        "mean": 0.6805775744490243,
+        "min": 0.6805775744490243,
+        "max": 0.6805775744490243
+      },
+      "cohen_kappa": {
+        "mean": 0.4904872924042253,
+        "min": 0.4904872924042253,
+        "max": 0.4904872924042253
+      },
+      "quadratic_weighted_kappa": {
+        "mean": 0.6876991175392596,
+        "min": 0.6876991175392596,
+        "max": 0.6876991175392596
+      },
+      "recall_Low": {
+        "mean": 0.7272727272727273,
+        "min": 0.7272727272727273,
+        "max": 0.7272727272727273
+      },
+      "precision_Low": {
+        "mean": 0.7547169811320755,
+        "min": 0.7547169811320755,
+        "max": 0.7547169811320755
+      },
+      "recall_Medium": {
+        "mean": 0.4645161290322581,
+        "min": 0.4645161290322581,
+        "max": 0.4645161290322581
+      },
+      "precision_Medium": {
+        "mean": 0.5070422535211268,
+        "min": 0.5070422535211268,
+        "max": 0.5070422535211268
+      },
+      "recall_High": {
+        "mean": 0.91,
+        "min": 0.91,
+        "max": 0.91
+      },
+      "precision_High": {
+        "mean": 0.7398373983739838,
+        "min": 0.7398373983739838,
+        "max": 0.7398373983739838
+      },
+      "confusion_mean_rows_truth": [
+        [
+          200.0,
+          64.0,
+          11.0
+        ],
+        [
+          62.0,
+          72.0,
+          21.0
+        ],
+        [
+          3.0,
+          6.0,
+          91.0
+        ]
+      ],
+      "macro_f1_95": [
+        0.6414082278028654,
+        0.7193710034616362
+      ],
+      "minus_app_macro_f1": -0.07525324222128872,
+      "minus_app_95": [
+        -0.11658431812102367,
+        -0.03439077581601561
+      ]
+    },
+    "app_level_model": {
+      "accuracy": {
+        "mean": 0.779245283018868,
+        "min": 0.779245283018868,
+        "max": 0.779245283018868
+      },
+      "macro_f1": {
+        "mean": 0.7564144968158087,
+        "min": 0.7564144968158087,
+        "max": 0.7564144968158087
+      },
+      "cohen_kappa": {
+        "mean": 0.6355247303611837,
+        "min": 0.6355247303611837,
+        "max": 0.6355247303611837
+      },
+      "quadratic_weighted_kappa": {
+        "mean": 0.8080626596670504,
+        "min": 0.8080626596670504,
+        "max": 0.8080626596670504
+      },
+      "recall_Low": {
+        "mean": 0.88,
+        "min": 0.88,
+        "max": 0.88
+      },
+      "precision_Low": {
+        "mean": 0.825938566552901,
+        "min": 0.825938566552901,
+        "max": 0.825938566552901
+      },
+      "recall_Medium": {
+        "mean": 0.5161290322580645,
+        "min": 0.5161290322580645,
+        "max": 0.5161290322580645
+      },
+      "precision_Medium": {
+        "mean": 0.6779661016949152,
+        "min": 0.6779661016949152,
+        "max": 0.6779661016949152
+      },
+      "recall_High": {
+        "mean": 0.91,
+        "min": 0.91,
+        "max": 0.91
+      },
+      "precision_High": {
+        "mean": 0.7647058823529411,
+        "min": 0.7647058823529411,
+        "max": 0.7647058823529411
+      },
+      "confusion_mean_rows_truth": [
+        [
+          242.0,
+          30.0,
+          3.0
+        ],
+        [
+          50.0,
+          80.0,
+          25.0
+        ],
+        [
+          1.0,
+          8.0,
+          91.0
+        ]
+      ],
+      "macro_f1_95": [
+        0.7168534385297388,
+        0.7927220799587307
+      ]
+    }
+  },
+  "note": "The app's levels for the 450 alerts are cross-validated (10 repeats); for the 80 of the third round they are the app's own levels (the model never saw them). The shared-field model is cross-validated on all 530."
+}

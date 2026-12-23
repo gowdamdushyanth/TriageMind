@@ -2,16 +2,17 @@
 SQLite database manager for Triage Mind.
 
 Stores and retrieves incident reports locally.
-Uses Python's built-in sqlite3 module.
+Uses Python's built-in sqlite3 module. The text of each incident is encrypted at rest (src/security/storage_crypto.py).
 """
 
 import json
 import sqlite3
 from contextlib import contextmanager
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any, Iterator
 
+from src.security.storage_crypto import decrypt, encrypt
 from src.triage.models import TriageReport
 
 
@@ -20,6 +21,11 @@ PROJECT_ROOT = Path(__file__).resolve().parents[2]
 
 # Database location: TriageMind/data/triage_mind.db
 DEFAULT_DB_PATH = PROJECT_ROOT / "data" / "triage_mind.db"
+
+# Columns whose text is encrypted at rest. The others (identifier, category, log source, severity, confidence, time, demo
+# flag) stay readable so that the list can be sorted and counted without the key.
+ENCRYPTED_FIELDS = ("title", "summary", "observed_evidence", "ai_hypotheses", "mitre_mappings", "recommended_actions",
+                    "limitations", "raw_logs", "iocs")
 
 
 class DatabaseManager:
@@ -86,26 +92,25 @@ class DatabaseManager:
             "commands": report.iocs.commands,
         }
 
-        values = (
-            report.incident_id,
-            report.title,
-            report.category,
-            report.log_source,
-            report.severity,
-            report.confidence_score,
-            report.summary,
-            json.dumps(report.observed_evidence),
-            json.dumps(report.ai_hypotheses),
-            json.dumps(report.mitre_mappings),
-            json.dumps(report.recommended_actions),
-            json.dumps(report.limitations),
-            report.raw_logs,
-            json.dumps(iocs_data),
-            report.created_at,
-            int(report.is_demo_mode),
-        )
-
         try:
+            values = (
+                report.incident_id,
+                encrypt(report.title),
+                report.category,
+                report.log_source,
+                report.severity,
+                report.confidence_score,
+                encrypt(report.summary),
+                encrypt(json.dumps(report.observed_evidence)),
+                encrypt(json.dumps(report.ai_hypotheses)),
+                encrypt(json.dumps(report.mitre_mappings)),
+                encrypt(json.dumps(report.recommended_actions)),
+                encrypt(json.dumps(report.limitations)),
+                encrypt(report.raw_logs),
+                encrypt(json.dumps(iocs_data)),
+                report.created_at,
+                int(report.is_demo_mode),
+            )
             with self._connection() as connection:
                 connection.execute(
                     """
@@ -124,7 +129,7 @@ class DatabaseManager:
 
             return True
 
-        except (sqlite3.Error, TypeError, ValueError) as error:
+        except (sqlite3.Error, TypeError, ValueError, OSError) as error:
             print(f"[DatabaseManager] Could not save incident: {error}")
             return False
 
@@ -133,6 +138,8 @@ class DatabaseManager:
         """Convert a database row into a Python dictionary."""
 
         incident = dict(row)
+        for field_name in ENCRYPTED_FIELDS:
+            incident[field_name] = decrypt(incident[field_name])
 
         json_fields = (
             "observed_evidence",
@@ -209,7 +216,7 @@ class DatabaseManager:
     # ------------------------------------------------------------------
     # Audit log (added 22 Dec 2026): who did what, and when. Rows are only added, never changed or deleted by the app.
     AUDIT_ACTIONS = ("sign_in", "sign_in_failed", "sign_out", "flow_triage", "batch_triage", "llm_run_approved", "incident_analysis",
-                     "incident_saved", "incident_deleted", "permission_denied")
+                     "incident_saved", "incident_deleted", "permission_denied", "sign_in_locked", "session_expired")
 
     def _initialize_audit(self, connection: sqlite3.Connection) -> None:
         connection.execute(
@@ -243,6 +250,18 @@ class DatabaseManager:
         except sqlite3.Error as error:
             print(f"[DatabaseManager] Could not write the audit log: {error}")
             return False
+
+    def recent_failures(self, username: str, minutes: int) -> int:
+        """Failed sign-ins for this name in the last ``minutes`` minutes (for the lockout in app/views/access.py)."""
+        since = (datetime.now(timezone.utc) - timedelta(minutes=minutes)).isoformat(timespec="seconds")
+        try:
+            with self._connection() as connection:
+                self._initialize_audit(connection)
+                return int(connection.execute("SELECT COUNT(*) FROM audit_log WHERE action = 'sign_in_failed' AND username = ? "
+                                              "AND created_at >= ?", (str(username)[:64], since)).fetchone()[0])
+        except sqlite3.Error as error:
+            print(f"[DatabaseManager] Could not read the audit log: {error}")
+            return 0
 
     def get_audit_log(self, limit: int = 200) -> list[dict[str, Any]]:
         """The newest ``limit`` rows, newest first."""

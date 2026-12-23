@@ -9,6 +9,7 @@ import pandas as pd
 import streamlit as st
 
 from . import data as store
+from . import results_added as added
 from . import ui
 
 ROOT = store.ROOT
@@ -973,8 +974,20 @@ def _summary() -> None:
     st.caption(store.REVIEWERS)
 
 
-SECTIONS = {"Summary": _summary, "Classification": _classification, "Severity": _severity, "ATT&CK": _retrieval, "Gemini": _grounding,
-            "Analysts": _analysts, "Other networks": _cross_dataset, "Ablation": _ablation, "Explainability": _explainability, "Speed": _efficiency, "Figures": _figures}
+def _with(section, *extra):
+    """A section followed by the blocks of the checks added after the guide's review (each draws nothing when its file is missing)."""
+    def draw() -> None:
+        section()
+        for block in extra:
+            block()
+    return draw
+
+
+SECTIONS = {"Summary": _summary, "Classification": _with(_classification, added.minority_ports),
+            "Severity": _with(_severity, added.severity_established, added.success_signs), "ATT&CK": _retrieval,
+            "Gemini": _with(_grounding, added.nli_models), "Analysts": _with(_analysts, added.review_reduction),
+            "Other networks": _with(_cross_dataset, added.disjoint_splits, added.shared_severity), "Ablation": _with(_ablation, added.first_planned),
+            "Explainability": _with(_explainability, added.ensemble_shap), "Speed": _efficiency, "Figures": _figures}
 
 
 def render_results() -> None:

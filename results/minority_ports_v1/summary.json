@@ -1,0 +1,401 @@
+{
+  "experiment": "minority_ports_v1",
+  "created_local": "2026-12-23T07:57:30",
+  "plan": "Do port numbers help the small attack categories? (23 Dec 2026)\n\nAsked by the project guide (point 31): improve classification for the minority attack categories. The report shows that many\nflows of Analysis, Backdoor, DoS and Exploits are \"twins\": their 42 fields are identical to flows of another category, so no\nmodel of these fields can tell them apart. The full records of UNSW-NB15 also hold the source and destination ports, which\nthe official files leave out. This tests whether the ports separate the twins and raise recall, on the capture-disjoint split\nof results/disjoint_splits_v1. Addresses are not used: the attacking hosts of the test network have fixed addresses\n(175.45.176.0-3), so a model would learn the addresses and nothing that carries over to another network.\n\nData   the full records (data/datasets/unsw_nb15/full_prepared_v1.parquet) with sport and dsport read again from the four CSV\n       files in the same order (checked: category, sbytes and Stime agree on every record). Ports written in hexadecimal\n       (\"0x000b\") are converted; \"-\" and empty become -1.\nTwins  within all records, de-duplicated on (fields, category): the records whose 42-field vector occurs with more than one\n       category, per category; and how many of them stay twins when dsport, or dsport and sport, are added to the vector.\nModels as \"other_full\" of results/disjoint_splits_v1: train on one capture session (up to 10,000 distinct records per\n       category, seed 20261223), test on the other session's distinct records whose 42-field vector the training session never\n       has. Inputs: 42 fields (as the app); 42 fields + dsport; 42 fields + dsport + sport. Same Random Forest.\nMeasures macro-F1, recall and F1 per category, the mean recall of the six smallest categories (Worms, Shellcode, Analysis,\n       Backdoor, Reconnaissance, DoS), and a paired bootstrap of macro-F1 (inputs with ports minus 42 fields; 1,000 draws).\nRule (fixed here) the ports \"help the minority categories\" if, in both directions, the macro-F1 gain of 42 + dsport has a 95%\n       interval above 0 and the mean recall of the six smallest categories rises. The app is not changed either way: its input\n       is the 42-field record of the official files, which has no ports.\n\nUsage: python -I scripts/evaluate_minority_ports_v1.py   -> results/minority_ports_v1/summary.json\n",
+  "records": 2540047,
+  "dsport_missing": 7,
+  "twins": {
+    "fields_42": {
+      "Analysis": {
+        "distinct": 2032,
+        "twins": 1591,
+        "twin_share": 0.783
+      },
+      "Backdoor": {
+        "distinct": 1880,
+        "twins": 1533,
+        "twin_share": 0.8154
+      },
+      "DoS": {
+        "distinct": 5500,
+        "twins": 1883,
+        "twin_share": 0.3424
+      },
+      "Exploits": {
+        "distinct": 27434,
+        "twins": 2040,
+        "twin_share": 0.0744
+      },
+      "Fuzzers": {
+        "distinct": 20960,
+        "twins": 2270,
+        "twin_share": 0.1083
+      },
+      "Generic": {
+        "distinct": 18830,
+        "twins": 1643,
+        "twin_share": 0.0873
+      },
+      "Normal": {
+        "distinct": 1938355,
+        "twins": 463,
+        "twin_share": 0.0002
+      },
+      "Reconnaissance": {
+        "distinct": 9991,
+        "twins": 1581,
+        "twin_share": 0.1582
+      },
+      "Shellcode": {
+        "distinct": 1456,
+        "twins": 10,
+        "twin_share": 0.0069
+      },
+      "Worms": {
+        "distinct": 171,
+        "twins": 12,
+        "twin_share": 0.0702
+      }
+    },
+    "fields_42_dsport": {
+      "Analysis": {
+        "distinct": 2032,
+        "twins": 1591,
+        "twin_share": 0.783
+      },
+      "Backdoor": {
+        "distinct": 1880,
+        "twins": 1533,
+        "twin_share": 0.8154
+      },
+      "DoS": {
+        "distinct": 5500,
+        "twins": 1870,
+        "twin_share": 0.34
+      },
+      "Exploits": {
+        "distinct": 27434,
+        "twins": 2032,
+        "twin_share": 0.0741
+      },
+      "Fuzzers": {
+        "distinct": 20960,
+        "twins": 2265,
+        "twin_share": 0.1081
+      },
+      "Generic": {
+        "distinct": 18830,
+        "twins": 1637,
+        "twin_share": 0.0869
+      },
+      "Normal": {
+        "distinct": 1939037,
+        "twins": 460,
+        "twin_share": 0.0002
+      },
+      "Reconnaissance": {
+        "distinct": 9991,
+        "twins": 1574,
+        "twin_share": 0.1575
+      },
+      "Shellcode": {
+        "distinct": 1511,
+        "twins": 0,
+        "twin_share": 0.0
+      },
+      "Worms": {
+        "distinct": 171,
+        "twins": 12,
+        "twin_share": 0.0702
+      }
+    },
+    "fields_42_dsport_sport": {
+      "Analysis": {
+        "distinct": 2032,
+        "twins": 1591,
+        "twin_share": 0.783
+      },
+      "Backdoor": {
+        "distinct": 1880,
+        "twins": 1533,
+        "twin_share": 0.8154
+      },
+      "DoS": {
+        "distinct": 5512,
+        "twins": 1867,
+        "twin_share": 0.3387
+      },
+      "Exploits": {
+        "distinct": 27443,
+        "twins": 2028,
+        "twin_share": 0.0739
+      },
+      "Fuzzers": {
+        "distinct": 21643,
+        "twins": 1804,
+        "twin_share": 0.0834
+      },
+      "Generic": {
+        "distinct": 20011,
+        "twins": 1633,
+        "twin_share": 0.0816
+      },
+      "Normal": {
+        "distinct": 1948778,
+        "twins": 0,
+        "twin_share": 0.0
+      },
+      "Reconnaissance": {
+        "distinct": 13206,
+        "twins": 1572,
+        "twin_share": 0.119
+      },
+      "Shellcode": {
+        "distinct": 1511,
+        "twins": 0,
+        "twin_share": 0.0
+      },
+      "Worms": {
+        "distinct": 171,
+        "twins": 12,
+        "twin_share": 0.0702
+      }
+    }
+  },
+  "test_February": {
+    "test_session": "February",
+    "training_records": 23408,
+    "test_records": 1019708,
+    "test_by_category": {
+      "Normal": 941944,
+      "Exploits": 23399,
+      "Generic": 18015,
+      "Fuzzers": 17636,
+      "Reconnaissance": 9278,
+      "DoS": 4688,
+      "Analysis": 1733,
+      "Backdoor": 1583,
+      "Shellcode": 1285,
+      "Worms": 147
+    },
+    "inputs": {
+      "fields_42": {
+        "macro_f1": 0.4779,
+        "recall": {
+          "Analysis": 0.1812,
+          "Backdoor": 0.3904,
+          "DoS": 0.0689,
+          "Exploits": 0.8729,
+          "Fuzzers": 0.8916,
+          "Generic": 0.8089,
+          "Normal": 0.9695,
+          "Reconnaissance": 0.6996,
+          "Shellcode": 0.4872,
+          "Worms": 0.0
+        },
+        "f1": {
+          "Analysis": 0.1611,
+          "Backdoor": 0.2147,
+          "DoS": 0.1209,
+          "Exploits": 0.7396,
+          "Fuzzers": 0.5193,
+          "Generic": 0.8816,
+          "Normal": 0.9844,
+          "Reconnaissance": 0.773,
+          "Shellcode": 0.3846,
+          "Worms": 0.0
+        },
+        "mean_recall_six_smallest": 0.3045
+      },
+      "fields_42_dsport": {
+        "macro_f1": 0.5233,
+        "recall": {
+          "Analysis": 0.1258,
+          "Backdoor": 0.5603,
+          "DoS": 0.0919,
+          "Exploits": 0.8831,
+          "Fuzzers": 0.9004,
+          "Generic": 0.8134,
+          "Normal": 0.97,
+          "Reconnaissance": 0.7089,
+          "Shellcode": 0.7595,
+          "Worms": 0.0
+        },
+        "f1": {
+          "Analysis": 0.1347,
+          "Backdoor": 0.2203,
+          "DoS": 0.1524,
+          "Exploits": 0.7486,
+          "Fuzzers": 0.5368,
+          "Generic": 0.8868,
+          "Normal": 0.9847,
+          "Reconnaissance": 0.7907,
+          "Shellcode": 0.778,
+          "Worms": 0.0
+        },
+        "mean_recall_six_smallest": 0.3744
+      },
+      "fields_42_dsport_sport": {
+        "macro_f1": 0.5305,
+        "recall": {
+          "Analysis": 0.2724,
+          "Backdoor": 0.4308,
+          "DoS": 0.1154,
+          "Exploits": 0.8825,
+          "Fuzzers": 0.898,
+          "Generic": 0.8151,
+          "Normal": 0.9705,
+          "Reconnaissance": 0.706,
+          "Shellcode": 0.7377,
+          "Worms": 0.0
+        },
+        "f1": {
+          "Analysis": 0.1897,
+          "Backdoor": 0.2102,
+          "DoS": 0.1675,
+          "Exploits": 0.7516,
+          "Fuzzers": 0.544,
+          "Generic": 0.8891,
+          "Normal": 0.9849,
+          "Reconnaissance": 0.796,
+          "Shellcode": 0.772,
+          "Worms": 0.0
+        },
+        "mean_recall_six_smallest": 0.3771
+      }
+    },
+    "macro_f1_fields_42_dsport_minus_fields_42": {
+      "mean": 0.0453,
+      "ci95": [
+        0.0421,
+        0.0487
+      ]
+    },
+    "macro_f1_fields_42_dsport_sport_minus_fields_42": {
+      "mean": 0.0525,
+      "ci95": [
+        0.0493,
+        0.0557
+      ]
+    }
+  },
+  "test_January": {
+    "test_session": "January",
+    "training_records": 59444,
+    "test_records": 1018711,
+    "test_by_category": {
+      "Normal": 1005812,
+      "Exploits": 4038,
+      "Fuzzers": 3973,
+      "Generic": 1939,
+      "Reconnaissance": 1291,
+      "DoS": 819,
+      "Analysis": 298,
+      "Backdoor": 296,
+      "Shellcode": 221,
+      "Worms": 24
+    },
+    "inputs": {
+      "fields_42": {
+        "macro_f1": 0.5766,
+        "recall": {
+          "Analysis": 0.3859,
+          "Backdoor": 0.3784,
+          "DoS": 0.254,
+          "Exploits": 0.7989,
+          "Fuzzers": 0.8752,
+          "Generic": 0.8602,
+          "Normal": 0.996,
+          "Reconnaissance": 0.8521,
+          "Shellcode": 0.81,
+          "Worms": 0.2917
+        },
+        "f1": {
+          "Analysis": 0.2611,
+          "Backdoor": 0.2725,
+          "DoS": 0.2735,
+          "Exploits": 0.7458,
+          "Fuzzers": 0.652,
+          "Generic": 0.9087,
+          "Normal": 0.998,
+          "Reconnaissance": 0.8426,
+          "Shellcode": 0.3879,
+          "Worms": 0.4242
+        },
+        "mean_recall_six_smallest": 0.4954
+      },
+      "fields_42_dsport": {
+        "macro_f1": 0.6073,
+        "recall": {
+          "Analysis": 0.3624,
+          "Backdoor": 0.4797,
+          "DoS": 0.2821,
+          "Exploits": 0.8224,
+          "Fuzzers": 0.9179,
+          "Generic": 0.87,
+          "Normal": 0.9961,
+          "Reconnaissance": 0.8637,
+          "Shellcode": 0.9548,
+          "Worms": 0.2917
+        },
+        "f1": {
+          "Analysis": 0.2565,
+          "Backdoor": 0.2928,
+          "DoS": 0.3284,
+          "Exploits": 0.7678,
+          "Fuzzers": 0.6717,
+          "Generic": 0.9191,
+          "Normal": 0.998,
+          "Reconnaissance": 0.8697,
+          "Shellcode": 0.5805,
+          "Worms": 0.3889
+        },
+        "mean_recall_six_smallest": 0.5391
+      },
+      "fields_42_dsport_sport": {
+        "macro_f1": 0.6308,
+        "recall": {
+          "Analysis": 0.3691,
+          "Backdoor": 0.5608,
+          "DoS": 0.2882,
+          "Exploits": 0.8217,
+          "Fuzzers": 0.9109,
+          "Generic": 0.869,
+          "Normal": 0.9962,
+          "Reconnaissance": 0.8652,
+          "Shellcode": 0.9502,
+          "Worms": 0.2917
+        },
+        "f1": {
+          "Analysis": 0.2552,
+          "Backdoor": 0.3007,
+          "DoS": 0.3255,
+          "Exploits": 0.7681,
+          "Fuzzers": 0.6764,
+          "Generic": 0.919,
+          "Normal": 0.9981,
+          "Reconnaissance": 0.8669,
+          "Shellcode": 0.7865,
+          "Worms": 0.4118
+        },
+        "mean_recall_six_smallest": 0.5542
+      }
+    },
+    "macro_f1_fields_42_dsport_minus_fields_42": {
+      "mean": 0.0306,
+      "ci95": [
+        0.0218,
+        0.0392
+      ]
+    },
+    "macro_f1_fields_42_dsport_sport_minus_fields_42": {
+      "mean": 0.0544,
+      "ci95": [
+        0.0382,
+        0.0698
+      ]
+    }
+  },
+  "ports_help_the_minority_categories_by_the_rule": true,
+  "seconds": 262.9
+}

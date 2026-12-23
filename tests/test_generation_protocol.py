@@ -21,6 +21,14 @@ class TestGenerationProtocol(unittest.TestCase):
         self.assertTrue(made_with_current_settings(strict, generation_settings(strict_evidence=True)))
         self.assertFalse(set(strict["prompt_versions"].values()) & set(generation_settings()["prompt_versions"].values()))
 
+    def test_a_run_with_the_apps_pipeline_is_never_taken_for_the_reported_one(self):
+        from src.pipeline.flow_triage import DEFAULT_CONFIG
+
+        app = generation_settings(config_path=DEFAULT_CONFIG)
+        self.assertEqual(app["pipeline_version"], "flow_triage_v6")
+        self.assertEqual(app["prompt_versions"], generation_settings()["prompt_versions"])  # same prompts, newer cards
+        self.assertFalse(made_with_current_settings(app))
+
     def test_a_run_recording_the_same_settings_is_accepted(self):
         self.assertTrue(made_with_current_settings({**CURRENT, "flows": 60, "model": "x"}, CURRENT))
 

@@ -378,6 +378,19 @@ def _render_formula(severity: dict) -> None:
                     domain=(0, max(parts["adds"].max(), .01) * 1.2)), "What adds up to R(x)")
 
 
+def _render_success_signs(severity: dict) -> None:
+    """Signs in the flow record that the attack may have worked (src/risk/priority.py). Signs, not proof."""
+    signs = severity.get("success_signs")
+    if not signs:
+        return
+    met = sum(s["met"] for s in signs)
+    st.markdown(f"#### Signs that the attack may have worked: {met} of {len(signs)}")
+    st.markdown("\n".join(f"- {'✔' if s['met'] else '–'} {s['text']}" for s in signs))
+    st.caption("A flow record cannot show that an attack worked; these are only signs. On the 530 alerts rated by people, "
+               "about 2% of alerts with 0 or 1 sign were rated High or Critical, and 86% of those with 3 signs "
+               "(results/success_signs_v1). The reviewers' guide names these signs, so this is not an independent test.")
+
+
 def _render_priority(report: dict) -> None:
     """Flow severity combined with the importance of the target, which only the analyst knows (src/risk/priority.py)."""
     choice = st.selectbox("How important is the targeted machine to your organisation? (what the business loses if it is harmed)",
@@ -402,6 +415,7 @@ def _render_severity(report: dict) -> None:
     else:
         with left:
             _render_formula(severity)
+    _render_success_signs(severity)
     _render_priority(report)
     left, right = st.columns(2, gap="large")
     with left:

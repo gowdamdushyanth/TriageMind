@@ -37,7 +37,7 @@ def main() -> None:
     """Render the sidebar and the chosen page. The address keeps ?page=, so a page can be bookmarked or shared."""
     from views.access import sidebar_badge, sign_in_gate
 
-    sign_in_gate()  # only when a users file exists (src/security/access.py)
+    sign_in_gate()  # on unless started with TRIAGEMIND_SIGN_IN=off (src/security/access.py)
     if "nav" not in st.session_state:
         wanted = st.query_params.get("page", "")
         st.session_state["nav"] = wanted if wanted in PAGES else "Dashboard"

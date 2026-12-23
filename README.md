@@ -46,7 +46,10 @@ The datasets and the models are not in this repository; these two scripts downlo
 
 ## Run the app
 
+Sign-in is on. Before the first start, add an administrator:
+
 ```powershell
+python scripts/manage_users.py add <user name> admin
 streamlit run app/app.py
 ```
 
@@ -54,13 +57,9 @@ Open **Network Flow Classifier**, pick one of the sample flows and run it. You c
 
 Gemini is optional. To use it, copy `.env.example` to `.env` and put your own key in it. The app asks for your approval before it sends anything to Gemini, and it masks IP addresses, e-mail addresses and user names first. Never commit `.env`.
 
-Sign-in is optional too. Add the first user with
+The password is asked for and stored only as a salted hash in `data/users.json`. Add more users the same way, with the role `viewer` (can only read), `analyst` (can triage and use Gemini) or `admin` (can also delete incidents and read the audit log). Five wrong passwords lock a user name for 15 minutes, and a session ends after 30 minutes without use. For a single-user demo on one computer only, start the app with `TRIAGEMIND_SIGN_IN=off`.
 
-```powershell
-python scripts/manage_users.py add <user name> <viewer|analyst|admin>
-```
-
-The password is asked for and stored only as a salted hash in `data/users.json`. As soon as that file exists, the app asks everyone to sign in: a viewer can only read, an analyst can triage and use Gemini, and an admin can also delete incidents and read the audit log. Delete the file to turn sign-in off.
+Saved incidents are encrypted. The key is created at `~/.triagemind/db.key` the first time an incident is saved. Keep a copy of it somewhere safe: without it the saved incidents cannot be read.
 
 ## Run the tests
 
@@ -68,7 +67,7 @@ The password is asked for and stored only as a salted hash in `data/users.json`.
 python scripts/check_everything_v1.py
 ```
 
-This runs the 427 unit tests and the checks of the app's pages. Tests that need the reviewers' private files or an older model are skipped.
+This runs the 450 unit tests and the checks of the app's pages. Tests that need the reviewers' private files or an older model are skipped.
 
 ## Folders
 
@@ -97,6 +96,10 @@ Some experiment scripts also need larger datasets or the reviewers' private file
 | Are Gemini's statements supported by the evidence? | Two reviewers judged 60 alerts: 97.1% supported with retrieval, 99.5% without. Retrieval makes the sources checkable, but does not make the text better supported |
 | Does it save an analyst's time? | Not in a first small study: two reviewers needed a median of 14.1 s per alert with its output and 11.1 s without. Their attack-or-normal calls were right more often with it (27 against 19 of 40), mainly for one of the two |
 | Can text in a log steer Gemini? | In a live test with 12 injected instructions in one synthetic incident, Gemini followed none and pointed out 8 |
+| Is the learned severity better than established schemes? | Yes: macro-F1 0.76 against 0.31 for the Suricata priority and 0.54 for impact x confidence |
+| Does SHAP for one Random Forest describe the app's whole classifier? | Mostly: SHAP for the whole classifier ranks the fields in a similar order (Spearman 0.875) |
+| What does a split by capture session cost? | Up to 0.085 macro-F1 (trained on January, tested on February 2015) |
+| Can fewer alerts go to an analyst? | A fixed list for Generic alerts would cut reviews from 57.6% to 35.3% without missing more attacks, but the list is not supported by the ratings |
 
 The app's **Research Results** page shows every experiment with charts and tables.
 
@@ -104,9 +107,10 @@ The app's **Research Results** page shows every experiment with charts and table
 
 - The classifier saw the official test file three times while its settings were chosen. A fresh test was possible only for normal and Generic flows, because the official files contain every flow of the other eight types.
 - The severity score of 0.76 comes from cross-validation. The rule for Critical is cross-validated only, and most of its Critical examples share one pattern. A fourth rating round of 80 new alerts to test it is prepared (`scripts/severity_round4_v1.py`) but not yet rated.
-- The rare attack types are often confused with each other.
+- The rare attack types are often confused with each other. Port numbers would help a little, but the official files do not have them.
 - A model trained on one network does not work well on another without some labelled flows from it.
 - The system has not been used by analysts in a real security team. The only timed study had two reviewers and 40 alerts, and TriageMind did not save them time.
+- Forms for more studies with people (the priority table, severity on ToN-IoT, ATT&CK relevance to rank 10, a second timed study) and more Gemini runs are prepared but not yet done.
 
 ## Data sources
 

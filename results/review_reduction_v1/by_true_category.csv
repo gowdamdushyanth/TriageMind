@@ -1,0 +1,11 @@
+true_category,A_category_only,B_generic_list
+Analysis,38,0
+Backdoor,34,0
+DoS,769,4
+Exploits,1711,14
+Fuzzers,3044,2
+Generic,18393,18291
+Normal,6906,4
+Reconnaissance,2838,1
+Shellcode,271,0
+Worms,27,0

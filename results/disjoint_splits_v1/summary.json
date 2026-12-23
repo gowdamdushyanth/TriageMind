@@ -1,0 +1,480 @@
+{
+  "experiment": "disjoint_splits_v1",
+  "created_local": "2026-12-23T07:46:07",
+  "plan": "Capture-, time- and host-disjoint validation (23 Dec 2026).\n\nAsked by the project guide (point 46): perform time-disjoint, host-disjoint or capture-disjoint validation. Earlier tests drew\ntraining and test flows at random from one capture, which the report itself calls optimistic. Three tests are made here. In\neach, a model trained on the other capture, time or hosts is compared with a model trained on the same one, on exactly the\nsame test flows, so the difference is the price of the split. Nothing in the app is chosen or changed.\n\nA  UNSW-NB15, all 10 categories, the 42 fields of the app, capture-disjoint\n   The full records (data/datasets/unsw_nb15/full_prepared_v1.parquet) come from two capture sessions: 22-23 January 2015\n   (1,087,203 records) and 18 February 2015 (1,452,844), told apart by Stime. Records are de-duplicated on (42 fields,\n   category) within each session. For each test session T and other session S, with n_c = min(10,000, half of the distinct\n   records of category c in T):\n     same        n_c records of c drawn from T (the usual random split)\n     other       n_c records of c drawn from S (all of them where S has fewer)\n     other_full  up to 10,000 records of c from S: what a team would train on before the capture it must protect\n   Test: the distinct records of T not drawn for \"same\" whose 42-field vector occurs nowhere in S and not in the \"same\"\n   sample, so no model has seen a test vector. Model: a Random Forest like the members of the app's classifier (one-hot\n   proto, service and state; 200 trees; balanced class weights per tree; seed 20261223); the full three-model classifier is\n   not retrained here. Measures: macro-F1 over the 10 categories, recall per category, normal traffic kept, attacks detected\n   (any attack category); a paired bootstrap of macro-F1 same minus other (1,000 draws, resampling flows within each true\n   category).\nB  BoT-IoT, attack against normal, six shared fields, time-disjoint\n   Every normal record and 1 in 256 attack records (as in results/cross_dataset_adaptation_v1, now also with stime and saddr;\n   cached under data/derived/). Ordered by stime, the earlier half and the later half of the records. Test: the later half.\nC  ToN-IoT, attack against normal, six shared fields, host-disjoint\n   train_test_network.csv. Its 51 source addresses are split into two groups at random (seed 20261223) within the hosts that\n   mostly attack and within the others, so both groups hold both kinds. Both directions are run.\n   For B and C, as in the report's few-shot test (k = 50, 200, 1,000 labelled flows of the network to protect, k/2 normal and\n   k/2 attack, 3 seeds, Random Forest alone on these flows, ROC-AUC): \"disjoint\" draws the labels from the other half or host\n   group, \"same\" draws them from the test half or group (the earlier random draw). Both are scored on the same flows: the\n   test half or group, de-duplicated, without any vector of the other half or group and without the \"same\" labels.\n\nUsage: python -I scripts/evaluate_disjoint_splits_v1.py   -> results/disjoint_splits_v1/summary.json\n",
+  "A_unsw_capture_disjoint": {
+    "distinct_records": {
+      "February": {
+        "Analysis": 1734,
+        "Backdoor": 1584,
+        "DoS": 4679,
+        "Exploits": 23396,
+        "Fuzzers": 17054,
+        "Generic": 16964,
+        "Normal": 935786,
+        "Reconnaissance": 8723,
+        "Shellcode": 1235,
+        "Worms": 147
+      },
+      "January": {
+        "Analysis": 299,
+        "Backdoor": 297,
+        "DoS": 823,
+        "Exploits": 4040,
+        "Fuzzers": 3911,
+        "Generic": 1896,
+        "Normal": 1003080,
+        "Reconnaissance": 1395,
+        "Shellcode": 223,
+        "Worms": 24
+      }
+    },
+    "test_February": {
+      "test_session": "February",
+      "trained_on_other": "January",
+      "test_records": 959164,
+      "test_records_removed_as_seen": 6080,
+      "test_by_category": {
+        "Normal": 925080,
+        "Exploits": 12463,
+        "Fuzzers": 7784,
+        "Generic": 7684,
+        "Reconnaissance": 3521,
+        "DoS": 1594,
+        "Shellcode": 617,
+        "Analysis": 189,
+        "Backdoor": 158,
+        "Worms": 74
+      },
+      "models": {
+        "same": {
+          "training_records": 46058,
+          "training_by_category": {
+            "Exploits": 10000,
+            "Normal": 10000,
+            "Fuzzers": 8527,
+            "Generic": 8482,
+            "Reconnaissance": 4361,
+            "DoS": 2339,
+            "Analysis": 867,
+            "Backdoor": 792,
+            "Shellcode": 617,
+            "Worms": 73
+          },
+          "macro_f1": 0.5775,
+          "recall": {
+            "Analysis": 0.6349,
+            "Backdoor": 0.5886,
+            "DoS": 0.2346,
+            "Exploits": 0.9141,
+            "Fuzzers": 0.9703,
+            "Generic": 0.918,
+            "Normal": 0.9735,
+            "Reconnaissance": 0.8577,
+            "Shellcode": 0.59,
+            "Worms": 0.1351
+          },
+          "normal_kept": 0.9735,
+          "attacks_detected": 0.9998,
+          "seconds": 42.2
+        },
+        "other": {
+          "training_records": 22908,
+          "training_by_category": {
+            "Normal": 10000,
+            "Exploits": 4040,
+            "Fuzzers": 3911,
+            "Generic": 1896,
+            "Reconnaissance": 1395,
+            "DoS": 823,
+            "Analysis": 299,
+            "Backdoor": 297,
+            "Shellcode": 223,
+            "Worms": 24
+          },
+          "macro_f1": 0.4925,
+          "recall": {
+            "Analysis": 0.0159,
+            "Backdoor": 0.2975,
+            "DoS": 0.101,
+            "Exploits": 0.9318,
+            "Fuzzers": 0.9539,
+            "Generic": 0.8764,
+            "Normal": 0.9719,
+            "Reconnaissance": 0.8091,
+            "Shellcode": 0.4814,
+            "Worms": 0.0
+          },
+          "normal_kept": 0.9719,
+          "attacks_detected": 0.9992,
+          "seconds": 20.6
+        },
+        "other_full": {
+          "training_records": 22908,
+          "training_by_category": {
+            "Normal": 10000,
+            "Exploits": 4040,
+            "Fuzzers": 3911,
+            "Generic": 1896,
+            "Reconnaissance": 1395,
+            "DoS": 823,
+            "Analysis": 299,
+            "Backdoor": 297,
+            "Shellcode": 223,
+            "Worms": 24
+          },
+          "macro_f1": 0.4943,
+          "recall": {
+            "Analysis": 0.0159,
+            "Backdoor": 0.2848,
+            "DoS": 0.1016,
+            "Exploits": 0.9287,
+            "Fuzzers": 0.9512,
+            "Generic": 0.8783,
+            "Normal": 0.9711,
+            "Reconnaissance": 0.8117,
+            "Shellcode": 0.5024,
+            "Worms": 0.0135
+          },
+          "normal_kept": 0.9711,
+          "attacks_detected": 0.9995,
+          "seconds": 21.0
+        }
+      },
+      "macro_f1_same_minus_other": {
+        "mean": 0.0849,
+        "ci95": [
+          0.0699,
+          0.1006
+        ]
+      }
+    },
+    "test_January": {
+      "test_session": "January",
+      "trained_on_other": "February",
+      "test_records": 998283,
+      "test_records_removed_as_seen": 1254,
+      "test_by_category": {
+        "Normal": 992544,
+        "Exploits": 1895,
+        "Fuzzers": 1819,
+        "Generic": 929,
+        "Reconnaissance": 630,
+        "DoS": 276,
+        "Shellcode": 112,
+        "Backdoor": 33,
+        "Analysis": 33,
+        "Worms": 12
+      },
+      "models": {
+        "same": {
+          "training_records": 16451,
+          "training_by_category": {
+            "Normal": 10000,
+            "Exploits": 2020,
+            "Fuzzers": 1955,
+            "Generic": 948,
+            "Reconnaissance": 697,
+            "DoS": 411,
+            "Analysis": 149,
+            "Backdoor": 148,
+            "Shellcode": 111,
+            "Worms": 12
+          },
+          "macro_f1": 0.4762,
+          "recall": {
+            "Analysis": 0.7576,
+            "Backdoor": 0.0909,
+            "DoS": 0.0326,
+            "Exploits": 0.9261,
+            "Fuzzers": 0.9769,
+            "Generic": 0.7481,
+            "Normal": 0.9965,
+            "Reconnaissance": 0.8143,
+            "Shellcode": 0.3839,
+            "Worms": 0.0
+          },
+          "normal_kept": 0.9965,
+          "attacks_detected": 0.9998,
+          "seconds": 19.0
+        },
+        "other": {
+          "training_records": 16451,
+          "training_by_category": {
+            "Normal": 10000,
+            "Exploits": 2020,
+            "Fuzzers": 1955,
+            "Generic": 948,
+            "Reconnaissance": 697,
+            "DoS": 411,
+            "Analysis": 149,
+            "Backdoor": 148,
+            "Shellcode": 111,
+            "Worms": 12
+          },
+          "macro_f1": 0.4721,
+          "recall": {
+            "Analysis": 0.0,
+            "Backdoor": 0.2727,
+            "DoS": 0.0978,
+            "Exploits": 0.9082,
+            "Fuzzers": 0.912,
+            "Generic": 0.7513,
+            "Normal": 0.9966,
+            "Reconnaissance": 0.773,
+            "Shellcode": 0.4464,
+            "Worms": 0.0
+          },
+          "normal_kept": 0.9966,
+          "attacks_detected": 0.996,
+          "seconds": 16.7
+        },
+        "other_full": {
+          "training_records": 58102,
+          "training_by_category": {
+            "Exploits": 10000,
+            "Fuzzers": 10000,
+            "Generic": 10000,
+            "Normal": 10000,
+            "Reconnaissance": 8723,
+            "DoS": 4679,
+            "Analysis": 1734,
+            "Backdoor": 1584,
+            "Shellcode": 1235,
+            "Worms": 147
+          },
+          "macro_f1": 0.5494,
+          "recall": {
+            "Analysis": 0.0,
+            "Backdoor": 0.4848,
+            "DoS": 0.3877,
+            "Exploits": 0.8512,
+            "Fuzzers": 0.9005,
+            "Generic": 0.8611,
+            "Normal": 0.9964,
+            "Reconnaissance": 0.8714,
+            "Shellcode": 0.75,
+            "Worms": 0.3333
+          },
+          "normal_kept": 0.9964,
+          "attacks_detected": 0.9997,
+          "seconds": 53.7
+        }
+      },
+      "macro_f1_same_minus_other": {
+        "mean": 0.0044,
+        "ci95": [
+          -0.0192,
+          0.0294
+        ]
+      }
+    }
+  },
+  "B_bot_iot_time_disjoint": {
+    "records": {
+      "normal": 9543,
+      "attack_sampled": 286323
+    },
+    "split_time_utc": "2018-06-04T07:03:00+00:00",
+    "earlier_half": {
+      "normal": 8070,
+      "attack": 139863
+    },
+    "later_half": {
+      "normal": 1473,
+      "attack": 146460
+    },
+    "protect_later_half_labels_from_earlier": {
+      "pool_flows": {
+        "normal": 6542,
+        "attack": 127763
+      },
+      "test_flows_before_labels": {
+        "normal": 1423,
+        "attack": 133359
+      },
+      "k=50": {
+        "disjoint": {
+          "roc_auc_mean": 0.828,
+          "by_seed": [
+            0.8774,
+            0.8853,
+            0.7212
+          ]
+        },
+        "same": {
+          "roc_auc_mean": 0.999,
+          "by_seed": [
+            0.999,
+            0.9991,
+            0.999
+          ]
+        }
+      },
+      "k=200": {
+        "disjoint": {
+          "roc_auc_mean": 0.9884,
+          "by_seed": [
+            0.9969,
+            0.9983,
+            0.97
+          ]
+        },
+        "same": {
+          "roc_auc_mean": 0.9995,
+          "by_seed": [
+            0.9988,
+            0.9998,
+            0.9999
+          ]
+        }
+      },
+      "k=1000": "skipped: too few flows of one kind"
+    }
+  },
+  "C_ton_iot_host_disjoint": {
+    "source_hosts": 51,
+    "attacking_hosts": 13,
+    "groups": {
+      "0": {
+        "hosts": 26,
+        "normal": 13081,
+        "attack": 93128
+      },
+      "1": {
+        "hosts": 25,
+        "normal": 36919,
+        "attack": 67915
+      }
+    },
+    "protect_group_0_labels_from_group_1": {
+      "pool_flows": {
+        "normal": 13519,
+        "attack": 12734
+      },
+      "test_flows_before_labels": {
+        "normal": 9563,
+        "attack": 56578
+      },
+      "k=50": {
+        "disjoint": {
+          "roc_auc_mean": 0.9326,
+          "by_seed": [
+            0.9266,
+            0.9553,
+            0.916
+          ]
+        },
+        "same": {
+          "roc_auc_mean": 0.9559,
+          "by_seed": [
+            0.954,
+            0.9517,
+            0.962
+          ]
+        }
+      },
+      "k=200": {
+        "disjoint": {
+          "roc_auc_mean": 0.9354,
+          "by_seed": [
+            0.934,
+            0.9341,
+            0.9381
+          ]
+        },
+        "same": {
+          "roc_auc_mean": 0.9885,
+          "by_seed": [
+            0.9885,
+            0.9881,
+            0.989
+          ]
+        }
+      },
+      "k=1000": {
+        "disjoint": {
+          "roc_auc_mean": 0.9488,
+          "by_seed": [
+            0.9591,
+            0.9409,
+            0.9462
+          ]
+        },
+        "same": {
+          "roc_auc_mean": 0.9969,
+          "by_seed": [
+            0.9978,
+            0.996,
+            0.9968
+          ]
+        }
+      }
+    },
+    "protect_group_1_labels_from_group_0": {
+      "pool_flows": {
+        "normal": 10090,
+        "attack": 56750
+      },
+      "test_flows_before_labels": {
+        "normal": 12992,
+        "attack": 12562
+      },
+      "k=50": {
+        "disjoint": {
+          "roc_auc_mean": 0.9081,
+          "by_seed": [
+            0.8953,
+            0.8815,
+            0.9474
+          ]
+        },
+        "same": {
+          "roc_auc_mean": 0.9637,
+          "by_seed": [
+            0.9757,
+            0.9777,
+            0.9377
+          ]
+        }
+      },
+      "k=200": {
+        "disjoint": {
+          "roc_auc_mean": 0.9046,
+          "by_seed": [
+            0.8807,
+            0.915,
+            0.9181
+          ]
+        },
+        "same": {
+          "roc_auc_mean": 0.995,
+          "by_seed": [
+            0.9978,
+            0.9968,
+            0.9905
+          ]
+        }
+      },
+      "k=1000": {
+        "disjoint": {
+          "roc_auc_mean": 0.9292,
+          "by_seed": [
+            0.9159,
+            0.9205,
+            0.9511
+          ]
+        },
+        "same": {
+          "roc_auc_mean": 0.9993,
+          "by_seed": [
+            0.9994,
+            0.9994,
+            0.9991
+          ]
+        }
+      }
+    }
+  },
+  "seconds": 616.8
+}
