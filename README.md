@@ -53,13 +53,13 @@ python scripts/manage_users.py add <user name> admin
 streamlit run app/app.py
 ```
 
+The password is asked for and stored only as a salted hash in `data/users.json`. Add more users the same way, with the role `viewer` (can only read), `analyst` (can triage and use Gemini) or `admin` (can also delete incidents and read the audit log). Five wrong passwords within 15 minutes lock a user name for up to 15 minutes, and a session ends after 30 minutes without use. For a single-user demo on one computer only, start the app with `TRIAGEMIND_SIGN_IN=off`.
+
+Saved incidents are encrypted. The key is created at `~/.triagemind/db.key` the first time an incident is saved. Keep a copy of it somewhere safe: without it the saved incidents cannot be read.
+
 Open **Network Flow Classifier**, pick one of the sample flows and run it. You can also upload a CSV file with the 42 UNSW-NB15 fields.
 
 Gemini is optional. To use it, copy `.env.example` to `.env` and put your own key in it. The app asks for your approval before it sends anything to Gemini, and it masks IP addresses, e-mail addresses and user names first. Never commit `.env`.
-
-The password is asked for and stored only as a salted hash in `data/users.json`. Add more users the same way, with the role `viewer` (can only read), `analyst` (can triage and use Gemini) or `admin` (can also delete incidents and read the audit log). Five wrong passwords lock a user name for 15 minutes, and a session ends after 30 minutes without use. For a single-user demo on one computer only, start the app with `TRIAGEMIND_SIGN_IN=off`.
-
-Saved incidents are encrypted. The key is created at `~/.triagemind/db.key` the first time an incident is saved. Keep a copy of it somewhere safe: without it the saved incidents cannot be read.
 
 ## Run the tests
 
