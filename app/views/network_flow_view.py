@@ -391,14 +391,19 @@ def _render_success_signs(severity: dict) -> None:
                "(results/success_signs_v1). The reviewers' guide names these signs, so this is not an independent test.")
 
 
+PRIORITY_TESTED = ("Tested once with two reviewers on 48 cases (results/human_study_v1/priority_v1): the table did not agree with them better than "
+                   "the flow severity alone. They lowered the priority for unimportant machines more, and raised it less for important ones. "
+                   "Use it as a rough guide; you set the importance of the target.")
+
+
 def _render_priority(report: dict) -> None:
     """Flow severity combined with the importance of the target, which only the analyst knows (src/risk/priority.py)."""
     choice = st.selectbox("How important is the targeted machine to your organisation? (what the business loses if it is harmed)",
                           ("not given", *IMPORTANCE), key=f"importance_{report.get('flow_id', '')}",
-                          help="The data set has no information about the machines, so you choose it. The table is fixed and not validated.")
+                          help="The data set has no information about the machines, so you choose it. The table is fixed by hand.")
     result = organisational_priority(report["severity"]["severity"], None if choice == "not given" else choice)
     st.markdown(f"#### Priority for your organisation: {ui.badge(result['priority'])}", unsafe_allow_html=True)
-    st.caption(f"{result['explanation']} {result['status']}")
+    st.caption(f"{result['explanation']} {PRIORITY_TESTED}")
 
 
 def _render_severity(report: dict) -> None:

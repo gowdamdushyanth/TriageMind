@@ -1,0 +1,89 @@
+{
+  "experiment": "priority_validation_v1",
+  "created_local": "2026-12-24T07:26:37",
+  "design": "Does the app's priority table match how people combine flow severity with the importance of the target? (23 Dec 2026)\n\nAsked by the project guide (point 18): include asset criticality and business impact in severity wherever feasible. The app\nlets the analyst give the importance of the targeted machine and shows a priority for the organisation (src/risk/priority.py):\nLow importance one level lower, Medium the same, High one level higher, Critical one level higher and at least High. No data\nset has asset information, so the table was fixed by hand and is not validated. This form tests it with people.\n\nCases  48 = 4 flow severities x 4 importances x 3. The flow severity of each case is the final human label of a different\n       rated alert (12 per level, drawn from the 530 alerts with a complete label, seed 20261225). The target is one of 12\n       machines of an imagined company's asset register, 3 per importance; each machine appears once per flow severity.\n       The order is shuffled once (same seed). Every case shows the alert in one line, its flow severity and the target.\nForm   one offline HTML page per reviewer (no AI, no network; answers kept in the browser while working). For each case the\n       reviewer picks the priority for this company (Low, Medium, High or Critical) and gives a short reason. The table, the\n       app's answer and the word \"rule\" never appear on the page.\nScore  per reviewer: exact agreement of the table with the reviewer, and of the baseline \"priority = flow severity\" (no\n       importance); the difference with a paired bootstrap 95% interval (2,000 draws, seed 20261225). Also agreement within one\n       level, Cohen's kappa (linear weights) between the two reviewers, and, per importance, the mean change the reviewers make\n       to the flow severity (the table the reviewers imply), with a bootstrap 95% interval.\nRule   (fixed before any answer) the table is \"supported\" if for both reviewers its gain over the baseline has a 95% interval\n       above 0; \"partly supported\" if for one; \"not supported\" otherwise. The app's table is not changed by this study; if it\n       is not supported, the report says so and gives the table the reviewers imply as a suggestion, untested.\n\nbuild     writes data/human_study_v1/priority_v1/ (reviewer_1/, reviewer_2/, PRIVATE_key.csv, manifest.json, returned/)\ncheck     problems in returned/reviewer_N_priority.csv\nevaluate  the single evaluation, once both files are back -> results/human_study_v1/priority_v1/\n\nUsage: python scripts/priority_validation_v1.py build | check | evaluate\n",
+  "cases": 48,
+  "per_reviewer": {
+    "reviewer_1": {
+      "table_exact": 0.5416666666666666,
+      "baseline_exact": 0.5625,
+      "table_minus_baseline": -0.020833333333333332,
+      "table_minus_baseline_95": [
+        -0.20833333333333334,
+        0.16666666666666666
+      ],
+      "table_within_one": 0.9791666666666666,
+      "baseline_within_one": 0.9166666666666666
+    },
+    "reviewer_2": {
+      "table_exact": 0.5,
+      "baseline_exact": 0.4791666666666667,
+      "table_minus_baseline": 0.020833333333333332,
+      "table_minus_baseline_95": [
+        -0.14583333333333334,
+        0.20833333333333334
+      ],
+      "table_within_one": 0.9791666666666666,
+      "baseline_within_one": 0.875
+    }
+  },
+  "reviewers_exact_agreement": 0.875,
+  "reviewers_kappa_linear": 0.884522854851644,
+  "change_by_importance": {
+    "Low": {
+      "reviewers_mean_change": -1.125,
+      "ci95": [
+        -1.4166666666666667,
+        -0.7916666666666666
+      ],
+      "table_mean_change": -0.75,
+      "reviewers_changes": {
+        "-2": 9,
+        "-1": 9,
+        "0": 6
+      }
+    },
+    "Medium": {
+      "reviewers_mean_change": -0.5416666666666666,
+      "ci95": [
+        -0.7916666666666666,
+        -0.3333333333333333
+      ],
+      "table_mean_change": 0.0,
+      "reviewers_changes": {
+        "-2": 1,
+        "-1": 11,
+        "0": 12
+      }
+    },
+    "High": {
+      "reviewers_mean_change": 0.20833333333333334,
+      "ci95": [
+        0.08333333333333333,
+        0.375
+      ],
+      "table_mean_change": 0.75,
+      "reviewers_changes": {
+        "0": 19,
+        "1": 5
+      }
+    },
+    "Critical": {
+      "reviewers_mean_change": 0.4583333333333333,
+      "ci95": [
+        0.25,
+        0.6666666666666666
+      ],
+      "table_mean_change": 1.0,
+      "reviewers_changes": {
+        "0": 13,
+        "1": 11
+      }
+    }
+  },
+  "reading": "not supported",
+  "returned_sha256": {
+    "reviewer_1_priority.csv": "3b519d2bed378bc9ac12eafbef532521151715969e6de0278cea5772096cbe6b",
+    "reviewer_2_priority.csv": "7657e43423b03a4db2eb1eb613ecf8c53c6a359e8ad96d2146a9fa27bb291ac1"
+  }
+}

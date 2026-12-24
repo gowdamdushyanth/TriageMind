@@ -153,8 +153,102 @@ def shared_severity() -> None:
              "minus the app's model": f"{data['cv'][key]['minus_app_macro_f1']:.3f} ({_interval(data['cv'][key]['minus_app_95'])})" if "minus_app_macro_f1" in data["cv"][key] else "–"}
             for key, name in names.items()]
     st.dataframe(pd.DataFrame(rows), hide_index=True, width="stretch")
-    st.caption(f"Cross-validated on the {data['alerts']} rated UNSW-NB15 alerts. The shared model is frozen, and a rating form of 80 ToN-IoT flows is "
-               "prepared; its levels were saved before any rating. The form has not been rated yet.")
+    st.caption(f"Cross-validated on the {data['alerts']} rated UNSW-NB15 alerts. The shared model was then frozen, and its levels for 80 ToN-IoT flows "
+               "were saved before any rating. The rated test is in the next block.")
+    _source(path)
+
+
+def _count(triple) -> str:
+    """'k of n' for a [hits, total, interval] result."""
+    return f"{triple[0]} of {triple[1]}"
+
+
+ROUND4_METHODS = {"app_v6": "The app (rule for Critical, v6)", "earlier_rule": "Earlier rule (R(x) at least 0.75)",
+                  "formula": "The formula's own level", "always_low": "Always Low"}
+
+
+def severity_round4() -> None:
+    path = "results/human_study_v1/severity_round4/summary.json"
+    data = store.load(path)
+    if not data:
+        return
+    st.subheader("Round 4: does the rule for Critical hold on new alerts?")
+    agree = data["agreement_r1_r2"]
+    counts = data["level_counts"]
+    st.write(f"{data['flows']} new alerts, rated by two reviewers alone; a third rated the {data['rated_by_r3']} alerts on which they differed. "
+             f"The two agreed on {agree['severity_percent_agreement']:.0%} of the alerts (Cohen's kappa {agree['severity_kappa']:.2f}, "
+             f"{_interval(agree['severity_kappa_ci95'])}). Final levels: " + ", ".join(f"{counts[k]} {k}" for k in ("Low", "Medium", "High", "Critical")) + ".")
+    rows = []
+    for key, name in ROUND4_METHODS.items():
+        part = data["models"][key]
+        rows.append({"method": name, "Critical found": _count(part["critical_recall"]),
+                     "Critical calls that are Critical": _count(part["critical_precision"]) if part["critical_precision"][1] else "none called",
+                     "High or Critical found": _count(part["high_plus_recall"]),
+                     "macro-F1 (Low, Medium, High+)": f"{part['macro_f1']['mean']:.3f}", "95% interval": _interval(part["macro_f1_95"])})
+    st.dataframe(pd.DataFrame(rows), hide_index=True, width="stretch")
+    st.markdown(f"**Reading fixed before the ratings: {data['reading_rule_for_critical']}.** The rule needs at least 5 Critical labels to be judged. "
+                f"Only {counts['Critical']} of the {data['flows']} alerts were rated Critical, although half of them were chosen to match the rule's pattern.")
+    st.caption("The rule for Critical marked many more alerts as Critical than the reviewers did. The set was enriched with serious flows, so the "
+               "numbers describe serious alerts, not the test file, and they are not pooled with earlier rounds.")
+    _source(path)
+
+
+TONIOT_MODELS = {"shared_raw": "Shared inputs, raw values (the frozen model)", "shared_percentile": "Shared inputs, percentiles",
+                 "type_level": "Fixed level per attack type (Suricata priority)", "always_low": "Always Low"}
+
+
+def toniot_severity() -> None:
+    path = "results/human_study_v1/severity_toniot/summary.json"
+    data = store.load(path)
+    if not data:
+        return
+    st.subheader("Severity on ToN-IoT, rated by people")
+    agree, counts = data["agreement_r1_r2"], data["level_counts"]
+    st.write(f"{data['flows']} ToN-IoT flows, 8 per type, rated with the same guide as the UNSW-NB15 rounds. The two reviewers agreed on "
+             f"{agree['severity_percent_agreement']:.0%} of them (Cohen's kappa {agree['severity_kappa']:.2f}); a third rated the "
+             f"{data['rated_by_r3']} others. Final levels: " + ", ".join(f"{counts[k]} {k}" for k in ("Low", "Medium", "High", "Critical")) + ".")
+    rows = []
+    for key, name in TONIOT_MODELS.items():
+        part = data["models"][key]
+        rows.append({"model": name, "macro-F1": f"{part['macro_f1']['mean']:.3f}", "95% interval": _interval(part["macro_f1_95"]),
+                     "High or Critical found": _count(part["high_plus_recall"]),
+                     "better than the fixed level by": f"{part['minus_type_level']:.3f} ({_interval(part['minus_type_level_95'])})" if "minus_type_level" in part else "–"})
+    st.dataframe(pd.DataFrame(rows), hide_index=True, width="stretch")
+    rule = data["critical_rule"]
+    st.markdown(f"**Reading fixed before the ratings: {data['reading']}.** It carries over if the raw model's macro-F1 is at least the lower end of its "
+                f"UNSW-NB15 interval ({data['unsw_cv_lower_bound']:.3f}) and its gain over the fixed level per type has a 95% interval above zero; "
+                f"conditions met: {', '.join('yes' if c else 'no' for c in data['conditions_met'])}.")
+    st.caption(f"The rule for Critical found {rule['recall'][0]} of the {rule['recall'][1]} Critical flows ({rule['precision'][1]} flows called Critical). "
+               "Only the shared fields were used, so this says nothing about the 42-field model of the app.")
+    _source(path)
+
+
+IMPORTANCE_ORDER = ("Low", "Medium", "High", "Critical")
+
+
+def priority_review() -> None:
+    path = "results/human_study_v1/priority_v1/summary.json"
+    data = store.load(path)
+    if not data:
+        return
+    st.subheader("Priority for an organisation, rated by people")
+    st.write(f"{data['cases']} cases: an alert with its flow severity and the machine it targeted, from an imagined company's list of assets. "
+             "Two reviewers chose the priority for this company. The table of the app was never shown.")
+    rows = [{"reviewer": slot.replace("_", " ").capitalize(), "the app's table agrees": f"{part['table_exact']:.0%}",
+             "flow severity alone agrees": f"{part['baseline_exact']:.0%}",
+             "table minus severity alone": f"{part['table_minus_baseline']:+.3f} ({_interval(part['table_minus_baseline_95'])})",
+             "table within one level": f"{part['table_within_one']:.0%}"}
+            for slot, part in data["per_reviewer"].items()]
+    st.dataframe(pd.DataFrame(rows), hide_index=True, width="stretch")
+    change = data["change_by_importance"]
+    implied = [{"importance of the target": level, "reviewers' change (levels)": f"{change[level]['reviewers_mean_change']:+.2f} ({_interval(change[level]['ci95'])})",
+                "the app's change (levels)": f"{change[level]['table_mean_change']:+.2f}"} for level in IMPORTANCE_ORDER]
+    st.dataframe(pd.DataFrame(implied), hide_index=True, width="stretch")
+    st.markdown(f"**Reading fixed before the ratings: {data['reading']}.** The table would be supported if its gain over the flow severity alone had a "
+                "95% interval above zero for both reviewers.")
+    st.caption(f"The two reviewers agreed with each other on {data['reviewers_exact_agreement']:.0%} of the cases (weighted kappa "
+               f"{data['reviewers_kappa_linear']:.2f}). They lowered the priority for unimportant machines more than the table does and raised it "
+               "less for important ones. The app's table was not changed; this pattern is a suggestion and has not been tested.")
     _source(path)
 
 

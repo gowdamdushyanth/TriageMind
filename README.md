@@ -91,7 +91,9 @@ Some experiment scripts also need larger datasets or the reviewers' private file
 | Does it help to leave unsure alerts to an analyst? | Accuracy 0.85 on the 84% of flows it decides itself |
 | How well does the severity model agree with people? | Macro-F1 0.76 in cross-validation on 450 rated alerts. It finds 42 of the 49 serious ones |
 | How good is the risk formula R(x) on new alerts? | Macro-F1 0.58 on 150 new alerts with learned weights, 0.32 with the starting weights |
-| When is an alert Critical? | On 80 new alerts the old rule (R(x) at least 0.75) found none of 11 Critical ones. The new rule (a completed session on an important service with at least 100,000 bytes returned, or an FTP login) finds 14 of 15 in cross-validation on 530 rated alerts |
+| When is an alert Critical? | On 80 new alerts the old rule (R(x) at least 0.75) found none of 11 Critical ones. The new rule (a completed session on an important service with at least 100,000 bytes returned, or an FTP login) finds 14 of 15 in cross-validation on 530 rated alerts. On 80 further alerts it called 38 Critical, and people rated only 1 of them Critical (37 High) |
+| Does the severity work on another network? | On 80 ToN-IoT flows rated by people, a model on the inputs both datasets share reaches macro-F1 0.72, against 0.44 for a fixed level per attack type |
+| Does the importance of the target help to set the priority? | Not as tested: on 48 cases the app's priority table agreed with two reviewers no better than the severity alone (26 and 24 of 48, against 27 and 23) |
 | How much work is left for an analyst? | On all 82,332 test flows: 57.6% go to an analyst, 33.2% are closed as "no attack" (1.45% of the attacks are missed this way) and 9.2% get a recommended technique |
 | Are Gemini's statements supported by the evidence? | Two reviewers judged 60 alerts: 97.1% supported with retrieval, 99.5% without. Retrieval makes the sources checkable, but does not make the text better supported |
 | Does it save an analyst's time? | Not in a first small study: two reviewers needed a median of 14.1 s per alert with its output and 11.1 s without. Their attack-or-normal calls were right more often with it (27 against 19 of 40), mainly for one of the two |
@@ -106,11 +108,11 @@ The app's **Research Results** page shows every experiment with charts and table
 ### Limitations
 
 - The classifier saw the official test file three times while its settings were chosen. A fresh test was possible only for normal and Generic flows, because the official files contain every flow of the other eight types.
-- The severity score of 0.76 comes from cross-validation. The rule for Critical is cross-validated only, and most of its Critical examples share one pattern. A fourth rating round of 80 new alerts to test it is prepared (`scripts/severity_round4_v1.py`) but not yet rated.
+- The severity score of 0.76 comes from cross-validation. The rule for Critical could not be confirmed on new alerts: in a fourth round of 80 alerts people rated only 2 Critical, and only 1 of the rule's 38 Critical calls was right. Treat Critical as a strong hint.
 - The rare attack types are often confused with each other. Port numbers would help a little, but the official files do not have them.
 - A model trained on one network does not work well on another without some labelled flows from it.
 - The system has not been used by analysts in a real security team. The only timed study had two reviewers and 40 alerts, and TriageMind did not save them time.
-- Forms for more studies with people (the priority table, severity on ToN-IoT, ATT&CK relevance to rank 10, a second timed study) and more Gemini runs are prepared but not yet done.
+- Forms for more studies with people (ATT&CK relevance to rank 10, a second timed study) and more Gemini runs are prepared but not yet done.
 
 ## Data sources
 

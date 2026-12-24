@@ -186,10 +186,13 @@ class AppPages(unittest.TestCase):
         blocks = (("Classification", "Would port numbers help the small categories?", "results/minority_ports_v1/summary.json"),
                   ("Severity", "Compared with established ways of rating alerts", "results/severity_established_v1/summary.json"),
                   ("Severity", "Signs that an attack succeeded", "results/success_signs_v1/summary.json"),
+                  ("Severity", "Round 4: does the rule for Critical hold on new alerts?", "results/human_study_v1/severity_round4/summary.json"),
+                  ("Severity", "Priority for an organisation, rated by people", "results/human_study_v1/priority_v1/summary.json"),
                   ("Gemini", "Bigger entailment models as an automatic support check", "results/nli_support_v2/summary.json"),
                   ("Analysts", "Can fewer alerts go to an analyst without less safety?", "results/review_reduction_v1/summary.json"),
                   ("Other networks", "Splits by capture, time and host", "results/disjoint_splits_v1/summary.json"),
                   ("Other networks", "Severity on inputs that UNSW-NB15 and ToN-IoT both record", "results/severity_shared_fields_v1/summary.json"),
+                  ("Other networks", "Severity on ToN-IoT, rated by people", "results/human_study_v1/severity_toniot/summary.json"),
                   ("Ablation", "The framework as first planned, on the 60 Gemini flows", "results/first_planned_decisions_v1/summary.json"),
                   ("Explainability", "SHAP values for the app's whole classifier", "results/ensemble_shap_v1/summary.json"))
         app = self.open("Research Results")
@@ -286,6 +289,7 @@ class AppPages(unittest.TestCase):
         self.assertClean(app)
         text = " ".join([m.value for m in app.markdown] + [c.value for c in app.caption])
         self.assertIn("Flow severity Critical; the target's importance is Low, which gives one level lower.", text)
+        self.assertIn("Tested once with two reviewers on 48 cases", text)
 
     def test_diagnostics_tab_without_the_original_model(self):
         def page():

@@ -1,0 +1,443 @@
+{
+  "experiment": "severity_toniot_v1",
+  "created_local": "2026-12-24T09:32:01",
+  "design": "Severity on another network: a model on the fields UNSW-NB15 and ToN-IoT share, and a rating form for ToN-IoT (23 Dec 2026).\n\nAsked by the project guide (point 47): extend cross-dataset validation beyond binary classification. The classifier (four\nshared categories) and the technique mapping (UWF-ZeekData) were tested on other data. The severity model was not: it needs\n42 UNSW-NB15 fields and the UNSW-NB15 classifier's probabilities, and no alert of another data set has a human rating.\n\nShared   inputs that both data sets record: duration, packets and bytes in each direction (as in the cross-dataset tests:\ninputs   ToN-IoT src_ip_bytes and dst_ip_bytes for sbytes and dbytes), HTTP exchanges and response size, TCP, UDP, DNS,\n         \"important service\" (http, ftp, ftp-data, smtp, pop3, ssh) and \"completed session\" (UNSW-NB15 state FIN, ToN-IoT\n         Zeek state SF). Two versions: raw (log scale) and percentile (each number as its percentile among the normal flows\n         of its own data set: the UNSW-NB15 training file, or ToN-IoT's normal flows; the rating cards compare in the same way).\nModel    extremely randomised trees as the app's level model (500 trees, at least 2 alerts per leaf, balanced), three levels\n         (High and Critical as one), trained on the 530 alerts with a complete human label.\n\ncv        (runs once) cross-validation on the 530 alerts: stratified 5-fold, 10 repeats, seed 20261223, majority level over\n          the repeats. Compared with the app's level model (held-out levels, as in scripts/select_critical_rule_v6.py) by a\n          paired bootstrap of macro-F1 (2,000 draws). This says what the restriction to shared fields costs on UNSW-NB15.\n          Then both versions are fitted on all 530 and frozen in models/severity_shared_fields_v1/.\nbuild     a severity form of 80 ToN-IoT flows: 8 per type (normal and the 9 attack types), half of them, where possible,\n          completed sessions (SF) with at least 10,000 bytes back or an HTTP response body, so that serious cases occur;\n          de-duplicated, seed 20261223. Same guide and questions as the UNSW-NB15 rounds, adapted to the ToN-IoT fields. The\n          frozen models' levels are saved before any rating (PRIVATE_predictions.csv), with a fixed level per type (the\n          Suricata-style table below) and \"always Low\".\ncheck / third / evaluate   as in scripts/severity_round4_v1.py: two reviewers, a third for the disagreements, evaluated once.\nRule     (fixed now) the severity model \"carries over\" to ToN-IoT if (1) the macro-F1 of the raw shared-field model on the\n         ToN-IoT labels is at least the lower end of its UNSW-NB15 cross-validated 95% interval, and (2) its macro-F1 gain over\n         the fixed level per type has a 95% interval above 0; \"partly\" if one holds; \"does not carry over\" if neither.\n\nFixed level per ToN-IoT type (Suricata classification.config priorities, as in scripts/evaluate_severity_established_v1.py;\npriority 1 = High, 2 = Medium, 3 = Low): normal not-suspicious 3; scanning attempted-recon 2; dos and ddos attempted-dos 2;\nmitm misc-attack 2; backdoor and ransomware trojan-activity 1; injection and xss web-application-attack 1; password\nattempted-user 1.\n\nUsage: python scripts/severity_shared_fields_v1.py cv | build | check | third | evaluate\n",
+  "flows": 80,
+  "labelled": 80,
+  "exact_agreement_r1_r2": 75,
+  "rated_by_r3": 5,
+  "agreement_r1_r2": {
+    "cases": 80,
+    "sufficiency_agreement": 1.0,
+    "sufficiency_kappa": null,
+    "both_sufficient": 80,
+    "severity_percent_agreement": 0.9375,
+    "severity_kappa": 0.9060591827148896,
+    "severity_kappa_ci95": [
+      0.8212014082833023,
+      0.9808476128077428
+    ],
+    "severity_quadratic_weighted_kappa": 0.9631675874769797,
+    "severity_quadratic_weighted_kappa_ci95": [
+      0.9239510811750208,
+      0.9924070576132576
+    ]
+  },
+  "level_counts": {
+    "Low": 37,
+    "Medium": 23,
+    "High": 16,
+    "Critical": 4
+  },
+  "levels_by_type": {
+    "backdoor": {
+      "Critical": 4,
+      "High": 3,
+      "Low": 1,
+      "Medium": 0
+    },
+    "ddos": {
+      "Critical": 0,
+      "High": 3,
+      "Low": 4,
+      "Medium": 1
+    },
+    "dos": {
+      "Critical": 0,
+      "High": 1,
+      "Low": 3,
+      "Medium": 4
+    },
+    "injection": {
+      "Critical": 0,
+      "High": 5,
+      "Low": 1,
+      "Medium": 2
+    },
+    "mitm": {
+      "Critical": 0,
+      "High": 2,
+      "Low": 1,
+      "Medium": 5
+    },
+    "normal": {
+      "Critical": 0,
+      "High": 0,
+      "Low": 8,
+      "Medium": 0
+    },
+    "password": {
+      "Critical": 0,
+      "High": 2,
+      "Low": 0,
+      "Medium": 6
+    },
+    "ransomware": {
+      "Critical": 0,
+      "High": 0,
+      "Low": 8,
+      "Medium": 0
+    },
+    "scanning": {
+      "Critical": 0,
+      "High": 0,
+      "Low": 4,
+      "Medium": 4
+    },
+    "xss": {
+      "Critical": 0,
+      "High": 0,
+      "Low": 7,
+      "Medium": 1
+    }
+  },
+  "models": {
+    "shared_raw": {
+      "accuracy": {
+        "mean": 0.7375,
+        "min": 0.7375,
+        "max": 0.7375
+      },
+      "macro_f1": {
+        "mean": 0.7178349600709849,
+        "min": 0.7178349600709849,
+        "max": 0.7178349600709849
+      },
+      "cohen_kappa": {
+        "mean": 0.5999047392236248,
+        "min": 0.5999047392236248,
+        "max": 0.5999047392236248
+      },
+      "quadratic_weighted_kappa": {
+        "mean": 0.6915827800385521,
+        "min": 0.6915827800385521,
+        "max": 0.6915827800385521
+      },
+      "recall_Low": {
+        "mean": 0.7837837837837838,
+        "min": 0.7837837837837838,
+        "max": 0.7837837837837838
+      },
+      "precision_Low": {
+        "mean": 0.90625,
+        "min": 0.90625,
+        "max": 0.90625
+      },
+      "recall_Medium": {
+        "mean": 0.5652173913043478,
+        "min": 0.5652173913043478,
+        "max": 0.5652173913043478
+      },
+      "precision_Medium": {
+        "mean": 0.6842105263157895,
+        "min": 0.6842105263157895,
+        "max": 0.6842105263157895
+      },
+      "recall_High": {
+        "mean": 0.85,
+        "min": 0.85,
+        "max": 0.85
+      },
+      "precision_High": {
+        "mean": 0.5862068965517241,
+        "min": 0.5862068965517241,
+        "max": 0.5862068965517241
+      },
+      "confusion_mean_rows_truth": [
+        [
+          29.0,
+          4.0,
+          4.0
+        ],
+        [
+          2.0,
+          13.0,
+          8.0
+        ],
+        [
+          1.0,
+          2.0,
+          17.0
+        ]
+      ],
+      "macro_f1_95": [
+        0.6171550419809914,
+        0.8189718829300667
+      ],
+      "high_plus_recall": [
+        17,
+        20,
+        [
+          0.6395811333571357,
+          0.9476312545132735
+        ]
+      ],
+      "minus_type_level": 0.27532795961556383,
+      "minus_type_level_95": [
+        0.09380300619563146,
+        0.4612193626243745
+      ]
+    },
+    "shared_percentile": {
+      "accuracy": {
+        "mean": 0.55,
+        "min": 0.55,
+        "max": 0.55
+      },
+      "macro_f1": {
+        "mean": 0.47313833120284726,
+        "min": 0.47313833120284726,
+        "max": 0.47313833120284726
+      },
+      "cohen_kappa": {
+        "mean": 0.33716915995397,
+        "min": 0.33716915995397,
+        "max": 0.33716915995397
+      },
+      "quadratic_weighted_kappa": {
+        "mean": 0.6236162361623616,
+        "min": 0.6236162361623616,
+        "max": 0.6236162361623616
+      },
+      "recall_Low": {
+        "mean": 0.6486486486486487,
+        "min": 0.6486486486486487,
+        "max": 0.6486486486486487
+      },
+      "precision_Low": {
+        "mean": 0.96,
+        "min": 0.96,
+        "max": 0.96
+      },
+      "recall_Medium": {
+        "mean": 0.043478260869565216,
+        "min": 0.043478260869565216,
+        "max": 0.043478260869565216
+      },
+      "precision_Medium": {
+        "mean": 0.1,
+        "min": 0.1,
+        "max": 0.1
+      },
+      "recall_High": {
+        "mean": 0.95,
+        "min": 0.95,
+        "max": 0.95
+      },
+      "precision_High": {
+        "mean": 0.4222222222222222,
+        "min": 0.4222222222222222,
+        "max": 0.4222222222222222
+      },
+      "confusion_mean_rows_truth": [
+        [
+          24.0,
+          9.0,
+          4.0
+        ],
+        [
+          0.0,
+          1.0,
+          22.0
+        ],
+        [
+          1.0,
+          0.0,
+          19.0
+        ]
+      ],
+      "macro_f1_95": [
+        0.3932637052116457,
+        0.5496448731969271
+      ],
+      "high_plus_recall": [
+        19,
+        20,
+        [
+          0.7638688045357189,
+          0.9911185512976646
+        ]
+      ],
+      "minus_type_level": 0.0315857490644261,
+      "minus_type_level_95": [
+        -0.11152024603871757,
+        0.1703826421588652
+      ]
+    },
+    "type_level": {
+      "accuracy": {
+        "mean": 0.45,
+        "min": 0.45,
+        "max": 0.45
+      },
+      "macro_f1": {
+        "mean": 0.44377104377104376,
+        "min": 0.44377104377104376,
+        "max": 0.44377104377104376
+      },
+      "cohen_kappa": {
+        "mean": 0.22942206654991237,
+        "min": 0.22942206654991237,
+        "max": 0.22942206654991237
+      },
+      "quadratic_weighted_kappa": {
+        "mean": 0.1989881956155144,
+        "min": 0.1989881956155144,
+        "max": 0.1989881956155144
+      },
+      "recall_Low": {
+        "mean": 0.21621621621621623,
+        "min": 0.21621621621621623,
+        "max": 0.21621621621621623
+      },
+      "precision_Low": {
+        "mean": 1.0,
+        "min": 1.0,
+        "max": 1.0
+      },
+      "recall_Medium": {
+        "mean": 0.6086956521739131,
+        "min": 0.6086956521739131,
+        "max": 0.6086956521739131
+      },
+      "precision_Medium": {
+        "mean": 0.4375,
+        "min": 0.4375,
+        "max": 0.4375
+      },
+      "recall_High": {
+        "mean": 0.7,
+        "min": 0.7,
+        "max": 0.7
+      },
+      "precision_High": {
+        "mean": 0.35,
+        "min": 0.35,
+        "max": 0.35
+      },
+      "confusion_mean_rows_truth": [
+        [
+          8.0,
+          12.0,
+          17.0
+        ],
+        [
+          0.0,
+          14.0,
+          9.0
+        ],
+        [
+          0.0,
+          6.0,
+          14.0
+        ]
+      ],
+      "macro_f1_95": [
+        0.33575501423016496,
+        0.547615077983591
+      ],
+      "high_plus_recall": [
+        14,
+        20,
+        [
+          0.48102717994752103,
+          0.8545227559784272
+        ]
+      ]
+    },
+    "always_low": {
+      "accuracy": {
+        "mean": 0.4625,
+        "min": 0.4625,
+        "max": 0.4625
+      },
+      "macro_f1": {
+        "mean": 0.21082621082621086,
+        "min": 0.21082621082621086,
+        "max": 0.21082621082621086
+      },
+      "cohen_kappa": {
+        "mean": 0.0,
+        "min": 0.0,
+        "max": 0.0
+      },
+      "quadratic_weighted_kappa": {
+        "mean": 0.0,
+        "min": 0.0,
+        "max": 0.0
+      },
+      "recall_Low": {
+        "mean": 1.0,
+        "min": 1.0,
+        "max": 1.0
+      },
+      "precision_Low": {
+        "mean": 0.4625,
+        "min": 0.4625,
+        "max": 0.4625
+      },
+      "recall_Medium": {
+        "mean": 0.0,
+        "min": 0.0,
+        "max": 0.0
+      },
+      "precision_Medium": null,
+      "recall_High": {
+        "mean": 0.0,
+        "min": 0.0,
+        "max": 0.0
+      },
+      "precision_High": null,
+      "confusion_mean_rows_truth": [
+        [
+          37.0,
+          0.0,
+          0.0
+        ],
+        [
+          23.0,
+          0.0,
+          0.0
+        ],
+        [
+          20.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "macro_f1_95": [
+        0.1728395061728395,
+        0.24338624338624337
+      ],
+      "high_plus_recall": [
+        0,
+        20,
+        [
+          0.0,
+          0.16112516018512965
+        ]
+      ]
+    }
+  },
+  "critical_rule": {
+    "recall": [
+      0,
+      4
+    ],
+    "precision": [
+      0,
+      3
+    ]
+  },
+  "unsw_cv_lower_bound": 0.6598923154594776,
+  "conditions_met": [
+    true,
+    true
+  ],
+  "reading": "carries over",
+  "returned_sha256": {
+    "reviewer_1_toniot.csv": "b9bebb3c9dd3616e1cb85dae6d89246696c393b9f5d3b37cfb4d12f17a911d46",
+    "reviewer_2_toniot.csv": "01785a06c7b465116aab4ed3f64e910a386a2371d9393734fe1222e84e742585",
+    "reviewer_3_toniot.csv": "9c4f5fe71b4652b68e3c823848f6b5d50c3c286d95ae2d362d901ebbe8fcda5b"
+  }
+}

@@ -100,6 +100,7 @@ def _calculator(risk: dict) -> None:
 
 
 LEVEL_MODEL = "results/severity_model_v5/summary.json"
+ROUND4 = "results/human_study_v1/severity_round4/summary.json"
 LEVEL_ROWS = (("chosen_inside", "Model in the app"), ("v3_as_the_app_had_it", "Formula R(x) alone"))
 
 
@@ -115,6 +116,12 @@ def _critical_words(level: dict, critical_from: float) -> str:
     if checked:
         words += (f" Cross-validated, the new rule finds {checked['critical_recall']:.0%} of the Critical alerts, and {checked['critical_precision']:.0%} "
                   "of the alerts it calls Critical are Critical for the reviewers.")
+    round4 = data.load(ROUND4)
+    if round4:
+        app = round4["models"]["app_v6"]
+        words += (f" On {round4['flows']} new alerts (round 4) it called {app['critical_precision'][1]} alerts Critical, and the reviewers rated "
+                  f"{app['critical_precision'][0]} of them Critical. They rated only {round4['level_counts']['Critical']} alerts Critical in all, so the rule "
+                  "could not be judged there. Treat Critical as a strong hint, not as a tested level.")
     return words
 
 

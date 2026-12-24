@@ -46,6 +46,7 @@ SOURCES = {
     "workload_followup": "results/human_study_v1/workload_v1/followup.json",
     "severity_round3": "results/human_study_v1/severity_critical80/summary.json",
     "critical_rule": "results/critical_rule_v6/summary.json",
+    "severity_round4": "results/human_study_v1/severity_round4/summary.json",
     "fresh_test": "results/unsw_full_independent_v1/summary.json",
 }
 STAGE_NAMES = {
@@ -925,6 +926,12 @@ def _summary() -> None:
                         f"serious ones, but {test['critical_recall'][0]} of {test['critical_recall'][1]} Critical ones. The rule used since then finds "
                         f"{rule['cross_validated']['rubric']['critical_recall']:.0%} of the {rule['level_model_high']['critical_total']} Critical alerts, "
                         "but only in cross-validation.")
+            round4 = _load(SOURCES["severity_round4"])
+            if round4:
+                app = round4["models"]["app_v6"]
+                weak.append(f"**The rule for Critical could not be confirmed on new alerts:** on {round4['flows']} more alerts it called "
+                            f"{app['critical_precision'][1]} Critical, and the reviewers rated {app['critical_precision'][0]} of them Critical. They rated only "
+                            f"{round4['level_counts']['Critical']} alerts Critical in all, too few to judge the rule by the reading fixed beforehand.")
         else:
             weak.append(f"**The severity model has not been tested on new alerts:** all {rated['alerts']} rated alerts were used, so its score comes from cross-validation. "
                         f"It also still misses {serious - now['serious alerts caught']} of {serious} serious alerts.")
@@ -984,9 +991,9 @@ def _with(section, *extra):
 
 
 SECTIONS = {"Summary": _summary, "Classification": _with(_classification, added.minority_ports),
-            "Severity": _with(_severity, added.severity_established, added.success_signs), "ATT&CK": _retrieval,
+            "Severity": _with(_severity, added.severity_established, added.success_signs, added.severity_round4, added.priority_review), "ATT&CK": _retrieval,
             "Gemini": _with(_grounding, added.nli_models), "Analysts": _with(_analysts, added.review_reduction),
-            "Other networks": _with(_cross_dataset, added.disjoint_splits, added.shared_severity), "Ablation": _with(_ablation, added.first_planned),
+            "Other networks": _with(_cross_dataset, added.disjoint_splits, added.shared_severity, added.toniot_severity), "Ablation": _with(_ablation, added.first_planned),
             "Explainability": _with(_explainability, added.ensemble_shap), "Speed": _efficiency, "Figures": _figures}
 
 
