@@ -1,0 +1,138 @@
+{
+  "experiment": "guide_deferral_v1",
+  "plan": "Does \"decide only when sure, otherwise ask a person\" work on real incidents judged by real analysts? (plan of 27 Dec 2026, before the score; points 24, 26, 41, 42)\n\nWeak spot  All people who judged for this project were found through one contact, and all alerts come from test networks. The central idea, a calibrated probability and a\n           limit below which a person decides, was therefore never checked with outside judges on real incidents.\nData       Microsoft GUIDE (GUIDE_Train.csv, CDLA-Permissive-2.0, arXiv 2407.09017): evidence from incidents of thousands of real organisations. The security analysts of\n           each organisation graded their incidents: true positive (a real attack), benign positive (real but allowed) or false positive. Nobody here chose them.\nUnit       one incident with a grade. Organisations are split by a hash of their number: 60% learning, 10% for the common limit, 30% test. No organisation is in two parts.\nInputs     numbers of alerts, evidence, detectors, kinds of entities, verdicts of the automatic scanners, time span, and which categories, detectors, alert titles and\n           ATT&CK techniques occur (the most frequent ones in the learning part). Not used: the actions taken afterwards, and the number of the organisation.\nModel      boosted trees (XGBoost) for the three grades; at most 2,000 incidents per learning organisation, so that a few large ones do not decide everything\nTwo ways   common limit  one limit for the highest probability, set on the 10%: the lowest one with (errors + 1) / (recommendations + 1) of at most 5%\n           own limit     the same rule (src/pipeline/own_limit.py), but each organisation uses its own first 100 incidents by time, as its analysts judged them\n           Development on the learning organisations only: 5% of the recommendations of a common limit were not reached there; with the own limit 2.6% were wrong and 49% of\n           the incidents got a recommendation (50, 100, 200 and 400 first incidents were looked at; 100 was taken).\nTest       once, on the organisations of the test part with at least 200 incidents; both ways are scored on the same incidents, those after the first 100.\n           Counted: share of incidents with a recommendation, share of wrong ones among them, wrong if every incident got one, real attacks among the incidents that are\n           called harmless, the same as a mean over organisations. 95% intervals from 1,000 bootstrap samples of organisations. Also for 10% allowed errors.\nReading    a way \"holds\" if at most 5% of its recommendations are wrong on the test organisations and at least 30% of the incidents get one; \"partly holds\" if at most 6% are\n           wrong or at least 15% get one, whichever fails only by that; otherwise it does not hold\nLimits     GUIDE is about evidence of Microsoft products, not about network flows. So this tests the method, not the app's network model. Analysts also make mistakes.\n           The first 100 incidents must be judged by people. Organisations with fewer than 200 incidents are not covered.\n\nUsage: python scripts/guide_deferral_v1.py prepare   -> data/derived/guide_incidents_v1.parquet (not in git)\n       python scripts/guide_deferral_v1.py           -> results/guide_deferral_v1/summary.json (one time)\n",
+  "created_local": "2026-12-27T23:16:09",
+  "incidents": 707108,
+  "organisations": 5340,
+  "learned_from": 301355,
+  "inputs": 766,
+  "test": {
+    "organisations": 159,
+    "judged_first": 15900,
+    "later_incidents": 189116,
+    "grades": {
+      "TruePositive": 37210,
+      "BenignPositive": 86281,
+      "FalsePositive": 65625
+    }
+  },
+  "if_every_incident_got_a_recommendation": {
+    "wrong": 0.32669895725374903,
+    "macro_f1": 0.5621798838471946,
+    "auc_real_attack": 0.7294072537142686
+  },
+  "ways": {
+    "5% allowed": {
+      "common_limit": 0.9484267830848694,
+      "organisations_without_an_own_limit": 92,
+      "common limit": {
+        "recommendations": 248,
+        "share_with_a_recommendation": 0.0013113644535628925,
+        "ci95_share": [
+          0.0002952771743504472,
+          0.003128224149260644
+        ],
+        "wrong_among_them": 0.09274193548387097,
+        "ci95_wrong": [
+          0.03954292859127536,
+          0.34092294900221726
+        ],
+        "called_harmless": 110,
+        "real_attacks_among_these": 0.1,
+        "ci95_real_attacks": [
+          0.0,
+          0.37820175438596454
+        ],
+        "mean_over_organisations": {
+          "share": 0.0020009778551325864,
+          "wrong": 0.2656841109709962,
+          "organisations_with_any": 26,
+          "organisations_with_more_than_10%_wrong": 8
+        }
+      },
+      "own limit": {
+        "recommendations": 90465,
+        "share_with_a_recommendation": 0.4783571987563189,
+        "ci95_share": [
+          0.2980731439949645,
+          0.6329141865039813
+        ],
+        "wrong_among_them": 0.024716741281158458,
+        "ci95_wrong": [
+          0.015981185427416462,
+          0.04092198713607742
+        ],
+        "called_harmless": 89013,
+        "real_attacks_among_these": 0.013593520047633492,
+        "ci95_real_attacks": [
+          0.005487858214948731,
+          0.028321612756256383
+        ],
+        "mean_over_organisations": {
+          "share": 0.3513046181179022,
+          "wrong": 0.037207653767769876,
+          "organisations_with_any": 67,
+          "organisations_with_more_than_10%_wrong": 6
+        }
+      }
+    },
+    "10% allowed": {
+      "common_limit": 0.8696368336677551,
+      "organisations_without_an_own_limit": 81,
+      "common limit": {
+        "recommendations": 45124,
+        "share_with_a_recommendation": 0.23860487742972566,
+        "ci95_share": [
+          0.09356146643125904,
+          0.4241960534865177
+        ],
+        "wrong_among_them": 0.08984132612357061,
+        "ci95_wrong": [
+          0.03576369817029369,
+          0.285279270541604
+        ],
+        "called_harmless": 44832,
+        "real_attacks_among_these": 0.05295324768022841,
+        "ci95_real_attacks": [
+          0.017977343187187255,
+          0.1805967382221741
+        ],
+        "mean_over_organisations": {
+          "share": 0.15311921318637614,
+          "wrong": 0.29645688012590166,
+          "organisations_with_any": 115,
+          "organisations_with_more_than_10%_wrong": 46
+        }
+      },
+      "own limit": {
+        "recommendations": 99633,
+        "share_with_a_recommendation": 0.5268353814589987,
+        "ci95_share": [
+          0.3505636609204768,
+          0.6700408890841691
+        ],
+        "wrong_among_them": 0.04284724940531751,
+        "ci95_wrong": [
+          0.026770068510669296,
+          0.07054621098256143
+        ],
+        "called_harmless": 97928,
+        "real_attacks_among_these": 0.02119924842741606,
+        "ci95_real_attacks": [
+          0.010034518204117363,
+          0.04015515981883228
+        ],
+        "mean_over_organisations": {
+          "share": 0.41399171950912156,
+          "wrong": 0.06467190582883214,
+          "organisations_with_any": 78,
+          "organisations_with_more_than_10%_wrong": 15
+        }
+      }
+    }
+  },
+  "reading": {
+    "common limit": "does not hold",
+    "own limit": "holds"
+  }
+}

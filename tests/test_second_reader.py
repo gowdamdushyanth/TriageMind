@@ -71,7 +71,7 @@ class SecondReader(unittest.TestCase):
 
     def test_the_pipeline_adds_the_marks_and_survives_a_failure(self):
         lines, text = [{"ref": k, "text": v} for k, v in EVIDENCE.items()], json.dumps(ANSWER)
-        run = lambda generator: FlowTriagePipeline._second_reading(SimpleNamespace(), generator, text, lines, ["earlier"])  # noqa: E731
+        run = lambda generator: FlowTriagePipeline._second_reading(SimpleNamespace(config={}), generator, text, lines, ["earlier"])  # noqa: E731
         self.assertEqual(run(lambda p: said("no", "yes", "yes")), {"second_reader": "DONE", "flags": ["earlier", "second_reader_says_no:summary_claims[0]"]})
 
         def broken(prompt):

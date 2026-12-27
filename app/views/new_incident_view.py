@@ -73,6 +73,38 @@ def _similar_attacks(title: str, logs: str) -> list[dict]:
              "retrieval_method": "examples", "status": "Candidate from search; analyst validation required"} for t in found]
 
 
+def _start_lines(result: dict) -> None:
+    from src.retrieval.line_search import EACH, findings_by_line
+
+    try:
+        result["by_line"] = findings_by_line(data.retriever(), result["incident"]["title"], result["logs"], EACH)
+    except Exception as error:  # noqa: BLE001 - without the search model the result above stays as it is
+        result["by_line"] = type(error).__name__
+
+
+def _render_lines(result: dict) -> None:
+    """What every log line points to on its own. A planted line can add an entry here, but it cannot remove one."""
+    from src.retrieval.line_search import EACH, MANY, blocks
+
+    count = len(blocks(result["logs"], 10**9))
+    if count < 2:
+        return
+    with st.expander("What each log line points to on its own"):
+        st.caption(f"The suggestions above use all lines together. Somebody who can write into your logs could plant lines to push the right technique away. Here every line is searched alone, and its "
+                   f"first {EACH} techniques are listed. A planted line can add an entry to this list, but it cannot remove one.")
+        found = result.get("by_line")
+        if found is None:
+            st.button(f"Search {'each' if count <= MANY else 'all'} of the {count} lines", key="search_lines", on_click=_start_lines, args=(result,))
+            return
+        if isinstance(found, str):
+            st.info(f"The ATT&CK search is not available here ({found}).")
+            return
+        st.dataframe(pd.DataFrame([{"technique": f"{t['id']} {t['name']}", "best place": t["best_rank"], "lines": len(t["lines"]), "first line that points to it": t["lines"][0][:300]} for t in found]),
+                     hide_index=True, width="stretch", height="content" if len(found) <= 15 else 560)
+        st.caption(f"{len(found)} techniques from {count} different lines, in the order of the log. These are suggestions from a search, not findings."
+                   + (f" The log has more than {MANY} different lines, so neighbouring lines were searched together. A planted line can then still hide a real one." if count > MANY else ""))
+
+
 def _display_risk_assessment(logs, severity, confidence, category, category_criticality=None):
     """Show the keyword-based risk score next to, never instead of, the analysis severity."""
 
@@ -140,6 +172,7 @@ def _render_result(result: dict) -> None:
         st.info(f"The model's own mapping confidence ({result['mapping_confidence']:.0%}) meets the provisional {abstention.threshold:.0%} "
                 "threshold. The threshold is not calibrated, so a person still has to review it.")
     render_incident(incident, "new")
+    _render_lines(result)
     with st.expander("Risk score", expanded=result["criticality"] is not None):
         _display_risk_assessment(logs=result["logs"], severity=incident["severity"], confidence=incident["confidence_score"],
                                  category=result["category"], category_criticality=result["criticality"])

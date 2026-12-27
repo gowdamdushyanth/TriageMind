@@ -47,7 +47,8 @@ class EveryName(unittest.TestCase):
         flows = pd.DataFrame([[.6, .9, .1, 0], [.5, .29, .1, 0], [.1, .1, .1, .9], [.9, .9, .9, .1]], columns=CLASSES)
         self.assertEqual(names.table(flows, ["Exploits", "Analysis", "Backdoor", "Normal"]), [["Exploits", "Backdoor", "Analysis"], ["Analysis"], ["Backdoor"], ["Normal"]])
         self.assertEqual(names.names(flows.iloc[[0]], "Exploits"), ["Exploits", "Backdoor", "Analysis"])
-        self.assertEqual(names.model.settings, {"n_jobs": 1})
+        self.assertEqual(names.versions["without port"][0].settings, {"n_jobs": 1})
+        self.assertFalse(names.uses_port)
 
     def test_only_the_tested_way_is_accepted(self):
         for wrong in ({"kind": "table"}, {"add_own": False}):
@@ -83,12 +84,12 @@ class Settings(unittest.TestCase):
     def test_the_texts_match_the_saved_results(self):
         from build_pipeline_v11 import changes
 
-        self.assertEqual(load_pipeline_config()["changes_from_v10"], changes())
+        self.assertEqual(load_pipeline_config(ROOT / "configs/flow_pipeline_v11.json")["changes_from_v10"], changes())
 
     def test_the_numbers_beside_the_names_match_the_report(self):
-        text, result = (ROOT / "app/views/network_flow_view.py").read_text(encoding="utf-8"), saved("all_names_v1/test_report.json")["result"]["all test flows"]
-        mean = [f"{result[n]['mean_f1_of_the_nine_attack_names']:.2f}" for n in ("all names", "short list", "one name")]
-        self.assertIn(f"is {mean[0]} with all names, {mean[1]} with the earlier short list and {mean[2]} with one name", text)
+        text, first, now = (ROOT / "app/views/network_flow_view.py").read_text(encoding="utf-8"), saved("all_names_v1/test_report.json")["result"]["all test flows"], saved("all_names_v2/test_report.json")["result"]
+        mean = [f"{r['mean_f1_of_the_nine_attack_names']:.2f}" for r in (now["without port"], now["with port"], first["short list"], now["one name"])]
+        self.assertIn(f"is {mean[0]} with all names ({mean[1]} if the destination port is known), {mean[2]} with the earlier short list and {mean[3]} with one name", text)
 
 
 class InThePipeline(unittest.TestCase):
@@ -96,7 +97,9 @@ class InThePipeline(unittest.TestCase):
         from test_flow_triage_pipeline import make_pipeline, row
 
         class Names:
-            def names(self, frame, own):
+            uses_port = False
+
+            def names(self, frame, own, probabilities, port):
                 return [own, "DoS"]
 
         for scores, expected in (({"Exploits": 0.9, "Normal": 0.1}, ["Exploits", "DoS"]), ({"Normal": 1.0}, None)):

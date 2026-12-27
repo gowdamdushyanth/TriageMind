@@ -14,9 +14,10 @@ saved scores and stops if they differ. It never replaces an existing model.
   3d. ordinary traffic   models/ordinary_traffic_v1          5,000 attack flows of the training file (six fields), used when the app learns the ordinary
                          traffic of another network (src/pipeline/ordinary_traffic.py)
   3e. all names          models/unsw_nb15_all_names_v1       the names that fit an attack flow, learned from results/all_names_v1/training_names.npz
+                         models/unsw_nb15_all_names_v2       the same with one way for each name, and once more with the destination port (the app, pipeline v12)
   4. search data         data/cache/attack_embeddings       the sentence vectors of the attack examples, so that the app's first search is quick
 
-Usage: python scripts/build_app_models_v5.py [--folder models]    (about 8 minutes)
+Usage: python scripts/build_app_models_v5.py [--folder models]    (6 to 11 minutes)
        With another folder only steps 1, 2 and 3b to 3e run, to check that they give the same models.
 """
 
@@ -192,6 +193,34 @@ def every_name(folder: Path) -> None:
     record_model(folder / "all_names.joblib", built_by="scripts/build_app_models_v5.py", choice="results/all_names_v1/choice.json")
 
 
+def every_name_v2(folder: Path) -> None:
+    """The adopted models of scripts/all_names_v2.py: each name has its own way, with and without the destination port."""
+    import all_names_v1 as first
+    import all_names_v2 as study
+    from src.pipeline.all_names import OWN, AllNames, matrix_of
+
+    choice, packed, train = json.loads((study.OUT / "choice.json").read_text(encoding="utf-8")), np.load(first.OUT / "training_names.npz"), first.official("train")
+    classes, X = [str(c) for c in packed["classes"]], train[first.fields()]
+    truth, ports = np.unpackbits(packed["names"], axis=1)[:, :len(classes)].astype(int), np.load(study.OUT / "training_ports.npz")["ports"]
+    features, versions = FlowFeatures().fit(X), {}
+    for version, port in study.VERSIONS.items():
+        if choice["adopted"][version]:
+            picked = choice["chosen"][version]
+            versions[version] = {"model": first.models()["boosted"].fit(matrix_of(features, X, ports if port else None), truth), "ways": [picked.get(c, {"way": OWN})["way"] for c in classes],
+                                 "limits": np.array([np.inf if picked.get(c, {"limit": None})["limit"] is None else picked[c]["limit"] for c in classes])}
+    bundle, check = {"kind": "per name", "classes": classes, "features": features, "versions": versions}, np.load(study.OUT / "check_answers.npz")
+    names, rows = AllNames(bundle, threads=10), check["rows"]
+    for version in versions:
+        answer = names.answers(X.iloc[rows], check["probabilities"], ports[rows] if study.VERSIONS[version] else None)
+        same = float((answer == np.unpackbits(check[version.replace(" ", "_")], axis=1)[:, :len(classes)].astype(bool)).all(axis=1).mean())
+        print(f"all names v2, {version}: {same:.2%} of {len(rows):,} checked flows get the same names as before", flush=True)
+        if same < 0.98:
+            raise SystemExit("The model for all names differs from the saved results.")
+    folder.mkdir(parents=True)
+    joblib.dump(bundle, folder / "all_names.joblib", compress=3)
+    record_model(folder / "all_names.joblib", built_by="scripts/build_app_models_v5.py", choice="results/all_names_v2/choice.json")
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     parser.add_argument("--folder", type=Path, default=ROOT / "models")
@@ -202,7 +231,7 @@ def main() -> None:
         else:
             build(folder / name)
     for name, build in (("critical_rule_v6", critical_rule), ("critical_rule_v8", critical_rule_v8), ("critical_rule_v9", critical_rule_v9),
-                        ("network_check_v1", network_check), ("ordinary_traffic_v1", ordinary_traffic), ("unsw_nb15_all_names_v1", every_name)):
+                        ("network_check_v1", network_check), ("ordinary_traffic_v1", ordinary_traffic), ("unsw_nb15_all_names_v1", every_name), ("unsw_nb15_all_names_v2", every_name_v2)):
         if (folder / name).exists():
             print(f"{name}: already there, not replaced")
         else:

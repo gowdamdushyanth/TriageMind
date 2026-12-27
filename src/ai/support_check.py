@@ -15,6 +15,7 @@ from __future__ import annotations
 
 import math
 import re
+from typing import Any, Mapping
 
 FLOW_FIELDS = (
     "dur", "proto", "service", "state", "spkts", "dpkts", "sbytes", "dbytes", "rate", "sttl", "dttl", "sload", "dload", "sloss",
@@ -86,6 +87,36 @@ def unsupported_mentions(statement: str, cited_text: str) -> list[str]:
         if technique not in cited_ids:
             found.append(f"technique:{technique}")
     return list(dict.fromkeys(found))
+
+
+PREDICTED_RE = re.compile(r"Predicted attack category: ([A-Za-z]+)")
+
+
+def names_cited_category(statement: str, cited_text: str) -> bool:
+    """True if a guess names the attack category that one of its cited lines predicts (27 Dec 2026).
+
+    "The flow may represent a fuzzing attempt" with the cited line "Predicted attack category: Fuzzers" says what the classifier says, so the line
+    supports it. The word check and the entailment model often mark such guesses because of a second word ("probing") or a general one ("service").
+    """
+    statement = str(statement or "")
+    return any(re.search(rf"\b{re.escape(name)}\b", statement, re.IGNORECASE) or any(p.search(statement) for p in CATEGORY_RE.get(name, []))
+               for name in PREDICTED_RE.findall(str(cited_text or "")))
+
+
+WORD_MARKS = ("field_not_in_cited_evidence", "value_not_in_cited_evidence", "category_not_in_cited_evidence", "technique_not_in_cited_evidence")
+CLEARED_FOR_GUESSES = (*WORD_MARKS, "weak_support_by_entailment")
+
+
+def without_false_marks_on_guesses(answer: Mapping[str, Any], evidence: Mapping[str, str], flags: list[str]) -> list[str]:
+    """The marks after a second reading: a guess that names the category its lines predict, and that the reader accepts, loses the marks of the word
+    check and the entailment model (tested in scripts/guess_rule_v1.py). Every other mark stays, and so does every mark on another kind of statement."""
+    kept = list(flags)
+    for index, item in enumerate(answer.get("hypotheses") or []):
+        place = f":hypotheses[{index}]"
+        cited = " ".join(str(evidence[ref]) for ref in item.get("evidence_refs") or [] if ref in evidence)
+        if f"second_reader_says_no{place}" not in kept and names_cited_category(str(item.get("text", "")), cited):
+            kept = [flag for flag in kept if not (flag.endswith(place) and flag.split(":", 1)[0] in CLEARED_FOR_GUESSES)]
+    return kept
 
 
 REASON_RE = re.compile(r"Predicted attack category|Attack probability|\bT\d{4}(?:\.\d{3})?\b")

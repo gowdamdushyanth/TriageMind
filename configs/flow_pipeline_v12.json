@@ -1,0 +1,106 @@
+{
+ "pipeline_version": "flow_triage_v12",
+ "generation_pipeline_version": "flow_triage_v6",
+ "changes_from_v11": [
+  "Attack names: each name has its own way (only the classifier's answer, the boosted model, or both), chosen on the training file, so that no name is recognised worse than with one name. If the destination port of a flow is known, a model that learned with it is used. In the one report on the official test file the mean F1 of the nine names is 0.78, with the port 0.79 (v11: 0.77); Worms 0.74 (v11: 0.69), Shellcode 0.50 and with the port 0.55 (v11: 0.48) (results/all_names_v2). The names change neither the category nor the severity nor the decision.",
+  "Gemini (optional): a guess that names the attack category of its own cited lines, and that the second reader accepts, keeps no mark of the word check and the entailment model. On 200 judged statements 3 of 186 good ones are marked instead of 17, and all 14 unsupported ones stay marked (results/guess_rule_v1).",
+  "Gemini (optional): an answer that names a technique number that ATT&CK does not have is refused, wherever the number stands and however it is written (src/ai/number_check.py). Of 3,552 planted numbers 3,552 are refused (v11: 680), and none of 180 real answers is refused by mistake (results/invented_numbers_v1).",
+  "Another network: the app can learn from a recording of its ordinary traffic and 20 answers together (src/pipeline/joined_detector.py). On 14 recordings that were never used before the mean ROC-AUC is 0.98, 0.90 on the hardest one, and 0.97 with 5% of attacks hidden in the recording (ordinary traffic alone: 0.91, 0.77, 0.74) (results/joined_detector_v1). It changes no result of the pipeline.",
+  "Limit for recommendations: once 100 decisions of the organisation's own analysts are saved, the app works out from them how sure it must be there (src/pipeline/own_limit.py). It can only send more alerts to a person. On real incidents of 159 other organisations 48% of the later incidents got a recommendation and 2.5% of these were wrong; without a limit 33% (results/guide_deferral_v1).",
+  "Typed incidents: the app also lists what every log line points to on its own. A planted line can add an entry there but never remove one. The five best techniques are found as in v11: with 10 to 30 planted lines a right technique is among them in 0.642 of the cases, in the worst of four attacks in 0.629, and without planted lines in 0.643. Votes that fade gave no gain and are not used (results/search_injection_v3).",
+  "Priority for the organisation: beside the learned table the app offers the one of NIST SP 800-30 and an own table (results/priority_outside_check_v1).",
+  "Classifier, severity, search and technique ranking for network alerts, and Gemini's prompts are unchanged, so results measured with v11 also describe v12, except for the names shown beside the category and the marks on Gemini's statements."
+ ],
+ "changes_from_v10": [
+  "Attack names: for an attack the app shows every name that fits, not only one (src/pipeline/all_names.py). The dataset lists many connections under several names. Chosen and adopted on the training file. In the one report on the official test file the mean F1 of the nine attack names is 0.77, with the short list of v7 0.66 and with one name 0.51 (results/all_names_v1). The names change neither the category nor the severity nor the decision. Without the model file the short list of v7 is shown.",
+  "Gemini (optional): a second request reads every statement again with its cited lines only (src/ai/second_reader.py) and marks what they do not support. Together with the marks of v10 it finds 14 of 14 statements that people had judged unsupported (v10: 12) and 200 of 200 errors that were planted on purpose (v10: 98). It marks 17 of 186 good statements, as many as before (results/second_reader_v1). A mark never changes the status of an answer.",
+  "Priority for the organisation: the table is learned from 48 cases judged by two reviewers (configs/priority_table_v2.json, src/risk/priority_v2.py). On cases left out of the learning it gives their answer in 38 and 40 cases, the table set by hand in 26 and 24 (results/learned_priority_v1). The importance of a machine can be worked out from three questions.",
+  "Another network: the app can learn its ordinary traffic without any attack label and then puts unusual flows first (src/pipeline/ordinary_traffic.py). On three families of recordings that played no part in the choice the mean ROC-AUC is 0.98, 0.99, 0.89 (results/normal_only_v1). It changes no result of the pipeline.",
+  "Classifier, severity, search, technique ranking, decision and prompts are unchanged, so results measured with v10 also describe v11, except for the names shown beside the category and the marks on Gemini's statements."
+ ],
+ "changes_from_v9": [
+  "ATT&CK technique: the ranking also uses what people accepted for earlier alerts of the same type (configs/technique_feedback_v1.json, src/retrieval/feedback_ranking.py). Checked by leaving out one alert at a time on the 60 rated alerts, the first technique is accepted for 34, with the search alone for 19. 29 alerts get a recommendation and 25 of these are right; before, 10 of 14. The rule was written after a first version was seen on the same alerts, so new alerts would be a harder test (results/feedback_ranking_v2). On the official test file 12.9% of the flows get a recommendation instead of 9.2%, and 53.9% go to an analyst instead of 57.6%. Gemini still gets the first five of the search, because its answers were judged with these.",
+  "Gemini (optional): the model that marks weak claims reads the cited lines as sentences (src/ai/plain_evidence.py), with its own cut-off. On 200 judged claims it wrongly marks 12 of 186 good claims instead of 37, and still finds 12 of the 14 bad ones (results/fact_checkers_v1). A mark never changes the status of an answer.",
+  "Many flows at once: alerts that look the same can be checked as a group (src/pipeline/alert_groups.py). In the queue of the official test file 39% of the 47,401 alerts had to be opened, and no attack was closed by mistake if the analyst's answers are right (results/alert_groups_v2). No alert is closed without a look.",
+  "Classifier, severity, search and prompts are unchanged, so results measured with v9 also describe v10, except for the recommended technique, the share of alerts sent to an analyst and the marks on Gemini's claims."
+ ],
+ "changes_from_v8": [
+  "Severity: a lower limit for Critical where new ratings support it (models/critical_rule_v9, configs/flow_risk_v9.json). Tested on 81 new alerts rated by people. Round 5: 31 of 34 alerts with at least 800,000 returned bytes were rated Critical. Round 6, with a clear border between High and Critical in the guide: 25 of 25 alerts with at least 1,000,000 bytes and 21 of 22 Exploits and Worms alerts with 400,000 to 799,999 bytes (95% interval 78% to 99%). On the 610 ratings made before the guide had this border, 5 of its 14 Critical calls are right (rule of v8: 4 of 5), and it finds 5 of the 17 Critical alerts (v8: 4). The others stay High with a hint. On the official test file it marks 98 flows Critical instead of 40. Classifier, level model, retrieval and decision are unchanged.",
+  "Gemini (optional), network alerts only: the prompt has the strict evidence rules and the rules for recommended steps (src/ai/prompt_builder_v2.py). On the same 60 alerts, judged in the same sitting, people rejected 2 of 76 steps with them and 11 of 115 with the strict evidence rules alone (results/human_study_v1/grounding_actions_v1). All conditions fixed beforehand were met. The prompt recommends fewer steps. Typed incidents keep the first prompt, because it was not tested there."
+ ],
+ "changes_from_v7": [
+  "Severity: a stricter rule decides which High alerts become Critical (models/critical_rule_v8, configs/flow_risk_v8.json). Tested on 34 new alerts rated by people (round 5): 31 of 34 alerts with at least 800,000 returned bytes were rated Critical (95% interval 77% to 97%). On the 610 earlier ratings 4 of its 5 Critical calls are right (rule of v6: 15 of 61), and it finds 4 of the 17 Critical alerts (v6: 15). The others stay High with a hint. On the official test file it marks 40 flows Critical instead of 622. Classifier, level model, retrieval, prompts and decision are unchanged.",
+  "Gemini (optional): after the answer, a rule adds evidence lines that a statement names but does not cite (src/ai/citation_completion.py). It never changes the words. In the second Gemini run, judged by people, it changed 58 statements: 4 became supported and none lost support (results/human_study_v1/grounding_strict_v1), so the condition fixed beforehand was met. The prompt is unchanged.",
+  "Gemini (optional): an entailment model marks claims that may not follow from their cited lines (src/ai/entailment_check.py). On new judged claims its AUC is 0.89; with the cut-off chosen on the first study it marks 12 of 14 unsupported and 37 of 186 supported new claims (results/nli_support_v3). A mark never changes the status of an answer. Without the model on the computer the check is skipped.",
+  "Shown to the analyst only, no effect on category, severity, decision or Gemini: five more search results (more_candidates), the techniques that reviewers accepted before for alerts of the same type (configs/accepted_techniques_v1.json, results/attack_mapping_baselines_v2), and a warning when an uploaded file does not look like the training data (configs/network_check_v1.json, results/network_check_v1)."
+ ],
+ "changes_from_v6": [
+  "A short list of possible attack categories next to the classifier's single answer (configs/category_limits_v1.json, src/pipeline/category_list.py). On the official test file the list holds the right category for 87% of the attack flows, the single answer for 77% (results/category_sets_v1). Classifier, severity, retrieval, prompts and decision are unchanged, so results measured with v6 also describe v7."
+ ],
+ "changes_from_v5": [
+  "Severity: a rule learned from 530 alerts rated by people decides which High alerts become Critical (models/critical_rule_v6, configs/flow_risk_v6.json). The v5 rule, R(x) at least 0.75, found none of the 11 Critical alerts of the third rating round. Cross-validated on all 530 ratings the new rule finds 93% of the Critical alerts with a precision of 61%. On the official test file it marks 622 flows Critical instead of 76. Classifier, level model, retrieval and decision are unchanged."
+ ],
+ "changes_from_v4": [
+  "Classifier: one factor per attack category, fitted on held-out training flows, balances rare and common categories (models/unsw_nb15_blend_v3). Its three members are unchanged. Official test file: macro-F1 0.542 against 0.532, accuracy 0.763 against 0.759 (results/category_balance_v1). This was the third look of this classifier at the test file.",
+  "Severity (models/flow_severity_v5) and the mapping confidence C(x) (models/flow_mapping_confidence_v3) were fitted again, because their inputs include the classifier's probabilities. The kind of model and all ratings are the same."
+ ],
+ "changes_from_v3": [
+  "Classifier: the average of a class-weighted Random Forest, an unweighted Random Forest and XGBoost (models/unsw_nb15_blend_v2), trained on the whole official training file. It expects 38% normal traffic, a share chosen on held-out training flows. Official test file: macro-F1 0.532 against 0.483, accuracy 0.759 against 0.746 (results/unsw_normal_share_v1). This was the second look of this classifier at the test file.",
+  "Severity: the level comes from a model trained on 450 alerts rated by people (configs/flow_risk_v4.json, results/severity_model_v4). R(x) and its level are still calculated and shown.",
+  "Mapping confidence C(x) was fitted again, because the evidence cards now carry the new classifier's category and probability (models/flow_mapping_confidence_v2)."
+ ],
+ "changes_from_v2": [
+  "Severity uses configs/flow_risk_v3.json, the candidate frozen on 13 Dec 2026, which met its adoption rule on 19 Dec 2026 (results/severity_final_labels_cv_v1/run_20261219_192349). T_I now counts traffic in both directions.",
+  "The classifier runs on one thread (classifier_threads). Outputs were identical on 913 flows in results/flow_pipeline_efficiency_v1.",
+  "The mapping-confidence step reuses the similarity scores retrieval has just computed instead of encoding the same query again."
+ ],
+ "changes_from_v1": [
+  "ATT&CK candidates are ranked by Sentence-BERT alone over the evidence card (v1: hybrid BM25 + Sentence-BERT). In the relevance study the reviewers rated this ranking better: strict MRR 0.611 vs 0.066 on 36 flows (results/human_study_v1/relevance, run_20261212_193333).",
+  "Mapping confidence C(x) comes from models/flow_mapping_confidence_v1, fitted on the 60 human-rated flows (PILOT; leave-one-out estimates in its metadata). v1 used the procedure-text estimator, which describes the hybrid top-1.",
+  "Plain-language query descriptions (src/pipeline/flow_context.py) were evaluated and not adopted: results/flow_retrieval_queries_v1.",
+  "Severity uses configs/flow_risk_v2.json: weights and the Low/Medium and Medium/High cut-offs fitted on the 237 flows two reviewers labelled identically, by the rule declared before results/severity_objectives_cv_v1/run_20261212_230600 (balanced-accuracy objective; cross-validated High recall 0.970 vs 0.570 for the macro-F1 objective, High precision 0.473). v1 used hand-set weights and the synopsis initial thresholds; on the same 237 flows it rated 152 High or Critical (reviewers: 20 High), giving High recall 0.75 at accuracy 0.20 (results/severity_fitting_cv_v1)."
+ ],
+ "study_note": "The relevance ratings, the Gemini run and the grounding ratings were made with pipeline v3's cards and candidates. Scripts that use them load configs/flow_pipeline_v3.json.",
+ "artifacts": {
+  "calibrated_classifier": "models/unsw_nb15_blend_v3/classifier.joblib",
+  "classifier_metadata": "models/unsw_nb15_blend_v3/metadata.json",
+  "component_bounds": "results/flow_component_bounds_v1/bounds.json",
+  "risk_config": "configs/flow_risk_v9.json",
+  "severity_model": "models/flow_severity_v5/model.joblib",
+  "retrieval_config": "configs/retrieval_v1.json",
+  "mapping_confidence_metadata": "models/flow_mapping_confidence_v3/metadata.json",
+  "critical_rule": "models/critical_rule_v9/metadata.json",
+  "category_limits": "configs/category_limits_v1.json"
+ },
+ "classifier_threads": 1,
+ "classifier_description": "average of two Random Forests and XGBoost, calibrated and balanced on held-out training folds",
+ "classifier_threshold_source": "held-out training folds (lowest error with at least 80% of the flows decided)",
+ "retrieval_method": "semantic",
+ "mapping_confidence_dir": "models/flow_mapping_confidence_v3",
+ "top_k": 5,
+ "more_candidates": 5,
+ "network_check": "configs/network_check_v1.json",
+ "decision_rule": [
+  "classifier confidence max_c P_cal(c|x) < tau (0.5343, chosen on held-out training folds) -> Human Analyst Review Required",
+  "predicted Normal with confidence >= tau -> No attack indicated (no technique selected)",
+  "the techniques are ranked by the search and by what people accepted for earlier alerts of the same predicted category; the first of this ranking is the only one that may be recommended",
+  "chance that people accept it, computed from their ratings, >= 0.70 -> Recommendation with its ATT&CK mitigations",
+  "it is also the first of the search, and mapping confidence C(x) >= tau_map (flow estimator) -> Recommendation with its ATT&CK mitigations",
+  "otherwise, also if no candidate is verified -> Human Analyst Review Required"
+ ],
+ "live_generation": "disabled; a generator callable is injected only after explicit approval",
+ "complete_citations": true,
+ "entailment_check": {
+  "model": "cross-encoder/nli-deberta-v3-base",
+  "revision": "6c749ce3425cd33b46d187e45b92bbf96ee12ec7",
+  "cutoff": 0.00119746816344552,
+  "evidence": "plain sentences"
+ },
+ "strict_evidence": true,
+ "reasoned_actions": true,
+ "technique_feedback": "configs/technique_feedback_v1.json",
+ "all_names": "models/unsw_nb15_all_names_v2",
+ "second_reader": true,
+ "clear_category_guesses": true,
+ "refuse_unknown_numbers": true
+}

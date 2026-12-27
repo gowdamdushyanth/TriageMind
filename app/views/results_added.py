@@ -752,28 +752,28 @@ RARE_NAMES = ("Analysis", "Backdoor", "DoS", "Shellcode", "Worms")
 
 
 def all_names() -> None:
-    path = "results/all_names_v1/test_report.json"
-    data, choice = store.load(path), store.load("results/all_names_v1/choice.json")
+    path = "results/all_names_v2/test_report.json"
+    data, choice = store.load(path), store.load("results/all_names_v2/choice.json")
     if not data or not choice:
         return
     st.subheader("All names that fit, instead of one")
-    test, fresh = data["result"]["all test flows"], data["result"]["flows and connections not in the training file"]
-    mean, rare, ways = "mean_f1_of_the_nine_attack_names", "mean_f1_of_the_five_rare_names", {"one name": "One name", "short list": "Earlier short list", "all names": "All names (the app)"}
-    st.write("Because one connection can have several names in the dataset, the app now gives every name that fits an attack. The truth here is the set of all names that the full recording lists for "
-             f"the connection. The mean F1 of the nine attack names is {test['all names'][mean]:.2f}, against {test['one name'][mean]:.2f} with one name. For the five rare types it is "
-             f"{test['all names'][rare]:.2f} against {test['one name'][rare]:.2f}.")
-    order = sorted(test["one name"]["per_name"], key=lambda c: test["all names"]["per_name"][c]["f1"] - test["one name"]["per_name"][c]["f1"], reverse=True)
-    long = pd.DataFrame([{"type": c, "answer": name, "F1": test[key]["per_name"][c]["f1"]} for c in order for key, name in ways.items() if key != "short list"])
-    ui.show(ui.grouped_bars(long, "type", "F1", "answer", [ways["one name"], ways["all names"]], fmt=".2f", domain=(0, 1)), "F1 of each attack name on the official test file")
-    ui.text_table(pd.DataFrame([{"answer": name, "mean F1, nine names": f"{test[key][mean]:.2f}", "mean F1, five rare names": f"{test[key][rare]:.2f}",
-                                 "mean F1, flows that are new": f"{fresh[key][mean]:.2f}", "names given per attack": f"{test[key]['attack_flows']['names_given']:.1f}"} for key, name in ways.items()]))
-    lower = [c for c in order if test["all names"]["per_name"][c]["f1"] < test["one name"]["per_name"][c]["f1"]]
-    st.caption(f"The way was chosen on the training file ({choice['training_flows']:,} flows); the test file was opened once, only to report. "
-               + (f"{' and '.join(lower)} score lower than with one name. " if lower else "") +
-               f"An attack has {test['one name']['attack_flows']['true_names']:.1f} names on average. New flows are those whose values and connection are not in the training file. This is a second question "
-               "with a second truth: the usual score with one name per flow (accuracy 0.763, macro-F1 0.542) stays as it is. The five rare types are "
-               f"{', '.join(RARE_NAMES[:-1])} and {RARE_NAMES[-1]}.")
-    _source(f"{path}; results/all_names_v1/choice.json")
+    result, mean, rare = data["result"], "mean_f1_of_the_nine_attack_names", "mean_f1_of_the_five_rare_names"
+    ways = {"one name": "One name", "v11": "First version (v11)", "without port": "All names (the app)", "with port": "All names, destination port known (the app)"}
+    one, now, port = result["one name"], result["without port"], result["with port"]
+    st.write("Because one connection can have several names in the dataset, the app gives every name that fits an attack. The truth here is the set of all names that the full recording lists for "
+             f"the connection. The mean F1 of the nine attack names is {now[mean]:.2f}, and {port[mean]:.2f} if the destination port is known. With one name it is {one[mean]:.2f}. For the five rare types it is "
+             f"{now[rare]:.2f} against {one[rare]:.2f}.")
+    f1 = lambda key, c: result[key]["per_name"][c]["f1"]  # noqa: E731
+    order = sorted(one["per_name"], key=lambda c: f1("without port", c) - f1("one name", c), reverse=True)
+    shown = ("one name", "without port", "with port")
+    long = pd.DataFrame([{"type": c, "answer": ways[key], "F1": f1(key, c)} for c in order for key in shown])
+    ui.show(ui.grouped_bars(long, "type", "F1", "answer", [ways[key] for key in shown], fmt=".2f", domain=(0, 1)), "F1 of each attack name on the official test file")
+    ui.text_table(pd.DataFrame([{"answer": name, "mean F1, nine names": f"{result[key][mean]:.2f}", "mean F1, five rare names": f"{result[key][rare]:.2f}", "Shellcode": f"{f1(key, 'Shellcode'):.2f}",
+                                 "Worms": f"{f1(key, 'Worms'):.2f}", "names given per attack": f"{result[key]['attack_flows']['names_given']:.1f}"} for key, name in ways.items()]))
+    st.caption(f"In the first version Shellcode and Worms were a little worse than with one name. Now each name has its own way, chosen on the training file ({choice['training_flows']:,} flows). The test file was only used "
+               f"to report. An attack has {one['attack_flows']['true_names']:.1f} names on average. This is a second question with a second truth: the usual score with one name per flow (accuracy 0.763, macro-F1 0.542) "
+               f"stays as it is. The five rare types are {', '.join(RARE_NAMES[:-1])} and {RARE_NAMES[-1]}.")
+    _source(f"{path}; results/all_names_v2/choice.json")
 
 
 def renumbered_techniques() -> None:

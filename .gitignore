@@ -29,6 +29,8 @@ __pycache__/
 *.npy
 *.npz
 !results/all_names_v1/training_names.npz
+!results/all_names_v2/training_ports.npz
+!results/all_names_v2/check_answers.npz
 *.parquet
 *.tmp
 results/**/_work/

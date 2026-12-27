@@ -79,6 +79,19 @@ class GeminiClientGroundedV2IntegrationTests(unittest.TestCase):
                     retrieval_method="keyword",
                 )
 
+    def test_a_technique_number_that_does_not_exist_rejects_the_answer(self):
+        for text, log, refused in (("This looks like T9999.", "process=powershell.exe", True), ("This looks like T1059.001.", "process=powershell.exe", False),
+                                   ("The user t4711 started it.", "process=powershell.exe user=t4711", False)):
+            value = mock_response()
+            value["limitations"] = [text]
+            with patch.object(gemini_client, "generate_with_bounded_retry", return_value=SimpleNamespace(text=json.dumps(value))):
+                run = lambda: self.client().analyze_logs(title="Synthetic test", category="Execution", log_source="synthetic fixture", logs=log, retrieval_method="keyword")  # noqa: E731
+                if refused:
+                    with self.assertRaisesRegex(ValueError, "technique_number_does_not_exist"):
+                        run()
+                else:
+                    self.assertIn(text, run().limitations)
+
 
 if __name__ == "__main__":
     unittest.main()

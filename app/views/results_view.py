@@ -10,6 +10,7 @@ import streamlit as st
 
 from . import data as store
 from . import results_added as added
+from . import results_v12 as v12
 from . import ui
 
 ROOT = store.ROOT
@@ -1012,15 +1013,21 @@ def _summary() -> None:
     if foreign and foreign["rule"]["outcome"] == "adopted":
         good.append("**It notices a file from another network:** every mixed test file from three other networks got the warning, and no file from its own network did. "
                     "Every alert of such a file goes to a person.")
-    ordinary = _load("results/normal_only_v1/test.json")
-    if ordinary and ordinary["adopted"]:
-        low, high = min(ordinary["families"].values()), max(ordinary["families"].values())
-        good.append("**It can start on a new network without attack labels:** it learns the network's ordinary traffic and puts unusual flows first. On three groups of recordings "
-                    f"the mean ROC-AUC is {low:.2f} to {high:.2f} (0.50 is guessing).")
-    names = _load("results/all_names_v1/test_report.json")
+    joined = _load("results/joined_detector_v1/summary.json")
+    if joined and joined["adopted"]:
+        clean, hidden = joined["summary"]["clean"]["joined"], joined["summary"]["5% attacks inside"]["joined"]
+        good.append("**It can start on a new network:** it learns the network's ordinary traffic and 20 answers of an analyst. On "
+                    f"{len(joined['captures'])} new recordings the mean ROC-AUC is {clean['mean']:.2f}, on the hardest one {clean['lowest_capture'][1]:.2f}, and with attacks hidden in the recording "
+                    f"{hidden['mean']:.2f} (0.50 is guessing).")
+    own = _load("results/guide_deferral_v1/summary.json")
+    if own and own["reading"]["own limit"] == "holds":
+        limit = own["ways"]["5% allowed"]["own limit"]
+        good.append(f"**The limit for recommendations holds in other companies:** on real incidents of {own['test']['organisations']} organisations, with a limit from their own first 100 decisions, "
+                    f"{limit['wrong_among_them']:.1%} of the recommendations were wrong (without a limit {own['if_every_incident_got_a_recommendation']['wrong']:.0%}).")
+    names = _load("results/all_names_v2/test_report.json")
     if names:
-        part, rare = names["result"]["all test flows"], "mean_f1_of_the_five_rare_names"
-        good.append(f"**It gives all names that fit an attack:** one connection can have several names. For the five rare types the mean F1 of the names is {part['all names'][rare]:.2f}, "
+        part, rare = names["result"], "mean_f1_of_the_five_rare_names"
+        good.append(f"**It gives all names that fit an attack:** one connection can have several names. For the five rare types the mean F1 of the names is {part['without port'][rare]:.2f}, "
                     f"against {part['one name'][rare]:.2f} with one name.")
     numbers = _load("results/rag_known_techniques_v1/summary.json")
     if numbers:
@@ -1030,7 +1037,13 @@ def _summary() -> None:
     reader = _load("results/second_reader_v1/summary.json")
     if reader:
         part = reader["result"]["either"]["planted"]["errors_marked"]
-        good.append(f"**Wrong statements get a mark:** of {part[1]} errors planted on purpose the checks find {part[0]}, before {reader['result']['present']['planted']['errors_marked'][0]}.")
+        rule = _load("results/guess_rule_v1/summary.json")
+        false = f" Of {rule['second_study_with_second_reading']['good']} good statements only {rule['second_study_with_second_reading']['good_marked'][1]} get a false mark." if rule else ""
+        good.append(f"**Wrong statements get a mark:** of {part[1]} errors planted on purpose the checks find {part[0]}, before {reader['result']['present']['planted']['errors_marked'][0]}.{false}")
+    invented = _load("results/invented_numbers_v1/summary.json")
+    if invented and invented["adopted"]:
+        total = sum(n for kind, n in invented["planted"].items() if kind != "real, not a candidate")
+        good.append(f"**No invented technique number gets through:** all {total:,} planted numbers that do not exist were refused.")
     clean = _load("results/clean_choice_v1/test_score.json")
     if clean:
         fair, app_ = clean["scores"]["training file alone"], clean["scores"]["app"]
@@ -1082,9 +1095,10 @@ def _with(section, *extra):
 
 
 SECTIONS = {"Summary": _summary, "Classification": _with(_classification, added.clean_choice, added.category_list, added.several_names, added.all_names, added.minority_ports),
-            "Severity": _with(_severity, added.safety_net, added.severity_established, added.success_signs, added.severity_round4, added.severity_round5, added.severity_round6, added.priority_review), "ATT&CK": _with(_retrieval, added.technique_ratings, added.renumbered_techniques),
-            "Gemini": _with(_grounding, added.second_gemini_review, added.recommended_steps, added.nli_models, added.fact_checkers, added.second_reader, added.planted_text), "Analysts": _with(_analysts, added.one_reviewer, added.grouped_review, added.workload_third, added.second_look, added.review_reduction),
-            "Other networks": _with(_cross_dataset, added.ordinary_traffic, added.genis, added.network_warning, added.label_choice, added.disjoint_splits, added.shared_severity, added.toniot_severity), "Ablation": _with(_ablation, added.first_planned),
+            "Severity": _with(_severity, added.safety_net, added.severity_established, added.success_signs, added.severity_round4, added.severity_round5, added.severity_round6, added.priority_review, v12.priority_tables, v12.outside_levels), "ATT&CK": _with(_retrieval, added.technique_ratings, added.renumbered_techniques, v12.same_technique),
+            "Gemini": _with(_grounding, added.second_gemini_review, added.recommended_steps, added.nli_models, added.fact_checkers, added.second_reader, v12.good_guesses, v12.invented_numbers, added.planted_text,
+                              v12.many_planted_lines), "Analysts": _with(_analysts, v12.own_limit, added.one_reviewer, added.grouped_review, added.workload_third, added.second_look, added.review_reduction),
+            "Other networks": _with(_cross_dataset, v12.joined_detector, added.ordinary_traffic, added.genis, added.network_warning, added.label_choice, added.disjoint_splits, added.shared_severity, added.toniot_severity), "Ablation": _with(_ablation, added.first_planned),
             "Explainability": _with(_explainability, added.ensemble_shap), "Speed": _efficiency, "Figures": _figures}
 
 

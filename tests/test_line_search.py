@@ -3,7 +3,7 @@
 import unittest
 from unittest.mock import patch
 
-from src.retrieval.line_search import MOST, add_up, blocks, search_by_line
+from src.retrieval.line_search import MANY, MOST, add_up, blocks, findings_by_line, search_by_line
 
 
 class Search:
@@ -18,7 +18,7 @@ class Search:
         self.asked.append(query)
         places = {t: query.rfind(word) for word, t in self.WORDS.items()}
         order = sorted(places, key=lambda t: -places[t])
-        return [{"id": t, "score": 1.0, "rank": i, "similar_example": query} for i, t in enumerate(order, start=1)][:top_k]
+        return [{"id": t, "name": t, "score": 1.0, "rank": i, "similar_example": query} for i, t in enumerate(order, start=1)][:top_k]
 
 
 class LineSearchTests(unittest.TestCase):
@@ -51,6 +51,25 @@ class LineSearchTests(unittest.TestCase):
         self.assertTrue(0 < found[1]["score"] < 1)
         self.assertIn("schtasks", found[0]["similar_example"])
         self.assertEqual(add_up([["b", "a"], ["a", "b"]], 2), [("a", 1 / 3 + 1 / 4), ("b", 1 / 3 + 1 / 4)])
+
+    def test_no_planted_line_can_remove_what_a_real_line_says(self):
+        real = findings_by_line(Search(), "Alert", self.LOG)
+        self.assertEqual([(t["id"], len(t["lines"]), t["best_rank"]) for t in real], [("T1053.005", 3, 1)])
+        planted = "\n".join(f"ransomware {i}" for i in range(MANY - 3))
+        flooded = findings_by_line(Search(), "Alert", planted + "\n" + self.LOG)
+        self.assertEqual({t["id"]: len(t["lines"]) for t in flooded}, {"T1486": MANY - 3, "T1053.005": 3})
+        self.assertEqual(len(findings_by_line(Search(), "Alert", self.LOG, each=3)), 3)
+
+    def test_fading_votes_were_tested_but_are_not_used(self):
+        import inspect
+        import json
+        from pathlib import Path
+
+        saved = json.loads((Path(__file__).resolve().parents[1] / "results/search_injection_v3/summary.json").read_text(encoding="utf-8"))
+        self.assertEqual((saved["adopted"]["new way"], 3 in saved["adopted"]["list per line"]), (False, True))
+        given = {name: p.default for name, p in inspect.signature(search_by_line).parameters.items()}
+        self.assertEqual((given["fade"], given["title_votes"], given["most"]), (1.0, 0, MOST))
+        self.assertEqual(add_up([["a"], ["a"]], 2, fade=.5), [("a", 1 / 3 + .5 / 3)])
 
     def test_the_page_and_the_gemini_path_use_it(self):
         from app.views import new_incident_view

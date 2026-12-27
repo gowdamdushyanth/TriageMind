@@ -36,7 +36,9 @@ import pandas as pd
 from src.ai.citation_completion import complete_citations
 from src.ai.grounding_verifier_v2 import decode_model_response, verify_grounded_response_v2
 from src.ai.prompt_builder_v2 import build_grounded_prompt_v2
+from src.ai.number_check import unknown_numbers
 from src.ai.second_reader import second_reading
+from src.ai.support_check import without_false_marks_on_guesses
 from src.model_file import file_sha256, load_recorded_model
 from src.pipeline.all_names import AllNames
 from src.pipeline.category_list import load_limits, possible_categories
@@ -48,9 +50,11 @@ from src.risk.flow_components import FlowRiskScorer, load_bounds, load_flow_risk
 from src.risk.priority import success_signs
 from src.risk.severity_model import CriticalRule, LearnedSeverity
 
-PIPELINE_VERSION = "flow_triage_v11"
+PIPELINE_VERSION = "flow_triage_v12"
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
-DEFAULT_CONFIG = PROJECT_ROOT / "configs" / "flow_pipeline_v11.json"
+NO_OWN_LIMIT = "own decisions: no limit keeps the errors low enough"
+PORT_FIELDS = ("dsport", "dport", "dst_port", "id.resp_p")  # UNSW-NB15, common tools, Zeek
+DEFAULT_CONFIG = PROJECT_ROOT / "configs" / "flow_pipeline_v12.json"
 # Pipeline v3 made the evidence cards and ATT&CK candidates that people rated and that Gemini answered. Scripts that use
 # those ratings or answers load this file, so their results can be repeated.
 STUDY_CONFIG = PROJECT_ROOT / "configs" / "flow_pipeline_v3.json"
@@ -96,6 +100,15 @@ def set_forest_threads(model: Any, threads: int, depth: int = 0) -> int:
         for item in child if isinstance(child, list) else [] if child is None else [child]:
             changed += set_forest_threads(item[1] if isinstance(item, tuple) else item, threads, depth + 1)
     return changed
+
+
+def destination_port(row: Mapping[str, Any]) -> int | None:
+    """The destination port of a flow, if the record has it under one of the usual names."""
+    for name in PORT_FIELDS:
+        number = pd.to_numeric(row.get(name), errors="coerce") if name in row else None
+        if number is not None and not isinstance(number, (list, tuple)) and pd.notna(number) and float(number).is_integer() and 0 <= number <= 65535:
+            return int(number)
+    return None
 
 
 def load_pipeline_config(path: Path | None = None) -> dict[str, Any]:
@@ -285,6 +298,7 @@ class FlowTriagePipeline:
         strict_evidence: bool | None = None,
         reasoned_actions: bool | None = None,
         other_network: bool = False,
+        own_limit: float | None = None,
     ) -> dict[str, Any]:
         """Triage one flow. ``generation_mode="llm_only_baseline"`` is for the generation
         study only: it needs a pipeline without a retriever and lets the model name ATT&CK
@@ -293,7 +307,8 @@ class FlowTriagePipeline:
         ``reasoned_actions`` adds REASONED_ACTION_RULES after them (judged in results/human_study_v1/grounding_actions_v1). None:
         as the settings of the pipeline say. Both are used since v9; earlier pipelines name neither and use neither.
         ``other_network``: the network check warned about the file of this flow (src/pipeline/network_check.py). Then the flow always goes to a
-        person: without this the classifier would have closed 99.9% of the attacks of a network it never saw (results/genis_v1)."""
+        person: without this the classifier would have closed 99.9% of the attacks of a network it never saw (results/genis_v1).
+        ``own_limit``: the limit from the organisation's own decisions (src/pipeline/own_limit.py). It can send more alerts to a person, never fewer."""
         if strict_evidence is None:
             strict_evidence = bool(self.config.get("strict_evidence"))
         if reasoned_actions is None:  # these rules exist only for the prompt with retrieved techniques, after the strict rules
@@ -366,6 +381,9 @@ class FlowTriagePipeline:
         decision, reasons, selected = self._decide(predicted, classifier_confidence, candidates, mapping_confidence, ranking)
         if other_network and decision != ABSTENTION_MESSAGE:
             decision, reasons, selected = ABSTENTION_MESSAGE, [OTHER_NETWORK], None
+        if own_limit is not None and classifier_confidence < own_limit and decision != ABSTENTION_MESSAGE:
+            decision, selected = ABSTENTION_MESSAGE, None
+            reasons = [NO_OWN_LIMIT if own_limit > 1 else f"classifier confidence {classifier_confidence:.3f} < own limit {own_limit:.3f}"]
 
         recommendation = self._recommendation(decision, selected)
         generation = (self._generate(generator, card, candidates, flow_id,
@@ -381,7 +399,8 @@ class FlowTriagePipeline:
         possible = ({} if getattr(self, "category_limits", None) is None  # tests may pass a minimal stand-in
                     else {"possible": possible_categories(class_probabilities, self.category_limits)})
         if getattr(self, "all_names", None) is not None and predicted != "Normal":
-            possible = {"possible": self.all_names.names(frame, predicted), "possible_from": "all names"}
+            port = destination_port(row) if self.all_names.uses_port else None  # since v12: a flow recorder knows it, the official files leave it out
+            possible = {"possible": self.all_names.names(frame, predicted, class_probabilities, port), "possible_from": "all names", "destination_port_used": port}
         return {
             "pipeline_version": self.pipeline_version,
             "flow_id": flow_id,
@@ -578,6 +597,10 @@ class FlowTriagePipeline:
         except Exception as error:  # an answer that breaks the check is never shown as checked
             verdict = {"status": "REJECTED", "issues": [f"verifier_error:{type(error).__name__}"], "flags": [],
                        "semantic_entailment_verified": False, "user_facing_accepted": False}
+        if self.config.get("refuse_unknown_numbers") and corpus_ids and verdict["status"] != "REJECTED":  # since v12: also inside the sentences
+            invented = unknown_numbers(decode_model_response(text), corpus_ids, "\n".join(str(line["text"]) for line in bundle["log_evidence"]))
+            if invented:
+                verdict = {**verdict, "status": "REJECTED", "issues": [*verdict["issues"], *invented], "validated_response": None}
         if self.config.get("entailment_check") and verdict["status"] != "REJECTED":
             verdict = {**verdict, **self._entailment_marks(text, bundle["log_evidence"], verdict.get("flags") or [])}
         if self.config.get("second_reader") and verdict["status"] != "REJECTED":  # since v11: one more request
@@ -605,8 +628,12 @@ class FlowTriagePipeline:
     def _second_reading(self, generator: Callable[[str], str], text: str, log_evidence: list[dict[str, Any]], flags: list[str]) -> dict[str, Any]:
         """Marks for statements that a second request finds unsupported by their lines (since v11). Advisory, like the other marks."""
         try:
-            state, found = second_reading(generator, decode_model_response(text) or {}, {item["ref"]: item["text"] for item in log_evidence})
-            return {"second_reader": state, "flags": [*flags, *found]}
+            answer, evidence = decode_model_response(text) or {}, {item["ref"]: item["text"] for item in log_evidence}
+            state, found = second_reading(generator, answer, evidence)
+            marks = [*flags, *found]
+            if state == "DONE" and self.config.get("clear_category_guesses"):  # since v12; only after a second reading
+                marks = without_false_marks_on_guesses(answer, evidence, marks)
+            return {"second_reader": state, "flags": marks}
         except Exception as error:  # noqa: BLE001 - an advisory check must not break triage
             return {"second_reader": f"FAILED:{type(error).__name__}"}
 

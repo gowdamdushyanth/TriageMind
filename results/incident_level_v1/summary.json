@@ -1,0 +1,147 @@
+{
+  "experiment": "incident_level_v1",
+  "plan": "A level for typed incidents, learned from outside experts and tested on other outside experts (plan of 27 Dec 2026, before the score; guide's points 26, 27).\n\nWeak spot  All human levels of this project come from three reviewers who were found through one contact. And a typed incident gets its level from a few keywords.\nIdea       Sigma (SigmaHQ) is a public collection of detection rules. Hundreds of security experts wrote them, and every rule has a level: informational, low, medium,\n           high or critical. 177 are critical. Nobody of this project chose these people or knows them.\nRules      title and the texts a rule looks for, in the form of a typed incident (sigma_question in src/retrieval/attack_examples.py). Same title twice: the first.\nLearning   the older 80% of the rules by their date. Candidates: words (TF-IDF), meaning (the sentence vectors of the app), both; logistic regression with\n           C = 0.3, 1, 3, 10; the level with the highest chance, or the average level rounded. Chosen by the weighted kappa (quadratic) in five groups by author:\n           no author is in two groups. Nearly equal (0.005): the simpler one (words, meaning, both; smaller C; highest chance first).\nTest 1     the newest 20% of the Sigma rules\nTest 2     Splunk's own detections, written by another company. Splunk gives each a type and a risk score. \"strong\": type TTP with a score of 50 or more; \"weak\": type\n           Anomaly or Hunting with a score of at most 25 or none. Rules that mention Sigma were left out (splunk_questions). Same titles as in Sigma: left out.\n           Measure: the chance that a strong one gets a higher average level than a weak one (ROC-AUC).\nCompared   the app's keyword rules (LogTriageParser) and, in test 1, always the most frequent level\nMeasure    test 1: weighted kappa, exact level, at most one level off, precision and recall of Critical; 95% intervals from 2,000 bootstrap samples of rules\nAdoption   test 1: weighted kappa higher than with the keywords (95% interval above 0); test 2: AUC with a 95% interval above 0.60 and higher than with the keywords\nUse        shown for typed incidents beside the keyword level, as \"how serious experts call such events\". The model of the app is then learned from all rules.\nLimits     A rule describes one kind of event. It does not know the machine, and an incident may hold several events. Sigma's authors rate how sure and how bad a hit\n           would be. The levels are not those of the network alerts.\n\nUsage: python scripts/incident_level_v1.py   -> results/incident_level_v1/summary.json (one time), models/incident_level_v1/ if adopted\n",
+  "created_local": "2026-12-27T23:14:03",
+  "rules": 3677,
+  "first_authors": 367,
+  "levels": {
+    "Informational": 25,
+    "Low": 315,
+    "Medium": 1481,
+    "High": 1680,
+    "Critical": 176
+  },
+  "learned_from": 2941,
+  "newest_rules_from": "2023-09-07",
+  "choice": {
+    "words, C 0.3, highest": 0.17127719632260363,
+    "words, C 0.3, rounded": 0.13658354356630376,
+    "words, C 1.0, highest": 0.23310368460822206,
+    "words, C 1.0, rounded": 0.22751086838510037,
+    "words, C 3.0, highest": 0.2867528832502164,
+    "words, C 3.0, rounded": 0.27873858830707754,
+    "words, C 10.0, highest": 0.29627855285004145,
+    "words, C 10.0, rounded": 0.29406401198033216,
+    "meaning, C 0.3, highest": 0.2803756028691361,
+    "meaning, C 0.3, rounded": 0.27328125836644124,
+    "meaning, C 1.0, highest": 0.2959506799983824,
+    "meaning, C 1.0, rounded": 0.31993725705534615,
+    "meaning, C 3.0, highest": 0.3161665133980208,
+    "meaning, C 3.0, rounded": 0.33840358709566476,
+    "meaning, C 10.0, highest": 0.33885179940343013,
+    "meaning, C 10.0, rounded": 0.3455417044246638,
+    "both, C 0.3, highest": 0.31330631541985177,
+    "both, C 0.3, rounded": 0.3108224347093108,
+    "both, C 1.0, highest": 0.34168861307852605,
+    "both, C 1.0, rounded": 0.34782973833780406,
+    "both, C 3.0, highest": 0.3705630148167194,
+    "both, C 3.0, rounded": 0.3698919785093294,
+    "both, C 10.0, highest": 0.3766081999150398,
+    "both, C 10.0, rounded": 0.3897918790938989
+  },
+  "chosen": {
+    "kind": "both",
+    "C": 10.0,
+    "rounded": true
+  },
+  "test_1_newest_rules": {
+    "rules": 736,
+    "learned from experts": {
+      "weighted_kappa": 0.3507892293407613,
+      "exact": 0.5720108695652174,
+      "at_most_one_level_off": 0.9619565217391305,
+      "critical": {
+        "rules": 12,
+        "called": 9,
+        "right": 1
+      },
+      "ci95": [
+        0.2845347794974134,
+        0.40822515007362886
+      ]
+    },
+    "keywords": {
+      "weighted_kappa": 0.002484602337045061,
+      "exact": 0.006793478260869565,
+      "at_most_one_level_off": 0.11141304347826086,
+      "critical": {
+        "rules": 12,
+        "called": 0,
+        "right": 0
+      }
+    },
+    "always the most frequent level": {
+      "weighted_kappa": 0.0,
+      "exact": 0.45516304347826086,
+      "at_most_one_level_off": 0.8926630434782609,
+      "critical": {
+        "rules": 12,
+        "called": 0,
+        "right": 0
+      }
+    },
+    "gain_over_keywords": {
+      "difference": 0.3483046270037162,
+      "ci95": [
+        0.2819740531590649,
+        0.40692509821282674
+      ]
+    },
+    "confusion_true_by_said": [
+      [
+        0,
+        0,
+        2,
+        0,
+        0
+      ],
+      [
+        0,
+        8,
+        51,
+        18,
+        0
+      ],
+      [
+        1,
+        13,
+        210,
+        85,
+        1
+      ],
+      [
+        0,
+        3,
+        123,
+        202,
+        7
+      ],
+      [
+        0,
+        0,
+        3,
+        8,
+        1
+      ]
+    ]
+  },
+  "test_2_splunk": {
+    "detections": 1565,
+    "strong": 763,
+    "auc": 0.5855185104081212,
+    "ci95": [
+      0.5572624623262672,
+      0.6120862960110754
+    ],
+    "auc_keywords": 0.5001372715001488,
+    "gain_ci95": [
+      0.05701005760770435,
+      0.11225904911089941
+    ],
+    "average_level": {
+      "strong": 2.464255273956752,
+      "weak": 2.3185057943907537
+    }
+  },
+  "adopted": false
+}

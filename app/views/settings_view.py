@@ -170,10 +170,11 @@ def render_settings() -> None:
                                                           + ("; the prompt asks to cite every line used" if pipeline.get("strict_evidence") else "")
                                                           + (" and to give the reason of every recommended step" if pipeline.get("reasoned_actions") else ""),
          "chosen on": "191 recommended steps judged by people (results/human_study_v1/grounding_actions_v1); approval per run"},
-        {"stage": "8. Checks of Gemini's answer", "active setting": "citations and technique IDs must exist, or the answer is withheld; a rule adds missing citations; "
+        {"stage": "8. Checks of Gemini's answer", "active setting": "citations and technique IDs must exist, or the answer is withheld" + (", also inside its sentences" if pipeline.get("refuse_unknown_numbers") else "") + "; a rule adds missing citations; "
                                                                     "marks for unsupported mentions, steps without a reason and claims that may not follow from their lines"
-                                                                    + ("; a second request reads every statement again" if pipeline.get("second_reader") else ""),
-         "chosen on": "statements judged by people, and planted errors (results/human_study_v1/grounding, grounding_strict_v1, results/second_reader_v1)"},
+                                                                    + ("; a second request reads every statement again" if pipeline.get("second_reader") else "")
+                                                                    + ("; a good guess that names the category of its own line keeps no mark" if pipeline.get("clear_category_guesses") else ""),
+         "chosen on": "statements judged by people, and planted errors (results/human_study_v1/grounding, grounding_strict_v1, results/second_reader_v1, guess_rule_v1, invented_numbers_v1)"},
     ]
     ui.text_table(pd.DataFrame(stages))
     with st.expander("Decision rule"):

@@ -9,8 +9,9 @@ from google.genai import types
 
 from src.ai.generation_trace import archive_shadow_generation_trace
 from src.ai.gemini_response import generate_with_bounded_retry
-from src.ai.grounding_verifier_v2 import verify_grounded_response_v2
+from src.ai.grounding_verifier_v2 import decode_model_response, verify_grounded_response_v2
 from src.ai.live_generator import DEFAULT_TIMEOUT_SECONDS
+from src.ai.number_check import unknown_numbers
 from src.ai.prompt_builder_v2 import build_grounded_prompt_v2
 from src.security.redaction import mask_identifiers
 from src.triage.models import TriageReport
@@ -155,6 +156,10 @@ class GeminiTriageClient:
             retrieved_candidates=retrieved_candidates,
             local_corpus_ids=set(self.mitre_retriever.technique_ids),
         )
+        if verification["status"] != "REJECTED":  # a number that does not exist refuses the answer, wherever it stands
+            invented = unknown_numbers(decode_model_response(raw_response_text), set(self.mitre_retriever.technique_ids), "\n".join([title, logs]))
+            if invented:
+                verification = {"status": "REJECTED", "issues": invented}
         if verification["status"] == "REJECTED":
             details = "; ".join(verification["issues"])
             save_trace("rejected_v2", error=details, parsed_output=None)

@@ -1,0 +1,83 @@
+{
+  "experiment": "invented_numbers_v1",
+  "plan": "Can a made-up ATT&CK number reach the analyst? A test with planted numbers (plan of 27 Dec 2026, before the score; guide's points 38 and 39).\n\nWeak spot  In the test with known answers (results/rag_known_techniques_v1) Gemini alone gave 59 withdrawn numbers and the ATT&CK search with the verifier none. But\n           Gemini never invented a completely new number there, so that test says nothing about invented ones. Also, reading the code showed a gap: in v11 an unknown\n           number inside a sentence only gets a mark, and the texts \"uncertainty\" and \"limitations\" are not searched.\nChange     src/ai/number_check.py: a number that the current ATT&CK version does not have refuses the answer, wherever it stands and however it is written.\nAnswers    the 120 saved answers of Gemini about 60 network alerts (app_strict_gemini_20261226_221957 and app_reasoned_gemini_20261227), with the same evidence and\n           candidates. No request is sent.\nPlanted    one number at a time, 5 kinds: invented (never existed in any version), invented sub-technique of a real technique, withdrawn, and the invented one in another\n           writing (small letter; hyphen; full-width digits; an invisible character inside; letter O for zero, one of them in turn), and as a check a REAL number that\n           is not among the candidates.\nPlaces     the technique list (number swapped; as an extra entry), a summary sentence, an observed fact, a guess, a recommended step, the uncertainty, the limitations\nCounted    refused / shown with a mark / shown without any mark, in v11 and with the change. And: how many of the unchanged answers, and of 60 older ones, are refused.\nAdoption   with the change every invented and withdrawn number refuses the answer, and no answer is refused that v11 accepted unchanged\nReading    this is a check of the program with errors planted on purpose. It does not say how often Gemini invents numbers.\n\nUsage: python scripts/invented_numbers_v1.py   -> results/invented_numbers_v1/summary.json (one time)\n",
+  "created_local": "2026-12-27T23:07:29",
+  "answers": 120,
+  "planted": {
+    "invented": 888,
+    "invented sub-technique": 888,
+    "withdrawn": 888,
+    "invented, other writing": 888,
+    "real, not a candidate": 888
+  },
+  "outcome": {
+    "v11": {
+      "invented": {
+        "refused": 170,
+        "marked": 478,
+        "shown without a mark": 240
+      },
+      "invented sub-technique": {
+        "refused": 170,
+        "marked": 478,
+        "shown without a mark": 240
+      },
+      "withdrawn": {
+        "refused": 170,
+        "marked": 478,
+        "shown without a mark": 240
+      },
+      "invented, other writing": {
+        "refused": 170,
+        "marked": 97,
+        "shown without a mark": 621
+      },
+      "real, not a candidate": {
+        "refused": 170,
+        "marked": 478,
+        "shown without a mark": 240
+      }
+    },
+    "with the change": {
+      "invented": {
+        "refused": 888,
+        "marked": 0,
+        "shown without a mark": 0
+      },
+      "invented sub-technique": {
+        "refused": 888,
+        "marked": 0,
+        "shown without a mark": 0
+      },
+      "withdrawn": {
+        "refused": 888,
+        "marked": 0,
+        "shown without a mark": 0
+      },
+      "invented, other writing": {
+        "refused": 888,
+        "marked": 0,
+        "shown without a mark": 0
+      },
+      "real, not a candidate": {
+        "refused": 170,
+        "marked": 478,
+        "shown without a mark": 240
+      }
+    }
+  },
+  "unchanged_answers_refused": {
+    "the 120 answers": {
+      "v11": 0,
+      "with the change": 0,
+      "answers": 120
+    },
+    "60 older answers": {
+      "v11": 0,
+      "with the change": 0,
+      "answers": 60
+    }
+  },
+  "slipped_through": [],
+  "adopted": true
+}

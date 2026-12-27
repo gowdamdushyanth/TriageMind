@@ -1,0 +1,37 @@
+{
+  "experiment": "guess_rule_v1",
+  "plan": "Fewer false marks on Gemini's guesses (plan of 27 Dec 2026, before the score on the first study; guide's point 39).\n\nWeak spot  With pipeline v11 the marks find all 14 unsupported statements of the second study, but also mark 17 of the 186 good ones. I read these 17: 16 are\n           guesses (\"may represent ...\"), and 14 of the 16 name the very attack category that a cited line predicts. The word check complains about a second word\n           (\"probing\" beside \"fuzzing\"), the entailment model about a general one (\"a targeted service\"). The second reader had accepted all of them.\nRule       src/ai/support_check.py, names_cited_category: a guess that names the category predicted by one of its cited lines loses the marks of the word check and the\n           entailment model, if the second reader accepts it. Nothing else changes. Without a second reading all marks stay.\nDevelopment the second study: it is where the rule comes from, so its numbers there are no test.\nTest       the FIRST study: its 151 guesses (8 of them judged unsupported by people) were not looked at for this rule. There was no second reading there, so the\n           rule is tested without its safety net: it may only see the words. That is harder than its use in the app.\n           Counted: marks on good and on unsupported guesses before and after the rule; unsupported guesses that the rule would clear.\nAdoption   on the first study the rule clears at most 1 of the 8 unsupported guesses and at least a third of the marks on good guesses, and on the second study all 14\n           unsupported statements stay marked\nLimits     8 and 11 unsupported guesses are few. The same reviewers judged both studies.\n\nUsage: python scripts/guess_rule_v1.py   -> results/guess_rule_v1/summary.json (one time)\n",
+  "created_local": "2026-12-27T22:51:03",
+  "first_study_guesses_without_second_reading": {
+    "unsupported": 8,
+    "good": 143,
+    "unsupported_marked": [
+      6,
+      6
+    ],
+    "good_marked": [
+      114,
+      30
+    ],
+    "p_good_marks": 1.0339757656912846e-25,
+    "guesses_that_name_the_cited_category": {
+      "good": 111,
+      "unsupported": 2
+    },
+    "unsupported_guesses_cleared": []
+  },
+  "second_study_with_second_reading": {
+    "unsupported": 14,
+    "good": 186,
+    "unsupported_marked": [
+      14,
+      14
+    ],
+    "good_marked": [
+      17,
+      3
+    ],
+    "p_good_marks": 0.0001220703125
+  },
+  "adopted": true
+}

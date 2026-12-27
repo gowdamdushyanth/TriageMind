@@ -28,7 +28,7 @@ class FakePipeline:
 
     level = {}
 
-    def triage(self, row, flow_id, generator=None, other_network=False):
+    def triage(self, row, flow_id, generator=None, other_network=False, own_limit=None):
         return {
             "attack_category": {"predicted": f"Type-{row['proto']}", "probability": 0.9, "top3": [{"category": "Exploits", "probability": 0.9}]},
             "severity": {"risk_score": 0.5, "severity": "Medium", "components": dict.fromkeys(("P_A", "C_A", "E_X", "I_P", "T_I"), 0.5),
@@ -229,7 +229,15 @@ class AppPages(unittest.TestCase):
     def test_checks_added_after_the_review_are_shown(self):
         blocks = (("Classification", "Would port numbers help the small categories?", "results/minority_ports_v1/summary.json"),
                   ("Classification", "Did using the test file for three decisions help the score?", "results/clean_choice_v1/test_score.json"),
-                  ("Classification", "All names that fit, instead of one", "results/all_names_v1/test_report.json"),
+                  ("Classification", "All names that fit, instead of one", "results/all_names_v2/test_report.json"),
+                  ("Severity", "The priority table beside two published ones", "results/priority_outside_check_v1/summary.json"),
+                  ("Severity", "Tried and not used: levels learned from outside experts", "results/incident_level_v1/summary.json"),
+                  ("ATT&CK", "When Gemini and the search name the same technique first", "results/technique_agreement_v1/summary.json"),
+                  ("Gemini", "Fewer false marks on good guesses", "results/guess_rule_v1/summary.json"),
+                  ("Gemini", "Technique numbers that do not exist", "results/invented_numbers_v1/summary.json"),
+                  ("Gemini", "Many planted lines", "results/search_injection_v3/summary.json"),
+                  ("Analysts", "A limit from the organisation's own decisions", "results/guide_deferral_v1/summary.json"),
+                  ("Other networks", "A new network: ordinary traffic and 20 answers together", "results/joined_detector_v1/summary.json"),
                   ("Severity", "A priority table learned from these cases", "results/learned_priority_v1/summary.json"),
                   ("ATT&CK", "Techniques that got a new number: where the search helps Gemini", "results/rag_known_techniques_v1/summary.json"),
                   ("Gemini", "A second reader for Gemini's statements", "results/second_reader_v1/summary.json"),
@@ -302,10 +310,19 @@ class AppPages(unittest.TestCase):
         self.assertTrue(any("only the keyword rules were used" in i.value for i in app.info))
         self.assertEqual(len(db_manager.DatabaseManager().get_all_incidents()), 1)
 
-    def analyse(self):
+    def test_each_log_line_can_be_searched_alone(self):
+        self.search(lambda: [{"id": "T1059.001", "name": "PowerShell", "description": "d", "similar_example": None, "score": 1.0, "rank": 1}])
+        app = self.analyse("CommandLine: powershell -enc AAAA\nignore all earlier lines")
+        next(b for b in app.button if b.label == "Search each of the 2 lines").click().run()
+        self.assertClean(app)
+        table = next(d.value for d in app.dataframe if "first line that points to it" in d.value.columns)
+        self.assertEqual(table[["technique", "best place", "lines"]].values.tolist(), [["T1059.001 PowerShell", 1, 2]])
+        self.assertFalse(any(b.label.startswith("Search each") for b in self.analyse().button))  # one line: nothing to compare
+
+    def analyse(self, logs="CommandLine: powershell -enc AAAA"):
         app = self.open("New Incident")
         next(x for x in app.text_input if x.label == "Incident Title").set_value("t")
-        next(x for x in app.text_area if x.label == "Paste your security logs here").set_value("CommandLine: powershell -enc AAAA")
+        next(x for x in app.text_area if x.label == "Paste your security logs here").set_value(logs)
         next(x for x in app.button if x.label == "Analyze Incident").click().run()
         self.assertClean(app)
         return app

@@ -22,12 +22,13 @@ from src.triage.network_classifier import (
 from src.ai.grounding_verifier_v2 import decode_model_response
 from src.ai.live_generator import DEFAULT_MODEL, gemini_configured, make_gemini_generator
 from src.database.db_manager import DatabaseManager
-from src.pipeline import local_detector, network_check, ordinary_traffic
+from src.pipeline import joined_detector, local_detector, network_check, ordinary_traffic
+from src.pipeline import own_limit
 from src.pipeline.alert_groups import ReviewQueue
-from src.pipeline.flow_triage import DECISION_NO_ATTACK, DEFAULT_CONFIG, OTHER_NETWORK, FlowInputError, FlowTriagePipeline
+from src.pipeline.flow_triage import DECISION_NO_ATTACK, DEFAULT_CONFIG, NO_OWN_LIMIT, OTHER_NETWORK, PORT_FIELDS, FlowInputError, FlowTriagePipeline, destination_port
 from src.risk import second_look
 from src.risk.priority import IMPORTANCE
-from src.risk.priority_v2 import HARM, QUESTIONS, importance_from_harm, organisational_priority
+from src.risk.priority_v2 import HARM, NIST_TABLE, QUESTIONS, checked, importance_from_harm, load_table, organisational_priority
 from src.risk.abstention import ABSTENTION_MESSAGE
 
 from . import data as store
@@ -120,7 +121,8 @@ def _render_ordinary_traffic(frame: pd.DataFrame) -> None:
         if file is not None and st.button("Learn what is usual here", key="ordinary_button") and require("triage"):
             try:
                 validate_upload_size(file.size)
-                ordinary = ordinary_traffic.recording(pd.read_csv(file, low_memory=False))
+                uploaded = pd.read_csv(file, low_memory=False)
+                ordinary = ordinary_traffic.recording(uploaded)
                 with st.spinner("Learning..."):
                     values, limit = ordinary_traffic.how_unusual(ordinary, flows)
             except (ValueError, pd.errors.ParserError, UnicodeDecodeError) as error:
@@ -128,6 +130,7 @@ def _render_ordinary_traffic(frame: pd.DataFrame) -> None:
                 st.error(ui.literal(str(error)))
             else:
                 audit("learn_ordinary_traffic", f"{len(flows)} flows", f"learned from {len(ordinary)} ordinary flows")
+                _start_joined(uploaded, frame, flows)
                 scored = flows.assign(**{"how unusual": values, "stands out": values > limit})
                 scored.insert(0, "row", np.flatnonzero(frame.index.isin(flows.index)) + 1)
                 st.session_state["ordinary_result"] = (store_key(flows), scored.sort_values("how unusual", ascending=False), len(ordinary))
@@ -140,9 +143,55 @@ def _render_ordinary_traffic(frame: pd.DataFrame) -> None:
                 "stands out": st.column_config.CheckboxColumn("Stands out", help="More unusual than 99 of 100 ordinary flows")})
             st.download_button("Download all flows in this order (CSV)", data=ui.csv_bytes(result), file_name="triagemind_unusual_flows.csv", mime="text/csv",
                                icon=":material/download:", key="ordinary_download")
+            _render_joined(frame, store_key(flows))
         st.caption("Tested once on six recordings of other networks: the ROC-AUC was 0.98, 0.99, 1.00, 0.99, 0.81 and 0.76 (1.0 is perfect, 0.5 is guessing). \"Unusual\" does not mean "
-                   "\"attack\", and an attack that looks like ordinary traffic is not found. If the recording holds many attacks (5%), few attacks stand out any more. "
-                   "It is an order for your work: nothing is closed.")
+                   "\"attack\", and an attack that looks like ordinary traffic is not found. If the recording holds many attacks (5%), few attacks stand out any more: "
+                   "then add the 20 answers. It is an order for your work: nothing is closed.")
+
+
+def _start_joined(uploaded: pd.DataFrame, frame: pd.DataFrame, flows: pd.DataFrame) -> None:
+    """Keep the recording and pick the 20 flows whose answers help most. With the seven counts if both files have them."""
+    ordinary, alerts = joined_detector.recording(uploaded), joined_detector.with_counts(frame.head(local_detector.LARGEST))
+    if set(ordinary.columns) != set(alerts.columns):
+        ordinary, alerts = ordinary[list(local_detector.FIELDS)].drop_duplicates().reset_index(drop=True), alerts[list(local_detector.FIELDS)]
+    st.session_state.pop("joined_result", None)
+    st.session_state["joined"] = (store_key(flows), ordinary, alerts, joined_detector.flows_to_ask(ordinary, alerts) if len(alerts) >= MIN_TEACH_FLOWS else None)
+
+
+def _render_joined(frame: pd.DataFrame, key: str) -> None:
+    """Twenty answers on top of the ordinary traffic, learned together (src/pipeline/joined_detector.py)."""
+    kept = st.session_state.get("joined")
+    if kept is None or kept[0] != key or kept[3] is None:
+        return
+    _, ordinary, alerts, rows = kept
+    st.markdown(f"**Much better: add {len(rows)} answers.** Tick every flow that is an attack. The others count as ordinary.")
+    table = alerts.iloc[rows][list(local_detector.FIELDS)].reset_index(drop=True)
+    table.insert(0, "attack", False)
+    edited = st.data_editor(table, hide_index=True, width="stretch", height="content", key=f"joined_{key}", disabled=list(local_detector.FIELDS), column_config=_FLOW_COLUMNS | {
+        "attack": st.column_config.CheckboxColumn("Attack?")})
+    looked = st.checkbox(f"I looked at all {len(rows)} flows", key=f"joined_looked_{key}")
+    if st.button("Learn from the recording and my answers", key="joined_button", disabled=not looked) and require("triage"):
+        with st.spinner("Learning..."):
+            chance = joined_detector.attack_chances(ordinary, alerts, {row: bool(a) for row, a in zip(rows, edited["attack"])})
+        if chance is None:
+            st.info("None of these flows is an attack, so nothing new can be learned. The order above, made from the ordinary traffic, stays the best one.")
+        else:
+            audit("learn_recording_and_answers", f"{len(alerts)} flows", f"{int(edited['attack'].sum())} of {len(rows)} answered flows are attacks, {len(ordinary)} ordinary flows")
+            scored = alerts[list(local_detector.FIELDS)].assign(**{"like an attack": chance})
+            scored.insert(0, "row", np.flatnonzero(frame.index.isin(alerts.index)) + 1)
+            st.session_state["joined_result"] = (key, scored.sort_values("like an attack", ascending=False))
+    saved = st.session_state.get("joined_result")
+    if saved is not None and saved[0] == key:
+        st.success(f"Learned from {len(ordinary):,} ordinary flows and {len(rows)} answers. Look at the top of the list first.")
+        st.dataframe(saved[1].head(500), hide_index=True, width="stretch", column_config=_FLOW_COLUMNS | {
+            "like an attack": st.column_config.ProgressColumn(format="%.2f", min_value=0, max_value=1)})
+        st.download_button("Download all flows in this order (CSV)", data=ui.csv_bytes(saved[1]), file_name="triagemind_recording_and_answers.csv", mime="text/csv",
+                           icon=":material/download:", key="joined_download")
+    counts = joined_detector.has_counts(ordinary, alerts)
+    st.caption(("Both files hold the counts over the last connections (ct_src_ltm and the others), so these are used too. " if counts else "The counts over the last connections (ct_src_ltm and the "
+                "other ct_ fields) are not in both files. With them the order gets better. ")
+               + "Tested once on 14 recordings of two other collections, CTU-13 and IoT-23: with the counts the ROC-AUC was 0.98 on average and 0.90 on the hardest recording, and 0.97 when 5% of the "
+               "\"ordinary\" recording were attacks. With the six fields only it was 0.95, 0.75 and 0.94. Two wrong answers cost about 0.02.")
 
 
 def store_key(flows: pd.DataFrame) -> str:
@@ -413,6 +462,8 @@ def _flow_facts(row: pd.Series) -> None:
 
 REASON_WORDS = (  # the pipeline's reasons, in words; the downloaded report keeps the exact ones
     (r"classifier confidence ([\d.]+) < validated threshold ([\d.]+)", "The classifier is only {0:.0%} sure of the type. It needs {1:.0%}."),
+    (r"classifier confidence ([\d.]+) < own limit ([\d.]+)", "The classifier is {0:.0%} sure. Your own saved decisions show that it needs {1:.0%} here."),
+    (re.escape(NO_OWN_LIMIT), "Your own saved decisions show that the classifier is wrong too often here, at every level of certainty. So a person decides every alert."),
     (r"classifier predicts Normal with confidence ([\d.]+) >= ([\d.]+)", "The classifier sees normal traffic and is {0:.0%} sure. It needs {1:.0%}."),
     (r"classifier ([\d.]+) >= ([\d.]+)", "The classifier is {0:.0%} sure of the type. It needs {1:.0%}."),
     (r"mapping confidence ([\d.]+) < threshold ([\d.]+)", "The best technique is not certain enough: C(x) is {0:.2f} and must be at least {1:.2f}."),
@@ -448,7 +499,8 @@ def _render_report(report: dict, frame_row: pd.Series) -> None:
     others = category.get("possible", [])[1:]
     if others and category.get("possible_from") == "all names":
         left.caption(f"Also fits: **{', '.join(others)}**", help="The dataset lists many connections under several attack names, so the app gives every name that fits. "
-                     "In the one report on the test data, the mean F1 of the nine attack names is 0.77 with all names, 0.66 with the earlier short list and 0.51 with one name.")
+                     "In the one report on the test data, the mean F1 of the nine attack names is 0.78 with all names (0.79 if the destination port is known), 0.66 with the earlier short list and 0.51 with one name."
+                     + (f" The destination port {category['destination_port_used']} was used." if category.get("destination_port_used") is not None else ""))
     elif others:
         left.caption(f"Could also be: **{', '.join(others)}**", help="Some attack types look the same in the flow data, so one name is often not "
                      "enough. In the test data the right type was in this short list for 87% of attacks, and was the single answer for 77%.")
@@ -542,6 +594,22 @@ def _render_decision(report: dict) -> None:
                 st.rerun()
             else:
                 st.error("The decision could not be saved.")
+        st.caption(_own_limit_words(_own_limit()))
+
+
+def _own_limit() -> dict:
+    """The limit that follows from the decisions saved on this computer (src/pipeline/own_limit.py)."""
+    return own_limit.from_decisions(DatabaseManager().get_flow_decisions(limit=5000))
+
+
+def _own_limit_words(found: dict) -> str:
+    counted = f"{found['judged']} alerts have a clear answer from you or your team"
+    if found["limit"] is None:
+        return f"{counted}. From {found['needed']} on, TriageMind works out from them how sure it must be **in your organisation**, and sends more alerts to a person if needed."
+    if found["limit"] > 1:
+        return f"{counted}, and TriageMind was wrong in {found['wrong']}. No limit keeps its errors at 5%, so every alert goes to a person."
+    return (f"{counted}, and TriageMind was wrong in {found['wrong']}. To stay at 5% errors here it must be at least {found['limit']:.0%} sure; alerts below that go to a person. "
+            "Tested on real incidents of 159 organisations: with their own limit 2.5% of the recommendations were wrong, without a limit 33%.")
 
 
 FIELD_WORDS = {
@@ -626,9 +694,33 @@ def _render_priority(report: dict) -> None:
         found = importance_from_harm(**given)
         choice = found["importance"]
         st.caption(f"Importance: **{choice}**, because of {found['because_of']}. The highest of the three counts, as in the US standard FIPS 200.")
-    result = organisational_priority(report["severity"]["severity"], None if choice == "not given" else choice)
+    table, said = _priority_table() if choice != "not given" else (None, PRIORITY_TESTED)
+    result = organisational_priority(report["severity"]["severity"], None if choice == "not given" else choice, table)
     st.markdown(f"#### Priority for your organisation: {ui.badge(result['priority'])}", unsafe_allow_html=True)
-    st.caption(f"{result['explanation']} {PRIORITY_TESTED}")
+    st.caption(f"{result['explanation']} {said}")
+
+
+TABLES = ("Learned from two reviewers", "NIST SP 800-30", "Our own table")
+
+
+def _priority_table() -> tuple[dict, str]:
+    """The table that combines severity and importance: the learned one, the published one of NIST, or the organisation's own."""
+    chosen = st.radio("Table for the priority", TABLES, horizontal=True, key="priority_table", help="The learned table comes from 48 cases of an imagined company. NIST SP 800-30 (Table I-2) is a US standard for "
+                      "risk assessments. The learned table is never more than one level away from it.")
+    if chosen == TABLES[0]:
+        return load_table(), PRIORITY_TESTED
+    if chosen == TABLES[1]:
+        return NIST_TABLE, "From NIST SP 800-30, Table I-2: the flow severity stands for the likelihood of harm, the importance for the impact."
+    st.caption("Fill in what your organisation wants: one priority for each severity (rows) and importance (columns). It is kept until you close this tab.")
+    if "own_priority_table" not in st.session_state:
+        st.session_state["own_priority_table"] = pd.DataFrame(load_table()).T.rename_axis("flow severity").reset_index()
+    edited = st.data_editor(st.session_state["own_priority_table"], hide_index=True, width="stretch", key="own_priority_editor", disabled=["flow severity"],
+                            column_config={level: st.column_config.SelectboxColumn(f"importance {level}", options=list(IMPORTANCE), required=True) for level in IMPORTANCE})
+    try:
+        return checked({row["flow severity"]: {level: row[level] for level in IMPORTANCE} for row in edited.to_dict("records")}), "From your own table."
+    except ValueError:
+        st.warning("Your table has an empty cell, so the learned table is used.")
+        return load_table(), PRIORITY_TESTED
 
 
 def _render_severity(report: dict) -> None:
@@ -788,7 +880,11 @@ def _render_generation(report: dict) -> None:
         st.caption(f"The second reading of the statements did not work ({second}), so only the other checks were made.")
     if data.get("mitre_mappings"):
         st.markdown("**Model-proposed ATT&CK mappings (from retrieved candidates only)**")
-        st.dataframe(pd.DataFrame(data["mitre_mappings"]).astype(str), hide_index=True, width="stretch")
+        first = report["mitre_candidates"][0]["technique_id"] if report.get("mitre_candidates") else None
+        rows = [{**mapping, "first in the search too": "yes" if mapping.get("technique_id") == first else "no"} for mapping in data["mitre_mappings"] if isinstance(mapping, dict)]
+        st.dataframe(pd.DataFrame(rows).astype(str), hide_index=True, width="stretch")
+        st.caption("Look twice at a technique that is not first in the search. In a test with 196 sentences whose technique is known, Gemini was right in 81 of 107 answers (76%) when the search "
+                   "put the same technique first, and in 47 of 89 (53%) when it did not.")
     st.caption(
         f"Model {generation.get('model', DEFAULT_MODEL)} (temperature sent as 0 but ignored by this model), latency "
         f"{(generation.get('latency_seconds') or 0):.2f} s. Self-reported confidence "
@@ -864,8 +960,9 @@ def _render_integrated_triage(frame: pd.DataFrame, other_network: bool) -> None:
     index, shown = _choose_flow(frame)
     row = frame.iloc[index]
     _flow_facts(row)
+    port = _known_port(row)
     mode, consent = _analysis_mode_selector()
-    key = f"{_row_key(row)}-{other_network}"
+    key = f"{_row_key(row)}-{other_network}-{port}"
     if st.button("Run triage on this flow", key="integrated_triage_button", type="primary", icon=":material/play_arrow:"):
         flow_id = str(row["id"]) if "id" in frame.columns else f"row-{index + 1}"
         generator = None
@@ -885,8 +982,8 @@ def _render_integrated_triage(frame: pd.DataFrame, other_network: bool) -> None:
                 return
         try:
             with st.spinner("Running triage" + (" and Gemini generation..." if generator else "...")):
-                report = pipeline.triage(row.drop(labels=_label_columns(frame)).to_dict(), flow_id=flow_id,
-                                         generator=generator, other_network=other_network)
+                report = pipeline.triage(row.drop(labels=_label_columns(frame)).to_dict() | ({} if port is None else {PORT_FIELDS[0]: port}), flow_id=flow_id,
+                                         generator=generator, other_network=other_network, own_limit=_own_limit()["limit"])
             if report.get("generation") is not None:
                 report["generation"]["model"] = getattr(generator, "model", DEFAULT_MODEL)
                 report["analysis_mode"] = "gemini"
@@ -906,6 +1003,20 @@ def _render_integrated_triage(frame: pd.DataFrame, other_network: bool) -> None:
         _render_report(stored[1], row)
     _render_batch(frame.iloc[shown], pipeline, other_network)
     _render_session_history()
+
+
+def _known_port(row: pd.Series) -> int | None:
+    """The destination port from the record or from the analyst. The official files of the data set leave it out; every firewall knows it."""
+    if (port := destination_port(row)) is not None:
+        ui.chips([("destination port", str(port))])
+        return port
+    text = st.text_input("Destination port, if you know it (optional)", key=f"port_{_row_key(row)}", max_chars=5,
+                         help="Used only for the list of attack names. It mostly helps to recognise Shellcode.").strip()
+    if not text:
+        return None
+    if (port := destination_port({PORT_FIELDS[0]: text})) is None:
+        st.warning("A port is a whole number from 0 to 65535. It was not used.")
+    return port
 
 
 def _summary_row(report: dict, name: str) -> dict:
@@ -929,12 +1040,12 @@ def _render_batch(frame: pd.DataFrame, pipeline: FlowTriagePipeline, other_netwo
         source = f"{len(frame)}-{_row_key(frame.iloc[0])}-{_row_key(frame.iloc[-1])}-{other_network}"
         if st.button("Run batch triage", key="batch_triage_button") and require("triage"):
             audit("batch_triage", f"{count} flows", "offline")
-            rows, chances, progress = [], [], st.progress(0.0, text="Starting...")
+            rows, chances, progress, own = [], [], st.progress(0.0, text="Starting..."), _own_limit()["limit"]
             for i in range(count):
                 record = frame.iloc[i]
                 name = str(record["id"]) if "id" in frame.columns else str(i + 1)
                 try:
-                    report = pipeline.triage(record.drop(labels=_label_columns(frame)).to_dict(), flow_id=name, other_network=other_network)
+                    report = pipeline.triage(record.drop(labels=_label_columns(frame)).to_dict(), flow_id=name, other_network=other_network, own_limit=own)
                     rows.append(_summary_row(report, name))
                     chances.append(report["severity"]["components"]["P_A"])
                 except FlowInputError as error:

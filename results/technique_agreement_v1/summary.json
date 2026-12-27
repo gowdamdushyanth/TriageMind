@@ -1,0 +1,139 @@
+{
+  "experiment": "technique_agreement_v1",
+  "plan": "When can the analyst trust the technique that Gemini names? (plan of 27 Dec 2026, before this score; guide's points 37 and 38)\n\nWeak spot  With the ATT&CK search (RAG), Gemini names the right technique clearly more often where MITRE changed the numbers (59 against 0 of 98 sentences). Where they did not\n           change, 69 against 64 of 98 is too close to call (results/rag_known_techniques_v1). A gain of that size needs about 600 sentences to be shown, so about 130\n           new requests to Gemini, which nobody has approved.\nQuestion   The search can help in a second way: as a second opinion. If Gemini's answer (with the search) is also the first technique of the search, is it right\n           more often than when it is not? Then the app can tell the analyst which answers need a look.\nData       the saved answers of that test, 196 sentences. No new request. I know how often each way was right, but not how the answers and the search agree.\nSignals    \"same as the search\"      the answer with the search equals the search's first candidate\n           \"same as without search\"  the answer with the search equals the answer without it (costs one more request in real use)\nMeasure    share of right answers with and without the signal, for all 196 sentences and for each kind apart; exact Fisher test\nReading    a signal \"helps\" if, over all sentences, answers with it are right at least 15 percentage points more often and p < 0.05 / 2 (two signals), and the direction\n           is the same in both kinds\nUse        if the first signal helps, the page says beside Gemini's technique whether the search puts it first, with these numbers. No answer is changed or hidden.\nLimits     one test with sentences from ATT&CK itself; a log is harder\n\nUsage: python scripts/technique_agreement_v1.py   -> results/technique_agreement_v1/summary.json (one time)\n",
+  "created_local": "2026-12-27T23:22:59",
+  "signals": {
+    "same as the search": {
+      "all": {
+        "with": {
+          "answers": 107,
+          "right": 81,
+          "share": 0.7570093457943925,
+          "ci95": [
+            0.6677627943120699,
+            0.828441429136237
+          ]
+        },
+        "without": {
+          "answers": 89,
+          "right": 47,
+          "share": 0.5280898876404494,
+          "ci95": [
+            0.4253754742950576,
+            0.6284797759725685
+          ]
+        },
+        "p": 0.0009325195567758192
+      },
+      "changed": {
+        "with": {
+          "answers": 52,
+          "right": 35,
+          "share": 0.6730769230769231,
+          "ci95": [
+            0.5375618936197394,
+            0.7847792554143082
+          ]
+        },
+        "without": {
+          "answers": 46,
+          "right": 24,
+          "share": 0.5217391304347826,
+          "ci95": [
+            0.38137413072804033,
+            0.6587531056595433
+          ]
+        },
+        "p": 0.15059101293315205
+      },
+      "unchanged": {
+        "with": {
+          "answers": 55,
+          "right": 46,
+          "share": 0.8363636363636363,
+          "ci95": [
+            0.7173625426094283,
+            0.9114457966390772
+          ]
+        },
+        "without": {
+          "answers": 43,
+          "right": 23,
+          "share": 0.5348837209302325,
+          "ci95": [
+            0.3891564047231396,
+            0.6748894229587815
+          ]
+        },
+        "p": 0.0016783333460720906
+      },
+      "helps": true
+    },
+    "same as without search": {
+      "all": {
+        "with": {
+          "answers": 83,
+          "right": 57,
+          "share": 0.6867469879518072,
+          "ci95": [
+            0.5805862952746208,
+            0.7763860589554854
+          ]
+        },
+        "without": {
+          "answers": 113,
+          "right": 71,
+          "share": 0.6283185840707964,
+          "ci95": [
+            0.5363738997369067,
+            0.711825671654132
+          ]
+        },
+        "p": 0.448866957442829
+      },
+      "changed": {
+        "with": {
+          "answers": 10,
+          "right": 0,
+          "share": 0.0,
+          "ci95": [
+            0.0,
+            0.27753279986288926
+          ]
+        },
+        "without": {
+          "answers": 88,
+          "right": 59,
+          "share": 0.6704545454545454,
+          "ci95": [
+            0.5669282357899315,
+            0.7597216278470371
+          ]
+        },
+        "p": 4.539218311529884e-05
+      },
+      "unchanged": {
+        "with": {
+          "answers": 73,
+          "right": 57,
+          "share": 0.7808219178082192,
+          "ci95": [
+            0.673227338877521,
+            0.8603387936404931
+          ]
+        },
+        "without": {
+          "answers": 25,
+          "right": 12,
+          "share": 0.48,
+          "ci95": [
+            0.30031285954112963,
+            0.6650148304964323
+          ]
+        },
+        "p": 0.009780806078183518
+      },
+      "helps": false
+    }
+  }
+}

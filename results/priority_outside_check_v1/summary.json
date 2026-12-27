@@ -1,0 +1,60 @@
+{
+  "experiment": "priority_outside_check_v1",
+  "plan": "How does the priority table learned from two reviewers compare with published risk tables? (27 Dec 2026; guide's point 18)\n\nWeak spot  The table (configs/priority_table_v2.json) was learned from 48 cases of an imagined company, because no public data set names the harmed machine and what it is worth.\nCheck      two tables that experts published for every organisation:\n             NIST SP 800-30 Rev. 1, Table I-2 (page I-1): level of risk from likelihood (rows) and impact (columns), five levels each\n             OWASP Risk Rating Methodology, \"Overall Risk Severity\": impact and likelihood, three levels each\n           The flow severity takes the place of the likelihood that an attack does harm, the importance of the machine the place of the impact.\n           Levels by name: NIST Low, Moderate, High, Very High = our Low, Medium, High, Critical (\"Very Low\" is not used). OWASP Low, Medium, High = ours; its lowest\n           result \"Note\" = Low, and Critical = Critical.\nMeasure    in how many cells the tables agree exactly and within one level: for the learned table, the earlier table set by hand, and \"priority = flow severity\"\nKnown      I had worked out the comparison with NIST by hand before writing this script. Nothing is chosen from it: it is a description.\nUse        The app now offers the NIST table and an own table beside the learned one, so an organisation does not depend on the imagined company.\n\nUsage: python scripts/priority_outside_check_v1.py   -> results/priority_outside_check_v1/summary.json\n",
+  "created_local": "2026-12-27T23:19:36",
+  "agreement": {
+    "NIST SP 800-30, Table I-2": {
+      "learned from two reviewers": {
+        "cells": 16,
+        "equal": 11,
+        "at_most_one_level_apart": 16,
+        "higher": 4,
+        "lower": 1
+      },
+      "set by hand": {
+        "cells": 16,
+        "equal": 7,
+        "at_most_one_level_apart": 14,
+        "higher": 9,
+        "lower": 0
+      },
+      "priority = flow severity": {
+        "cells": 16,
+        "equal": 7,
+        "at_most_one_level_apart": 13,
+        "higher": 6,
+        "lower": 3
+      }
+    },
+    "OWASP Risk Rating": {
+      "learned from two reviewers": {
+        "cells": 9,
+        "equal": 5,
+        "at_most_one_level_apart": 9,
+        "higher": 0,
+        "lower": 4
+      },
+      "set by hand": {
+        "cells": 9,
+        "equal": 9,
+        "at_most_one_level_apart": 9,
+        "higher": 0,
+        "lower": 0
+      },
+      "priority = flow severity": {
+        "cells": 9,
+        "equal": 4,
+        "at_most_one_level_apart": 9,
+        "higher": 2,
+        "lower": 3
+      }
+    }
+  },
+  "the_two_published_tables_with_each_other": {
+    "cells": 9,
+    "equal": 4,
+    "at_most_one_level_apart": 9,
+    "higher": 5,
+    "lower": 0
+  }
+}

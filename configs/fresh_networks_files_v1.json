@@ -1,0 +1,186 @@
+{
+ "downloaded": "2026-12-27",
+ "note": "No checksums are published for these files. The SHA-256 values are those of the files used in results/joined_detector_v1.",
+ "files": [
+  {
+   "file": "ctu13/42.binetflow",
+   "url": "https://mcfp.felk.cvut.cz/publicDatasets/CTU-Malware-Capture-Botnet-42/detailed-bidirectional-flow-labels/capture20110810.binetflow",
+   "bytes": 386629271,
+   "sha256": "be09f7f6a06beef0134152dc88bff85f0027db4affe07b3fbe956bbb49be5430"
+  },
+  {
+   "file": "ctu13/43.binetflow",
+   "url": "https://mcfp.felk.cvut.cz/publicDatasets/CTU-Malware-Capture-Botnet-43/detailed-bidirectional-flow-labels/capture20110811.binetflow",
+   "bytes": 247231783,
+   "sha256": "7b5bbca3cc8acc5ac13153ec96cf0168a9e2e8ba084b36576e9853ffebb72dca"
+  },
+  {
+   "file": "ctu13/44.binetflow",
+   "url": "https://mcfp.felk.cvut.cz/publicDatasets/CTU-Malware-Capture-Botnet-44/detailed-bidirectional-flow-labels/capture20110812.binetflow",
+   "bytes": 639643247,
+   "sha256": "0ebcd1df082bb5f85f8254c3857b02fdbb597c9b2ee7c50f908cc24ca92c0054"
+  },
+  {
+   "file": "ctu13/45.binetflow",
+   "url": "https://mcfp.felk.cvut.cz/publicDatasets/CTU-Malware-Capture-Botnet-45/detailed-bidirectional-flow-labels/capture20110815.binetflow",
+   "bytes": 153789874,
+   "sha256": "30353fcffe971e97839ccffaa1675535490420f1ba1f65e5c90f6a815a8ab2c0"
+  },
+  {
+   "file": "ctu13/46.binetflow",
+   "url": "https://mcfp.felk.cvut.cz/publicDatasets/CTU-Malware-Capture-Botnet-46/detailed-bidirectional-flow-labels/capture20110815-2.binetflow",
+   "bytes": 17766203,
+   "sha256": "ef5c9ed6895d4ca5aec723449dae30054ccd1f6b091713a52ffcb681ff78a02c"
+  },
+  {
+   "file": "ctu13/47.binetflow",
+   "url": "https://mcfp.felk.cvut.cz/publicDatasets/CTU-Malware-Capture-Botnet-47/detailed-bidirectional-flow-labels/capture20110816.binetflow",
+   "bytes": 76780048,
+   "sha256": "801800eeda9a5a44868b1e3e492f93dc6d52b5d14566c1d8431c9e85d0d2adaa"
+  },
+  {
+   "file": "ctu13/48.binetflow",
+   "url": "https://mcfp.felk.cvut.cz/publicDatasets/CTU-Malware-Capture-Botnet-48/detailed-bidirectional-flow-labels/capture20110816-2.binetflow",
+   "bytes": 15630512,
+   "sha256": "df0b5338190b967bd340a0d6c1bb3c34d1bbfb4b7ffa764c2dd26f77f1a26680"
+  },
+  {
+   "file": "ctu13/49.binetflow",
+   "url": "https://mcfp.felk.cvut.cz/publicDatasets/CTU-Malware-Capture-Botnet-49/detailed-bidirectional-flow-labels/capture20110816-3.binetflow",
+   "bytes": 403955463,
+   "sha256": "c3884b629e152e3144c2d7250d01939c199fa8a135a88f0c775ee3be0237f01f"
+  },
+  {
+   "file": "ctu13/50.binetflow",
+   "url": "https://mcfp.felk.cvut.cz/publicDatasets/CTU-Malware-Capture-Botnet-50/detailed-bidirectional-flow-labels/capture20110817.binetflow",
+   "bytes": 285841002,
+   "sha256": "c8de257b6207ec3624467da62e91841073256fbdad5434db5eb5667588178bab"
+  },
+  {
+   "file": "ctu13/51.binetflow",
+   "url": "https://mcfp.felk.cvut.cz/publicDatasets/CTU-Malware-Capture-Botnet-51/detailed-bidirectional-flow-labels/capture20110818.binetflow",
+   "bytes": 179074339,
+   "sha256": "840a7030d57cb965a4e6e19c61e89b20647a4aefe5608c2da90623710e7cd74f"
+  },
+  {
+   "file": "ctu13/52.binetflow",
+   "url": "https://mcfp.felk.cvut.cz/publicDatasets/CTU-Malware-Capture-Botnet-52/detailed-bidirectional-flow-labels/capture20110818-2.binetflow",
+   "bytes": 14596615,
+   "sha256": "cee542d4b5efe4fa1cd59b87ece5aaea9a13d8f0abe56cd07cee31590736428c"
+  },
+  {
+   "file": "ctu13/53.binetflow",
+   "url": "https://mcfp.felk.cvut.cz/publicDatasets/CTU-Malware-Capture-Botnet-53/detailed-bidirectional-flow-labels/capture20110819.binetflow",
+   "bytes": 44718958,
+   "sha256": "1098f0addacedc321c7baefad63ef0d9a0f26630d0155087d37e8da770dd9f2e"
+  },
+  {
+   "file": "ctu13/54.binetflow",
+   "url": "https://mcfp.felk.cvut.cz/publicDatasets/CTU-Malware-Capture-Botnet-54/detailed-bidirectional-flow-labels/capture20110815-3.binetflow",
+   "bytes": 262668288,
+   "sha256": "d1d8aaea885870c64615261bd78ebf569e7d5b41adab2a6f3008702f4ded4503"
+  },
+  {
+   "file": "iot23/CTU-Honeypot-Capture-4-1.conn.log.labeled",
+   "url": "https://mcfp.felk.cvut.cz/publicDatasets/IoT-23-Dataset-v2/CTU-Honeypot-Capture-4-1/2018-10-25-14-06-32-192.168.1.132-zeek-conn.log.labeled",
+   "bytes": 61653,
+   "sha256": "aebe40ea0e03b120265a5c7bc140dd9b0d3fe2fce65559e84776b7dd5360e71e"
+  },
+  {
+   "file": "iot23/CTU-Honeypot-Capture-5-1.conn.log.labeled",
+   "url": "https://mcfp.felk.cvut.cz/publicDatasets/IoT-23-Dataset-v2/CTU-Honeypot-Capture-5-1/2018-09-21-11-40-22-192.168.2.3-zeek-conn-log.labeled",
+   "bytes": 182147,
+   "sha256": "f36db06e7d6ba7364e932a5b003f75835e004b320d70019e8a2f0ba8685d9262"
+  },
+  {
+   "file": "iot23/CTU-Honeypot-Capture-7-2.conn.log.labeled",
+   "url": "https://mcfp.felk.cvut.cz/publicDatasets/IoT-23-Dataset-v2/CTU-Honeypot-Capture-7-2/2019-07-03-16-41-09-192.168.1.158-zeek-conn-log.labeled",
+   "bytes": 6911,
+   "sha256": "1ecb4f1f94196b74f5cddc11c4b8c9b5881a01b81365ecb79f9e037624c75c24"
+  },
+  {
+   "file": "iot23/CTU-Honeypot-Capture-7-3.conn.log.labeled",
+   "url": "https://mcfp.felk.cvut.cz/publicDatasets/IoT-23-Dataset-v2/CTU-Honeypot-Capture-7-3/2019-07-04-16-41-10-192.168.1.158-zeek-conn-log.labeled",
+   "bytes": 3697,
+   "sha256": "6b86a6ef0e4c1f96a793e13ccddfedea846e77571cb6c949aa4e56023d3a5b03"
+  },
+  {
+   "file": "iot23/CTU-Honeypot-Capture-7-4.conn.log.labeled",
+   "url": "https://mcfp.felk.cvut.cz/publicDatasets/IoT-23-Dataset-v2/CTU-Honeypot-Capture-7-4/2019-07-05-16-41-14-192.168.1.158-zeek-conn-log.labeled",
+   "bytes": 6489,
+   "sha256": "6ec54976d54a9b4c1c0b82b478c29b7637a2a51e9b69e5247b20225738a5eaf9"
+  },
+  {
+   "file": "iot23/CTU-Honeypot-Capture-7-5.conn.log.labeled",
+   "url": "https://mcfp.felk.cvut.cz/publicDatasets/IoT-23-Dataset-v2/CTU-Honeypot-Capture-7-5/2019-07-06-16-41-17-192.168.1.158-zeek-conn-log.labeled",
+   "bytes": 7017,
+   "sha256": "25a5fbabae50070f9b26b73b352d60016677f28b90328138a5b4eeeb672f9771"
+  },
+  {
+   "file": "iot23/CTU-Honeypot-Capture-7-6.conn.log.labeled",
+   "url": "https://mcfp.felk.cvut.cz/publicDatasets/IoT-23-Dataset-v2/CTU-Honeypot-Capture-7-6/2019-07-07-16-41-19-192.168.1.158-zeek-conn-log.labeled",
+   "bytes": 6901,
+   "sha256": "07fac1509cd4d1c4626e9b113084ad7287564621adb1788b1ba4be47800f7f61"
+  },
+  {
+   "file": "iot23/CTU-IoT-Malware-Capture-1-1.conn.log.labeled",
+   "url": "https://mcfp.felk.cvut.cz/publicDatasets/IoT-23-Dataset-v2/CTU-IoT-Malware-Capture-1-1/2018-05-09-17-30-31-192.168.100.103-zeek-conn-log.labeled",
+   "bytes": 144270428,
+   "sha256": "803577ecc31cd67293feffa04cd0f4e26866f5fd1ed4b79eba48229b22ed9546"
+  },
+  {
+   "file": "iot23/CTU-IoT-Malware-Capture-20-1.conn.log.labeled",
+   "url": "https://mcfp.felk.cvut.cz/publicDatasets/IoT-23-Dataset-v2/CTU-IoT-Malware-Capture-20-1/2018-10-02-13-12-30-192.168.100.103-zeek-conn-log.labeled",
+   "bytes": 419604,
+   "sha256": "ef48ad72f65efd13d517223e61e4d877ba53a082ddb8159324b18d3f310d0711"
+  },
+  {
+   "file": "iot23/CTU-IoT-Malware-Capture-21-1.conn.log.labeled",
+   "url": "https://mcfp.felk.cvut.cz/publicDatasets/IoT-23-Dataset-v2/CTU-IoT-Malware-Capture-21-1/2018-10-03-15-22-32-192.168.100.113-zeek-conn-log.labeled",
+   "bytes": 428943,
+   "sha256": "b63db259aead078f50fc150aa97ace4d1f69576e1245334962759d978ce437eb"
+  },
+  {
+   "file": "iot23/CTU-IoT-Malware-Capture-3-1.conn.log.labeled",
+   "url": "https://mcfp.felk.cvut.cz/publicDatasets/IoT-23-Dataset-v2/CTU-IoT-Malware-Capture-3-1/2018-05-19-20-57-19-192.168.2.5-zeek-conn-log.labeled",
+   "bytes": 24383537,
+   "sha256": "9851009bbca03e15089fa1a356dd4b5eee4a98161a51703626058a0b507f50d0"
+  },
+  {
+   "file": "iot23/CTU-IoT-Malware-Capture-34-1.conn.log.labeled",
+   "url": "https://mcfp.felk.cvut.cz/publicDatasets/IoT-23-Dataset-v2/CTU-IoT-Malware-Capture-34-1/2018-12-21-15-50-14-192.168.1.195-zeek-conn-log.labeled",
+   "bytes": 3019311,
+   "sha256": "7d1d052835439d77dae246b588d7628813bbdef21fdf3b323f4b3eb2c61ef146"
+  },
+  {
+   "file": "iot23/CTU-IoT-Malware-Capture-42-1.conn.log.labeled",
+   "url": "https://mcfp.felk.cvut.cz/publicDatasets/IoT-23-Dataset-v2/CTU-IoT-Malware-Capture-42-1/2019-01-10-14-34-38-192.168.1.197-zeek-conn-log.labeled",
+   "bytes": 585829,
+   "sha256": "269fa1b22d9a37e159cf41b81a213a0032d21306f5d39b4c20cb0d211b04e8aa"
+  },
+  {
+   "file": "iot23/CTU-IoT-Malware-Capture-44-1.conn.log.labeled",
+   "url": "https://mcfp.felk.cvut.cz/publicDatasets/IoT-23-Dataset-v2/CTU-IoT-Malware-Capture-44-1/2019-01-10-21-06-26-192.168.1.199-zeek-conn-log.labeled",
+   "bytes": 31179,
+   "sha256": "12cd99bcda78140dd5f31cf3d786642f150e42e0ebc3599190f35314e406f71f"
+  },
+  {
+   "file": "iot23/CTU-IoT-Malware-Capture-48-1.conn.log.labeled",
+   "url": "https://mcfp.felk.cvut.cz/publicDatasets/IoT-23-Dataset-v2/CTU-IoT-Malware-Capture-48-1/2019-02-28-19-15-13-192.168.1.200-zeek-conn-log.labeled",
+   "bytes": 531738215,
+   "sha256": "9f69946243df93c199876c0783cb4b5fb188e6d2325c593858f2db8fb5fa847f"
+  },
+  {
+   "file": "iot23/CTU-IoT-Malware-Capture-60-1.conn.log.labeled",
+   "url": "https://mcfp.felk.cvut.cz/publicDatasets/IoT-23-Dataset-v2/CTU-IoT-Malware-Capture-60-1/2019-09-20-02-40-32-192.168.1.195-zeek-conn-log.labeled",
+   "bytes": 467559811,
+   "sha256": "4e15902f6c39b1fad60605e667761b10c0c9866beb514aa6320b7baf108ea7c0"
+  },
+  {
+   "file": "iot23/CTU-IoT-Malware-Capture-8-1.conn.log.labeled",
+   "url": "https://mcfp.felk.cvut.cz/publicDatasets/IoT-23-Dataset-v2/CTU-IoT-Malware-Capture-8-1/2018-07-31-15-15-09-192.168.100.113-zeek-conn-log.labeled",
+   "bytes": 1431000,
+   "sha256": "4877ca8f0f01902fbd18d28b7d06cb3d0be082355b7f2c8862c9deef1782eb8a"
+  }
+ ]
+}

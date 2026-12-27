@@ -9,6 +9,9 @@ Two things are new compared with src/risk/priority.py:
                   changed, and if it stopped? Each question gets an impact as in FIPS 199 (NIST), and the highest one counts, as in FIPS 200.
                   FIPS 199 has three impacts, limited, serious, and "severe or catastrophic". The last is split here, because the app has four levels.
 
+Since pipeline v12 an organisation can use another table: the one of NIST SP 800-30 (Table I-2, risk from likelihood and impact), or its own 16 answers. The
+learned table is never more than one level away from that of NIST and from that of OWASP (scripts/priority_outside_check_v1.py).
+
 Without an importance the priority equals the flow severity, as before.
 """
 
@@ -25,8 +28,17 @@ QUESTIONS = {"confidentiality": "What if the machine's data became known to outs
              "availability": "What if the machine stopped working?"}
 
 
+# NIST SP 800-30 Rev. 1, Table I-2. Rows: likelihood (here the flow severity); columns: impact (here the importance). Moderate = Medium, Very High = Critical.
+NIST_TABLE = {row: dict(zip(IMPORTANCE, levels)) for row, levels in {
+    "Low": ("Low", "Low", "Low", "Medium"), "Medium": ("Low", "Medium", "Medium", "High"), "High": ("Low", "Medium", "High", "Critical"), "Critical": ("Low", "Medium", "High", "Critical")}.items()}
+
+
 def load_table(path: Path = TABLE_FILE) -> dict[str, dict[str, str]]:
-    table = json.loads(Path(path).read_text(encoding="utf-8"))["table"]
+    return checked(json.loads(Path(path).read_text(encoding="utf-8"))["table"])
+
+
+def checked(table: dict[str, dict[str, str]]) -> dict[str, dict[str, str]]:
+    """The table, if it gives one of the four levels for every severity and importance."""
     if list(table) != list(LEVELS) or any(list(row) != list(IMPORTANCE) or not set(row.values()) <= set(LEVELS) for row in table.values()):
         raise ValueError("The priority table must give one of the four levels for every severity and importance.")
     return table

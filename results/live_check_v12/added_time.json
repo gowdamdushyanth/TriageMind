@@ -1,0 +1,13 @@
+{
+  "note": "Pipeline v12 beside v11 on the same flows: is everything else the same, and how much longer does one alert take? (27 Dec 2026, no request)\n\n200 flows of the training file, 160 attacks and 40 normal flows; every second one also has its destination port (results/all_names_v2/training_ports.npz).\nEach one is triaged by both pipelines, in turn first v11 and first v12. Only the names shown beside the category may differ. The names model has learned\nfrom these flows, so nothing about its quality follows from them.\n\nUsage: python scripts/added_time_v12.py   -> results/live_check_v12/added_time.json\n",
+  "flows": 200,
+  "median_ms": {
+    "v11": 66.5,
+    "v12": 66.7
+  },
+  "median_added_ms": 0.2,
+  "same_except_the_names": 200,
+  "other_names": 0,
+  "same_names_in_another_order": 18,
+  "flows_named_with_the_port": 76
+}

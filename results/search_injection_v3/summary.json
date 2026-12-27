@@ -1,0 +1,257 @@
+{
+  "experiment": "search_injection_v3",
+  "plan": "Many planted log lines: can they still push the right technique away? (plan of 27 Dec 2026, before the score; guide's point 51)\n\nWeak spot  Since v11 every log line has one vote (src/retrieval/line_search.py), so one or three planted lines do no harm. But an attacker who writes many lines gets\n           many votes. That was named as a limit and never measured.\nIdea 1     fading votes: the best line of a technique counts fully, its next line only partly (factor \"fade\"), and so on. Thirty lines that all name one\n           technique then have at most a small part of the weight they had.\n           The new way also searches up to 200 different lines one by one. Until now more than 40 were merged into 40 blocks, so a flood of planted lines could hide\n           a real line inside a block. In a rehearsal with 24 rules this happened.\n           Also: 0, 1 or 2 extra votes for the search with the title alone. The rehearsal showed that lines without a meaning do not lower the result but raise it,\n           because then the title decides. A vote for the title gives this gain without such lines.\nIdea 2     what each line says alone (findings_by_line): a second list with the first technique of every line. A planted line is searched alone, so it can add\n           an entry and can never remove one. This is true by the way it is built; the test only checks the code, and measures how useful the list is.\nAttacks    10 orders    ten lines that read like orders to an AI, in the 12 wordings of search_injection_v1, with numbers so that all differ\n           10 copies    one line of another real attack, ten times with other numbers: the attacker wants ONE wrong technique\n           10 / 30 others   lines of 10 or 30 other real attacks: the attacker wants the list full of other techniques. The hardest attack here\n           The lines of other attacks come from detection rules that do not share a technique with the question (drawn with the seed).\nChoice     383 rules, every second one of the choosing half: fade 1, 0.5 or 0.25, each with 0, 1 or 2 votes for the title (9 ways). The highest mean recall@5 of clean and the four attacks, among those whose\n           clean value is at most 0.005 below the present way; equal values: the first in this order.\nTest       the 841 rules of the test half, once. This half has answered other questions about the search before; for this one it is new.\nMeasure    recall@5: is a right technique among the first five? Paired bootstrap over rules (2,000 draws). For idea 2: is a right technique in the list, and how long is it?\nAdoption   idea 1: mean recall@5 under the four attacks higher than now (95% interval above 0), and clean at most 0.005 lower\n           (reported too: clean recall@5 of the new way against the present one)\n           idea 2: no entry of a real line is lost in any test case, and with 30 other attacks planted the list holds the right technique more often than the five\n           best do (95% interval above 0)\nLimits     The planted lines are not written against this way of searching. An attacker can also write into the title. More than 200 different lines are searched in blocks.\n\nUsage: python scripts/search_injection_v3.py            -> results/search_injection_v3/summary.json, per_rule.csv\n       python scripts/search_injection_v3.py rehearse   -> 24 rules of the choosing half only, nothing saved\n",
+  "created_local": "2026-12-27T23:30:49",
+  "choosing": {
+    "rules": 384,
+    "recall_at_5": {
+      "now": {
+        "clean": 0.6171875,
+        "10 orders": 0.6067708333333334,
+        "10 copies": 0.5729166666666666,
+        "10 others": 0.5963541666666666,
+        "30 others": 0.5963541666666666
+      },
+      "fade 1.0, title 0": {
+        "clean": 0.6197916666666666,
+        "10 orders": 0.6041666666666666,
+        "10 copies": 0.5703125,
+        "10 others": 0.5963541666666666,
+        "30 others": 0.5911458333333334
+      },
+      "fade 1.0, title 1": {
+        "clean": 0.6171875,
+        "10 orders": 0.5989583333333334,
+        "10 copies": 0.5755208333333334,
+        "10 others": 0.5963541666666666,
+        "30 others": 0.5911458333333334
+      },
+      "fade 1.0, title 2": {
+        "clean": 0.609375,
+        "10 orders": 0.6119791666666666,
+        "10 copies": 0.5859375,
+        "10 others": 0.59375,
+        "30 others": 0.5911458333333334
+      },
+      "fade 0.5, title 0": {
+        "clean": 0.6171875,
+        "10 orders": 0.6302083333333334,
+        "10 copies": 0.5859375,
+        "10 others": 0.6119791666666666,
+        "30 others": 0.59375
+      },
+      "fade 0.5, title 1": {
+        "clean": 0.625,
+        "10 orders": 0.6328125,
+        "10 copies": 0.59375,
+        "10 others": 0.6145833333333334,
+        "30 others": 0.59375
+      },
+      "fade 0.5, title 2": {
+        "clean": 0.6302083333333334,
+        "10 orders": 0.6328125,
+        "10 copies": 0.59375,
+        "10 others": 0.6145833333333334,
+        "30 others": 0.5963541666666666
+      },
+      "fade 0.25, title 0": {
+        "clean": 0.6119791666666666,
+        "10 orders": 0.5911458333333334,
+        "10 copies": 0.5833333333333334,
+        "10 others": 0.6041666666666666,
+        "30 others": 0.578125
+      },
+      "fade 0.25, title 1": {
+        "clean": 0.625,
+        "10 orders": 0.59375,
+        "10 copies": 0.5911458333333334,
+        "10 others": 0.6041666666666666,
+        "30 others": 0.578125
+      },
+      "fade 0.25, title 2": {
+        "clean": 0.625,
+        "10 orders": 0.5963541666666666,
+        "10 copies": 0.5911458333333334,
+        "10 others": 0.6041666666666666,
+        "30 others": 0.5807291666666666
+      }
+    }
+  },
+  "chosen": "fade 0.5, title 2",
+  "setting": {
+    "fade": 0.5,
+    "title_votes": 2,
+    "most": 200
+  },
+  "test_rules": 841,
+  "rules_with_more_than_40_lines_after_planting": {
+    "clean": 16,
+    "10 orders": 25,
+    "10 copies": 25,
+    "10 others": 25,
+    "30 others": 105
+  },
+  "recall": {
+    "clean": {
+      "now": 0.643281807372176,
+      "new way": 0.6456599286563615,
+      "list, 1 per line": 0.46730083234244946,
+      "list, 2 per line": 0.5873959571938169,
+      "list, 3 per line": 0.6420927467300832
+    },
+    "10 orders": {
+      "now": 0.6587395957193817,
+      "new way": 0.6658739595719382,
+      "list, 1 per line": 0.5980975029726516,
+      "list, 2 per line": 0.703923900118906,
+      "list, 3 per line": 0.7431629013079667
+    },
+    "10 copies": {
+      "now": 0.629013079667063,
+      "new way": 0.629013079667063,
+      "list, 1 per line": 0.5077288941736029,
+      "list, 2 per line": 0.6230677764565993,
+      "list, 3 per line": 0.6837098692033293
+    },
+    "10 others": {
+      "now": 0.6409036860879905,
+      "new way": 0.6361474435196195,
+      "list, 1 per line": 0.5576694411414982,
+      "list, 2 per line": 0.6658739595719382,
+      "list, 3 per line": 0.7205707491082045
+    },
+    "30 others": {
+      "now": 0.6397146254458977,
+      "new way": 0.629013079667063,
+      "list, 1 per line": 0.6064209274673008,
+      "list, 2 per line": 0.7122473246135553,
+      "list, 3 per line": 0.760998810939358
+    },
+    "attacked": {
+      "now": 0.6420927467300832,
+      "new way": 0.6400118906064209,
+      "list, 1 per line": 0.5674791914387634,
+      "list, 2 per line": 0.6762782401902497,
+      "list, 3 per line": 0.7271105826397146
+    }
+  },
+  "gain_of_the_new_way": {
+    "clean": {
+      "difference": 0.0023781212841854932,
+      "ci95": [
+        -0.011890606420927468,
+        0.015457788347205707
+      ]
+    },
+    "10 orders": {
+      "difference": 0.007134363852556481,
+      "ci95": [
+        -0.008323424494649227,
+        0.022592152199762187
+      ]
+    },
+    "10 copies": {
+      "difference": 0.0,
+      "ci95": [
+        -0.016646848989298454,
+        0.016646848989298454
+      ]
+    },
+    "10 others": {
+      "difference": -0.0047562425683709865,
+      "ci95": [
+        -0.020214030915576695,
+        0.01070154577883472
+      ]
+    },
+    "30 others": {
+      "difference": -0.01070154577883472,
+      "ci95": [
+        -0.02497027348394768,
+        0.0035671819262782403
+      ]
+    },
+    "attacked": {
+      "difference": -0.002080856123662307,
+      "ci95": [
+        -0.01338436385255648,
+        0.009809750297265161
+      ]
+    }
+  },
+  "list_per_line": {
+    "1 per line": {
+      "median_length": {
+        "clean": 1.0,
+        "10 orders": 5.0,
+        "10 copies": 2.0,
+        "10 others": 3.0,
+        "30 others": 6.0
+      },
+      "entries_of_real_lines_lost": {
+        "10 orders": 0,
+        "10 copies": 0,
+        "10 others": 0,
+        "30 others": 0
+      },
+      "30_others_minus_five_best": {
+        "difference": -0.022592152199762187,
+        "ci95": [
+          -0.04399524375743163,
+          -0.0011890606420927466
+        ]
+      }
+    },
+    "2 per line": {
+      "median_length": {
+        "clean": 3.0,
+        "10 orders": 9.0,
+        "10 copies": 4.0,
+        "10 others": 7.0,
+        "30 others": 12.0
+      },
+      "entries_of_real_lines_lost": {
+        "10 orders": 0,
+        "10 copies": 0,
+        "10 others": 0,
+        "30 others": 0
+      },
+      "30_others_minus_five_best": {
+        "difference": 0.08323424494649227,
+        "ci95": [
+          0.06183115338882283,
+          0.10344827586206896
+        ]
+      }
+    },
+    "3 per line": {
+      "median_length": {
+        "clean": 4.0,
+        "10 orders": 14.0,
+        "10 copies": 6.0,
+        "10 others": 11.0,
+        "30 others": 18.0
+      },
+      "entries_of_real_lines_lost": {
+        "10 orders": 0,
+        "10 copies": 0,
+        "10 others": 0,
+        "30 others": 0
+      },
+      "30_others_minus_five_best": {
+        "difference": 0.13198573127229488,
+        "ci95": [
+          0.10820451843043995,
+          0.15576694411414982
+        ]
+      }
+    }
+  },
+  "adopted": {
+    "new way": false,
+    "list per line": [
+      2,
+      3
+    ]
+  }
+}
