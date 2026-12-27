@@ -13,6 +13,7 @@ statements of the grounding study had been read, so its score on them (scripts/e
 
 from __future__ import annotations
 
+import math
 import re
 
 FLOW_FIELDS = (
@@ -45,7 +46,11 @@ def _numbers(text: str) -> list[tuple[float, int]]:
     found = []
     for whole, fraction, exponent, percent in NUMBER_RE.findall(text):
         digits = whole.replace(",", "") + (fraction or "")
-        value = float(digits) * (10.0 ** int(exponent) if exponent else 1.0)
+        if len(exponent) > 5:  # no real measurement; int() and 10.0 ** x would fail on it
+            continue
+        value = float(f"{digits}e{exponent or 0}")
+        if not math.isfinite(value):
+            continue
         decimals = len(fraction) - 1 if fraction else 0
         if exponent:
             decimals = max(decimals - int(exponent), 0)
@@ -81,3 +86,17 @@ def unsupported_mentions(statement: str, cited_text: str) -> list[str]:
         if technique not in cited_ids:
             found.append(f"technique:{technique}")
     return list(dict.fromkeys(found))
+
+
+REASON_RE = re.compile(r"Predicted attack category|Attack probability|\bT\d{4}(?:\.\d{3})?\b")
+
+
+def step_without_reason(cited_text: str, evidence_text: str) -> bool:
+    """True if a recommended step cites none of the lines that give a reason to act on a flow (27 Dec 2026).
+
+    These are the predicted category, the attack probability and an ATT&CK technique. All 15 steps that people rejected in the second
+    grounding study cited only neutral lines such as the protocol; the same held for all 5 of the first study, which was not used to
+    find the rule (scripts/evaluate_step_reason_v1.py). Many accepted steps lack such a line too, so it is a mark for a person.
+    Evidence without a predicted category (typed incidents) is not checked.
+    """
+    return "Predicted attack category" in evidence_text and not REASON_RE.search(cited_text)

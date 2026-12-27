@@ -43,7 +43,7 @@ def page() -> None:  # executed inside AppTest
     network_flow_view.make_gemini_generator = lambda **kwargs: mock_generator
 
     frame = pd.read_csv(root / "data/datasets/unsw_nb15/UNSW_NB15_testing-set.csv", nrows=30)
-    _render_integrated_triage(frame)
+    _render_integrated_triage(frame, False)
     _render_classifier_diagnostics(frame)
 
 

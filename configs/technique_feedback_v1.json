@@ -1,0 +1,646 @@
+{
+ "source": "60 alerts rated by two independent reviewers, accepted = both; scripts/evaluate_feedback_ranking_v2.py build",
+ "evidence": "results/feedback_ranking_v2/summary.json",
+ "least_chance": 0.7,
+ "alerts": 60,
+ "places": {
+  "first": 0.319672131147541,
+  "2 to 5": 0.10580912863070539,
+  "6 to 10": 0.06478405315614617,
+  "not listed": 0.010121457489878543
+ },
+ "techniques": {
+  "Backdoor": {
+   "T1041": {
+    "accepted": 4,
+    "rated": 4
+   },
+   "T1048": {
+    "accepted": 0,
+    "rated": 4
+   },
+   "T1048.003": {
+    "accepted": 0,
+    "rated": 3
+   },
+   "T1090.001": {
+    "accepted": 0,
+    "rated": 4
+   },
+   "T1110.003": {
+    "accepted": 0,
+    "rated": 1
+   },
+   "T1190": {
+    "accepted": 0,
+    "rated": 4
+   },
+   "T1205.002": {
+    "accepted": 1,
+    "rated": 4
+   },
+   "T1210": {
+    "accepted": 0,
+    "rated": 4
+   },
+   "T1499": {
+    "accepted": 0,
+    "rated": 4
+   },
+   "T1499.001": {
+    "accepted": 0,
+    "rated": 4
+   },
+   "T1557.001": {
+    "accepted": 0,
+    "rated": 4
+   },
+   "T1557.004": {
+    "accepted": 0,
+    "rated": 4
+   },
+   "T1568.001": {
+    "accepted": 0,
+    "rated": 4
+   },
+   "T1568.003": {
+    "accepted": 0,
+    "rated": 4
+   },
+   "T1659": {
+    "accepted": 0,
+    "rated": 1
+   },
+   "T1689": {
+    "accepted": 0,
+    "rated": 3
+   }
+  },
+  "DoS": {
+   "T1027.016": {
+    "accepted": 0,
+    "rated": 2
+   },
+   "T1040": {
+    "accepted": 0,
+    "rated": 3
+   },
+   "T1041": {
+    "accepted": 0,
+    "rated": 4
+   },
+   "T1048": {
+    "accepted": 0,
+    "rated": 6
+   },
+   "T1048.003": {
+    "accepted": 0,
+    "rated": 5
+   },
+   "T1090.001": {
+    "accepted": 0,
+    "rated": 4
+   },
+   "T1095": {
+    "accepted": 0,
+    "rated": 2
+   },
+   "T1110.003": {
+    "accepted": 0,
+    "rated": 2
+   },
+   "T1190": {
+    "accepted": 1,
+    "rated": 6
+   },
+   "T1210": {
+    "accepted": 1,
+    "rated": 6
+   },
+   "T1498": {
+    "accepted": 2,
+    "rated": 6
+   },
+   "T1498.001": {
+    "accepted": 0,
+    "rated": 3
+   },
+   "T1499": {
+    "accepted": 2,
+    "rated": 6
+   },
+   "T1499.001": {
+    "accepted": 0,
+    "rated": 6
+   },
+   "T1499.002": {
+    "accepted": 1,
+    "rated": 1
+   },
+   "T1499.003": {
+    "accepted": 1,
+    "rated": 2
+   },
+   "T1557.001": {
+    "accepted": 0,
+    "rated": 6
+   },
+   "T1568.001": {
+    "accepted": 0,
+    "rated": 4
+   },
+   "T1568.003": {
+    "accepted": 0,
+    "rated": 6
+   },
+   "T1659": {
+    "accepted": 0,
+    "rated": 2
+   },
+   "T1689": {
+    "accepted": 0,
+    "rated": 3
+   }
+  },
+  "Exploits": {
+   "T1027.016": {
+    "accepted": 0,
+    "rated": 3
+   },
+   "T1040": {
+    "accepted": 0,
+    "rated": 18
+   },
+   "T1041": {
+    "accepted": 0,
+    "rated": 9
+   },
+   "T1048": {
+    "accepted": 1,
+    "rated": 20
+   },
+   "T1048.003": {
+    "accepted": 0,
+    "rated": 10
+   },
+   "T1090.001": {
+    "accepted": 0,
+    "rated": 20
+   },
+   "T1095": {
+    "accepted": 1,
+    "rated": 7
+   },
+   "T1110.003": {
+    "accepted": 0,
+    "rated": 10
+   },
+   "T1132.002": {
+    "accepted": 0,
+    "rated": 1
+   },
+   "T1190": {
+    "accepted": 10,
+    "rated": 20
+   },
+   "T1200": {
+    "accepted": 0,
+    "rated": 1
+   },
+   "T1210": {
+    "accepted": 7,
+    "rated": 20
+   },
+   "T1498": {
+    "accepted": 0,
+    "rated": 6
+   },
+   "T1499": {
+    "accepted": 2,
+    "rated": 20
+   },
+   "T1499.001": {
+    "accepted": 0,
+    "rated": 20
+   },
+   "T1499.003": {
+    "accepted": 1,
+    "rated": 8
+   },
+   "T1557.001": {
+    "accepted": 0,
+    "rated": 20
+   },
+   "T1557.004": {
+    "accepted": 0,
+    "rated": 9
+   },
+   "T1568.001": {
+    "accepted": 0,
+    "rated": 15
+   },
+   "T1568.003": {
+    "accepted": 0,
+    "rated": 20
+   },
+   "T1602": {
+    "accepted": 0,
+    "rated": 1
+   },
+   "T1602.001": {
+    "accepted": 0,
+    "rated": 5
+   },
+   "T1659": {
+    "accepted": 0,
+    "rated": 13
+   },
+   "T1689": {
+    "accepted": 0,
+    "rated": 8
+   }
+  },
+  "Fuzzers": {
+   "T1040": {
+    "accepted": 0,
+    "rated": 1
+   },
+   "T1048": {
+    "accepted": 0,
+    "rated": 3
+   },
+   "T1048.003": {
+    "accepted": 0,
+    "rated": 2
+   },
+   "T1090.001": {
+    "accepted": 0,
+    "rated": 3
+   },
+   "T1095": {
+    "accepted": 1,
+    "rated": 1
+   },
+   "T1110.003": {
+    "accepted": 0,
+    "rated": 3
+   },
+   "T1190": {
+    "accepted": 1,
+    "rated": 3
+   },
+   "T1210": {
+    "accepted": 0,
+    "rated": 3
+   },
+   "T1498": {
+    "accepted": 0,
+    "rated": 3
+   },
+   "T1498.001": {
+    "accepted": 0,
+    "rated": 1
+   },
+   "T1499": {
+    "accepted": 0,
+    "rated": 3
+   },
+   "T1499.001": {
+    "accepted": 0,
+    "rated": 3
+   },
+   "T1557.001": {
+    "accepted": 0,
+    "rated": 3
+   },
+   "T1557.004": {
+    "accepted": 0,
+    "rated": 3
+   },
+   "T1568.001": {
+    "accepted": 0,
+    "rated": 3
+   },
+   "T1568.003": {
+    "accepted": 0,
+    "rated": 3
+   },
+   "T1659": {
+    "accepted": 0,
+    "rated": 1
+   }
+  },
+  "Generic": {
+   "T1040": {
+    "accepted": 0,
+    "rated": 6
+   },
+   "T1041": {
+    "accepted": 0,
+    "rated": 5
+   },
+   "T1048": {
+    "accepted": 0,
+    "rated": 6
+   },
+   "T1048.003": {
+    "accepted": 0,
+    "rated": 5
+   },
+   "T1090.001": {
+    "accepted": 0,
+    "rated": 3
+   },
+   "T1095": {
+    "accepted": 0,
+    "rated": 5
+   },
+   "T1190": {
+    "accepted": 0,
+    "rated": 6
+   },
+   "T1210": {
+    "accepted": 0,
+    "rated": 6
+   },
+   "T1498": {
+    "accepted": 0,
+    "rated": 4
+   },
+   "T1498.001": {
+    "accepted": 0,
+    "rated": 1
+   },
+   "T1499": {
+    "accepted": 1,
+    "rated": 6
+   },
+   "T1499.001": {
+    "accepted": 0,
+    "rated": 6
+   },
+   "T1557.001": {
+    "accepted": 0,
+    "rated": 6
+   },
+   "T1557.004": {
+    "accepted": 0,
+    "rated": 1
+   },
+   "T1568.001": {
+    "accepted": 0,
+    "rated": 1
+   },
+   "T1568.003": {
+    "accepted": 0,
+    "rated": 6
+   },
+   "T1659": {
+    "accepted": 0,
+    "rated": 1
+   },
+   "T1689": {
+    "accepted": 0,
+    "rated": 1
+   }
+  },
+  "Reconnaissance": {
+   "T1040": {
+    "accepted": 0,
+    "rated": 9
+   },
+   "T1041": {
+    "accepted": 0,
+    "rated": 7
+   },
+   "T1048": {
+    "accepted": 0,
+    "rated": 9
+   },
+   "T1048.003": {
+    "accepted": 0,
+    "rated": 7
+   },
+   "T1090.001": {
+    "accepted": 0,
+    "rated": 7
+   },
+   "T1095": {
+    "accepted": 0,
+    "rated": 2
+   },
+   "T1110.003": {
+    "accepted": 0,
+    "rated": 1
+   },
+   "T1190": {
+    "accepted": 0,
+    "rated": 9
+   },
+   "T1210": {
+    "accepted": 0,
+    "rated": 9
+   },
+   "T1498": {
+    "accepted": 0,
+    "rated": 6
+   },
+   "T1499": {
+    "accepted": 0,
+    "rated": 9
+   },
+   "T1499.001": {
+    "accepted": 0,
+    "rated": 9
+   },
+   "T1557.001": {
+    "accepted": 0,
+    "rated": 9
+   },
+   "T1557.004": {
+    "accepted": 0,
+    "rated": 7
+   },
+   "T1568.001": {
+    "accepted": 0,
+    "rated": 9
+   },
+   "T1568.003": {
+    "accepted": 0,
+    "rated": 9
+   },
+   "T1590.006": {
+    "accepted": 9,
+    "rated": 9
+   },
+   "T1659": {
+    "accepted": 0,
+    "rated": 7
+   },
+   "T1689": {
+    "accepted": 0,
+    "rated": 1
+   }
+  },
+  "Shellcode": {
+   "T1027.016": {
+    "accepted": 0,
+    "rated": 2
+   },
+   "T1040": {
+    "accepted": 0,
+    "rated": 2
+   },
+   "T1041": {
+    "accepted": 0,
+    "rated": 3
+   },
+   "T1048": {
+    "accepted": 0,
+    "rated": 3
+   },
+   "T1048.003": {
+    "accepted": 0,
+    "rated": 2
+   },
+   "T1095": {
+    "accepted": 0,
+    "rated": 3
+   },
+   "T1110.003": {
+    "accepted": 0,
+    "rated": 1
+   },
+   "T1190": {
+    "accepted": 1,
+    "rated": 3
+   },
+   "T1205.001": {
+    "accepted": 0,
+    "rated": 2
+   },
+   "T1205.002": {
+    "accepted": 0,
+    "rated": 3
+   },
+   "T1210": {
+    "accepted": 3,
+    "rated": 3
+   },
+   "T1499": {
+    "accepted": 0,
+    "rated": 3
+   },
+   "T1499.001": {
+    "accepted": 0,
+    "rated": 3
+   },
+   "T1557.001": {
+    "accepted": 0,
+    "rated": 3
+   },
+   "T1568.001": {
+    "accepted": 0,
+    "rated": 1
+   },
+   "T1568.003": {
+    "accepted": 0,
+    "rated": 3
+   },
+   "T1689": {
+    "accepted": 0,
+    "rated": 1
+   }
+  },
+  "Worms": {
+   "T1027.016": {
+    "accepted": 0,
+    "rated": 1
+   },
+   "T1041": {
+    "accepted": 0,
+    "rated": 1
+   },
+   "T1048": {
+    "accepted": 0,
+    "rated": 9
+   },
+   "T1048.003": {
+    "accepted": 0,
+    "rated": 6
+   },
+   "T1090": {
+    "accepted": 0,
+    "rated": 1
+   },
+   "T1090.001": {
+    "accepted": 0,
+    "rated": 9
+   },
+   "T1095": {
+    "accepted": 0,
+    "rated": 3
+   },
+   "T1110.003": {
+    "accepted": 0,
+    "rated": 2
+   },
+   "T1190": {
+    "accepted": 8,
+    "rated": 9
+   },
+   "T1210": {
+    "accepted": 6,
+    "rated": 6
+   },
+   "T1496.002": {
+    "accepted": 0,
+    "rated": 9
+   },
+   "T1498": {
+    "accepted": 0,
+    "rated": 9
+   },
+   "T1498.001": {
+    "accepted": 0,
+    "rated": 3
+   },
+   "T1499": {
+    "accepted": 0,
+    "rated": 9
+   },
+   "T1499.001": {
+    "accepted": 0,
+    "rated": 9
+   },
+   "T1499.003": {
+    "accepted": 0,
+    "rated": 2
+   },
+   "T1557.001": {
+    "accepted": 0,
+    "rated": 9
+   },
+   "T1568.001": {
+    "accepted": 0,
+    "rated": 8
+   },
+   "T1568.003": {
+    "accepted": 0,
+    "rated": 9
+   },
+   "T1584.005": {
+    "accepted": 0,
+    "rated": 3
+   },
+   "T1659": {
+    "accepted": 0,
+    "rated": 8
+   },
+   "T1689": {
+    "accepted": 0,
+    "rated": 3
+   }
+  }
+ }
+}

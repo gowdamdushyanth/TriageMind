@@ -1,0 +1,289 @@
+{
+  "experiment": "network_check_v1",
+  "created_local": "2026-12-27T11:23:02",
+  "plan": "A warning for data from another network (plan fixed 27 Dec 2026, before any score was calculated).\n\nWhy: trained on UNSW-NB15, the shared-field model ranks the traffic of ToN-IoT and BoT-IoT worse than chance\n(results/cross_dataset_adaptation_v1), and the app does not say so when a file from another network is uploaded. Published\nwork asks a model to notice this itself (Rabanser et al., NeurIPS 2019; Yang et al., CADE, USENIX Security 2021), and existing\ndetectors found a good part of the unknown attack traffic (Corsini and Yang, IEEE CNS 2023). It is measured before it is used.\n(Corrected after the run, 27 Dec 2026: the first text said wrongly that Corsini and Yang found such methods to work badly.\nNothing in the method, the data or the rule was changed.)\nCheck   src/pipeline/network_check.py: six shared fields, one score per flow; a flow above the cut-off is \"unfamiliar\"; a file is\n        warned about when enough of its flows are unfamiliar.\nData    All flows are de-duplicated on the six fields. Reference and cut-offs: official UNSW-NB15 training file only.\nStep 1  choose (development): fit on 80% of the distinct training flows; cut-off = 99th percentile of the scores of the other\n        20%. Three methods: \"range\" (each number within what was seen for the protocol), \"isolation\" (isolation forest),\n        \"neighbour\" (distance to the 5th nearest training flow of the protocol). The development network is ToN-IoT. Chosen: the\n        method that finds the largest share of ToN-IoT flows (mean of normal and attack traffic) unfamiliar; if a simpler one\n        (order above) is within 0.02, the simpler one.\n        File rule: at least 3 unfamiliar flows and a share of at least s. s = the smallest of 5, 10, 15, 20, 30, 50% for which at\n        most 1% of 1,000 random files of 50 held-out training flows are warned about, for mixed files and for files of each\n        single category with at least 50 held-out flows. If even 50% does not reach this, the file rule is not used.\n        The method is then fitted on the whole training file; the cut-off stays.\nStep 2  evaluate (once): files of 20, 50 and 100 flows, 1,000 of each kind.\n        Same network (warnings are false): the official test file; the unused records of the full UNSW-NB15 files, January and\n        February session apart; mixed as they come and half attack, half normal.\n        Other networks (warnings are right): BoT-IoT (recorded with the same tool as UNSW-NB15) and the four UWF-ZeekData\n        releases (another tool); normal only, attack only, half and half.\n        Also, on the official test file: is the app's classifier wrong more often on unfamiliar flows? (its saved predictions)\nRule    adopted as a warning in the app if, for files of 50 flows, at most 5% are warned about on each same-network set and at\n        least 80% on BoT-IoT and on UWF-ZeekData (half and half; mean of the four releases). If only the same-network part holds,\n        the result is reported and the app shows the unfamiliar flows without a promise about other networks. If the\n        same-network part fails, nothing is shown.\nLimits  A familiar flow is no proof: two networks can share the shape of their flows and still differ in what an attack looks\n        like. The app needs all 42 fields; the check uses six, because only these exist in every data set.\n\nUsage: python scripts/evaluate_network_check_v1.py choose | evaluate\nOutput: configs/network_check_v1.json, models/network_check_v1/check.joblib (not in git), results/network_check_v1/\n",
+  "settings": {
+    "method": "neighbour",
+    "cutoff": 0.2895473562062154,
+    "file_share": 0.3,
+    "file_at_least": 3,
+    "model": "models/network_check_v1/check.joblib",
+    "fields": [
+      "proto",
+      "dur",
+      "spkts",
+      "dpkts",
+      "sbytes",
+      "dbytes"
+    ],
+    "chosen_on": "official UNSW-NB15 training file; development network ToN-IoT (results/network_check_v1/choice.json)"
+  },
+  "sets": {
+    "official test file": {
+      "kind": "same",
+      "distinct_flows": {
+        "normal": 28105,
+        "attack": 15529
+      },
+      "unfamiliar_flows": {
+        "normal": 0.024479629959082014,
+        "attack": 0.02208770687101552
+      },
+      "files_warned": {
+        "20": {
+          "as they come": 0.0,
+          "normal only": 0.0,
+          "attack only": 0.0,
+          "half and half": 0.0
+        },
+        "50": {
+          "as they come": 0.0,
+          "normal only": 0.0,
+          "attack only": 0.0,
+          "half and half": 0.0
+        },
+        "100": {
+          "as they come": 0.0,
+          "normal only": 0.0,
+          "attack only": 0.0,
+          "half and half": 0.0
+        }
+      }
+    },
+    "unused UNSW records, January": {
+      "kind": "same",
+      "distinct_flows": {
+        "normal": 641241,
+        "attack": 0
+      },
+      "unfamiliar_flows": {
+        "normal": 0.03276147345537793,
+        "attack": null
+      },
+      "files_warned": {
+        "20": {
+          "as they come": 0.0,
+          "normal only": 0.0
+        },
+        "50": {
+          "as they come": 0.0,
+          "normal only": 0.0
+        },
+        "100": {
+          "as they come": 0.0,
+          "normal only": 0.0
+        }
+      }
+    },
+    "unused UNSW records, February": {
+      "kind": "same",
+      "distinct_flows": {
+        "normal": 571513,
+        "attack": 2438
+      },
+      "unfamiliar_flows": {
+        "normal": 0.023353799476127403,
+        "attack": 0.10008203445447088
+      },
+      "files_warned": {
+        "20": {
+          "as they come": 0.0,
+          "normal only": 0.0,
+          "attack only": 0.013,
+          "half and half": 0.002
+        },
+        "50": {
+          "as they come": 0.0,
+          "normal only": 0.0,
+          "attack only": 0.0,
+          "half and half": 0.0
+        },
+        "100": {
+          "as they come": 0.0,
+          "normal only": 0.0,
+          "attack only": 0.0,
+          "half and half": 0.0
+        }
+      }
+    },
+    "BoT-IoT": {
+      "kind": "other",
+      "distinct_flows": {
+        "normal": 7965,
+        "attack": 261122
+      },
+      "unfamiliar_flows": {
+        "normal": 0.9939736346516007,
+        "attack": 0.9260269146222838
+      },
+      "files_warned": {
+        "20": {
+          "as they come": 1.0,
+          "normal only": 1.0,
+          "attack only": 1.0,
+          "half and half": 1.0
+        },
+        "50": {
+          "as they come": 1.0,
+          "normal only": 1.0,
+          "attack only": 1.0,
+          "half and half": 1.0
+        },
+        "100": {
+          "as they come": 1.0,
+          "normal only": 1.0,
+          "attack only": 1.0,
+          "half and half": 1.0
+        }
+      }
+    },
+    "UWF-ZeekData24": {
+      "kind": "other",
+      "distinct_flows": {
+        "normal": 113108,
+        "attack": 582414
+      },
+      "unfamiliar_flows": {
+        "normal": 0.8022244226756728,
+        "attack": 0.9948387229702582
+      },
+      "files_warned": {
+        "20": {
+          "as they come": 1.0,
+          "normal only": 1.0,
+          "attack only": 1.0,
+          "half and half": 1.0
+        },
+        "50": {
+          "as they come": 1.0,
+          "normal only": 1.0,
+          "attack only": 1.0,
+          "half and half": 1.0
+        },
+        "100": {
+          "as they come": 1.0,
+          "normal only": 1.0,
+          "attack only": 1.0,
+          "half and half": 1.0
+        }
+      }
+    },
+    "UWF-ZeekDataFall22": {
+      "kind": "other",
+      "distinct_flows": {
+        "normal": 27211,
+        "attack": 13825
+      },
+      "unfamiliar_flows": {
+        "normal": 0.6642534269229355,
+        "attack": 0.9746835443037974
+      },
+      "files_warned": {
+        "20": {
+          "as they come": 1.0,
+          "normal only": 0.999,
+          "attack only": 1.0,
+          "half and half": 1.0
+        },
+        "50": {
+          "as they come": 1.0,
+          "normal only": 1.0,
+          "attack only": 1.0,
+          "half and half": 1.0
+        },
+        "100": {
+          "as they come": 1.0,
+          "normal only": 1.0,
+          "attack only": 1.0,
+          "half and half": 1.0
+        }
+      }
+    },
+    "UWF-ZeekDataFall24-2": {
+      "kind": "other",
+      "distinct_flows": {
+        "normal": 60678,
+        "attack": 13687
+      },
+      "unfamiliar_flows": {
+        "normal": 0.8259995385477439,
+        "attack": 0.9934974793599766
+      },
+      "files_warned": {
+        "20": {
+          "as they come": 1.0,
+          "normal only": 1.0,
+          "attack only": 1.0,
+          "half and half": 1.0
+        },
+        "50": {
+          "as they come": 1.0,
+          "normal only": 1.0,
+          "attack only": 1.0,
+          "half and half": 1.0
+        },
+        "100": {
+          "as they come": 1.0,
+          "normal only": 1.0,
+          "attack only": 1.0,
+          "half and half": 1.0
+        }
+      }
+    },
+    "UWF-ZeekDataSum25-1": {
+      "kind": "other",
+      "distinct_flows": {
+        "normal": 18797,
+        "attack": 456972
+      },
+      "unfamiliar_flows": {
+        "normal": 0.2847794860882056,
+        "attack": 0.9978576367917509
+      },
+      "files_warned": {
+        "20": {
+          "as they come": 1.0,
+          "normal only": 0.539,
+          "attack only": 1.0,
+          "half and half": 1.0
+        },
+        "50": {
+          "as they come": 1.0,
+          "normal only": 0.458,
+          "attack only": 1.0,
+          "half and half": 1.0
+        },
+        "100": {
+          "as they come": 1.0,
+          "normal only": 0.391,
+          "attack only": 1.0,
+          "half and half": 1.0
+        }
+      }
+    }
+  },
+  "classifier_on_official_test_file": {
+    "unfamiliar": {
+      "flows": 2156,
+      "wrong_category": 0.10992578849721707,
+      "attacks_called_normal": 34
+    },
+    "familiar": {
+      "flows": 80176,
+      "wrong_category": 0.24038365595689484,
+      "attacks_called_normal": 1036
+    }
+  },
+  "rule": {
+    "same_network_files_warned": {
+      "official test file": 0.0,
+      "unused UNSW records, January": 0.0,
+      "unused UNSW records, February": 0.0
+    },
+    "other_network_files_warned": {
+      "BoT-IoT": 1.0,
+      "UWF-ZeekData": 1.0
+    },
+    "outcome": "adopted"
+  }
+}

@@ -1,0 +1,47 @@
+{
+  "plan": "Descriptive details of the category lists of scripts/category_sets_v1.py on the official test file (26 Dec 2026).\n\nNothing is chosen here: the limits are the saved ones. It adds the length of the list for each true category, and how often the\nlist holds the right category by its length, so a reader can see what a short list is worth.\nOutput: results/category_sets_v1/details.json\n",
+  "length_by_true_category": {
+    "Analysis": 3.3367799113737076,
+    "Backdoor": 3.554030874785592,
+    "DoS": 2.49523110785033,
+    "Exploits": 1.7306863097376932,
+    "Fuzzers": 1.770372814252722,
+    "Generic": 1.0163213396216417,
+    "Normal": 1.1895135135135135,
+    "Reconnaissance": 1.3046338672768878,
+    "Shellcode": 1.4312169312169312,
+    "Worms": 1.2954545454545454
+  },
+  "alerts": "flows the classifier calls an attack",
+  "alerts_by_length": {
+    "1": {
+      "flows": 41019,
+      "list_right": 0.7560155050098735,
+      "single_answer_right": 0.7560155050098735
+    },
+    "2": {
+      "flows": 5936,
+      "list_right": 0.511455525606469,
+      "single_answer_right": 0.32985175202156336
+    },
+    "3": {
+      "flows": 2601,
+      "list_right": 0.6243752402921953,
+      "single_answer_right": 0.3087274125336409
+    },
+    "4": {
+      "flows": 2820,
+      "list_right": 0.7854609929078015,
+      "single_answer_right": 0.3198581560283688
+    },
+    "5": {
+      "flows": 939,
+      "list_right": 0.7263045793397231,
+      "single_answer_right": 0.21405750798722045
+    }
+  },
+  "macro_average": {
+    "list": 0.8366449691151091,
+    "single_answer": 0.5920162322692522
+  }
+}

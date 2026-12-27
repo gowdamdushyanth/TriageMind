@@ -70,19 +70,24 @@ REVIEWERS = ("Who rated: human reviewers found through a contact of the team, wh
              "check. The team did not change any rating.")
 SEVERITY_TEST = "results/human_study_v1/severity_fresh150/summary.json"  # the formula on 150 new alerts
 SEVERITY_TEST_MODELS = {"v3": "R(x), learned weights", "v2": "R(x), earlier weights", "initial": "R(x), starting weights"}
-SEVERITY_SETTINGS = "results/severity_settings_v2/summary.json"  # every setting on all 450 rated alerts
+SEVERITY_SETTINGS = "results/severity_baselines_v1/summary.json"  # every way of rating on all 450 rated alerts, with the classifier of the app
 SEVERITY_NOW = "TriageMind now"
 
 
+SEVERITY_WAYS = {"learned": SEVERITY_NOW, "r_x_refit": "R(x), searched again", "r_x_app": "R(x), learned weights", "r_x_synopsis_start": "R(x), starting weights",
+                 "category_table": "Fixed level per type", "always_low": "Always answering Low"}  # the same rows as the severity table of the report
+
+
 def severity_rows(result: dict) -> pd.DataFrame:
-    """One row per severity setting on the 450 rated alerts. The app's model is cross-validated over ten repeats, so its counts are averages."""
+    """One row per way of rating the 450 alerts. Anything learned is cross-validated over ten repeats, so its counts are averages."""
     rows = []
-    for key, name in {"v5": SEVERITY_NOW, **SEVERITY_TEST_MODELS, "always_low": "Always answering Low"}.items():
-        scores = result["settings"][key]["three_levels"]
+    for key, name in SEVERITY_WAYS.items():
+        scores = result["cross_validated"][key]
         low, high = scores["macro_f1_ci95"]
+        truth = scores["confusion_rows_truth"]  # rows: people, columns: this way of rating; Low, Medium, High or Critical
+        right, caught, false_high = (int(count + 0.5 + 1e-9) for count in (truth[0][0] + truth[1][1] + truth[2][2], truth[2][2], truth[0][2] + truth[1][2]))
         rows.append({"settings": name, "macro-F1": scores["macro_f1"]["mean"], "95% interval": f"{low:.2f} to {high:.2f}", "accuracy": scores["accuracy"]["mean"],
-                     "right": round(scores["right"]), "serious alerts caught": round(scores["serious_caught"]["mean"] * result["serious_alerts"]),
-                     "false High alerts": round(scores["false_high_alerts"])})
+                     "right": right, "serious alerts caught": caught, "false High alerts": false_high})
     return pd.DataFrame(rows)
 
 

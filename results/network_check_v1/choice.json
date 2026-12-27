@@ -1,0 +1,112 @@
+{
+  "created_local": "2026-12-27T11:21:05",
+  "plan": "A warning for data from another network (plan fixed 27 Dec 2026, before any score was calculated).\n\nWhy: trained on UNSW-NB15, the shared-field model ranks the traffic of ToN-IoT and BoT-IoT worse than chance\n(results/cross_dataset_adaptation_v1), and the app does not say so when a file from another network is uploaded. Published\nwork asks a model to notice this itself (Rabanser et al., NeurIPS 2019; Yang et al., CADE, USENIX Security 2021), and existing\ndetectors found a good part of the unknown attack traffic (Corsini and Yang, IEEE CNS 2023). It is measured before it is used.\n(Corrected after the run, 27 Dec 2026: the first text said wrongly that Corsini and Yang found such methods to work badly.\nNothing in the method, the data or the rule was changed.)\nCheck   src/pipeline/network_check.py: six shared fields, one score per flow; a flow above the cut-off is \"unfamiliar\"; a file is\n        warned about when enough of its flows are unfamiliar.\nData    All flows are de-duplicated on the six fields. Reference and cut-offs: official UNSW-NB15 training file only.\nStep 1  choose (development): fit on 80% of the distinct training flows; cut-off = 99th percentile of the scores of the other\n        20%. Three methods: \"range\" (each number within what was seen for the protocol), \"isolation\" (isolation forest),\n        \"neighbour\" (distance to the 5th nearest training flow of the protocol). The development network is ToN-IoT. Chosen: the\n        method that finds the largest share of ToN-IoT flows (mean of normal and attack traffic) unfamiliar; if a simpler one\n        (order above) is within 0.02, the simpler one.\n        File rule: at least 3 unfamiliar flows and a share of at least s. s = the smallest of 5, 10, 15, 20, 30, 50% for which at\n        most 1% of 1,000 random files of 50 held-out training flows are warned about, for mixed files and for files of each\n        single category with at least 50 held-out flows. If even 50% does not reach this, the file rule is not used.\n        The method is then fitted on the whole training file; the cut-off stays.\nStep 2  evaluate (once): files of 20, 50 and 100 flows, 1,000 of each kind.\n        Same network (warnings are false): the official test file; the unused records of the full UNSW-NB15 files, January and\n        February session apart; mixed as they come and half attack, half normal.\n        Other networks (warnings are right): BoT-IoT (recorded with the same tool as UNSW-NB15) and the four UWF-ZeekData\n        releases (another tool); normal only, attack only, half and half.\n        Also, on the official test file: is the app's classifier wrong more often on unfamiliar flows? (its saved predictions)\nRule    adopted as a warning in the app if, for files of 50 flows, at most 5% are warned about on each same-network set and at\n        least 80% on BoT-IoT and on UWF-ZeekData (half and half; mean of the four releases). If only the same-network part holds,\n        the result is reported and the app shows the unfamiliar flows without a promise about other networks. If the\n        same-network part fails, nothing is shown.\nLimits  A familiar flow is no proof: two networks can share the shape of their flows and still differ in what an attack looks\n        like. The app needs all 42 fields; the check uses six, because only these exist in every data set.\n\nUsage: python scripts/evaluate_network_check_v1.py choose | evaluate\nOutput: configs/network_check_v1.json, models/network_check_v1/check.joblib (not in git), results/network_check_v1/\n",
+  "methods": {
+    "range": {
+      "cutoff": 1.0,
+      "held_out_training_unfamiliar": 0.0,
+      "ton_iot_unfamiliar": {
+        "normal": 0.0,
+        "attack": 0.0,
+        "mean": 0.0
+      }
+    },
+    "isolation": {
+      "cutoff": 0.6710538738385243,
+      "held_out_training_unfamiliar": 0.00995740762058248,
+      "ton_iot_unfamiliar": {
+        "normal": 0.1518932501516333,
+        "attack": 0.0017024469067405356,
+        "mean": 0.07679784852918692
+      }
+    },
+    "neighbour": {
+      "cutoff": 0.2895473562062154,
+      "held_out_training_unfamiliar": 0.010014964890065614,
+      "ton_iot_unfamiliar": {
+        "normal": 0.966120786760246,
+        "attack": 0.9570637119113573,
+        "mean": 0.9615922493358017
+      }
+    }
+  },
+  "chosen": "neighbour",
+  "distinct_training_flows": 86690,
+  "held_out": 17374,
+  "ton_iot_flows": 92394,
+  "false_file_warnings_held_out_training": {
+    "5%": {
+      "mixed": 0.007,
+      "Analysis": 0.014,
+      "Backdoor": 0.312,
+      "DoS": 0.397,
+      "Exploits": 0.103,
+      "Fuzzers": 0.006,
+      "Generic": 0.937,
+      "Normal": 0.0,
+      "Reconnaissance": 0.0,
+      "Shellcode": 0.0
+    },
+    "10%": {
+      "mixed": 0.0,
+      "Analysis": 0.0,
+      "Backdoor": 0.019,
+      "DoS": 0.062,
+      "Exploits": 0.002,
+      "Fuzzers": 0.0,
+      "Generic": 0.639,
+      "Normal": 0.0,
+      "Reconnaissance": 0.0,
+      "Shellcode": 0.0
+    },
+    "15%": {
+      "mixed": 0.0,
+      "Analysis": 0.0,
+      "Backdoor": 0.0,
+      "DoS": 0.0,
+      "Exploits": 0.0,
+      "Fuzzers": 0.0,
+      "Generic": 0.105,
+      "Normal": 0.0,
+      "Reconnaissance": 0.0,
+      "Shellcode": 0.0
+    },
+    "20%": {
+      "mixed": 0.0,
+      "Analysis": 0.0,
+      "Backdoor": 0.0,
+      "DoS": 0.0,
+      "Exploits": 0.0,
+      "Fuzzers": 0.0,
+      "Generic": 0.011,
+      "Normal": 0.0,
+      "Reconnaissance": 0.0,
+      "Shellcode": 0.0
+    },
+    "30%": {
+      "mixed": 0.0,
+      "Analysis": 0.0,
+      "Backdoor": 0.0,
+      "DoS": 0.0,
+      "Exploits": 0.0,
+      "Fuzzers": 0.0,
+      "Generic": 0.0,
+      "Normal": 0.0,
+      "Reconnaissance": 0.0,
+      "Shellcode": 0.0
+    },
+    "50%": {
+      "mixed": 0.0,
+      "Analysis": 0.0,
+      "Backdoor": 0.0,
+      "DoS": 0.0,
+      "Exploits": 0.0,
+      "Fuzzers": 0.0,
+      "Generic": 0.0,
+      "Normal": 0.0,
+      "Reconnaissance": 0.0,
+      "Shellcode": 0.0
+    }
+  },
+  "share": 0.3
+}

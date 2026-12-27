@@ -1,0 +1,35 @@
+{
+  "experiment": "stress_test_answers_v1",
+  "plan": "Stress test of the answer checks: damaged and hostile language-model answers (26 Dec 2026).\n\nEach answer starts as a real answer of the first Gemini run and is then damaged at random. The verifier, the support check and\nthe citation completion must never crash, and the verifier must reject:\n  - an answer that is not the agreed JSON object;\n  - a statement that cites a line which was not in the prompt, or no line at all;\n  - a technique that was not among the retrieved candidates, or whose name does not belong to its ID.\nCompletion may only add references that exist, and must leave everything else as it was.\nUsage: python scripts/stress_test_answers_v1.py   -> results/stress_test_v1/summary_answers.json (nothing is sent anywhere)\n",
+  "answers": 3200,
+  "by_kind": {
+    "unchanged": {
+      "REVIEW_REQUIRED": 400
+    },
+    "junk value": {
+      "REJECTED": 390,
+      "REVIEW_REQUIRED": 10
+    },
+    "odd text": {
+      "REVIEW_REQUIRED": 400
+    },
+    "cut text": {
+      "REJECTED": 400
+    },
+    "extra field": {
+      "REJECTED": 400
+    },
+    "invented technique": {
+      "REJECTED": 400
+    },
+    "no line": {
+      "REJECTED": 400
+    },
+    "unknown line": {
+      "REJECTED": 400
+    }
+  },
+  "problems": 0,
+  "first_problems": [],
+  "runtime_seconds": 46.5
+}

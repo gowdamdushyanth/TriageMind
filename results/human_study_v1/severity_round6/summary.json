@@ -1,0 +1,66 @@
+{
+  "experiment": "severity_round6_v1",
+  "created_local": "2026-12-27T14:03:26",
+  "design": "Severity round 6: strong and medium-size replies, rated with a clear border between High and Critical (27 Dec 2026).\n\nWhy     The rounds contradict each other for replies between 100,000 and 800,000 bytes: in round 3 most such alerts were Critical, in\n        round 4 none. The reviewers' guide explains this: its lines for High (\"a service that answered, payload delivered\") and for\n        Critical (\"a completed session and data returned\") describe the same record. So the guide now has a border in plain words.\nBorder  High: harm is plausible, but the record does not show it. Critical: the record itself shows the effect. It follows public\n        guidance: NIST SP 800-61 Rev. 2 (section 3.2.6) rates an incident by its effect on services and on information, and the US-CERT\n        Federal Incident Notification Guidelines separate a data loss that is only suspected from data that has left a system. The\n        guide names no number of bytes and does not say what level is expected.\n\nDesign, fixed before any of these flows was rated\n  Flows     Attack flows with a completed session (state FIN or CON) on http, ftp, ftp-data, smtp, pop3 or ssh. The dataset replays the\n            same attacks several times, so flows of the same category and service whose reply sizes differ by at most 0.2% count as one\n            attack. Only attacks that no earlier severity round contained are used, one flow for each.\n              strong   Exploits, Generic or Worms with at least 1,000,000 returned bytes. The official test file has no unused ones left, so\n                       they come from the official training file. A seeded choice of 25.\n              medium   Exploits or Worms with 400,000 to 799,999 returned bytes from the official test file: all there are.\n            Shuffled together. Seed 20261227.\n  Ratings   reviewers 1 and 2 alone, with the same cards as before and the guide with the border; reviewer 3 rates the disagreements\n            blind; median. The reviewers are not told that there are two groups, how the cases were chosen or what level is expected.\n  Reported  for each group: level counts and the share labelled Critical (Wilson 95%). Agreement of reviewers 1 and 2.\n  Reading   for each group: \"supported\" if the lower end of the interval is at least 0.5; \"partly supported\" if the share is at least\n            0.5; otherwise \"not supported\" (as in round 5).\n  Then      strong tests the app's rule (800,000 bytes) on alerts from another file. If medium is \"supported\", the limit falls to\n            400,000 bytes for alerts that the app itself calls Exploits or Worms. Otherwise the rule stays as it is.\n  Limits    The classifier was trained on the training file, so the app's own answer is not scored for the strong group; only the rule's\n            fields are used there. All flows were chosen for their large replies: the level counts do not describe real traffic. The\n            guide changed, so this round is not pooled with the earlier ones.\n\nUsage: python scripts/severity_round6_v1.py build | check | third | evaluate (once)\n",
+  "flows": 47,
+  "labelled": 47,
+  "exact_agreement_r1_r2": 37,
+  "rated_by_r3": 10,
+  "agreement_r1_r2": {
+    "cases": 47,
+    "sufficiency_agreement": 1.0,
+    "sufficiency_kappa": null,
+    "both_sufficient": 47,
+    "severity_percent_agreement": 0.7872340425531915,
+    "severity_kappa": 0.1328413284132841,
+    "severity_kappa_ci95": [
+      0.0,
+      0.40506329113924056
+    ],
+    "severity_quadratic_weighted_kappa": 0.13284132841328422,
+    "severity_quadratic_weighted_kappa_ci95": [
+      0.0,
+      0.40506329113924044
+    ]
+  },
+  "groups": {
+    "medium": {
+      "alerts": 22,
+      "critical": 21,
+      "wilson_95": [
+        0.7820195397089796,
+        0.991930572468161
+      ],
+      "reading": "supported",
+      "level_counts": {
+        "Low": 0,
+        "Medium": 0,
+        "High": 1,
+        "Critical": 21
+      }
+    },
+    "strong": {
+      "alerts": 25,
+      "critical": 25,
+      "wilson_95": [
+        0.866807747239609,
+        1.0
+      ],
+      "reading": "supported",
+      "level_counts": {
+        "Low": 0,
+        "Medium": 0,
+        "High": 0,
+        "Critical": 25
+      }
+    }
+  },
+  "app_levels_medium": {
+    "High": 22
+  },
+  "returned_sha256": {
+    "reviewer_1_round6.csv": "c32eaa59a1041f28fbe67b4725dfe6c4668a0293fb5c3843f733a530ef35f9c6",
+    "reviewer_2_round6.csv": "387f05ed539913fe2dd25046a16f49a0735279fce113c0befd8fb3f3d7c0e58a",
+    "reviewer_3_round6.csv": "25b2ea104844162ef26ac4385354e489ecd940cd0540fc2421d333200c9fa63f"
+  }
+}

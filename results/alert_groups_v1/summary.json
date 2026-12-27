@@ -1,0 +1,136 @@
+{
+  "experiment": "alert_groups_v1",
+  "created_local": "2026-12-27T15:28:28",
+  "plan": "How many alerts does an analyst have to open if alerts that look the same are checked as a group? (27 Dec 2026)\n\nAsked by the guide (points 41 and 42): less work for analysts without less safety. 57.6% of the official test flows go to an analyst, mostly\nbecause no ATT&CK technique is sure enough, and many of these alerts are nearly the same. Grouping such alerts is an established remedy\n(Julisch 2003; Inam et al. 2025). The rule is in src/pipeline/alert_groups.py. The decisions of the app do not change.\n\nWhat was known before this plan (training file only, with held-out predictions; the test file was not opened)\n  Queue      122,020 training alerts that the app does not close as normal traffic, 1,029 groups.\n  Compared   opening 3, 5, 8 or 10 alerts of a group, spread over the classifier's chance of an attack, and splitting a group with mixed\n             answers in the middle of this order or at the field that separates the answers best; also random picks without splitting.\n  Choice     the fewest opened alerts among the ways that closed no attack by mistake: 10 alerts, split in the middle. It opened 16.2%.\n\nTest (official test file, once)\n  Queue      the 47,401 alerts that the app sends to an analyst (results/analyst_workload_v1/per_flow.csv.gz).\n  Analyst    simulated: the answer for an opened alert is the dataset's label, attack or normal. A second simulation gives a wrong answer\n             for 5%, 10% or 20% of the opened alerts at random (five repeats, seed 20261227), beside opening every alert with the same errors.\n  Measures   alerts opened; attacks closed by mistake because of the group's answer; normal flows that get the answer \"attack\" from their\n             group; groups at the start and at the end; share of alerts in a finished group whose attack type is the group's most common one.\n  Compared   the same way of checking with (1) only identical flows in a group, (2) one group per predicted category, (3) as many random\n             groups as the rule makes.\n  Batches    the queue in random order cut into files of 100, 500, 1,000 and 5,000 alerts: how many alerts are opened then?\n  Reading    the app offers the grouped queue if at most half of the queue is opened and at most 0.1% of its attacks are closed by mistake.\n  Limit      the official file has no times and repeats some attacks many times. A real analyst can be wrong, and the benefit for real people\n             has not been measured.\n\nUsage: python -I scripts/evaluate_alert_groups_v1.py training   the figures above, on the training file\n       python -I scripts/evaluate_alert_groups_v1.py test       once -> results/alert_groups_v1/summary.json\n",
+  "most_opened_per_group": 10,
+  "queue": {
+    "alerts": 47401,
+    "attacks": 37563,
+    "normal": 9838,
+    "groups": 807,
+    "groups_of_one": 176,
+    "largest_groups": [
+      18146,
+      2534,
+      1691,
+      1271,
+      1254
+    ],
+    "share_in_the_100_largest_groups": 0.8705934473956246
+  },
+  "grouped_queue": {
+    "alerts": 47401,
+    "opened": 15996,
+    "opened_share": 0.3374612349950423,
+    "groups_at_the_start": 807,
+    "groups_at_the_end": 2088,
+    "attacks_closed_by_mistake": 317,
+    "attacks_closed_by_mistake_share": 0.008439155552005964,
+    "of_these_never_opened": 317,
+    "normal_called_attack": 57,
+    "normal_called_attack_share": 0.005793860540760317,
+    "alerts_with_the_most_common_type_of_their_group": 0.7924094428387587
+  },
+  "other_groups": {
+    "only identical flows": {
+      "alerts": 47401,
+      "opened": 39975,
+      "opened_share": 0.8433366384675429,
+      "groups_at_the_start": 21631,
+      "groups_at_the_end": 21631,
+      "attacks_closed_by_mistake": 0,
+      "attacks_closed_by_mistake_share": 0.0,
+      "of_these_never_opened": 0,
+      "normal_called_attack": 0,
+      "normal_called_attack_share": 0.0
+    },
+    "one group per predicted category": {
+      "alerts": 47401,
+      "opened": 13645,
+      "opened_share": 0.28786312525052216,
+      "groups_at_the_start": 10,
+      "groups_at_the_end": 1579,
+      "attacks_closed_by_mistake": 280,
+      "attacks_closed_by_mistake_share": 0.0074541437052418605,
+      "of_these_never_opened": 280,
+      "normal_called_attack": 104,
+      "normal_called_attack_share": 0.010571254319983736
+    },
+    "random groups": {
+      "alerts": 47401,
+      "opened": 20805,
+      "opened_share": 0.43891479082719775,
+      "groups_at_the_start": 807,
+      "groups_at_the_end": 2656,
+      "attacks_closed_by_mistake": 247,
+      "attacks_closed_by_mistake_share": 0.0065756196256954984,
+      "of_these_never_opened": 247,
+      "normal_called_attack": 229,
+      "normal_called_attack_share": 0.023277088839194958
+    }
+  },
+  "analyst_with_errors": {
+    "5%": {
+      "alerts": 47401.0,
+      "opened": 19475.2,
+      "opened_share": 0.4108605303685577,
+      "groups_at_the_start": 807.0,
+      "groups_at_the_end": 2513.4,
+      "attacks_closed_by_mistake": 794.4,
+      "attacks_closed_by_mistake_share": 0.021148470569443335,
+      "of_these_never_opened": 220.8,
+      "normal_called_attack": 462.8,
+      "normal_called_attack_share": 0.04704208172392763,
+      "one_by_one_attacks_closed_by_mistake_share": 0.050656230865479324,
+      "one_by_one_normal_called_attack_share": 0.051941451514535476
+    },
+    "10%": {
+      "alerts": 47401.0,
+      "opened": 23584.6,
+      "opened_share": 0.49755490390498097,
+      "groups_at_the_start": 807.0,
+      "groups_at_the_end": 2998.6,
+      "attacks_closed_by_mistake": 1674.2,
+      "attacks_closed_by_mistake_share": 0.04457045496898544,
+      "of_these_never_opened": 156.2,
+      "normal_called_attack": 901.4,
+      "normal_called_attack_share": 0.09162431388493596,
+      "one_by_one_attacks_closed_by_mistake_share": 0.10099299842930543,
+      "one_by_one_normal_called_attack_share": 0.10154502947753608
+    },
+    "20%": {
+      "alerts": 47401.0,
+      "opened": 37270.8,
+      "opened_share": 0.7862872091306091,
+      "groups_at_the_start": 807.0,
+      "groups_at_the_end": 4606.0,
+      "attacks_closed_by_mistake": 5652.2,
+      "attacks_closed_by_mistake_share": 0.1504725394670287,
+      "of_these_never_opened": 90.0,
+      "normal_called_attack": 1859.8,
+      "normal_called_attack_share": 0.18904248831063225,
+      "one_by_one_attacks_closed_by_mistake_share": 0.19923861246439317,
+      "one_by_one_normal_called_attack_share": 0.20052856271599923
+    }
+  },
+  "files": {
+    "100": {
+      "opened_share": 0.7170312862597835,
+      "attacks_closed_by_mistake_share": 5.324388360887043e-05
+    },
+    "500": {
+      "opened_share": 0.6084470791755449,
+      "attacks_closed_by_mistake_share": 0.0013310970902217607
+    },
+    "1000": {
+      "opened_share": 0.5460011392164722,
+      "attacks_closed_by_mistake_share": 0.002608950296834651
+    },
+    "5000": {
+      "opened_share": 0.44615092508596865,
+      "attacks_closed_by_mistake_share": 0.008306045842983787
+    }
+  },
+  "offered_in_the_app": false,
+  "seconds": 14
+}

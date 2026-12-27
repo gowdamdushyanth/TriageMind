@@ -1,0 +1,83 @@
+{
+  "experiment": "nli_support_v3",
+  "plan": "The entailment models again, on statements that were judged later (plan of 27 Dec 2026, guide's point 39).\n\nWhy       In round 2 (scripts/evaluate_nli_support_v2.py) the largest model separated supported from unsupported claims better than\n          the similarity (AUC 0.87 against 0.77), but only 15 claims were unsupported, so the gain could be chance. The second\n          Gemini run has now been judged by people and gives new claims.\nData      new     claims of the second run (not the recommended actions), with the citations Gemini wrote: every unsupported one and\n                  186 supported ones drawn at random (seed 20261227), because the large model needs seconds per claim. An AUC does\n                  not depend on how many supported claims are drawn.\n          first   the 882 claims of round 2 with their saved scores.\nMeasures  AUC of 1 - P(entailment) and of the similarity, on the new claims and as the mean of both studies weighted by their\n          unsupported claims. Paired bootstrap of the gain, drawn within each study and answer (2,000 draws), 97.5% interval as\n          in round 2 because two models are tried.\nAdoption  a model joins the verifier as a review flag if its AUC on the new claims is at least 0.80, and the interval of the\n          gain over both studies lies above 0. If both pass, the one with the higher AUC on the new claims.\n\nUsage: python -I scripts/evaluate_nli_support_v3.py   -> results/nli_support_v3/summary.json, per_claim.csv\n",
+  "created_local": "2026-12-27T10:06:03",
+  "new_claims": {
+    "claims": 875,
+    "unsupported": 14,
+    "scored": 200
+  },
+  "first_study_claims": {
+    "claims": 882,
+    "unsupported": 15
+  },
+  "models": {
+    "base": {
+      "model": "cross-encoder/nli-deberta-v3-base",
+      "new_claims": {
+        "auc": 0.8936251920122888,
+        "auc_similarity": 0.6382488479262672,
+        "gain": 0.2553763440860216,
+        "gain_ci97_5": [
+          0.0487615207373271,
+          0.44433083717357924
+        ]
+      },
+      "both_studies": {
+        "auc": 0.8568517114363903,
+        "auc_similarity": 0.7077542264697543,
+        "gain": 0.149097484966636,
+        "gain_ci97_5": [
+          0.029495904394604817,
+          0.2712975329502344
+        ]
+      },
+      "seconds_per_claim": 0.10667141650000303,
+      "flags_on_new_claims": {
+        "unsupported_flagged": [
+          13,
+          14
+        ],
+        "supported_flagged": [
+          101,
+          186
+        ]
+      },
+      "passes_the_rule": true
+    },
+    "large": {
+      "model": "MoritzLaurer/DeBERTa-v3-large-mnli-fever-anli-ling-wanli",
+      "new_claims": {
+        "auc": 0.8588709677419356,
+        "auc_similarity": 0.6382488479262672,
+        "gain": 0.22062211981566837,
+        "gain_ci97_5": [
+          0.04569412442396331,
+          0.4093846006144395
+        ]
+      },
+      "both_studies": {
+        "auc": 0.8658662771527509,
+        "auc_similarity": 0.7077542264697543,
+        "gain": 0.1581120506829966,
+        "gain_ci97_5": [
+          0.05014050277573569,
+          0.2729590853222791
+        ]
+      },
+      "seconds_per_claim": 9.228952712999998,
+      "flags_on_new_claims": {
+        "unsupported_flagged": [
+          11,
+          14
+        ],
+        "supported_flagged": [
+          63,
+          186
+        ]
+      },
+      "passes_the_rule": true
+    }
+  },
+  "adopted": "base"
+}

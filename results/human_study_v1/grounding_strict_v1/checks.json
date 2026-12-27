@@ -1,0 +1,276 @@
+{
+  "experiment": "grounding_strict_checks_v1",
+  "plan": "Does the result of the second Gemini review rest on one form or one reviewer? (plan of 27 Dec 2026)\n\nWhy     The forms came back on 27 Dec 2026. Reviewer 1 used repeated sentence patterns for most comments in part A. A result that\n        depends on one form is weak, so it is computed again without that form, for each part and for each reviewer alone.\n        This plan was written before any result was computed.\nChecks  The Grounded Claim Rate, the Unsupported Action Rate, RAG minus LLM-only (95% interval, 10,000 bootstrap samples of\n        flows) and the effect of citation completion are computed again from\n          final              people's final answers, as in scripts/grounding_strict_v1.py evaluate\n          part_a, part_b     the final answers of one part\n          without_r1_part_a  part A from reviewer 2 alone, part B from the final answers\n          reviewer_1, reviewer_2   one reviewer alone, both parts\n        The conclusion about RAG counts as stable if its difference has the same sign, and an interval on the same side of 0 or\n        across it, in \"final\" and \"without_r1_part_a\".\nWord    The automatic check for unsupported mentions (src/ai/support_check.py) was written from the errors of the first study.\ncheck   These statements are new to it. Reported: how many statements that people call unsupported it flags (recall), and how\n        many of its flags people confirm (precision), over the statements as Gemini wrote them.\n\nUsage: python scripts/grounding_strict_checks_v1.py   once, after grounding_strict_v1.py evaluate\n       -> results/human_study_v1/grounding_strict_v1/checks.json\n",
+  "results": {
+    "final": {
+      "rag": {
+        "grounded_claim_rate": 0.986870897155361,
+        "grounded_claim_rate_completed": 0.986870897155361,
+        "unsupported_action_rate": 0.07826086956521738,
+        "completion": {
+          "changed": 33,
+          "repaired": 1,
+          "broken": 0
+        }
+      },
+      "llm_only": {
+        "grounded_claim_rate": 0.9808612440191388,
+        "grounded_claim_rate_completed": 0.9856459330143541,
+        "unsupported_action_rate": 0.05084745762711862,
+        "completion": {
+          "changed": 25,
+          "repaired": 3,
+          "broken": 0
+        }
+      },
+      "rag_minus_llm_only": {
+        "grounded_claim_rate": {
+          "value": 0.006009653136222259,
+          "ci95": [
+            -0.007527584862471071,
+            0.021034039276736815
+          ]
+        },
+        "unsupported_action_rate": {
+          "value": 0.027413411938098764,
+          "ci95": [
+            -0.038162936585348646,
+            0.08845691180283359
+          ]
+        }
+      },
+      "flows": 60,
+      "items": 1166,
+      "answers_no": 31
+    },
+    "part_a": {
+      "rag": {
+        "grounded_claim_rate": 0.9829787234042553,
+        "grounded_claim_rate_completed": 0.9829787234042553,
+        "unsupported_action_rate": 0.0847457627118644,
+        "completion": {
+          "changed": 15,
+          "repaired": 0,
+          "broken": 0
+        }
+      },
+      "llm_only": {
+        "grounded_claim_rate": 0.9852941176470589,
+        "grounded_claim_rate_completed": 0.9852941176470589,
+        "unsupported_action_rate": 0.049180327868852514,
+        "completion": {
+          "changed": 14,
+          "repaired": 0,
+          "broken": 0
+        }
+      },
+      "rag_minus_llm_only": {
+        "grounded_claim_rate": {
+          "value": -0.002315394242803581,
+          "ci95": [
+            -0.016718960595459895,
+            0.012209376372419862
+          ]
+        },
+        "unsupported_action_rate": {
+          "value": 0.03556543484301189,
+          "ci95": [
+            -0.05141242937853108,
+            0.1218771163248076
+          ]
+        }
+      },
+      "flows": 30,
+      "items": 588,
+      "answers_no": 16
+    },
+    "part_b": {
+      "rag": {
+        "grounded_claim_rate": 0.990990990990991,
+        "grounded_claim_rate_completed": 0.990990990990991,
+        "unsupported_action_rate": 0.0714285714285714,
+        "completion": {
+          "changed": 18,
+          "repaired": 1,
+          "broken": 0
+        }
+      },
+      "llm_only": {
+        "grounded_claim_rate": 0.9766355140186916,
+        "grounded_claim_rate_completed": 0.985981308411215,
+        "unsupported_action_rate": 0.052631578947368474,
+        "completion": {
+          "changed": 11,
+          "repaired": 3,
+          "broken": 0
+        }
+      },
+      "rag_minus_llm_only": {
+        "grounded_claim_rate": {
+          "value": 0.01435547697229933,
+          "ci95": [
+            -0.007609128128243583,
+            0.040241955269912845
+          ]
+        },
+        "unsupported_action_rate": {
+          "value": 0.018796992481202923,
+          "ci95": [
+            -0.0773655450100662,
+            0.10526315789473684
+          ]
+        }
+      },
+      "flows": 30,
+      "items": 578,
+      "answers_no": 15
+    },
+    "without_r1_part_a": {
+      "rag": {
+        "grounded_claim_rate": 0.986870897155361,
+        "grounded_claim_rate_completed": 0.986870897155361,
+        "unsupported_action_rate": 0.04347826086956519,
+        "completion": {
+          "changed": 33,
+          "repaired": 1,
+          "broken": 0
+        }
+      },
+      "llm_only": {
+        "grounded_claim_rate": 0.9808612440191388,
+        "grounded_claim_rate_completed": 0.9856459330143541,
+        "unsupported_action_rate": 0.03389830508474578,
+        "completion": {
+          "changed": 25,
+          "repaired": 3,
+          "broken": 0
+        }
+      },
+      "rag_minus_llm_only": {
+        "grounded_claim_rate": {
+          "value": 0.006009653136222259,
+          "ci95": [
+            -0.007527584862471071,
+            0.021034039276736815
+          ]
+        },
+        "unsupported_action_rate": {
+          "value": 0.009579955784819405,
+          "ci95": [
+            -0.04162291885405722,
+            0.05785123966942152
+          ]
+        }
+      },
+      "flows": 60,
+      "items": 1166,
+      "answers_no": 25
+    },
+    "reviewer_1": {
+      "rag": {
+        "grounded_claim_rate": 0.9846827133479212,
+        "grounded_claim_rate_completed": 0.9846827133479212,
+        "unsupported_action_rate": 0.13043478260869568,
+        "completion": {
+          "changed": 33,
+          "repaired": 6,
+          "broken": 0
+        }
+      },
+      "llm_only": {
+        "grounded_claim_rate": 0.9808612440191388,
+        "grounded_claim_rate_completed": 0.9856459330143541,
+        "unsupported_action_rate": 0.0847457627118644,
+        "completion": {
+          "changed": 25,
+          "repaired": 6,
+          "broken": 0
+        }
+      },
+      "rag_minus_llm_only": {
+        "grounded_claim_rate": {
+          "value": 0.0038214693287824675,
+          "ci95": [
+            -0.010174102526878245,
+            0.019201275496372492
+          ]
+        },
+        "unsupported_action_rate": {
+          "value": 0.04568901989683127,
+          "ci95": [
+            -0.029204178400871677,
+            0.11901093894891203
+          ]
+        }
+      },
+      "flows": 60,
+      "items": 1166,
+      "answers_no": 42
+    },
+    "reviewer_2": {
+      "rag": {
+        "grounded_claim_rate": 0.986870897155361,
+        "grounded_claim_rate_completed": 0.986870897155361,
+        "unsupported_action_rate": 0.017391304347826098,
+        "completion": {
+          "changed": 33,
+          "repaired": 1,
+          "broken": 0
+        }
+      },
+      "llm_only": {
+        "grounded_claim_rate": 0.9856459330143541,
+        "grounded_claim_rate_completed": 0.9856459330143541,
+        "unsupported_action_rate": 0.008474576271186418,
+        "completion": {
+          "changed": 25,
+          "repaired": 0,
+          "broken": 0
+        }
+      },
+      "rag_minus_llm_only": {
+        "grounded_claim_rate": {
+          "value": 0.0012249641410069234,
+          "ci95": [
+            -0.012209791088351709,
+            0.016257948553877053
+          ]
+        },
+        "unsupported_action_rate": {
+          "value": 0.00891672807663968,
+          "ci95": [
+            -0.017243014339203118,
+            0.038213349949538705
+          ]
+        }
+      },
+      "flows": 60,
+      "items": 1166,
+      "answers_no": 17
+    }
+  },
+  "stable": {
+    "grounded_claim_rate": true,
+    "unsupported_action_rate": true
+  },
+  "word_check": {
+    "rag": {
+      "statements": 572,
+      "unsupported_for_people": 15,
+      "flagged": 51,
+      "both": 5
+    },
+    "llm_only": {
+      "statements": 536,
+      "unsupported_for_people": 14,
+      "flagged": 51,
+      "both": 7
+    },
+    "both": {
+      "statements": 1108,
+      "unsupported_for_people": 29,
+      "flagged": 102,
+      "both": 12
+    }
+  }
+}

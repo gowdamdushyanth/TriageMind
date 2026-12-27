@@ -2,9 +2,11 @@
 
 import hashlib
 import json
+import re
 from collections import Counter
 from pathlib import Path
 
+import numpy as np
 import pandas as pd
 import streamlit as st
 
@@ -19,17 +21,25 @@ from src.triage.network_classifier import (
 )
 from src.ai.grounding_verifier_v2 import decode_model_response
 from src.ai.live_generator import DEFAULT_MODEL, gemini_configured, make_gemini_generator
-from src.pipeline.flow_triage import DECISION_NO_ATTACK, DEFAULT_CONFIG, FlowInputError, FlowTriagePipeline
+from src.database.db_manager import DatabaseManager
+from src.pipeline import local_detector, network_check
+from src.pipeline.alert_groups import ReviewQueue
+from src.pipeline.flow_triage import DECISION_NO_ATTACK, DEFAULT_CONFIG, OTHER_NETWORK, FlowInputError, FlowTriagePipeline
+from src.risk import second_look
 from src.risk.priority import IMPORTANCE, organisational_priority
 from src.risk.abstention import ABSTENTION_MESSAGE
 
 from . import data as store
 from . import ui
-from .access import audit, require
+from .access import audit, current_user, require
 from .severity_framework_view import PLAIN, score_scale
 
 PIPELINE_EXCLUDED = ["id", "label", "attack_cat"]
-MAX_BATCH_TRIAGE = 100
+MAX_BATCH_TRIAGE = 500
+MIN_TEACH_FLOWS = 100
+GROUP_ANSWERS = ("All shown are attacks", "None shown is an attack", "Only the ones I ticked")
+LEAST_CHANCE = 0.70  # configs/technique_feedback_v1.json
+SEVERAL_NAMES = {"Backdoor": 0.85, "Analysis": 0.78, "DoS": 0.77, "Exploits": 0.37}  # results/recording_truth_v1, at least 30%
 MODE_OFFLINE = "Offline analysis (extractive explanation)"
 MODE_GEMINI = "Gemini analysis (grounded narrative, live API)"
 SESSION_GEMINI_CALL_LIMIT = 30
@@ -37,6 +47,7 @@ SOURCE_SAMPLE = "Sample flows (local UNSW-NB15 test file)"
 SOURCE_UPLOAD = "Upload a CSV file"
 SAMPLE_PER_CATEGORY = 5
 SAMPLE_SEED = 42
+NETWORK_CHECK_ROWS = 5000
 TEST_FILE = Path(__file__).resolve().parents[2] / "data" / "datasets" / "unsw_nb15" / "UNSW_NB15_testing-set.csv"
 
 
@@ -48,6 +59,88 @@ def _load_classifier():
 @st.cache_resource(show_spinner="Loading calibrated classifier, ATT&CK corpus and encoder (offline)...")
 def _load_pipeline():
     return FlowTriagePipeline.from_defaults(retriever=store.retriever())
+
+
+@st.cache_resource(show_spinner=False)
+def _load_network_check():
+    """The check for data from another network and its settings, or None when its file is not on this computer."""
+    root = Path(__file__).resolve().parents[2]
+    settings = json.loads((root / json.loads(DEFAULT_CONFIG.read_text(encoding="utf-8"))["network_check"]).read_text(encoding="utf-8"))
+    check = network_check.load(settings, root)
+    return None if check is None else (check, settings)
+
+
+def _render_network_check(frame: pd.DataFrame) -> bool:
+    """Say whether an uploaded file looks like the network the classifier learned from (results/network_check_v1). True if it does not: then every alert
+    goes to a person."""
+    try:
+        loaded = _load_network_check()
+    except ValueError as error:  # the file is not the recorded one
+        st.error(f"The check for files from another network did not run: {ui.literal(error)}")
+        return False
+    if loaded is None:
+        st.caption("The check for files from another network is not on this computer. scripts/build_app_models_v5.py builds it.")
+        return False
+    fields = list(network_check.FIELDS)
+    if not set(fields) <= set(frame.columns):
+        return False
+    check, settings = loaded
+    part = frame[fields].head(NETWORK_CHECK_ROWS).copy()
+    for name in fields[1:]:
+        part[name] = pd.to_numeric(part[name], errors="coerce")
+    part = part[(part[fields[1:]] >= 0).all(axis=1)]  # the pipeline rejects the other rows with a reason
+    if len(part) < settings["file_at_least"]:
+        return False
+    flags = check.unfamiliar(part)
+    count = f"{int(flags.sum()):,} of {len(flags):,} flows"
+    if network_check.file_warning(flags, settings["file_share"], settings["file_at_least"]):
+        st.error(f"**This file does not look like the network TriageMind learned from.** {count} are unlike its training data. On three other networks a "
+                 "model trained on the same data was worse than guessing until it got examples from there. **So every alert of this file goes to a person: TriageMind "
+                 "closes nothing and recommends nothing here.** Do not rely on the attack types and levels below.", icon=":material/warning:")
+        _render_teach_network(frame)
+        return True
+    st.caption(f"Network check: this file looks like the training data ({count} look unusual). That is no proof that every answer is right.")
+    return False
+
+
+def _render_teach_network(frame: pd.DataFrame) -> None:
+    """Twenty typical flows for the analyst to label, and a small detector for this network trained on them (src/pipeline/local_detector.py)."""
+    flows = local_detector.usable(frame.head(local_detector.LARGEST))
+    count = local_detector.LABELS
+    if len(flows) < MIN_TEACH_FLOWS:
+        st.caption(f"What helps: labels from this network. With at least {MIN_TEACH_FLOWS} flows in the file, this page picks {count} typical ones to label.")
+        return
+    with st.expander(f"Teach TriageMind this network with {count} answers", icon=":material/school:"):
+        st.write(f"These {count} flows stand for {count} groups of similar flows in your file. **Tick every flow that is an attack.** The others count as normal traffic. "
+                 "A small detector then learns from your answers and scores every flow of the file.")
+        key = hashlib.sha256(pd.util.hash_pandas_object(flows).to_numpy().tobytes()).hexdigest()[:16]
+        if st.session_state.get("teach_key") != key:
+            st.session_state["teach_key"], st.session_state["teach_rows"] = key, local_detector.flows_to_label(flows)
+            st.session_state.pop("teach_result", None)
+        rows = st.session_state["teach_rows"]
+        table = flows.iloc[rows].reset_index(drop=True)
+        table.insert(0, "attack", False)
+        edited = st.data_editor(table, hide_index=True, width="stretch", height="content", key=f"teach_{key}", disabled=list(local_detector.FIELDS), column_config=_FLOW_COLUMNS | {
+            "attack": st.column_config.CheckboxColumn("Attack?")})
+        looked = st.checkbox(f"I looked at all {count} flows", key=f"teach_looked_{key}")
+        if st.button("Learn from my answers", key="teach_button", disabled=not looked) and require("triage"):
+            given = {row: bool(a) for row, a in zip(rows, edited["attack"])}
+            if (chance := local_detector.attack_chances(flows, given)) is None:
+                st.error("All answers are the same, so nothing can be learned. Use a file that holds both normal flows and attacks.")
+            else:
+                audit("teach_network", f"{len(flows)} flows", f"{sum(given.values())} of {count} labelled flows are attacks")
+                scored = flows.assign(**{"chance of an attack": chance})
+                scored.insert(0, "row", np.flatnonzero(frame.index.isin(flows.index)) + 1)
+                st.session_state["teach_result"] = scored.sort_values("chance of an attack", ascending=False)
+        result = st.session_state.get("teach_result")
+        if result is not None:
+            found = int((result["chance of an attack"] >= 0.5).sum())
+            st.success(f"{found:,} of {len(result):,} flows look like attacks to the new detector.")
+            st.dataframe(result.head(500), hide_index=True, width="stretch", column_config=_FLOW_COLUMNS | {
+                "chance of an attack": st.column_config.ProgressColumn(format="%.2f", min_value=0, max_value=1)})
+            st.download_button("Download all flows with their score (CSV)", data=ui.csv_bytes(result), file_name="triagemind_new_network.csv", mime="text/csv", icon=":material/download:")
+        st.caption("Tested on three public networks: with 20 answers picked this way, the detector's ROC-AUC was 0.92 to 0.93 on average, and 0.73 in the worst of 60 repeats "
+                   "(1.0 is perfect, 0.5 is guessing). It says only whether a flow looks like an attack, not which type. It is kept until you close this tab.")
 
 
 @st.cache_data(show_spinner=False)
@@ -121,15 +214,16 @@ def render_network_flow_classifier() -> None:
             uploaded.seek(0)
             frame = pd.read_csv(uploaded, low_memory=False)
         except Exception as error:  # Show parsing failures in the page.
-            st.error(f"Could not read this CSV: {error}")
+            st.error(f"Could not read this CSV: {ui.literal(error)}")
             return
     if frame.empty:
         st.error("The uploaded file contains no flow records.")
         return
+    other_network = source == SOURCE_UPLOAD and _render_network_check(frame)
 
     triage_tab, diagnostics_tab = st.tabs(["Triage", "Classifier diagnostics (original model)"])
     with triage_tab:
-        _render_integrated_triage(frame)
+        _render_integrated_triage(frame, other_network)
     with diagnostics_tab:
         # Opened on request: it loads a second model and scores every row.
         if st.toggle("Run the original, uncalibrated classifier on these flows", key="flow_diagnostics_on"):
@@ -152,7 +246,7 @@ def _render_classifier_diagnostics(frame: pd.DataFrame) -> None:
         st.info("The original Random Forest is not on this computer. Triage does not need it. To compare with it here, train it with scripts/train_unsw_multiclass.py.")
         return
     except Exception as error:  # Show model/data compatibility failures in the page.
-        st.error(f"Could not classify this CSV: {error}")
+        st.error(f"Could not classify this CSV: {ui.literal(error)}")
         return
 
     distribution = (
@@ -216,7 +310,7 @@ def _render_classifier_diagnostics(frame: pd.DataFrame) -> None:
                     reference,
                 )
             except Exception as error:
-                st.error(f"Sensitivity diagnostic could not run: {error}")
+                st.error(f"Sensitivity diagnostic could not run: {ui.literal(error)}")
             else:
                 sensitivity_display = sensitivity.head(10).copy()
                 for value_column in ("observed_value", "training_reference_value"):
@@ -234,7 +328,7 @@ def _render_classifier_diagnostics(frame: pd.DataFrame) -> None:
                     "feature combinations not observed together in real flows."
                 )
 
-    csv_data = results.to_csv(index=False).encode("utf-8")
+    csv_data = ui.csv_bytes(results)
     st.download_button(
         "Download predictions as CSV",
         data=csv_data,
@@ -271,31 +365,65 @@ def _flow_facts(row: pd.Series) -> None:
     ui.chips(facts)
 
 
+REASON_WORDS = (  # the pipeline's reasons, in words; the downloaded report keeps the exact ones
+    (r"classifier confidence ([\d.]+) < validated threshold ([\d.]+)", "The classifier is only {0:.0%} sure of the type. It needs {1:.0%}."),
+    (r"classifier predicts Normal with confidence ([\d.]+) >= ([\d.]+)", "The classifier sees normal traffic and is {0:.0%} sure. It needs {1:.0%}."),
+    (r"classifier ([\d.]+) >= ([\d.]+)", "The classifier is {0:.0%} sure of the type. It needs {1:.0%}."),
+    (r"mapping confidence ([\d.]+) < threshold ([\d.]+)", "The best technique is not certain enough: C(x) is {0:.2f} and must be at least {1:.2f}."),
+    (r"mapping ([\d.]+) >= ([\d.]+)", "The best technique is certain enough: C(x) is {0:.2f} and must be at least {1:.2f}."),
+    (r"(T[\d.]+) was accepted for (\d+) of (\d+) rated (\w+) alerts: chance ([\d.]+) >= ([\d.]+)",
+     "People accepted {0} for {1} of {2} rated {3} alerts. The chance that it fits is {4:.2f} and must be at least {5:.2f}."),
+    (r"(T[\d.]+) was accepted for (\d+) of (\d+) rated (\w+) alerts: chance ([\d.]+) < ([\d.]+); mapping confidence .*",
+     "The best technique is not certain enough: people accepted {0} for {1} of {2} rated {3} alerts. The chance that it fits is {4:.2f} and must be at least {5:.2f}."),
+    (r"(T[\d.]+) was not rated yet for (\w+) alerts: chance ([\d.]+) < ([\d.]+); mapping confidence .*",
+     "The best technique is not certain enough: nobody has rated {0} for {1} alerts yet. The chance that it fits is {2:.2f} and must be at least {3:.2f}."),
+    (r"nobody has rated a technique for (\w+) alerts yet", "No technique is recommended, because people have not rated any {0} alert yet."),
+    (re.escape(OTHER_NETWORK), "This file does not look like the network TriageMind learned from. So it closes nothing and recommends nothing here: a person decides."),
+    (r"technique ID verified in local corpus", "The technique exists in MITRE ATT&CK."))
+
+
+def reason_words(reason: str) -> str:
+    for pattern, words in REASON_WORDS:
+        if found := re.fullmatch(pattern, reason):
+            return words.format(*(float(g) if "." in g and not g.startswith("T") else g for g in found.groups()))
+    return reason
+
+
 def _render_report(report: dict, frame_row: pd.Series) -> None:
     decision = report["decision"]["outcome"]
     box = st.error if decision == ABSTENTION_MESSAGE else st.success if decision == "Recommendation" else st.info
     box(f"Decision: {decision}")
-    for reason in report["decision"]["reasons"]:
-        st.caption(f"- {reason}")
+    st.caption("\n".join(f"- {reason_words(reason)}" for reason in report["decision"]["reasons"]))
 
     category = report["attack_category"]
     severity = report["severity"]
     left, middle, right = st.columns(3)
     left.metric("Attack category", category["predicted"], f"p = {category['probability']:.3f}", delta_color="off", delta_arrow="off")
+    others = category.get("possible", [])[1:]
+    if others:
+        left.caption(f"Could also be: **{', '.join(others)}**", help="Some attack types look the same in the flow data, so one name is often not "
+                     "enough. In the test data the right type was in this short list for 87% of attacks, and was the single answer for 77%.")
+    if category["predicted"] in SEVERAL_NAMES:
+        left.caption(f"One of several names: {SEVERAL_NAMES[category['predicted']]:.0%} of the {category['predicted']} records in the dataset's full recording are "
+                     "listed there under at least one other attack name too.")
     formula = f"R(x) = {severity['risk_score']:.3f}"
     if "formula_severity" in severity:
         formula = f"formula says {severity['formula_severity']}, {formula}"
     middle.metric("Severity", severity["severity"], formula, delta_color="off", delta_arrow="off")
     mapping = report["confidence"]["mapping_confidence"]
     tau_map = report["confidence"]["mapping_threshold"]
-    right.metric("ATT&CK mapping confidence C(x)", "n/a" if mapping is None else f"{mapping:.3f}",
-                 "no threshold" if tau_map is None else f"needs {tau_map:.3f}", delta_color="off", delta_arrow="off")
+    ranked, chosen_by = report.get("technique_ranking") or [], (report["selected_technique"] or {}).get("chosen_by")
+    if ranked and chosen_by != "present":  # since v10 the ratings of earlier alerts count
+        right.metric(f"Chance that {ranked[0]['technique_id']} fits", f"{ranked[0]['chance']:.2f}", f"needs {LEAST_CHANCE:.2f}", delta_color="off", delta_arrow="off")
+    else:
+        right.metric("ATT&CK mapping confidence C(x)", "n/a" if mapping is None else f"{mapping:.3f}",
+                     "no threshold" if tau_map is None else f"needs {tau_map:.3f}", delta_color="off", delta_arrow="off")
     if decision == DECISION_NO_ATTACK:
         st.caption("The classifier sees no attack, so this severity leads to no action. It is shown for openness. A busy normal flow can still get Medium or High, "
                    "because severity also looks at how much traffic there is.")
     labels = {c: frame_row[c] for c in ("attack_cat", "label") if c in frame_row.index}
     if labels:
-        st.caption("Dataset label, for reference only: " + ", ".join(f"{k} = {v}" for k, v in labels.items()))
+        st.caption("Dataset label, for reference only: " + ", ".join(f"{k} = {ui.literal(v)}" for k, v in labels.items()))
 
     why, attack, explanation, evidence, technical = st.tabs(["Why this severity", "ATT&CK techniques", "Explanation and actions",
                                                              "Evidence", "Technical details"])
@@ -322,12 +450,49 @@ def _render_report(report: dict, frame_row: pd.Series) -> None:
         st.json(report["confidence"], expanded=False)
         st.markdown("**Trace: input hash, file hashes, settings and timings**")
         st.json(report["trace"], expanded=False)
+    _render_decision(report)
     st.download_button(
         "Download this report (JSON)",
         data=json.dumps(report, indent=2, default=str).encode("utf-8"),
         file_name=f"triagemind_flow_report_{report['trace']['input_sha256'][:12]}.json",
         mime="application/json", icon=":material/download:",
     )
+
+
+def _render_decision(report: dict) -> None:
+    """The analyst's own answer, saved next to TriageMind's. Closing an alert that it calls an attack needs a written reason."""
+    fingerprint, category = report["trace"]["input_sha256"], report["attack_category"]
+    key = fingerprint[:16]
+    with st.container(border=True):
+        st.markdown("#### Your decision")
+        earlier = DatabaseManager().get_flow_decisions(fingerprint, limit=1)
+        if earlier:
+            last = earlier[0]
+            st.success(f"Saved: **{second_look.ANALYST_WORDS[last['analyst_says']]}**, **{second_look.ACTIONS[last['action']].lower()}** "
+                       f"({last['username']}, {last['created_at'][:16].replace('T', ' ')} UTC). A new answer is added; the old one stays in the list.")
+        left, right = st.columns(2)
+        says = left.radio("Is this an attack?", list(second_look.ANALYST_WORDS), index=None, horizontal=True, key=f"says_{key}", format_func=second_look.ANALYST_WORDS.get)
+        action = right.radio("What do you do with the alert?", list(second_look.ACTIONS), index=None, horizontal=True, key=f"action_{key}", format_func=second_look.ACTIONS.get)
+        asked = second_look.needs_reason(action, category["predicted"])
+        if asked:
+            signals = ", ".join(f"{_field_words(f['feature'])} ({f['value']:,.6g})" if isinstance(f["value"], (int, float)) else _field_words(f["feature"]) for f in report["supporting_features"][:3])
+            st.warning(f"**Take a second look.** TriageMind calls this an attack: {category['predicted']}, {category['probability']:.0%} sure. "
+                       + (f"Strongest signals: {signals}. " if signals else "")
+                       + "In our timed study, people closed 40 of 60 real attacks, and TriageMind had called 39 of those 40 an attack.")
+        reason = st.text_input("Why is it safe to close?" if asked else "Note (optional)", key=f"reason_{key}", max_chars=500,
+                               placeholder="for example: nightly backup between two known servers" if asked else "")
+        if st.button("Save my decision", key="save_decision", icon=":material/save:") and require("triage"):
+            missing = second_look.problem(says, action, reason, category["predicted"])
+            if missing:
+                st.error(missing)
+            elif DatabaseManager().save_flow_decision(current_user(), {
+                    "input_sha256": fingerprint, "flow_id": str(report.get("flow_id") or ""), "tm_category": category["predicted"],
+                    "tm_probability": float(category["probability"]), "tm_severity": report["severity"]["severity"],
+                    "tm_decision": report["decision"]["outcome"], "analyst_says": says, "action": action, "reason": reason.strip()}):
+                audit("analyst_decision", f"flow {report.get('flow_id') or key}", f"{action}; says {says}; TriageMind: {category['predicted']}")
+                st.rerun()
+            else:
+                st.error("The decision could not be saved.")
 
 
 FIELD_WORDS = {
@@ -360,9 +525,13 @@ def _render_level(severity: dict) -> None:
     ui.show(ui.bars(frame, "level", "chance", fmt=".0%", domain=(0, 1.15), colors={k: ui.SEVERITY_COLORS[k] for k in chances}), "How likely each level is")
     if severity["severity"] == "Critical":
         if severity.get("critical_reason"):
-            st.caption(f"High becomes Critical because of a rule learned from 530 rated alerts: {severity['critical_reason']}.")
+            origin = f"tested on {severity['critical_rule_tested_on']}" if severity.get("critical_rule_tested_on") else "learned from 530 rated alerts"
+            st.caption(f"High becomes Critical because of a rule {origin}: {severity['critical_reason']}.")
         else:
             st.caption(f"High becomes Critical because R(x) is at least {severity['severity_thresholds'][2]:.2f}.")
+    if severity.get("possible_critical"):
+        st.warning(f"This High alert may be Critical: {severity['possible_critical']}. Reviewers called such alerts Critical in one round and High in "
+                   "another, so the level stays High. Read it first.")
     reasons = pd.DataFrame([{"reason": _field_words(r["field"]), "field": r["field"], "value": f"{r['value']:,.6g}", "adds": r["moved"]} for r in severity["level_reasons"]])
     if not reasons.empty:
         ui.show(ui.bars(reasons, "reason", "adds", fmt="+.1%", title="adds to the chance of this level", tooltip=["reason", "field", "value", "adds"],
@@ -444,6 +613,16 @@ def _render_severity(report: dict) -> None:
         st.write(f"{parts_text}{status}. Treat it as a suggestion, not as ground truth.")
 
 
+def _technique_table(rows: list[dict]) -> None:
+    table = pd.DataFrame(rows)
+    table["tactics"] = [", ".join(t) if isinstance(t, (list, tuple)) else str(t) for t in table["tactics"]]
+    st.dataframe(
+        table[["rank", "technique_id", "name", "tactics", "retrieval_score", "reference_url"]], hide_index=True, width="stretch",
+        column_config={"technique_id": "ID", "name": "technique",
+                       "retrieval_score": st.column_config.ProgressColumn("text similarity", format="%.2f", min_value=0, max_value=1),
+                       "reference_url": st.column_config.LinkColumn("MITRE page", display_text="open")})
+
+
 def _render_techniques(report: dict) -> None:
     selected = report["selected_technique"]
     if selected:
@@ -451,19 +630,58 @@ def _render_techniques(report: dict) -> None:
     else:
         st.info("No technique was selected for this flow. The closest matches are listed for the analyst.")
     method = (report["trace"].get("retrieval_config") or {}).get("method") or "not run"
-    if report["mitre_candidates"]:
-        table = pd.DataFrame(report["mitre_candidates"])
-        table["tactics"] = [", ".join(t) if isinstance(t, (list, tuple)) else str(t) for t in table["tactics"]]
-        st.dataframe(
-            table[["rank", "technique_id", "name", "tactics", "retrieval_score", "reference_url"]], hide_index=True, width="stretch",
-            column_config={"technique_id": "ID", "name": "technique",
-                           "retrieval_score": st.column_config.ProgressColumn("text similarity", format="%.2f", min_value=0, max_value=1),
-                           "reference_url": st.column_config.LinkColumn("MITRE page", display_text="open")})
+    if report.get("technique_ranking"):  # since v10
+        _render_ranking(report)
+        with st.expander("The text search alone"):
+            _technique_table(report["mitre_candidates"] + report.get("more_candidates", []))
+            st.caption(f"Ranking: {method}. These are text matches to ATT&CK descriptions. Gemini gets the first five of this list.")
+    elif report["mitre_candidates"]:
+        _technique_table(report["mitre_candidates"])
+        if report.get("more_candidates"):
+            with st.expander(f"{len(report['more_candidates'])} more suggestions"):
+                _technique_table(report["more_candidates"])
+                st.caption("For the analyst only: the decision and Gemini use the first five. In the study with 60 alerts, the first five held a "
+                           "technique that both reviewers accept for 33 alerts, and the first ten for 41.")
+        st.caption(f"Ranking: {method}. These are text matches to ATT&CK descriptions, not proof that a technique was used.")
     else:
         st.write("No verified candidate was retrieved.")
+    before = report.get("accepted_before")
+    if before:
+        st.markdown(f"**What reviewers accepted for {report['attack_category']['predicted']} alerts**")
+        st.markdown("\n".join(f"- [{t['technique_id']}](https://attack.mitre.org/techniques/{t['technique_id'].replace('.', '/')}) {t['name']}: "
+                              f"{t['accepted']} of {before['alerts']} rated alerts" for t in before["techniques"]))
+        st.caption("A second list for you, from what two reviewers accepted in our study. In a check on 43 alerts, a list made from the other alerts put an accepted "
+                   "technique first for 34; the search did for 19. The decision and Gemini do not use it.")
     if report["rejected_technique_ids"]:
         st.warning(f"Withheld unverifiable IDs: {report['rejected_technique_ids']}")
-    st.caption(f"Ranking: {method}. These are text matches to ATT&CK descriptions, not proof that a technique was used.")
+
+
+def _render_ranking(report: dict) -> None:
+    category = report["attack_category"]["predicted"]
+    rows = [{"technique_id": r["technique_id"], "name": r["name"], "tactics": ", ".join(r["tactics"]), "chance": r["chance"],
+             "ratings": f"{r['accepted']} of {r['rated']}" if r["rated"] else "none yet", "search": str(r["search_rank"] or "not listed"),
+             "reference_url": f"https://attack.mitre.org/techniques/{r['technique_id'].replace('.', '/')}/"} for r in report["technique_ranking"]]
+    st.dataframe(pd.DataFrame(rows), hide_index=True, width="stretch", column_config={
+        "technique_id": "ID", "name": "technique", "chance": st.column_config.ProgressColumn("chance it fits", format="%.2f", min_value=0, max_value=1),
+        "ratings": st.column_config.TextColumn("accepted", help=f"For how many of the rated {category} alerts two reviewers accepted this technique"),
+        "search": st.column_config.TextColumn("search place", help="Place in the text search alone"), "reference_url": st.column_config.LinkColumn("MITRE", display_text="open")})
+    st.caption("The order comes from the text search and from what two reviewers accepted for earlier alerts of the same type. In a check on 60 alerts, leaving out one at a "
+               "time, the first technique was accepted for 34; with the search alone, for 19. A technique is a suggestion, not proof that it was used.")
+
+
+MARKS = {  # the verifier's advisory flags about one statement, in words for the analyst
+    "field_not_in_cited_evidence": "names a field that its lines do not show", "value_not_in_cited_evidence": "gives a number that its lines do not show",
+    "category_not_in_cited_evidence": "names an attack type that its lines do not show", "technique_not_in_cited_evidence": "names a technique that its lines do not show",
+    "indicator_not_in_cited_evidence": "names an address or a hash that its lines do not show", "timestamp_not_in_cited_evidence": "gives a time that its lines do not show",
+    "weak_support_by_entailment": "may not follow from its lines", "no_reason_in_cited_evidence": "its lines give no reason for this step", "possible_source_outcome_contradiction": "may contradict its lines",
+    "absence_claim_requires_human_review": "says that something is missing", "causal_claim_requires_human_review": "claims a cause",
+    "absolute_claim_requires_human_review": "sounds certain", "instruction_like_text_requires_review": "reads like an instruction"}
+
+
+def review_marks(flags: list[str], field: str, index: int) -> list[str]:
+    """What the analyst should check in one statement, from the verifier's flags such as 'value_not_in_cited_evidence:hypotheses[0]'."""
+    names = [flag.split(":", 1)[0] for flag in flags if flag.endswith(f":{field}[{index}]")]
+    return list(dict.fromkeys(MARKS[name] for name in names if name in MARKS))
 
 
 def _render_generation(report: dict) -> None:
@@ -483,20 +701,29 @@ def _render_generation(report: dict) -> None:
             with st.expander("Verifier issues"):
                 st.json(issues)
         return
+    added = sum(len(a["added"]) for a in generation.get("citations_added") or [])
+    if added:
+        st.caption(f"{added} missing citation{'s were' if added > 1 else ' was'} added by a rule, because the statement names what the line says. "
+                   "The words are Gemini's and were not changed.")
     data = decode_model_response(generation["response_text"])
     if data is None:
-        st.write(generation["response_text"])
+        st.write(ui.literal(generation["response_text"]))
         return
+    flags = (generation.get("verifier") or {}).get("flags") or []
     sections = (("summary_claims", "Summary"), ("observed_facts", "Observed facts"),
                 ("hypotheses", "Hypotheses"), ("recommended_actions", "Suggested actions"))
     for field, heading in sections:
         items = data.get(field) or []
         if items:
             st.markdown(f"**{heading}**")
-            for item in items:
+            for index, item in enumerate(items):
                 refs = ", ".join(item.get("evidence_refs", []) or [])
-                extra = f" _(uncertainty: {item['uncertainty']})_" if item.get("uncertainty") else ""
-                st.markdown(f"- {item.get('text', '')}{extra} `[{refs}]`")
+                extra = f" _(uncertainty: {ui.literal(item['uncertainty'])})_" if item.get("uncertainty") else ""
+                check = review_marks(flags, field, index)
+                st.markdown("- " + ui.literal(item.get("text", "")).replace("\n", " ") + f"{extra} `[{refs}]`" + (f"  \n  :orange[**Check:** {'; '.join(check)}.]" if check else ""))
+    if (generation.get("verifier") or {}).get("entailment_check") == "MODEL_NOT_ON_THIS_COMPUTER":
+        st.caption("The model that checks whether a claim follows from its lines is not on this computer, so this check was skipped. "
+                   "`python -m src.ai.entailment_check` downloads it once (about 700 MB).")
     if data.get("mitre_mappings"):
         st.markdown("**Model-proposed ATT&CK mappings (from retrieved candidates only)**")
         st.dataframe(pd.DataFrame(data["mitre_mappings"]).astype(str), hide_index=True, width="stretch")
@@ -564,7 +791,7 @@ def _choose_flow(frame: pd.DataFrame) -> tuple[int, list[int]]:
     return index, positions
 
 
-def _render_integrated_triage(frame: pd.DataFrame) -> None:
+def _render_integrated_triage(frame: pd.DataFrame, other_network: bool) -> None:
     try:
         pipeline = _load_pipeline()
     except Exception as error:  # Missing artifacts or offline model cache.
@@ -575,7 +802,7 @@ def _render_integrated_triage(frame: pd.DataFrame) -> None:
     row = frame.iloc[index]
     _flow_facts(row)
     mode, consent = _analysis_mode_selector()
-    key = _row_key(row)
+    key = f"{_row_key(row)}-{other_network}"
     if st.button("Run triage on this flow", key="integrated_triage_button", type="primary", icon=":material/play_arrow:"):
         flow_id = str(row["id"]) if "id" in frame.columns else f"row-{index + 1}"
         generator = None
@@ -596,16 +823,16 @@ def _render_integrated_triage(frame: pd.DataFrame) -> None:
         try:
             with st.spinner("Running triage" + (" and Gemini generation..." if generator else "...")):
                 report = pipeline.triage(row.drop(labels=_label_columns(frame)).to_dict(), flow_id=flow_id,
-                                         generator=generator)
+                                         generator=generator, other_network=other_network)
             if report.get("generation") is not None:
                 report["generation"]["model"] = getattr(generator, "model", DEFAULT_MODEL)
                 report["analysis_mode"] = "gemini"
             else:
                 report["analysis_mode"] = "offline"
         except FlowInputError as error:
-            st.error(f"Input rejected: {error}")
+            st.error(f"Input rejected: {ui.literal(error)}")
         except Exception as error:  # Keep the page usable on unexpected failures.
-            st.error(f"Triage failed: {error}")
+            st.error(f"Triage failed: {ui.literal(error)}")
         else:
             st.session_state["integrated_report"] = (key, report)
             audit("flow_triage", f"flow {flow_id}", f"{report['decision']['outcome']}; {report['analysis_mode']}")
@@ -614,41 +841,46 @@ def _render_integrated_triage(frame: pd.DataFrame) -> None:
     stored = st.session_state.get("integrated_report")
     if stored and stored[0] == key:
         _render_report(stored[1], row)
-    _render_batch(frame.iloc[shown], pipeline)
+    _render_batch(frame.iloc[shown], pipeline, other_network)
     _render_session_history()
 
 
 def _summary_row(report: dict, name: str) -> dict:
-    candidates = report["mitre_candidates"]
+    techniques = report.get("technique_ranking") or report["mitre_candidates"]
     return {"flow": name, "attack type": report["attack_category"]["predicted"], "probability": report["attack_category"]["probability"],
             "severity": report["severity"]["severity"], "formula": report["severity"].get("formula_severity", ""), "R(x)": report["severity"]["risk_score"],
-            "closest technique": candidates[0]["technique_id"] if candidates else "",
+            "best technique": techniques[0]["technique_id"] if techniques else "",
             "mapping confidence": report["confidence"]["mapping_confidence"], "decision": report["decision"]["outcome"]}
 
 
+_FLOW_COLUMNS = {"proto": "protocol", "dur": "seconds", "spkts": "packets sent", "dpkts": "packets back", "sbytes": "bytes sent", "dbytes": "bytes back"}
 SUMMARY_COLUMNS = {"probability": st.column_config.NumberColumn(format="%.3f"), "R(x)": st.column_config.NumberColumn(format="%.3f"),
                    "mapping confidence": st.column_config.NumberColumn(format="%.3f")}
 
 
-def _render_batch(frame: pd.DataFrame, pipeline: FlowTriagePipeline) -> None:
+def _render_batch(frame: pd.DataFrame, pipeline: FlowTriagePipeline, other_network: bool) -> None:
     with st.expander(f"Triage many flows at once (offline, up to {MAX_BATCH_TRIAGE})", icon=":material/stacks:",
                      expanded="batch_result" in st.session_state):
         limit = min(MAX_BATCH_TRIAGE, len(frame))
         count = int(st.number_input("How many of the flows shown above, from the top", min_value=1, max_value=limit, value=min(20, limit)))
-        source = f"{len(frame)}-{_row_key(frame.iloc[0])}-{_row_key(frame.iloc[-1])}"
+        source = f"{len(frame)}-{_row_key(frame.iloc[0])}-{_row_key(frame.iloc[-1])}-{other_network}"
         if st.button("Run batch triage", key="batch_triage_button") and require("triage"):
             audit("batch_triage", f"{count} flows", "offline")
-            rows, progress = [], st.progress(0.0, text="Starting...")
+            rows, chances, progress = [], [], st.progress(0.0, text="Starting...")
             for i in range(count):
                 record = frame.iloc[i]
                 name = str(record["id"]) if "id" in frame.columns else str(i + 1)
                 try:
-                    rows.append(_summary_row(pipeline.triage(record.drop(labels=_label_columns(frame)).to_dict(), flow_id=name), name))
+                    report = pipeline.triage(record.drop(labels=_label_columns(frame)).to_dict(), flow_id=name, other_network=other_network)
+                    rows.append(_summary_row(report, name))
+                    chances.append(report["severity"]["components"]["P_A"])
                 except FlowInputError as error:
                     rows.append({"flow": name, "decision": f"INPUT REJECTED: {error}"})
+                    chances.append(float("nan"))
                 progress.progress((i + 1) / count, text=f"{i + 1} of {count}")
             progress.empty()
             st.session_state["batch_result"] = (source, pd.DataFrame(rows))
+            _start_group_review(frame.iloc[:count], pd.DataFrame(rows), np.asarray(chances, float))
         stored = st.session_state.get("batch_result")
         if not stored or stored[0] != source:
             return
@@ -661,8 +893,61 @@ def _render_batch(frame: pd.DataFrame, pipeline: FlowTriagePipeline) -> None:
             if "severity" in result:
                 ui.show(ui.severity_counts(Counter(result["severity"].dropna()), "flows"), "Severity")
         st.dataframe(result, hide_index=True, width="stretch", column_config=SUMMARY_COLUMNS)
-        st.download_button("Download these results (CSV)", data=result.to_csv(index=False).encode("utf-8"),
+        st.download_button("Download these results (CSV)", data=ui.csv_bytes(result),
                            file_name="triagemind_batch_triage.csv", mime="text/csv", icon=":material/download:")
+        _render_group_review()
+
+
+def _start_group_review(flows: pd.DataFrame, result: pd.DataFrame, chances: np.ndarray) -> None:
+    """Put the alerts that need an analyst into groups that look the same (src/pipeline/alert_groups.py)."""
+    wanted = np.flatnonzero(((result["decision"] == ABSTENTION_MESSAGE) & np.isfinite(chances)).to_numpy())
+    st.session_state.pop("group_review", None)
+    if len(wanted) < 2:
+        return
+    part, said = flows.iloc[wanted].reset_index(drop=True), result.iloc[wanted].reset_index(drop=True)
+    queue = ReviewQueue(part, said["attack type"], chances[wanted], urgency=said["severity"].map({"Low": 0, "Medium": 1, "High": 2, "Critical": 3}))
+    st.session_state["group_review"] = {"queue": queue, "said": said, "flows": part, "round": 0}
+
+
+def _render_group_review() -> None:
+    state = st.session_state.get("group_review")
+    if not state:
+        return
+    queue, said, flows = state["queue"], state["said"], state["flows"]
+    st.markdown("#### Check the alerts that look the same together")
+    step, total = queue.next(), len(flows)
+    st.progress(1 - queue.left() / total, text=f"{total - queue.left()} of {total} alerts have an answer; you opened {len(queue.answers)}. {queue.groups_at_start} groups at the start.")
+    if step is None:
+        answers = said[["flow", "attack type", "severity"]].assign(**{"your answer": ["Attack" if queue.decided[i] else "Not an attack" for i in range(total)],
+                                                                     "opened": ["yes" if i in queue.answers else "no, same as its group" for i in range(total)]})
+        st.success(f"All {total} alerts have an answer: {sum(queue.decided.values())} attacks and {total - sum(queue.decided.values())} others. You opened {len(queue.answers)} of them ({len(queue.answers) / total:.0%}).")
+        st.dataframe(answers, hide_index=True, width="stretch")
+        st.download_button("Download the answers (CSV)", data=ui.csv_bytes(answers), file_name="triagemind_group_review.csv", mime="text/csv", icon=":material/download:")
+        return
+    group, wanted = step
+    first = flows.iloc[wanted[0]]
+    st.write(f"This group has **{len(group)} alert{'s' if len(group) > 1 else ''}**: {said['attack type'].iloc[wanted[0]]}, {first['proto']}, service "
+             f"{'not named' if str(first['service']) == '-' else ui.literal(first['service'])}, state {ui.literal(first['state'])}. "
+             + (f"Open these {len(wanted)}." if len(wanted) < len(group) else "Open all of them."))
+    table = pd.DataFrame({"attack": False, "flow": said["flow"].iloc[wanted].to_numpy(), "severity": said["severity"].iloc[wanted].to_numpy(),
+                          "chance of an attack": queue.chance[wanted], **{c: flows[c].iloc[wanted].to_numpy() for c in ("dur", "spkts", "dpkts", "sbytes", "dbytes", "sttl", "ct_dst_src_ltm") if c in flows}})
+    edited = st.data_editor(table, hide_index=True, width="stretch", height="content", key=f"group_{state['round']}", disabled=[c for c in table if c != "attack"], column_config=_FLOW_COLUMNS | {
+        "chance of an attack": st.column_config.ProgressColumn(format="%.2f", min_value=0, max_value=1), "sttl": "time to live", "ct_dst_src_ltm": "recent flows, same two",
+        "attack": st.column_config.CheckboxColumn("Attack?")})
+    same = st.radio("Your answer", GROUP_ANSWERS, index=None, horizontal=True, key=f"group_same_{state['round']}")
+    if st.button("Save and go on", key=f"group_save_{state['round']}", icon=":material/arrow_forward:") and require("triage"):
+        given = {int(a): bool(v) if same == GROUP_ANSWERS[2] else same == GROUP_ANSWERS[0] for a, v in zip(wanted, edited["attack"])}
+        if same is None:
+            st.error("Choose one of the three answers first.")
+        elif same != GROUP_ANSWERS[2] and edited["attack"].any():
+            st.error(f"You ticked alerts and chose \"{same}\". Choose \"{GROUP_ANSWERS[2]}\" or remove the ticks.")
+        else:
+            queue.answer(given)
+            audit("group_review", f"group of {len(group)} alerts", f"{sum(given.values())} of {len(given)} opened alerts are attacks")
+            state["round"] += 1
+            st.rerun()
+    st.caption("If every opened alert is an attack, the whole group counts as one. If the answers differ, the group is split and you see more of it. An alert is only closed after you "
+               "looked at it. On the 47,401 alerts of the official test file, 39% had to be opened this way, and no attack was closed by mistake when the answers were right.")
 
 
 def _render_session_history() -> None:
@@ -673,7 +958,7 @@ def _render_session_history() -> None:
         table = pd.DataFrame(history[::-1])
         st.dataframe(table, hide_index=True, width="stretch", column_config=SUMMARY_COLUMNS)
         left, right = st.columns([1, 3])
-        left.download_button("Download (CSV)", data=table.to_csv(index=False).encode("utf-8"),
+        left.download_button("Download (CSV)", data=ui.csv_bytes(table),
                              file_name="triagemind_session_history.csv", mime="text/csv")
         if right.button("Clear this list"):
             del st.session_state["triage_history"]

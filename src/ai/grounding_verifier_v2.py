@@ -13,7 +13,7 @@ import math
 import re
 from typing import Any
 
-from src.ai.support_check import unsupported_mentions
+from src.ai.support_check import step_without_reason, unsupported_mentions
 
 
 ALLOWED_SEVERITIES = {"Critical", "High", "Medium", "Low", "Informational"}
@@ -222,6 +222,8 @@ def verify_grounded_response_v2(
                 flags.append(f"possible_source_outcome_contradiction:{field}[{index}]")
             if source_success and claim_blocked:
                 flags.append(f"possible_source_outcome_contradiction:{field}[{index}]")
+            if field == "recommended_actions" and step_without_reason(cited, "\n".join(str(line.get("text", "")) for line in log_by_ref.values())):
+                flags.append(f"no_reason_in_cited_evidence:{field}[{index}]")  # advisory, since 27 Dec 2026
             if field == "recommended_actions" and HIGH_IMPACT_ACTION_RE.search(claim_text):
                 flags.append(f"human_approval_required_for_action:{index}")
 

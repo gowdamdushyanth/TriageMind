@@ -63,9 +63,14 @@ def verify_password(password: str, record: dict[str, Any]) -> bool:
         return False
 
 
+def users_file(path: Path | None = None) -> Path:
+    """Where the users are: ``path``, else TRIAGEMIND_USERS_FILE, else data/users.json. The app and manage_users.py use the same place."""
+    return Path(path or os.environ.get("TRIAGEMIND_USERS_FILE") or USERS_FILE)
+
+
 def load_users(path: Path | None = None) -> dict[str, dict[str, Any]]:
     """The users file, or {} when there is none yet. A damaged file is refused rather than ignored."""
-    path = Path(path or os.environ.get("TRIAGEMIND_USERS_FILE") or USERS_FILE)
+    path = users_file(path)
     if not path.is_file():
         return {}
     users = json.loads(path.read_text(encoding="utf-8"))
@@ -80,7 +85,7 @@ def save_user(username: str, password: str, role: str, path: Path | None = None)
     username = str(username).strip()
     if not username or len(username) > 64 or not username.replace("_", "").replace("-", "").replace(".", "").isalnum():
         raise ValueError("A user name has 1 to 64 letters, digits, '.', '_' or '-'.")
-    path = Path(path or USERS_FILE)
+    path = users_file(path)
     users = load_users(path)
     users[username] = {"role": role, **hash_password(password)}
     path.parent.mkdir(parents=True, exist_ok=True)

@@ -75,7 +75,8 @@ def _llm_only_instructions() -> str:
 LLM_ONLY_INSTRUCTIONS = _llm_only_instructions()
 
 # Optional rules, written on 20 Dec 2026 from the 13 RAG claims that the reviewers judged unsupported. They are added to
-# both conditions, so a comparison stays fair. Not measured yet: the reported results and the app use the prompts above.
+# both conditions, so a comparison stays fair. Judged by people in results/human_study_v1/grounding_strict_v1. Since pipeline v9
+# the app uses them for network alerts, together with the rules for recommended steps below.
 STRICT_PROMPT_VERSION = "triagemind_grounded_prompt_v3_strict_evidence"
 STRICT_LLM_ONLY_PROMPT_VERSION = "triagemind_llm_only_baseline_prompt_v2_strict_evidence"
 STRICT_EVIDENCE_RULES = """
@@ -93,6 +94,25 @@ Strict evidence rules:
 - Before you return the JSON, compare each statement with all evidence lines.
   Remove it if any line contradicts it or if the cited lines do not support it."""
 
+# Optional rules for recommended steps, written on 27 Dec 2026. In both grounding studies, all 20 steps that people rejected cited no
+# line that gives a reason to act, and none of the 270 steps with such a line was rejected. Used together with the strict rules;
+# tested by scripts/grounding_actions_v1.py: people rejected 2 of 76 steps with them and 11 of 115 without them.
+REASONED_ACTIONS_PROMPT_VERSION = "triagemind_grounded_prompt_v4_reasoned_actions"
+REASONED_ACTION_RULES = """
+
+Rules for recommended actions:
+- Recommend a step only if the evidence gives a reason to take it. Say the reason
+  in a few words and cite the line that gives it. A reason is the predicted attack
+  category, the attack probability, a retrieved technique that fits the evidence,
+  or a measured value that is itself suspicious.
+- A line that only gives the source of the record, the protocol, the service, the
+  duration or the connection state is not a reason. Cite such a line as well if
+  the step names what it says.
+- Do not send the analyst to look for a crash, a flood, a malicious command or a
+  compromised host unless a cited line points to it.
+- Leave out a step that has no reason in the evidence. Fewer steps are better than
+  a step without a reason."""
+
 
 def _require_text(value: Any, name: str) -> str:
     if not isinstance(value, str):
@@ -109,6 +129,7 @@ def build_grounded_prompt_v2(
     retrieved_techniques: list[dict[str, Any]],
     allow_unretrieved_mappings: bool = False,
     strict_evidence: bool = False,
+    reasoned_actions: bool = False,
 ) -> dict[str, Any]:
     """Return prompt text plus the exact reference maps used for validation.
 
@@ -116,7 +137,10 @@ def build_grounded_prompt_v2(
     (``LLM_ONLY_PROMPT_VERSION``): it requires an empty candidate list and lets the
     model name techniques from its own knowledge. The default is the RAG prompt.
     ``strict_evidence=True`` adds ``STRICT_EVIDENCE_RULES`` to either prompt and changes its version name.
+    ``reasoned_actions=True`` adds ``REASONED_ACTION_RULES`` after them (RAG prompt only).
     """
+    if reasoned_actions and (allow_unretrieved_mappings or not strict_evidence):
+        raise ValueError("The rules for recommended actions extend the RAG prompt with strict evidence rules")
     metadata = {
         "title": _require_text(title, "title"),
         "category": _require_text(category, "category"),
@@ -169,12 +193,15 @@ def build_grounded_prompt_v2(
     prompt = (
         (LLM_ONLY_INSTRUCTIONS if allow_unretrieved_mappings else SYSTEM_INSTRUCTIONS)
         + (STRICT_EVIDENCE_RULES if strict_evidence else "")
+        + (REASONED_ACTION_RULES if reasoned_actions else "")
         + "\n\nUNTRUSTED_INPUT_JSON_BEGIN\n"
         + serialized
         + "\nUNTRUSTED_INPUT_JSON_END\n"
     )
     rag_version, llm_only_version = ((STRICT_PROMPT_VERSION, STRICT_LLM_ONLY_PROMPT_VERSION) if strict_evidence
                                      else (PROMPT_VERSION, LLM_ONLY_PROMPT_VERSION))
+    if reasoned_actions:
+        rag_version = REASONED_ACTIONS_PROMPT_VERSION
     return {
         "prompt_version": llm_only_version if allow_unretrieved_mappings else rag_version,
         "prompt": prompt,

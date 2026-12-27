@@ -13,6 +13,8 @@ toolbarMode = "minimal"
 
 [server]
 maxUploadSize = 50
+# Only this computer can open the app. Without this line, every computer in the same network could.
+address = "127.0.0.1"
 
 [browser]
 gatherUsageStats = false

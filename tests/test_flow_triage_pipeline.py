@@ -100,6 +100,13 @@ class TestDecisions(unittest.TestCase):
         self.assertEqual(report["decision"]["outcome"], DECISION_NO_ATTACK)
         self.assertIsNone(report["selected_technique"])
 
+    def test_a_flow_from_another_network_always_goes_to_a_person(self):
+        for chances in ({"Normal": 0.95, "DoS": 0.05}, {"Exploits": 0.9, "Normal": 0.1}):
+            report = make_pipeline(chances, mapping=0.8).triage(row(), other_network=True)
+            self.assertEqual((report["decision"]["outcome"], report["selected_technique"], report["recommendation"]["actions"]), (ABSTENTION_MESSAGE, None, []))
+            self.assertIn("does not look like the network", report["decision"]["reasons"][0])
+            self.assertNotEqual(make_pipeline(chances, mapping=0.8).triage(row())["decision"]["outcome"], ABSTENTION_MESSAGE)
+
     def test_confident_attack_with_confident_mapping_recommends_verified_technique(self):
         report = make_pipeline({"Exploits": 0.9, "Normal": 0.1}, mapping=0.8).triage(row(), flow_id="f1")
         self.assertEqual(report["decision"]["outcome"], DECISION_RECOMMEND)
@@ -199,7 +206,27 @@ class TestTraceAndValidation(unittest.TestCase):
         self.assertFalse(any("Predicted attack category" in line or "Attack probability" in line for line in without))
 
 
+class TestStrangeValues(unittest.TestCase):
+    def test_bytes_and_containers_are_not_numbers(self):  # float(b"1") works, so bytes once passed and crashed the scoring
+        pipeline = make_pipeline({"Exploits": 0.9, "Normal": 0.1})
+        name = next(n for n in pipeline.feature_names if n not in pipeline.categorical)
+        for value in (b"1", bytearray(b"1"), [1], {"a": 1}, None):
+            with self.subTest(value=value), self.assertRaisesRegex(FlowInputError, "not numeric"):
+                pipeline.triage({**row(), name: value})
+        self.assertIn("decision", pipeline.triage({**row(), name: "1"}))
+
+
 class TestGeneration(unittest.TestCase):
+    def test_an_answer_that_breaks_the_check_is_rejected_and_the_triage_goes_on(self):
+        from unittest import mock
+
+        with mock.patch("src.pipeline.flow_triage.verify_grounded_response_v2", side_effect=OverflowError("odd number")):
+            result = make_pipeline({"Exploits": 0.9, "Normal": 0.1}).triage(row(), generator=lambda prompt: "{}")
+        self.assertEqual(result["generation"]["status"], "REJECTED")
+        self.assertEqual(result["generation"]["verifier"]["issues"], ["verifier_error:OverflowError"])
+        self.assertIsNone(result["generation"]["llm_self_reported_confidence"])
+        self.assertIn("outcome", result["decision"])
+
     def test_synthetic_generator_output_is_verified_and_confidence_kept_separate(self):
         def generator(prompt):
             return json.dumps({
@@ -215,6 +242,22 @@ class TestGeneration(unittest.TestCase):
         self.assertEqual(report["generation"]["status"], "REJECTED")  # candidate ref 009 was never retrieved
         self.assertEqual(report["decision"]["outcome"], ABSTENTION_MESSAGE)  # LLM 0.99 did not override
         self.assertFalse(report["confidence"]["llm_confidence_used_for_decision"])
+
+    def test_missing_citations_are_added_only_when_the_settings_ask_for_it(self):
+        answer = {"severity": "High", "confidence_score": 0.5, "observed_facts": [], "hypotheses": [], "mitre_mappings": [], "recommended_actions": [],
+                  "limitations": ["synthetic"], "summary_claims": [{"text": "The predicted attack category is Exploits.", "evidence_refs": ["LOG-L000001"]}]}
+        for complete in (False, True):
+            pipeline = make_pipeline({"Exploits": 0.9, "Normal": 0.1}, mapping=None)
+            pipeline.config["complete_citations"] = complete
+            shown = pipeline.triage(row(), generator=lambda prompt: json.dumps(answer))["generation"]
+            claim = json.loads(shown["response_text"])["summary_claims"][0]
+            self.assertEqual(claim["text"], answer["summary_claims"][0]["text"])
+            self.assertEqual(claim["evidence_refs"], ["LOG-L000001", "LOG-L000002"] if complete else ["LOG-L000001"])
+            self.assertEqual(shown["citations_added"], [{"field": "summary_claims", "index": 0, "added": ["LOG-L000002"]}] if complete else None)
+        pipeline = make_pipeline({"Exploits": 0.9, "Normal": 0.1})
+        pipeline.config["complete_citations"] = True
+        shown = pipeline.triage(row(), generator=lambda prompt: "no json")["generation"]
+        self.assertEqual((shown["response_text"], shown["citations_added"], shown["status"]), ("no json", [], "REJECTED"))
 
     def test_llm_only_baseline_prompt_lets_model_name_techniques(self):
         from src.ai.prompt_builder_v2 import LLM_ONLY_PROMPT_VERSION
@@ -255,6 +298,20 @@ class TestGeneration(unittest.TestCase):
             build_grounded_prompt_v2(title="t", category="c", log_source="s", logs="a: 1",
                                      retrieved_techniques=[{"id": "T1046", "name": "n", "description": "d"}],
                                      allow_unretrieved_mappings=True)
+
+    def test_more_suggestions_are_for_the_analyst_only(self):
+        sent, ids = {}, tuple(f"T1{i:03d}" for i in range(12))
+        reports = []
+        for more in (0, 5):
+            pipeline = make_pipeline({"Exploits": 0.9, "Normal": 0.1}, mapping=None)
+            pipeline.retriever = FakeRetriever(ids)
+            pipeline.more_candidates = more
+            reports.append(pipeline.triage(row(), generator=lambda p, m=more: sent.__setitem__(m, p) or "{}"))
+        self.assertEqual([c["rank"] for c in reports[1]["more_candidates"]], [4, 5, 6, 7, 8])
+        self.assertEqual(reports[0]["more_candidates"], [])
+        self.assertEqual(sent[0], sent[5])  # the language model gets the same prompt
+        for part in ("mitre_candidates", "decision", "selected_technique"):
+            self.assertEqual(reports[0][part], reports[1][part])
 
     def test_strict_evidence_rules_are_optional_and_reach_both_conditions(self):
         from src.ai import prompt_builder_v2 as prompts
@@ -309,10 +366,10 @@ class TestRankingMethod(unittest.TestCase):
         from src.pipeline.flow_triage import load_pipeline_config
 
         config = load_pipeline_config()
-        self.assertEqual(config["pipeline_version"], "flow_triage_v6")
+        self.assertEqual(config["pipeline_version"], "flow_triage_v10")
         self.assertEqual(config["retrieval_method"], "semantic")
         self.assertEqual(config["mapping_confidence_dir"], "models/flow_mapping_confidence_v3")
-        self.assertEqual(make_pipeline({"Normal": 1.0}).pipeline_version, "flow_triage_v6")
+        self.assertEqual(make_pipeline({"Normal": 1.0}).pipeline_version, "flow_triage_v10")
 
 
 class TestRealArtifacts(unittest.TestCase):

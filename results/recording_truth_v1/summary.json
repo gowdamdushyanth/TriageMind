@@ -1,0 +1,214 @@
+{
+  "experiment": "recording_truth_v1",
+  "created_local": "2026-12-27T15:24:29",
+  "plan": "Why are the rare attack types hardly ever named right, and why does one normal flow in four raise an alert? (27 Dec 2026)\n\nAsked by the guide (points 31, 32, 33). Nothing is trained, tuned or chosen here. The app's saved predictions for the official test\nfile are read again (results/analyst_workload_v1/per_flow.csv.gz), and the full records of UNSW-NB15 (2,540,047) say more about each flow\nthan the official files do.\n\nWhat was known before this plan: a count over the full records showed that one and the same connection is often listed under several\nattack names, and that the official files hold nearly all normal flows that look like attacks. The scores below were not known.\n\nPart A, names\n  A connection   records with the same two addresses, two ports, protocol, first and last second, duration and bytes both ways.\n  Its names      all attack names under which the full records list this connection.\n  A test flow    is matched to the records with the same values in the 41 fields that both sources share (all but \"rate\", which is\n                 calculated) and the same attack name. If it matches several connections, the one with the FEWEST names counts, so the\n                 result cannot be flattered by a chance match.\n  Measures       share of the test flows of each type whose connection carries more than one name; recall per type and accuracy, first by the\n                 one name in the test file (the usual score), then with every name of the connection counted as right, and for the flows\n                 whose connection has one name only. The same with the app's short list of possible types.\n  Reading        the usual score stays the main score of the project, because published work uses it. The second one says how much of the\n                 error is a wrong answer and how much is a connection with several names.\n\nPart B, false alerts\n  Question       which share of ALL normal records of the recording does the app call an attack?\n  Data           every normal record. Records outside both official files: the saved result of the independent test\n                 (results/unsw_full_independent_v1). Records in the official test file: predicted here by the app's classifier. Records in the\n                 official training file: the held-out predictions of the training folds, because the model has seen these flows.\n  Measures       share called an attack in each part and over the whole recording, weighted by the number of records; the same for confident\n                 alerts (at or above the app's threshold); of 100 alerts in the whole recording, how many are real attacks; and which share of\n                 the normal flows in each part has the packet lifetimes (TTL values) that attack flows have.\n\nUsage: python -I scripts/evaluate_recording_truth_v1.py   -> results/recording_truth_v1/summary.json (once)\n",
+  "names": {
+    "recording": {
+      "per_type": {
+        "Analysis": {
+          "records": 2677,
+          "with_several_names": 0.7822189017556966
+        },
+        "Backdoor": {
+          "records": 2329,
+          "with_several_names": 0.8510090167453843
+        },
+        "DoS": {
+          "records": 16353,
+          "with_several_names": 0.7738029719317556
+        },
+        "Exploits": {
+          "records": 44525,
+          "with_several_names": 0.3722403144300955
+        },
+        "Fuzzers": {
+          "records": 24246,
+          "with_several_names": 0.11535923451290934
+        },
+        "Generic": {
+          "records": 215481,
+          "with_several_names": 0.009184104398995736
+        },
+        "Reconnaissance": {
+          "records": 13987,
+          "with_several_names": 0.1592192750411096
+        },
+        "Shellcode": {
+          "records": 1511,
+          "with_several_names": 0.0
+        },
+        "Worms": {
+          "records": 174,
+          "with_several_names": 0.08620689655172414
+        }
+      },
+      "all_attack_records": 0.125503061164145,
+      "connections_with_several_names": 2175,
+      "most_names_of_one_connection": 7,
+      "also_listed_as_normal": 0
+    },
+    "test_flows_matched": 1.0,
+    "attack_flows_matched": 1.0,
+    "all_flows": {
+      "flows": 82332,
+      "connection_has_several_names": 0.10830539765826168,
+      "right_by_the_one_name": 0.763032599718214,
+      "right_by_any_name_of_the_connection": 0.8455885925278143,
+      "flows_with_one_name": 73415,
+      "right_where_the_connection_has_one_name": 0.8283457059184091,
+      "list_holds_the_one_name": 0.8187946363503863,
+      "list_holds_any_name": 0.8701234028081426
+    },
+    "attack_flows": {
+      "flows": 45332,
+      "connection_has_several_names": 0.1967043148327892,
+      "right_by_the_one_name": 0.7693240977675814,
+      "right_by_any_name_of_the_connection": 0.9192623312450366,
+      "flows_with_one_name": 36415,
+      "right_where_the_connection_has_one_name": 0.9025401620211452,
+      "list_holds_the_one_name": 0.8705991352686844,
+      "list_holds_any_name": 0.9638224653666284
+    },
+    "per_type": {
+      "Analysis": {
+        "flows": 677,
+        "connection_has_several_names": 0.914327917282127,
+        "right_by_the_one_name": 0.0827178729689808,
+        "right_by_any_name_of_the_connection": 0.914327917282127,
+        "flows_with_one_name": 58,
+        "right_where_the_connection_has_one_name": 0.0,
+        "list_holds_the_one_name": 0.7503692762186115,
+        "list_holds_any_name": 0.914327917282127
+      },
+      "Backdoor": {
+        "flows": 583,
+        "connection_has_several_names": 0.902229845626072,
+        "right_by_the_one_name": 0.09262435677530018,
+        "right_by_any_name_of_the_connection": 0.9605488850771869,
+        "flows_with_one_name": 57,
+        "right_where_the_connection_has_one_name": 0.5964912280701754,
+        "list_holds_the_one_name": 0.9691252144082333,
+        "list_holds_any_name": 0.9828473413379074
+      },
+      "DoS": {
+        "flows": 4089,
+        "connection_has_several_names": 0.7116654438738078,
+        "right_by_the_one_name": 0.25116165321594525,
+        "right_by_any_name_of_the_connection": 0.8131572511616532,
+        "flows_with_one_name": 1179,
+        "right_where_the_connection_has_one_name": 0.39609838846480067,
+        "list_holds_the_one_name": 0.5928099779897286,
+        "list_holds_any_name": 0.8941061384201516
+      },
+      "Exploits": {
+        "flows": 11132,
+        "connection_has_several_names": 0.2880883938196191,
+        "right_by_the_one_name": 0.7865612648221344,
+        "right_by_any_name_of_the_connection": 0.9515810276679841,
+        "flows_with_one_name": 7925,
+        "right_where_the_connection_has_one_name": 0.9350157728706625,
+        "list_holds_the_one_name": 0.8448616600790514,
+        "list_holds_any_name": 0.9732303269852677
+      },
+      "Fuzzers": {
+        "flows": 6062,
+        "connection_has_several_names": 0.20636753546684264,
+        "right_by_the_one_name": 0.5682942923127681,
+        "right_by_any_name_of_the_connection": 0.7685582316067304,
+        "flows_with_one_name": 4811,
+        "right_where_the_connection_has_one_name": 0.7119102057784245,
+        "list_holds_the_one_name": 0.7756516001319697,
+        "list_holds_any_name": 0.9590894094358298
+      },
+      "Generic": {
+        "flows": 18871,
+        "connection_has_several_names": 0.002808542207620158,
+        "right_by_the_one_name": 0.9739282496952997,
+        "right_by_any_name_of_the_connection": 0.9763658523660643,
+        "flows_with_one_name": 18818,
+        "right_where_the_connection_has_one_name": 0.9766181315761505,
+        "list_holds_the_one_name": 0.9739282496952997,
+        "list_holds_any_name": 0.9765778178156961
+      },
+      "Normal": {
+        "flows": 37000,
+        "connection_has_several_names": 0.0,
+        "right_by_the_one_name": 0.7553243243243243,
+        "right_by_any_name_of_the_connection": 0.7553243243243243,
+        "flows_with_one_name": 37000,
+        "right_where_the_connection_has_one_name": 0.7553243243243243,
+        "list_holds_the_one_name": 0.7553243243243243,
+        "list_holds_any_name": 0.7553243243243243
+      },
+      "Reconnaissance": {
+        "flows": 3496,
+        "connection_has_several_names": 0.10011441647597254,
+        "right_by_the_one_name": 0.8034897025171625,
+        "right_by_any_name_of_the_connection": 0.898741418764302,
+        "flows_with_one_name": 3146,
+        "right_where_the_connection_has_one_name": 0.891290527654164,
+        "list_holds_the_one_name": 0.8841533180778032,
+        "list_holds_any_name": 0.9653890160183066
+      },
+      "Shellcode": {
+        "flows": 378,
+        "connection_has_several_names": 0.0,
+        "right_by_the_one_name": 0.8333333333333334,
+        "right_by_any_name_of_the_connection": 0.8333333333333334,
+        "flows_with_one_name": 378,
+        "right_where_the_connection_has_one_name": 0.8333333333333334,
+        "list_holds_the_one_name": 0.9338624338624338,
+        "list_holds_any_name": 0.9338624338624338
+      },
+      "Worms": {
+        "flows": 44,
+        "connection_has_several_names": 0.022727272727272728,
+        "right_by_the_one_name": 0.7727272727272727,
+        "right_by_any_name_of_the_connection": 0.7727272727272727,
+        "flows_with_one_name": 43,
+        "right_where_the_connection_has_one_name": 0.7674418604651163,
+        "list_holds_the_one_name": 0.8863636363636364,
+        "list_holds_any_name": 0.8863636363636364
+      }
+    },
+    "mean_recall_of_the_ten_types": {
+      "one_name": 0.5920162322692522,
+      "any_name": 0.8644665514310977
+    },
+    "wrong_attack_answers_that_are_another_name_of_the_connection": 0.6499952185139142
+  },
+  "false_alerts": {
+    "parts": {
+      "in the official training file": {
+        "normal_records": 58375,
+        "with_the_ttl_values_of_attacks": 0.24035974304068522,
+        "called_an_attack": 0.0819186295503212,
+        "called_an_attack_confidently": 0.06732334047109208
+      },
+      "only in the official test file": {
+        "normal_records": 35912,
+        "with_the_ttl_values_of_attacks": 0.5168188906215193,
+        "called_an_attack": 0.2401425707284473,
+        "called_an_attack_confidently": 0.194169079973268
+      },
+      "in neither file": {
+        "normal_records": 2124477,
+        "with_the_ttl_values_of_attacks": 0.002152529775563586,
+        "called_an_attack": 0.0012900000000000134,
+        "called_an_attack_confidently": 0.0007
+      }
+    },
+    "whole_recording": {
+      "normal_records": 2218764,
+      "with_the_ttl_values_of_attacks": 0.016749866141689697,
+      "called_an_attack": 0.00727728380756134,
+      "called_an_attack_confidently": 0.0055842504655745275
+    },
+    "normal_records_that_look_like_attacks": 37164,
+    "of_these_in_an_official_file": 0.876950812614358,
+    "false_alerts_in_the_recording": 16147,
+    "attack_records": 321283,
+    "attacks_among_100_alerts_if_every_attack_is_found": 95.21483103127254
+  },
+  "seconds": 29
+}

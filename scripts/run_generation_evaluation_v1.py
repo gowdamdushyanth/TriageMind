@@ -17,7 +17,7 @@ Generators:
                        SYNTHETIC and must never be reported as model performance)
   --generator gemini   LIVE external API. Refused unless BOTH --live-approved is passed AND the
                        environment variable TRIAGEMIND_ALLOW_LIVE_LLM=1 is set (about 2 calls per flow, hard cap 180).
-                       Run by the project owner; the implementation assistant does not execute it.
+                       Run only with the project owner's explicit approval.
 Every new Gemini answer records its call metadata under generation.call, including the model version Google
 reports (the request sets temperature 0, but gemini-3.8-flash ignores it; see src/ai/live_generator.py).
 
@@ -116,9 +116,9 @@ def saved_prompt_mismatches(pipeline, saved: dict[str, dict[str, dict]], row_for
 
 
 def pipeline_config(name: str) -> Path:
-    from src.pipeline.flow_triage import DEFAULT_CONFIG, STUDY_CONFIG
+    from src.pipeline.flow_triage import STUDY_CONFIG
 
-    return {"app": DEFAULT_CONFIG, "study": STUDY_CONFIG, "planned": ROOT / "configs/flow_pipeline_v1.json"}[name]
+    return {"app": ROOT / "configs/flow_pipeline_v6.json", "study": STUDY_CONFIG, "planned": ROOT / "configs/flow_pipeline_v1.json"}[name]
 
 
 def run_settings(strict_evidence: bool = False, pipeline: str = "study") -> dict:

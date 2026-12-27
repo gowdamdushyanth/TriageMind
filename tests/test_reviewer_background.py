@@ -53,16 +53,34 @@ class TestReviewerBackground(unittest.TestCase):
         self.assertNotIn("http", page.split("<script>")[1])
         for word in ("e-mail address\"", "name=\"name\"", "employer\""):
             self.assertNotIn(word, page)
+        for name in rb.FORMS:  # every form that came back can be ticked, under the heading for the right reviewer
+            self.assertIn(f'value="{rb.html.escape(name)}"', page)
+            self.assertNotIn(";", name)  # the saved answer joins the ticked names with a semicolon
+        self.assertLess(page.index("If you are reviewer 1 or reviewer 2:"), page.index("If you are reviewer 3:"))
         with self.assertRaises(SystemExit):
             rb.build()  # never overwritten
+
+    def test_answers_from_the_first_and_the_second_form_are_both_accepted(self):
+        self.assertEqual(rb.problems([answers()]), [])  # the first form's choices
+        self.assertEqual(rb.problems([answers(forms_filled="; ".join(rb.FIRST_TWO))]), [])
+        self.assertEqual(rb.problems([answers(forms_filled="; ".join(rb.THIRD))]), [])
+
+    def test_the_list_of_returned_forms_counts_only_the_answers_of_that_reviewer(self):
+        study = Path(self.folder.name) / "study"
+        path = study / rb.FIRST_TWO["Severity review, 34 cases, fifth round"].format(r="1")
+        path.parent.mkdir(parents=True)
+        path.write_text("case,severity,reviewer_id\n1,High,R1\n2,,R1\n3,Low,R2\n", encoding="utf-8")
+        with mock.patch.object(rb, "STUDY", study):
+            self.assertEqual(rb.returned(), {"R1": {"Severity review, 34 cases, fifth round": 1}})
 
     def test_a_good_file_is_copied_unchanged_and_counted(self):
         path = self.write(answers())
         with mock.patch("builtins.print"):
             rb.receive(path)
-            rb.receive(self.write(answers(reviewer_id="R8", role="SOC or security analyst", years="3 to 5")))
+            rb.receive(self.write(answers(reviewer_id="Reviewer 8", role="SOC or security analyst", years="3 to 5")))
             result = rb.summary()
         self.assertEqual((rb.RETURNED / "reviewer_background_R7.csv").read_bytes(), path.read_bytes())
+        self.assertTrue((rb.RETURNED / "reviewer_background_Reviewer_8.csv").exists())  # an ID with a space is fine
         self.assertEqual(result["reviewers"], 2)
         self.assertEqual(result["counts"]["role"]["intern in security"], 1)
         self.assertEqual(result["counts"]["forms_filled"]["ATT&CK relevance"], 2)

@@ -1,0 +1,122 @@
+{
+  "experiment": "feedback_ranking_v2",
+  "created_local": "2026-12-27T15:30:55",
+  "plan": "When may the better ATT&CK ranking recommend a technique? The second version of the threshold (27 Dec 2026).\n\nWhy     The ranking of scripts/evaluate_feedback_ranking_v1.py puts an accepted technique first for 34 of 60 alerts, the search for 19. It met the\n        rule fixed beforehand, but it was NOT adopted: of the 47 alerts that passed its threshold, 5 were Generic and none of these was right.\n        The rule asked only for 70% right over all alerts together, and Generic is the most common attack type in real use. The rule had a gap.\nRule    the ranking stays as it is. A technique may be recommended if one of these holds:\n          ratings  the chance that people accept it, as the ranking computes it from the ratings of earlier alerts, is at least 0.70. This is\n                   the share that the present threshold was chosen for, so no new number is chosen.\n          present  the ranking agrees with the search about the first technique, and the present confidence C(x) passes its present threshold.\n        No model is fitted.\nCheck   leave one alert out for the ranking and for the chance. The present confidence and its threshold are the saved leave-one-out values\n        (results/flow_mapping_confidence_v3/per_flow.csv), so the comparison is fair to both.\nAdoption (pipeline v10) if more alerts pass than today, at least 70% of them have an accepted first technique, AND in every category with at least\n        three passing alerts at least 70% are right.\nLimit   the rule was written after the result of the first version was seen, for the same 60 alerts and the same two reviewers. The figure is\n        therefore optimistic. New alerts would be a harder test.\nEffect  if adopted, the decisions for the official test file are made again with it. No label is used for a choice. Reported: the share of alerts sent to\n        an analyst, and how many of the recommendations are for real attacks and for the right category.\n\nUsage: python -I scripts/evaluate_feedback_ranking_v2.py          once -> results/feedback_ranking_v2/summary.json, per_alert.csv\n       python -I scripts/evaluate_feedback_ranking_v2.py build    if adopted: configs/technique_feedback_v1.json\n       python -I scripts/evaluate_feedback_ranking_v2.py effect   if adopted: results/feedback_ranking_v2/effect.json, effect_per_flow.csv.gz\n",
+  "alerts": 60,
+  "least_chance": 0.7,
+  "first_technique_accepted": {
+    "new_right": 34,
+    "search_right": 19,
+    "only_new_right": 15,
+    "only_search_right": 0,
+    "mcnemar_exact_p": 6.103515625e-05
+  },
+  "today": {
+    "flows": 60,
+    "accepted": 14,
+    "coverage": 0.23333333333333334,
+    "accepted_top1_precision": 0.7142857142857143,
+    "accepted_top1_precision_wilson95": [
+      0.45350915474002584,
+      0.8827862143729825
+    ],
+    "rejected_top1_precision": 0.1956521739130435
+  },
+  "with_the_ratings": {
+    "flows": 60,
+    "accepted": 29,
+    "coverage": 0.48333333333333334,
+    "accepted_top1_precision": 0.8620689655172413,
+    "accepted_top1_precision_wilson95": [
+      0.6944100612340133,
+      0.9450256007414052
+    ],
+    "rejected_top1_precision": 0.2903225806451613
+  },
+  "reasons": {
+    "ratings": 18,
+    "present": 11
+  },
+  "per_category": {
+    "Backdoor": {
+      "alerts": 4,
+      "pass_today": 1,
+      "right_today": 0,
+      "pass": 0,
+      "right": 0,
+      "first_right": 4,
+      "search_right": 0
+    },
+    "DoS": {
+      "alerts": 6,
+      "pass_today": 0,
+      "right_today": 0,
+      "pass": 0,
+      "right": 0,
+      "first_right": 0,
+      "search_right": 0
+    },
+    "Exploits": {
+      "alerts": 20,
+      "pass_today": 11,
+      "right_today": 8,
+      "pass": 11,
+      "right": 8,
+      "first_right": 10,
+      "search_right": 10
+    },
+    "Fuzzers": {
+      "alerts": 3,
+      "pass_today": 0,
+      "right_today": 0,
+      "pass": 0,
+      "right": 0,
+      "first_right": 0,
+      "search_right": 0
+    },
+    "Generic": {
+      "alerts": 6,
+      "pass_today": 0,
+      "right_today": 0,
+      "pass": 0,
+      "right": 0,
+      "first_right": 0,
+      "search_right": 0
+    },
+    "Reconnaissance": {
+      "alerts": 9,
+      "pass_today": 0,
+      "right_today": 0,
+      "pass": 9,
+      "right": 9,
+      "first_right": 9,
+      "search_right": 0
+    },
+    "Shellcode": {
+      "alerts": 3,
+      "pass_today": 0,
+      "right_today": 0,
+      "pass": 0,
+      "right": 0,
+      "first_right": 3,
+      "search_right": 1
+    },
+    "Worms": {
+      "alerts": 9,
+      "pass_today": 2,
+      "right_today": 2,
+      "pass": 9,
+      "right": 8,
+      "first_right": 8,
+      "search_right": 8
+    }
+  },
+  "adoption": {
+    "rules": {
+      "more_alerts_pass": true,
+      "at_least_70_percent_right": true,
+      "at_least_70_percent_right_in_every_category": true
+    },
+    "adopted": true
+  }
+}

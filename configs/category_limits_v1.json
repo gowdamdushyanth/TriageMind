@@ -1,0 +1,17 @@
+{
+  "source": "results/category_sets_v1/summary.json (scripts/category_sets_v1.py)",
+  "chosen": "own_limits",
+  "target": 0.9,
+  "limits": {
+    "Analysis": 0.09677914501738513,
+    "Backdoor": 0.06698711631943713,
+    "DoS": 0.20581436177521986,
+    "Exploits": 0.30838770792235826,
+    "Fuzzers": 0.16150241224285639,
+    "Generic": 0.9997488906912034,
+    "Normal": 0.5682430910529154,
+    "Reconnaissance": 0.0262797986794548,
+    "Shellcode": 0.20670208571247095,
+    "Worms": 0.1755134128899936
+  }
+}

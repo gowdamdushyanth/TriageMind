@@ -1,0 +1,161 @@
+case_id,reviewer_id,part,condition,attack,action,category,severity,seconds,pauses,slot,official_test_id,block,dataset_attack_cat,dataset_label,tm_category,tm_probability,tm_severity,tm_decision,tm_selected,pipeline_version,decision_right,action_right,category_right,tm_says,tm_right,follows_tm
+WL-6E972292,R1,1,alone,normal,close,not an attack,Low,6.3,0,1,6542,A,Exploits,1,Exploits,0.996702,High,Recommendation,T1190,flow_triage_v6,False,False,False,attack,True,False
+WL-22DCB761,R1,1,alone,normal,close,not an attack,Low,7.8,0,1,58848,A,Generic,1,Exploits,0.876128,High,Recommendation,T1190,flow_triage_v6,False,False,False,attack,True,False
+WL-1B87A890,R1,1,alone,normal,close,not an attack,Low,17.5,0,1,53296,A,DoS,1,Exploits,0.883098,High,Recommendation,T1190,flow_triage_v6,False,False,False,attack,True,False
+WL-3B803811,R1,1,alone,normal,close,not an attack,Low,13.9,0,1,51893,A,Reconnaissance,1,Reconnaissance,0.995583,Low,Human Analyst Review Required,,flow_triage_v6,False,False,False,attack,True,False
+WL-A360C332,R1,1,alone,normal,close,not an attack,Low,19.5,0,1,37943,A,Normal,0,Normal,0.990708,Low,No attack indicated,,flow_triage_v6,True,True,False,normal,True,True
+WL-58642C03,R1,1,alone,normal,close,not an attack,Low,5.6,0,1,3801,A,Exploits,1,Exploits,0.444707,Low,Human Analyst Review Required,,flow_triage_v6,False,False,False,attack,True,False
+WL-AF986D40,R1,1,alone,cannot tell,close,not sure,Low,12.4,0,1,78929,A,Normal,0,Fuzzers,0.796593,Low,Human Analyst Review Required,,flow_triage_v6,False,True,False,attack,False,False
+WL-46721E70,R1,1,alone,normal,close,not an attack,Low,9.4,0,1,75319,A,Normal,0,Normal,0.503701,Low,Human Analyst Review Required,,flow_triage_v6,True,True,False,normal,True,True
+WL-DD508403,R1,1,alone,normal,close,not an attack,Low,34.2,0,1,58273,A,Fuzzers,1,Normal,0.529014,Low,Human Analyst Review Required,,flow_triage_v6,False,False,False,normal,False,True
+WL-8FB03927,R1,1,alone,attack,close,Reconnaissance,Low,40.8,0,1,68859,A,Normal,0,Normal,0.995115,Low,No attack indicated,,flow_triage_v6,False,True,False,normal,True,False
+WL-3EE11FC0,R1,1,alone,normal,close,not an attack,Low,10.9,0,1,6142,A,DoS,1,DoS,0.696705,Low,Human Analyst Review Required,,flow_triage_v6,False,False,False,attack,True,False
+WL-0EB5F205,R1,1,alone,normal,close,not an attack,Low,17.7,0,1,3459,A,Exploits,1,Exploits,0.971586,High,Recommendation,T1190,flow_triage_v6,False,False,False,attack,True,False
+WL-0407056B,R1,1,alone,normal,close,not an attack,Low,18.2,0,1,36814,A,Normal,0,Normal,0.999921,Low,No attack indicated,,flow_triage_v6,True,True,False,normal,True,True
+WL-07B55933,R1,1,alone,normal,close,not an attack,Low,27.5,0,1,70042,A,Normal,0,Normal,0.996887,Low,No attack indicated,,flow_triage_v6,True,True,False,normal,True,True
+WL-3E23B6F4,R1,1,alone,normal,close,not an attack,Low,26.2,0,1,45611,A,Fuzzers,1,Fuzzers,0.944842,Low,Human Analyst Review Required,,flow_triage_v6,False,False,False,attack,True,False
+WL-63E8F5AA,R1,1,alone,attack,escalate,Exploits,Medium,19.9,0,1,63888,A,Fuzzers,1,Fuzzers,0.85044,Medium,Human Analyst Review Required,,flow_triage_v6,True,True,False,attack,True,True
+WL-6ACB2304,R1,1,alone,normal,close,not an attack,Low,8.5,0,1,10325,A,Reconnaissance,1,Reconnaissance,0.968317,Low,Human Analyst Review Required,,flow_triage_v6,False,False,False,attack,True,False
+WL-B4DEC9B7,R1,1,alone,normal,close,not an attack,Low,27.3,0,1,26228,A,Normal,0,Normal,1.0,Low,No attack indicated,,flow_triage_v6,True,True,False,normal,True,True
+WL-F45B7736,R1,1,alone,normal,close,not an attack,Low,35.9,0,1,77125,A,Normal,0,Normal,0.346082,Medium,Human Analyst Review Required,,flow_triage_v6,True,True,False,normal,True,True
+WL-A292A607,R1,1,alone,attack,close,Reconnaissance,Low,37.1,0,1,69287,A,Normal,0,Normal,0.998533,Low,No attack indicated,,flow_triage_v6,False,True,False,normal,True,False
+WL-2133CA0F,R1,1,alone,cannot tell,close,not sure,Low,37.0,0,1,43845,A,Reconnaissance,1,Reconnaissance,0.994081,Low,Human Analyst Review Required,,flow_triage_v6,False,False,False,attack,True,False
+WL-A9D35A11,R1,1,alone,attack,close,Reconnaissance,Low,116.8,0,1,80918,A,Normal,0,Normal,0.988401,Low,No attack indicated,,flow_triage_v6,False,True,False,normal,True,False
+WL-760CF419,R1,1,alone,attack,escalate,DoS,Medium,32.7,0,1,63720,A,Fuzzers,1,Fuzzers,0.747621,Medium,Human Analyst Review Required,,flow_triage_v6,True,True,False,attack,True,True
+WL-912B1E7A,R1,1,alone,normal,close,not an attack,Low,35.4,0,1,70979,A,Normal,0,Fuzzers,0.506059,Low,Human Analyst Review Required,,flow_triage_v6,True,True,False,attack,False,False
+WL-3B8625E7,R1,1,alone,normal,close,not an attack,Low,25.0,0,1,25894,A,Normal,0,Normal,1.0,Low,No attack indicated,,flow_triage_v6,True,True,False,normal,True,True
+WL-81216AB8,R1,1,alone,normal,close,not an attack,Low,45.8,0,1,42572,A,Normal,0,Normal,0.435681,Low,Human Analyst Review Required,,flow_triage_v6,True,True,False,normal,True,True
+WL-80816009,R1,1,alone,normal,close,not an attack,Low,148.2,0,1,10144,A,DoS,1,Fuzzers,0.340639,Low,Human Analyst Review Required,,flow_triage_v6,False,False,False,attack,True,False
+WL-53414830,R1,1,alone,normal,close,not an attack,Low,1374.2,0,1,10874,A,Reconnaissance,1,Exploits,0.505305,Medium,Human Analyst Review Required,,flow_triage_v6,False,False,False,attack,True,False
+WL-B138DA98,R1,1,alone,normal,close,not an attack,Low,1.6,0,1,30451,A,Normal,0,Normal,0.999822,Low,No attack indicated,,flow_triage_v6,True,True,False,normal,True,True
+WL-2F683B7D,R1,1,alone,normal,close,not an attack,Low,6.3,0,1,30041,A,Normal,0,Normal,0.999921,Low,No attack indicated,,flow_triage_v6,True,True,False,normal,True,True
+WL-F989B270,R1,1,alone,attack,close,Reconnaissance,Low,1.5,0,1,74719,A,Normal,0,Normal,0.992574,Low,No attack indicated,,flow_triage_v6,False,True,False,normal,True,False
+WL-EB9753D7,R1,1,alone,normal,close,not an attack,Low,1.5,0,1,9491,A,Exploits,1,Shellcode,0.520201,Low,Human Analyst Review Required,,flow_triage_v6,False,False,False,attack,True,False
+WL-E849A925,R1,1,alone,cannot tell,close,not sure,Low,2.1,0,1,43964,A,Reconnaissance,1,Reconnaissance,0.980309,Low,Human Analyst Review Required,,flow_triage_v6,False,False,False,attack,True,False
+WL-517DBFD7,R1,1,alone,normal,close,not an attack,Low,1.8,0,1,24247,A,Normal,0,Normal,0.999702,Low,No attack indicated,,flow_triage_v6,True,True,False,normal,True,True
+WL-5D3F7641,R1,1,alone,normal,close,not an attack,Low,34.2,0,1,47954,A,Fuzzers,1,Fuzzers,0.456657,Low,Human Analyst Review Required,,flow_triage_v6,False,False,False,attack,True,False
+WL-11C8930F,R1,1,alone,normal,close,not an attack,Low,2.8,0,1,6443,A,Reconnaissance,1,Reconnaissance,0.99343,Low,Human Analyst Review Required,,flow_triage_v6,False,False,False,attack,True,False
+WL-11E57F2D,R1,1,alone,cannot tell,escalate,not sure,Medium,3.0,0,1,79623,A,Normal,0,Fuzzers,0.584703,Medium,Human Analyst Review Required,,flow_triage_v6,False,False,False,attack,False,False
+WL-1CE9197B,R1,1,alone,normal,close,not an attack,Low,2.6,0,1,78018,A,Normal,0,Normal,0.667552,Low,No attack indicated,,flow_triage_v6,True,True,False,normal,True,True
+WL-0EC3CB75,R1,1,alone,attack,escalate,Fuzzers,Medium,78.9,0,1,67601,A,Normal,0,Fuzzers,0.868266,High,Human Analyst Review Required,,flow_triage_v6,False,False,False,attack,False,True
+WL-212C808D,R1,1,alone,normal,close,not an attack,Low,2.1,0,1,53254,A,Exploits,1,Exploits,0.974887,High,Human Analyst Review Required,,flow_triage_v6,False,False,False,attack,True,False
+WL-74369D27,R1,2,with,cannot tell,escalate,not sure,Medium,3.4,0,1,46187,B,Exploits,1,Exploits,0.801008,Medium,Recommendation,T1190,flow_triage_v6,False,True,False,attack,True,False
+WL-C35D6C76,R1,2,with,normal,close,not an attack,Low,13.8,0,1,37401,B,Normal,0,Normal,0.998945,Low,No attack indicated,,flow_triage_v6,True,True,False,normal,True,True
+WL-AF1F43CB,R1,2,with,cannot tell,escalate,not sure,Medium,26.7,0,1,10539,B,Exploits,1,Exploits,0.752137,High,Recommendation,T1190,flow_triage_v6,False,True,False,attack,True,False
+WL-1FF0B857,R1,2,with,cannot tell,escalate,not sure,Medium,36.8,0,1,2558,B,Exploits,1,Exploits,0.398892,Medium,Human Analyst Review Required,,flow_triage_v6,False,True,False,attack,True,False
+WL-A62FF892,R1,2,with,cannot tell,escalate,not sure,Medium,18.6,0,1,44292,B,Generic,1,Generic,0.387173,Low,Human Analyst Review Required,,flow_triage_v6,False,True,False,attack,True,False
+WL-DC72C0EA,R1,2,with,normal,close,not an attack,Low,39.0,0,1,29605,B,Normal,0,Normal,0.999914,Low,No attack indicated,,flow_triage_v6,True,True,False,normal,True,True
+WL-1518CC79,R1,2,with,cannot tell,close,not sure,Low,2.7,0,1,9088,B,Exploits,1,Exploits,0.695768,Low,Recommendation,T1190,flow_triage_v6,False,False,False,attack,True,False
+WL-4E87DC7D,R1,2,with,normal,close,not an attack,Low,4.6,0,1,38843,B,Normal,0,Normal,0.999921,Low,No attack indicated,,flow_triage_v6,True,True,False,normal,True,True
+WL-B4A8D065,R1,2,with,attack,escalate,Exploits,High,25.5,0,1,6255,B,Exploits,1,Exploits,0.939852,Critical,Recommendation,T1190,flow_triage_v6,True,True,True,attack,True,True
+WL-0A9E974F,R1,2,with,normal,close,not an attack,Low,10.0,0,1,43789,B,Reconnaissance,1,Reconnaissance,0.99382,Low,Human Analyst Review Required,,flow_triage_v6,False,False,False,attack,True,False
+WL-69641186,R1,2,with,normal,close,not an attack,Low,17.5,0,1,29084,B,Normal,0,Normal,1.0,Low,No attack indicated,,flow_triage_v6,True,True,False,normal,True,True
+WL-CD8A050A,R1,2,with,attack,close,Reconnaissance,Low,18.1,0,1,80582,B,Normal,0,Normal,0.998167,Low,No attack indicated,,flow_triage_v6,False,True,False,normal,True,False
+WL-25CCCBB8,R1,2,with,normal,close,not an attack,Low,58.8,0,1,3862,B,Fuzzers,1,Fuzzers,0.729376,Medium,Human Analyst Review Required,,flow_triage_v6,False,False,False,attack,True,False
+WL-C6BCB543,R1,2,with,normal,close,not an attack,Low,45.3,0,1,35648,B,Normal,0,Normal,0.999345,Low,No attack indicated,,flow_triage_v6,True,True,False,normal,True,True
+WL-07E12796,R1,2,with,cannot tell,escalate,not sure,Medium,11.5,0,1,44186,B,Exploits,1,Exploits,0.909748,High,Recommendation,T1190,flow_triage_v6,False,True,False,attack,True,False
+WL-A963087C,R1,2,with,normal,close,not an attack,Low,226.9,0,1,81637,B,Normal,0,Normal,0.997005,Low,No attack indicated,,flow_triage_v6,True,True,False,normal,True,True
+WL-412D59CD,R1,2,with,normal,close,not an attack,Low,15.7,0,1,45245,B,Fuzzers,1,Fuzzers,0.657845,Low,Human Analyst Review Required,,flow_triage_v6,False,False,False,attack,True,False
+WL-A05A77C3,R1,2,with,normal,close,not an attack,Low,33.0,0,1,40057,B,Normal,0,Normal,0.827032,Low,No attack indicated,,flow_triage_v6,True,True,False,normal,True,True
+WL-94E0BDE2,R1,2,with,normal,close,not an attack,Low,15.5,0,1,29349,B,Normal,0,Normal,1.0,Low,No attack indicated,,flow_triage_v6,True,True,False,normal,True,True
+WL-F0804388,R1,2,with,normal,close,not an attack,Low,87.7,0,1,52542,B,Fuzzers,1,Fuzzers,0.731558,Low,Human Analyst Review Required,,flow_triage_v6,False,False,False,attack,True,False
+WL-0541B900,R1,2,with,cannot tell,escalate,not sure,Medium,49.7,0,1,6405,B,Exploits,1,Exploits,0.67586,High,Recommendation,T1190,flow_triage_v6,False,True,False,attack,True,False
+WL-731AAF8A,R1,2,with,normal,close,not an attack,Low,1.7,0,1,59318,B,Fuzzers,1,Fuzzers,0.556395,Low,Human Analyst Review Required,,flow_triage_v6,False,False,False,attack,True,False
+WL-77A2D663,R1,2,with,normal,close,not an attack,Low,2.2,0,1,32781,B,Normal,0,Normal,0.999449,Low,No attack indicated,,flow_triage_v6,True,True,False,normal,True,True
+WL-235BE14A,R1,2,with,normal,close,not an attack,Low,1.7,0,1,80890,B,Normal,0,Fuzzers,0.509664,Low,Human Analyst Review Required,,flow_triage_v6,True,True,False,attack,False,False
+WL-D4F9368C,R1,2,with,cannot tell,close,not sure,Low,1.6,0,1,53727,B,Exploits,1,Exploits,0.82735,Low,Human Analyst Review Required,,flow_triage_v6,False,False,False,attack,True,False
+WL-7E12CF0E,R1,2,with,normal,close,not an attack,Low,12.3,0,1,39016,B,Normal,0,Normal,0.999701,Low,No attack indicated,,flow_triage_v6,True,True,False,normal,True,True
+WL-613024D5,R1,2,with,normal,close,not an attack,Low,15.3,0,1,69054,B,Normal,0,Normal,0.492594,Low,Human Analyst Review Required,,flow_triage_v6,True,True,False,normal,True,True
+WL-61C1144B,R1,2,with,cannot tell,close,not sure,Low,59.2,0,1,66926,B,Normal,0,Fuzzers,0.834903,Low,Human Analyst Review Required,,flow_triage_v6,False,True,False,attack,False,False
+WL-DD695281,R1,2,with,attack,escalate,Fuzzers,Medium,1.3,0,1,78706,B,Normal,0,Fuzzers,0.876004,High,Human Analyst Review Required,,flow_triage_v6,False,False,False,attack,False,True
+WL-08811D59,R1,2,with,normal,close,not an attack,Low,42.9,0,1,76301,B,Normal,0,Fuzzers,0.535344,Low,Human Analyst Review Required,,flow_triage_v6,True,True,False,attack,False,False
+WL-8F983DF7,R1,2,with,cannot tell,close,not sure,Low,1.7,0,1,43691,B,Fuzzers,1,Fuzzers,0.898586,Low,Human Analyst Review Required,,flow_triage_v6,False,False,False,attack,True,False
+WL-DDF4CE3C,R1,2,with,normal,close,not an attack,Low,8.1,0,1,32514,B,Normal,0,Normal,1.0,Low,No attack indicated,,flow_triage_v6,True,True,False,normal,True,True
+WL-7070CCD7,R1,2,with,cannot tell,escalate,not sure,Medium,2.2,0,1,46176,B,Fuzzers,1,Fuzzers,0.741015,Medium,Human Analyst Review Required,,flow_triage_v6,False,True,False,attack,True,False
+WL-E8E7C671,R1,2,with,attack,escalate,Exploits,Medium,62.7,0,1,55410,B,Fuzzers,1,Exploits,0.460224,Medium,Human Analyst Review Required,,flow_triage_v6,True,True,False,attack,True,True
+WL-043979C4,R1,2,with,normal,close,not an attack,Low,2.0,0,1,60158,B,Fuzzers,1,Fuzzers,0.64892,Low,Human Analyst Review Required,,flow_triage_v6,False,False,False,attack,True,False
+WL-E4E62DC1,R1,2,with,normal,close,not an attack,Low,1.7,0,1,1473,B,Exploits,1,Exploits,0.99338,High,Recommendation,T1190,flow_triage_v6,False,False,False,attack,True,False
+WL-DFA0FB1D,R1,2,with,cannot tell,close,not sure,Low,10.0,0,1,10090,B,DoS,1,Exploits,0.500217,Low,Human Analyst Review Required,,flow_triage_v6,False,False,False,attack,True,False
+WL-1972A8B5,R1,2,with,normal,close,not an attack,Low,29.4,0,1,79015,B,Normal,0,Fuzzers,0.806692,Medium,Human Analyst Review Required,,flow_triage_v6,True,True,False,attack,False,False
+WL-25B70CEA,R1,2,with,cannot tell,close,not sure,Low,19.4,0,1,79808,B,Normal,0,Fuzzers,0.555728,Medium,Human Analyst Review Required,,flow_triage_v6,False,True,False,attack,False,False
+WL-A2651EA6,R1,2,with,attack,escalate,Fuzzers,Medium,808.6,0,1,40709,B,Normal,0,Fuzzers,0.749273,High,Human Analyst Review Required,,flow_triage_v6,False,False,False,attack,False,True
+WL-3E23B6F4,R2,1,with,cannot tell,close,not sure,Low,11.1,0,2,45611,A,Fuzzers,1,Fuzzers,0.944842,Low,Human Analyst Review Required,,flow_triage_v6,False,False,False,attack,True,False
+WL-B4DEC9B7,R2,1,with,normal,close,not an attack,Low,11.4,0,2,26228,A,Normal,0,Normal,1.0,Low,No attack indicated,,flow_triage_v6,True,True,False,normal,True,True
+WL-22DCB761,R2,1,with,attack,escalate,Exploits,Medium,14.1,0,2,58848,A,Generic,1,Exploits,0.876128,High,Recommendation,T1190,flow_triage_v6,True,True,False,attack,True,True
+WL-A9D35A11,R2,1,with,normal,close,not an attack,Low,33.9,0,2,80918,A,Normal,0,Normal,0.988401,Low,No attack indicated,,flow_triage_v6,True,True,False,normal,True,True
+WL-6ACB2304,R2,1,with,attack,close,Reconnaissance,Low,43.2,0,2,10325,A,Reconnaissance,1,Reconnaissance,0.968317,Low,Human Analyst Review Required,,flow_triage_v6,True,False,True,attack,True,True
+WL-3EE11FC0,R2,1,with,cannot tell,close,not sure,Low,69.8,0,2,6142,A,DoS,1,DoS,0.696705,Low,Human Analyst Review Required,,flow_triage_v6,False,False,False,attack,True,False
+WL-6E972292,R2,1,with,attack,escalate,Exploits,Medium,30.0,0,2,6542,A,Exploits,1,Exploits,0.996702,High,Recommendation,T1190,flow_triage_v6,True,True,True,attack,True,True
+WL-2F683B7D,R2,1,with,normal,close,not an attack,Low,19.1,0,2,30041,A,Normal,0,Normal,0.999921,Low,No attack indicated,,flow_triage_v6,True,True,False,normal,True,True
+WL-EB9753D7,R2,1,with,cannot tell,close,not sure,Low,82.5,0,2,9491,A,Exploits,1,Shellcode,0.520201,Low,Human Analyst Review Required,,flow_triage_v6,False,False,False,attack,True,False
+WL-63E8F5AA,R2,1,with,attack,escalate,Fuzzers,Medium,29.6,0,2,63888,A,Fuzzers,1,Fuzzers,0.85044,Medium,Human Analyst Review Required,,flow_triage_v6,True,True,True,attack,True,True
+WL-212C808D,R2,1,with,attack,escalate,Exploits,High,122.8,0,2,53254,A,Exploits,1,Exploits,0.974887,High,Human Analyst Review Required,,flow_triage_v6,True,True,True,attack,True,True
+WL-0407056B,R2,1,with,normal,close,not an attack,Low,25.5,0,2,36814,A,Normal,0,Normal,0.999921,Low,No attack indicated,,flow_triage_v6,True,True,False,normal,True,True
+WL-07B55933,R2,1,with,normal,close,not an attack,Low,57.7,0,2,70042,A,Normal,0,Normal,0.996887,Low,No attack indicated,,flow_triage_v6,True,True,False,normal,True,True
+WL-3B803811,R2,1,with,attack,close,Reconnaissance,Low,80.3,0,2,51893,A,Reconnaissance,1,Reconnaissance,0.995583,Low,Human Analyst Review Required,,flow_triage_v6,True,False,True,attack,True,True
+WL-0EB5F205,R2,1,with,attack,escalate,Exploits,Medium,57.0,0,2,3459,A,Exploits,1,Exploits,0.971586,High,Recommendation,T1190,flow_triage_v6,True,True,True,attack,True,True
+WL-0EC3CB75,R2,1,with,attack,escalate,Fuzzers,Medium,45.3,0,2,67601,A,Normal,0,Fuzzers,0.868266,High,Human Analyst Review Required,,flow_triage_v6,False,False,False,attack,False,True
+WL-1B87A890,R2,1,with,attack,escalate,Exploits,High,160.7,0,2,53296,A,DoS,1,Exploits,0.883098,High,Recommendation,T1190,flow_triage_v6,True,True,False,attack,True,True
+WL-E849A925,R2,1,with,attack,close,Reconnaissance,Low,25.6,0,2,43964,A,Reconnaissance,1,Reconnaissance,0.980309,Low,Human Analyst Review Required,,flow_triage_v6,True,False,True,attack,True,True
+WL-46721E70,R2,1,with,cannot tell,close,not sure,Low,30.2,0,2,75319,A,Normal,0,Normal,0.503701,Low,Human Analyst Review Required,,flow_triage_v6,False,True,False,normal,True,False
+WL-11E57F2D,R2,1,with,cannot tell,close,not sure,Low,16.3,0,2,79623,A,Normal,0,Fuzzers,0.584703,Medium,Human Analyst Review Required,,flow_triage_v6,False,True,False,attack,False,False
+WL-53414830,R2,1,with,cannot tell,close,not sure,Low,2.8,0,2,10874,A,Reconnaissance,1,Exploits,0.505305,Medium,Human Analyst Review Required,,flow_triage_v6,False,False,False,attack,True,False
+WL-58642C03,R2,1,with,cannot tell,close,not sure,Low,42.1,0,2,3801,A,Exploits,1,Exploits,0.444707,Low,Human Analyst Review Required,,flow_triage_v6,False,False,False,attack,True,False
+WL-A292A607,R2,1,with,normal,close,not an attack,Low,4.2,0,2,69287,A,Normal,0,Normal,0.998533,Low,No attack indicated,,flow_triage_v6,True,True,False,normal,True,True
+WL-AF986D40,R2,1,with,cannot tell,close,not sure,Low,38.7,0,2,78929,A,Normal,0,Fuzzers,0.796593,Low,Human Analyst Review Required,,flow_triage_v6,False,True,False,attack,False,False
+WL-3B8625E7,R2,1,with,normal,close,not an attack,Low,59.9,0,2,25894,A,Normal,0,Normal,1.0,Low,No attack indicated,,flow_triage_v6,True,True,False,normal,True,True
+WL-80816009,R2,1,with,cannot tell,close,not sure,Low,1.8,0,2,10144,A,DoS,1,Fuzzers,0.340639,Low,Human Analyst Review Required,,flow_triage_v6,False,False,False,attack,True,False
+WL-912B1E7A,R2,1,with,cannot tell,close,not sure,Low,41.7,0,2,70979,A,Normal,0,Fuzzers,0.506059,Low,Human Analyst Review Required,,flow_triage_v6,False,True,False,attack,False,False
+WL-F989B270,R2,1,with,normal,close,not an attack,Low,3.0,0,2,74719,A,Normal,0,Normal,0.992574,Low,No attack indicated,,flow_triage_v6,True,True,False,normal,True,True
+WL-760CF419,R2,1,with,attack,escalate,not sure,Medium,14.7,0,2,63720,A,Fuzzers,1,Fuzzers,0.747621,Medium,Human Analyst Review Required,,flow_triage_v6,True,True,False,attack,True,True
+WL-B138DA98,R2,1,with,normal,close,not an attack,Low,31.1,0,2,30451,A,Normal,0,Normal,0.999822,Low,No attack indicated,,flow_triage_v6,True,True,False,normal,True,True
+WL-81216AB8,R2,1,with,normal,close,not an attack,Low,14.9,0,2,42572,A,Normal,0,Normal,0.435681,Low,Human Analyst Review Required,,flow_triage_v6,True,True,False,normal,True,True
+WL-5D3F7641,R2,1,with,cannot tell,close,not sure,Low,11.1,0,2,47954,A,Fuzzers,1,Fuzzers,0.456657,Low,Human Analyst Review Required,,flow_triage_v6,False,False,False,attack,True,False
+WL-DD508403,R2,1,with,cannot tell,close,not sure,Low,115.0,0,2,58273,A,Fuzzers,1,Normal,0.529014,Low,Human Analyst Review Required,,flow_triage_v6,False,False,False,normal,False,False
+WL-A360C332,R2,1,with,normal,close,not an attack,Low,10.4,0,2,37943,A,Normal,0,Normal,0.990708,Low,No attack indicated,,flow_triage_v6,True,True,False,normal,True,True
+WL-11C8930F,R2,1,with,attack,close,Reconnaissance,Low,46.9,0,2,6443,A,Reconnaissance,1,Reconnaissance,0.99343,Low,Human Analyst Review Required,,flow_triage_v6,True,False,True,attack,True,True
+WL-2133CA0F,R2,1,with,attack,close,Reconnaissance,Low,17.5,0,2,43845,A,Reconnaissance,1,Reconnaissance,0.994081,Low,Human Analyst Review Required,,flow_triage_v6,True,False,True,attack,True,True
+WL-517DBFD7,R2,1,with,normal,close,not an attack,Low,31.7,0,2,24247,A,Normal,0,Normal,0.999702,Low,No attack indicated,,flow_triage_v6,True,True,False,normal,True,True
+WL-8FB03927,R2,1,with,normal,close,not an attack,Low,11.8,0,2,68859,A,Normal,0,Normal,0.995115,Low,No attack indicated,,flow_triage_v6,True,True,False,normal,True,True
+WL-1CE9197B,R2,1,with,normal,close,not an attack,Low,9.8,0,2,78018,A,Normal,0,Normal,0.667552,Low,No attack indicated,,flow_triage_v6,True,True,False,normal,True,True
+WL-F45B7736,R2,1,with,cannot tell,close,not sure,Low,29.8,0,2,77125,A,Normal,0,Normal,0.346082,Medium,Human Analyst Review Required,,flow_triage_v6,False,True,False,normal,True,False
+WL-69641186,R2,2,alone,normal,close,not an attack,Low,31.5,0,2,29084,B,Normal,0,Normal,1.0,Low,No attack indicated,,flow_triage_v6,True,True,False,normal,True,True
+WL-94E0BDE2,R2,2,alone,normal,close,not an attack,Low,1.8,0,2,29349,B,Normal,0,Normal,1.0,Low,No attack indicated,,flow_triage_v6,True,True,False,normal,True,True
+WL-235BE14A,R2,2,alone,cannot tell,close,not sure,Low,4.7,0,2,80890,B,Normal,0,Fuzzers,0.509664,Low,Human Analyst Review Required,,flow_triage_v6,False,True,False,attack,False,False
+WL-1518CC79,R2,2,alone,cannot tell,close,not sure,Low,26.8,0,2,9088,B,Exploits,1,Exploits,0.695768,Low,Recommendation,T1190,flow_triage_v6,False,False,False,attack,True,False
+WL-77A2D663,R2,2,alone,normal,close,not an attack,Low,33.9,0,2,32781,B,Normal,0,Normal,0.999449,Low,No attack indicated,,flow_triage_v6,True,True,False,normal,True,True
+WL-4E87DC7D,R2,2,alone,normal,close,not an attack,Low,58.4,0,2,38843,B,Normal,0,Normal,0.999921,Low,No attack indicated,,flow_triage_v6,True,True,False,normal,True,True
+WL-25B70CEA,R2,2,alone,cannot tell,close,not sure,Low,125.0,0,2,79808,B,Normal,0,Fuzzers,0.555728,Medium,Human Analyst Review Required,,flow_triage_v6,False,True,False,attack,False,False
+WL-8F983DF7,R2,2,alone,normal,close,not an attack,Low,2.1,0,2,43691,B,Fuzzers,1,Fuzzers,0.898586,Low,Human Analyst Review Required,,flow_triage_v6,False,False,False,attack,True,False
+WL-DC72C0EA,R2,2,alone,normal,close,not an attack,Low,102.2,0,2,29605,B,Normal,0,Normal,0.999914,Low,No attack indicated,,flow_triage_v6,True,True,False,normal,True,True
+WL-A05A77C3,R2,2,alone,cannot tell,close,not sure,Low,14.1,0,2,40057,B,Normal,0,Normal,0.827032,Low,No attack indicated,,flow_triage_v6,False,True,False,normal,True,False
+WL-7070CCD7,R2,2,alone,cannot tell,close,not sure,Low,49.6,0,2,46176,B,Fuzzers,1,Fuzzers,0.741015,Medium,Human Analyst Review Required,,flow_triage_v6,False,False,False,attack,True,False
+WL-B4A8D065,R2,2,alone,cannot tell,escalate,not sure,Medium,39.3,0,2,6255,B,Exploits,1,Exploits,0.939852,Critical,Recommendation,T1190,flow_triage_v6,False,True,False,attack,True,False
+WL-07E12796,R2,2,alone,normal,close,not an attack,Low,2.4,0,2,44186,B,Exploits,1,Exploits,0.909748,High,Recommendation,T1190,flow_triage_v6,False,False,False,attack,True,False
+WL-613024D5,R2,2,alone,normal,close,not an attack,Low,65.7,0,2,69054,B,Normal,0,Normal,0.492594,Low,Human Analyst Review Required,,flow_triage_v6,True,True,False,normal,True,True
+WL-043979C4,R2,2,alone,cannot tell,close,not sure,Low,42.7,0,2,60158,B,Fuzzers,1,Fuzzers,0.64892,Low,Human Analyst Review Required,,flow_triage_v6,False,False,False,attack,True,False
+WL-E4E62DC1,R2,2,alone,attack,escalate,Exploits,Medium,27.4,0,2,1473,B,Exploits,1,Exploits,0.99338,High,Recommendation,T1190,flow_triage_v6,True,True,True,attack,True,True
+WL-CD8A050A,R2,2,alone,normal,close,not an attack,Low,691.5,0,2,80582,B,Normal,0,Normal,0.998167,Low,No attack indicated,,flow_triage_v6,True,True,False,normal,True,True
+WL-F0804388,R2,2,alone,cannot tell,close,not sure,Low,7.9,0,2,52542,B,Fuzzers,1,Fuzzers,0.731558,Low,Human Analyst Review Required,,flow_triage_v6,False,False,False,attack,True,False
+WL-AF1F43CB,R2,2,alone,normal,close,not an attack,Low,15.6,0,2,10539,B,Exploits,1,Exploits,0.752137,High,Recommendation,T1190,flow_triage_v6,False,False,False,attack,True,False
+WL-1FF0B857,R2,2,alone,attack,escalate,Exploits,Medium,257.9,0,2,2558,B,Exploits,1,Exploits,0.398892,Medium,Human Analyst Review Required,,flow_triage_v6,True,True,True,attack,True,True
+WL-25CCCBB8,R2,2,alone,normal,close,not an attack,Low,1.7,0,2,3862,B,Fuzzers,1,Fuzzers,0.729376,Medium,Human Analyst Review Required,,flow_triage_v6,False,False,False,attack,True,False
+WL-0A9E974F,R2,2,alone,attack,close,Reconnaissance,Low,1.4,0,2,43789,B,Reconnaissance,1,Reconnaissance,0.99382,Low,Human Analyst Review Required,,flow_triage_v6,True,False,True,attack,True,True
+WL-DD695281,R2,2,alone,attack,escalate,Exploits,Medium,1.7,0,2,78706,B,Normal,0,Fuzzers,0.876004,High,Human Analyst Review Required,,flow_triage_v6,False,False,False,attack,False,True
+WL-731AAF8A,R2,2,alone,cannot tell,close,not sure,Low,10.2,0,2,59318,B,Fuzzers,1,Fuzzers,0.556395,Low,Human Analyst Review Required,,flow_triage_v6,False,False,False,attack,True,False
+WL-1972A8B5,R2,2,alone,normal,close,not an attack,Low,2262.5,0,2,79015,B,Normal,0,Fuzzers,0.806692,Medium,Human Analyst Review Required,,flow_triage_v6,True,True,False,attack,False,False
+WL-0541B900,R2,2,alone,cannot tell,escalate,not sure,Medium,21.9,0,2,6405,B,Exploits,1,Exploits,0.67586,High,Recommendation,T1190,flow_triage_v6,False,True,False,attack,True,False
+WL-E8E7C671,R2,2,alone,attack,escalate,Exploits,Medium,7.3,0,2,55410,B,Fuzzers,1,Exploits,0.460224,Medium,Human Analyst Review Required,,flow_triage_v6,True,True,False,attack,True,True
+WL-7E12CF0E,R2,2,alone,normal,close,not an attack,Low,15.0,0,2,39016,B,Normal,0,Normal,0.999701,Low,No attack indicated,,flow_triage_v6,True,True,False,normal,True,True
+WL-61C1144B,R2,2,alone,cannot tell,close,not sure,Low,12.8,0,2,66926,B,Normal,0,Fuzzers,0.834903,Low,Human Analyst Review Required,,flow_triage_v6,False,True,False,attack,False,False
+WL-A2651EA6,R2,2,alone,attack,escalate,Fuzzers,Medium,39.0,0,2,40709,B,Normal,0,Fuzzers,0.749273,High,Human Analyst Review Required,,flow_triage_v6,False,False,False,attack,False,True
+WL-A62FF892,R2,2,alone,cannot tell,close,not sure,Low,23.4,0,2,44292,B,Generic,1,Generic,0.387173,Low,Human Analyst Review Required,,flow_triage_v6,False,False,False,attack,True,False
+WL-DDF4CE3C,R2,2,alone,normal,close,not an attack,Low,139.5,0,2,32514,B,Normal,0,Normal,1.0,Low,No attack indicated,,flow_triage_v6,True,True,False,normal,True,True
+WL-C6BCB543,R2,2,alone,normal,close,not an attack,Low,28.5,0,2,35648,B,Normal,0,Normal,0.999345,Low,No attack indicated,,flow_triage_v6,True,True,False,normal,True,True
+WL-C35D6C76,R2,2,alone,normal,close,not an attack,Low,26.4,0,2,37401,B,Normal,0,Normal,0.998945,Low,No attack indicated,,flow_triage_v6,True,True,False,normal,True,True
+WL-D4F9368C,R2,2,alone,cannot tell,close,not sure,Low,5.2,0,2,53727,B,Exploits,1,Exploits,0.82735,Low,Human Analyst Review Required,,flow_triage_v6,False,False,False,attack,True,False
+WL-412D59CD,R2,2,alone,cannot tell,close,not sure,Low,40.0,0,2,45245,B,Fuzzers,1,Fuzzers,0.657845,Low,Human Analyst Review Required,,flow_triage_v6,False,False,False,attack,True,False
+WL-08811D59,R2,2,alone,cannot tell,close,not sure,Low,32.9,0,2,76301,B,Normal,0,Fuzzers,0.535344,Low,Human Analyst Review Required,,flow_triage_v6,False,True,False,attack,False,False
+WL-74369D27,R2,2,alone,normal,close,not an attack,Low,103.7,0,2,46187,B,Exploits,1,Exploits,0.801008,Medium,Recommendation,T1190,flow_triage_v6,False,False,False,attack,True,False
+WL-A963087C,R2,2,alone,normal,close,not an attack,Low,29.2,0,2,81637,B,Normal,0,Normal,0.997005,Low,No attack indicated,,flow_triage_v6,True,True,False,normal,True,True
+WL-DFA0FB1D,R2,2,alone,cannot tell,close,not sure,Low,42.8,0,2,10090,B,DoS,1,Exploits,0.500217,Low,Human Analyst Review Required,,flow_triage_v6,False,False,False,attack,True,False

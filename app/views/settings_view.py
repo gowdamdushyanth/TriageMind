@@ -22,7 +22,8 @@ from .access import current_user
 from .network_flow_view import SESSION_GEMINI_CALL_LIMIT
 
 ROOT = Path(__file__).resolve().parents[2]
-EMBEDDING_CACHE = Path.home() / ".cache/huggingface/hub/models--sentence-transformers--all-MiniLM-L6-v2/snapshots"
+HUB = Path.home() / ".cache/huggingface/hub"
+EMBEDDING_CACHE = HUB / "models--sentence-transformers--all-MiniLM-L6-v2/snapshots"
 # Synopsis section 35 (implementation environment): component, purpose, Python distribution.
 STACK = [
     ("Programming", "Python", None),
@@ -37,6 +38,16 @@ STACK = [
     ("Interface", "Streamlit", ("streamlit",)),
     ("Live generation (optional)", "Google Gen AI SDK (Gemini)", ("google-genai",)),
 ]
+
+
+def _critical_setting(rule: dict) -> str:
+    """The rule for Critical in one sentence, from its own settings."""
+    if not rule.get("setting"):
+        return "?"
+    lower = rule.get("lower") or {}
+    states = [rule["state"]] if isinstance(rule.get("state"), str) else rule.get("state", [])
+    return (f"level High, service {', '.join(rule.get('services', []))}, state {' or '.join(states)}, and at least {rule['setting']:,.0f} bytes returned"
+            + (f", or {lower['setting']:,.0f} if the classifier says {' or '.join(lower['categories'])}" if lower else ""))
 
 
 def _read_json(relative: str) -> dict | None:
@@ -94,6 +105,10 @@ def render_settings() -> None:
     mapping = _read_json(artifacts.get("mapping_confidence_metadata", "")) or {}
     severity = _read_json(str(Path(artifacts.get("severity_model", "")).with_name("metadata.json"))) or {} if artifacts.get("severity_model") else {}
 
+    critical = _read_json(artifacts.get("critical_rule", "")) or {}
+    network_file = (_read_json(pipeline.get("network_check", "")) or {}).get("model", "")
+    network = _read_json(str(Path(network_file).with_name("metadata.json"))) or {} if network_file else {}
+
     # ------------------------------------------------------------------ modes
     st.subheader("Analysis modes")
     configured = gemini_configured()
@@ -134,7 +149,9 @@ def render_settings() -> None:
         {"stage": "3a. Severity level",
          "active setting": f"{level.get('source', 'cut-offs of R(x)')}; reads {level.get('inputs', 'R(x)')}",
          "chosen on": level.get("labels", "")},
-        {"stage": "3b. Formula R(x), shown next to it",
+        {"stage": "3b. Step from High to Critical", "active setting": _critical_setting(critical),
+         "chosen on": critical.get("tested_on", "")},
+        {"stage": "3c. Formula R(x), shown next to it",
          "active setting": f"{risk.get('formula', '')}; weights {weight_text}; cut-offs {cut_text}",
          "chosen on": (risk.get("fitted_from") or {}).get("labels", "")},
         {"stage": "4. ATT&CK retrieval",
@@ -149,17 +166,22 @@ def render_settings() -> None:
          "active setting": f"{mapping.get('model', '?')} on {', '.join(mapping.get('feature_names', []))}; "
                            "review if C(x) < " + (f"{tau_map:.4f}" if tau_map is not None else "?"),
          "chosen on": f"{mapping.get('tau_selection', '')} ({mapping.get('status', '')})"},
-        {"stage": "7. Live generation", "active setting": "off unless the user picks Gemini analysis and a key is set; severity and decision never depend on it",
-         "chosen on": "owner's approval per run"},
+        {"stage": "7. Live generation", "active setting": "off unless the user picks Gemini analysis and a key is set; severity and decision never depend on it"
+                                                          + ("; the prompt asks to cite every line used" if pipeline.get("strict_evidence") else "")
+                                                          + (" and to give the reason of every recommended step" if pipeline.get("reasoned_actions") else ""),
+         "chosen on": "191 recommended steps judged by people (results/human_study_v1/grounding_actions_v1); approval per run"},
+        {"stage": "8. Checks of Gemini's answer", "active setting": "citations and technique IDs must exist, or the answer is withheld; a rule adds missing citations; "
+                                                                    "marks for unsupported mentions, steps without a reason and claims that may not follow from their lines",
+         "chosen on": "statements judged by people (results/human_study_v1/grounding, grounding_strict_v1)"},
     ]
     ui.text_table(pd.DataFrame(stages))
     with st.expander("Decision rule"):
         for rule in pipeline.get("decision_rule", []):
             st.markdown(f"- {rule}")
-    for version in ("v3", "v2", "v1"):
-        with st.expander(f"Changes from pipeline {version}"):
-            for change in pipeline.get(f"changes_from_{version}", []):
-                st.markdown(f"- {change}")
+    for key in sorted((k for k in pipeline if k.startswith("changes_from_v")), key=lambda k: int(k.rsplit("v", 1)[1]), reverse=True):
+        with st.expander(f"Changes from pipeline {key.removeprefix('changes_from_')}"):
+            for change in pipeline[key]:
+                st.markdown(f"- {ui.literal(change)}")
     search = _read_json("configs/attack_example_search_v2.json") or {}
     if search:
         st.markdown("**Search for typed incidents (New Incident page)**")
@@ -200,6 +222,7 @@ def render_settings() -> None:
         _artifact_row("Severity model", artifacts.get("severity_model", ""), severity.get("artifact_sha256")),
         _artifact_row("Mapping-confidence model", f"{pipeline.get('mapping_confidence_dir', '')}/calibrator.joblib",
                       mapping.get("artifact_sha256")),
+        _artifact_row("Check for other networks", network_file, network.get("artifact_sha256")),
         _artifact_row("Severity and R(x) settings", artifacts.get("risk_config", "")),
         _artifact_row("Component normalisation bounds", artifacts.get("component_bounds", "")),
         _artifact_row("Retrieval configuration", artifacts.get("retrieval_config", "")),
@@ -208,6 +231,11 @@ def render_settings() -> None:
     extras = [_artifact_row(label, search.get(f"{key}_file", ""), search.get(f"{key}_sha256"))
               for key, label in (("commands", "Attack commands for typed incidents (optional)"), ("rules", "Detection rules for typed incidents (optional)"))]
     snapshot = EMBEDDING_CACHE / revision
+    entailment = pipeline.get("entailment_check") or {}
+    if entailment:
+        there = (HUB / f"models--{entailment['model'].replace('/', '--')}" / "snapshots" / entailment["revision"]).is_dir()
+        extras.append({"artifact": "Entailment model for Gemini's claims (optional)", "path": f"{entailment['model']} @ {entailment['revision'][:12]}",
+                       "present": "yes" if there else "no", "size": "", "integrity": "pinned revision"})
     rows.append({"artifact": "Sentence-BERT encoder (local cache)", "path": f"{retrieval.get('embedding_model', '')} @ {revision[:12]}",
                  "present": "yes" if revision and snapshot.is_dir() else "MISSING", "size": "",
                  "integrity": "pinned revision" if revision else ""})

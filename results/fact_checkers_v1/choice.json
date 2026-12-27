@@ -1,0 +1,23 @@
+{
+  "plan": "Fewer false marks on Gemini's claims: checkers made for this task, and evidence in plain words (plan of 27 Dec 2026, guide's point 39).\n\nWeak point  The app marks claims that may not follow from their cited lines. On the second study it marks 12 of the 14 unsupported claims, but\n            also 37 of the 186 supported ones. One wrong mark in five good claims costs the analyst's trust.\nTwo reasons (from the first study only): the present model was trained on general sentence pairs, and it reads raw lines such as \"dpkts: 0\".\nCandidates  model    base  cross-encoder/nli-deberta-v3-base, as in the app\n                     hhem  vectara/hallucination_evaluation_model (HHEM-2.1-open, a fine-tuned FLAN-T5-base), made to find claims a text does not support\n                     mini  lytang/MiniCheck-RoBERTa-Large (Tang, Laban and Durrett, EMNLP 2024), made to check claims against a text\n            evidence raw   the cited lines as they are\n                     plain the same lines as sentences (src/ai/plain_evidence.py); every value is copied\n            base with raw lines is the present check.\nChoice      on the FIRST study (882 claims, 15 unsupported) alone: the pair with the highest AUC. Its cut-off is the score below which 10% of the\n            supported claims of the first study lie (the present cut-off was made with 15%).\nTest        once, on the same 200 claims of the second study as in results/nli_support_v3 (14 unsupported, 186 supported).\nAdoption    the chosen pair replaces the present check if it marks at least 12 of the 14 unsupported claims, and fewer supported claims than the\n            present check, with an exact McNemar test at p < 0.05. If the present pair is chosen, nothing changes.\nLimit       14 and 15 unsupported claims are few. The two studies have the same kind of alerts and the same reviewers.\n\nUsage: python -I scripts/evaluate_fact_checkers_v1.py score MODEL FOLDER [FIRST LAST]   scores of the first study, in parts if wanted\n       python -I scripts/evaluate_fact_checkers_v1.py choose                -> results/fact_checkers_v1/choice.json\n       python -I scripts/evaluate_fact_checkers_v1.py test FOLDER           once -> summary.json, per_claim.csv\nFOLDER holds the model files: hf_hhem (revision de9a5e6ba9ba49531a022dba17e35ffeb2a6fad8), hf_t5 (config and tokenizer of google/flan-t5-base) and\nhf_mini (revision 74c8919647e61ed0f71bc177d94f10930f090068). No code from the model pages is run.\n",
+  "auc_on_the_first_study": {
+    "base_raw": 0.8225297962322183,
+    "base_plain": 0.8433679354094579,
+    "hhem_raw": 0.6956555171088044,
+    "hhem_plain": 0.7699346405228757,
+    "mini_raw": 0.7926182237600923,
+    "mini_plain": 0.8232987312572088
+  },
+  "chosen": "base_plain",
+  "cutoff": 0.00119746816344552,
+  "first_study_where_it_was_chosen": {
+    "unsupported_marked": [
+      5,
+      15
+    ],
+    "supported_marked": [
+      87,
+      867
+    ]
+  }
+}

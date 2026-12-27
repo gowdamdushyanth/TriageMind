@@ -1,0 +1,135 @@
+{
+  "experiment": "feedback_effect_v1",
+  "created_local": "2026-12-27T16:02:52",
+  "plan": "What the technique ratings change for the whole official test file (plan of 27 Dec 2026).\n\nThe rule of scripts/evaluate_feedback_ranking_v2.py was adopted on 60 rated alerts. This script applies it, as the app will, to every flow of the\nofficial test file. Nothing is chosen here. Category, confidence, C(x) and the first five techniques are the saved answers of\nresults/analyst_workload_v1; only the places 6 to 10 of the search are computed again, once per distinct evidence card.\nCheck     the first five techniques computed here equal the saved ones for every flow.\nReported  the share of flows sent to an analyst before and after; how many recommendations are for real attacks, and for the right category;\n          the same by predicted category and by reason (\"ratings\" or \"present\").\nAdded     (27 Dec 2026, after the first count) The count showed 117 recommendations for alerts that the app calls Analysis, and 96.6% of these are normal\n          traffic. The app of today makes them too. None of the 60 rated alerts was called Analysis, so neither the ratings nor C(x) say anything\n          about this type. Since then an alert of a type that nobody rated goes to an analyst. The reason does not depend on the labels, but\n          the gap was noticed on this file. Both counts are saved: \"with_the_ratings\" as the app does it, \"without_the_condition\" as first counted.\nLimit     whether the recommended technique itself is right is known only for the 60 rated alerts. For the other flows the test file gives the\n          attack type, not the technique.\n\nUsage: python -I scripts/evaluate_feedback_effect_v1.py part I N   the ten techniques of part I of N (parts can run side by side)\n       python -I scripts/evaluate_feedback_effect_v1.py sum        -> results/feedback_ranking_v2/effect.json, effect_per_flow.csv.gz\n",
+  "today": {
+    "flows": 82332,
+    "review": 0.5757299713355681,
+    "recommendation": 0.09215128989943157,
+    "recommendations": 7587,
+    "recommendations_really_attacks": 0.9375247133254251,
+    "recommendations_right_category": 0.8145512060102807,
+    "attacks_recommended": 0.15690902673608048
+  },
+  "with_the_ratings": {
+    "flows": 82332,
+    "review": 0.5386726910557256,
+    "recommendation": 0.12920857017927415,
+    "recommendations": 10638,
+    "recommendations_really_attacks": 0.9784733972551232,
+    "recommendations_right_category": 0.8192329385222786,
+    "attacks_recommended": 0.22961704756022236
+  },
+  "without_the_condition": {
+    "flows": 82332,
+    "review": 0.5372516154107759,
+    "recommendation": 0.13062964582422387,
+    "recommendations": 10755,
+    "recommendations_really_attacks": 0.9682008368200837,
+    "recommendations_right_category": 0.810320781032078,
+    "attacks_recommended": 0.22970528544957206
+  },
+  "attacks_only": {
+    "today": {
+      "flows": 45332,
+      "review": 0.8286199594105709,
+      "recommendation": 0.15690902673608048,
+      "recommendations": 7113,
+      "recommendations_really_attacks": 1.0,
+      "recommendations_right_category": 0.8688317165752847,
+      "attacks_recommended": 0.15690902673608048
+    },
+    "with_the_ratings": {
+      "flows": 45332,
+      "review": 0.755911938586429,
+      "recommendation": 0.22961704756022236,
+      "recommendations": 10409,
+      "recommendations_really_attacks": 1.0,
+      "recommendations_right_category": 0.8372562205783457,
+      "attacks_recommended": 0.22961704756022236
+    }
+  },
+  "by_reason": {
+    "ratings": {
+      "flows": 3599,
+      "review": 0.0,
+      "recommendation": 1.0,
+      "recommendations": 3599,
+      "recommendations_really_attacks": 0.9988885801611559,
+      "recommendations_right_category": 0.7799388719088636,
+      "attacks_recommended": 1.0
+    },
+    "present": {
+      "flows": 7039,
+      "review": 0.0,
+      "recommendation": 1.0,
+      "recommendations": 7039,
+      "recommendations_really_attacks": 0.9680352322773121,
+      "recommendations_right_category": 0.8393237675806222,
+      "attacks_recommended": 1.0
+    }
+  },
+  "by_predicted_category": {
+    "Analysis": {
+      "flows": 2045,
+      "recommended_today": 117,
+      "recommended": 0,
+      "really_attacks": null
+    },
+    "Backdoor": {
+      "flows": 1600,
+      "recommended_today": 6,
+      "recommended": 662,
+      "really_attacks": 1.0
+    },
+    "DoS": {
+      "flows": 2900,
+      "recommended_today": 113,
+      "recommended": 0,
+      "really_attacks": null
+    },
+    "Exploits": {
+      "flows": 13294,
+      "recommended_today": 7058,
+      "recommended": 7039,
+      "really_attacks": 0.9680352322773121
+    },
+    "Fuzzers": {
+      "flows": 11119,
+      "recommended_today": 225,
+      "recommended": 0,
+      "really_attacks": null
+    },
+    "Generic": {
+      "flows": 18437,
+      "recommended_today": 37,
+      "recommended": 0,
+      "really_attacks": null
+    },
+    "Reconnaissance": {
+      "flows": 2985,
+      "recommended_today": 16,
+      "recommended": 2894,
+      "really_attacks": 0.9986178299930891
+    },
+    "Shellcode": {
+      "flows": 884,
+      "recommended_today": 8,
+      "recommended": 0,
+      "really_attacks": null
+    },
+    "Worms": {
+      "flows": 51,
+      "recommended_today": 7,
+      "recommended": 43,
+      "really_attacks": 1.0
+    }
+  },
+  "recommended_today_but_not_any_more": 525,
+  "recommended_techniques": {
+    "T1190": 7080,
+    "T1590.006": 2894,
+    "T1041": 662,
+    "T1210": 2
+  }
+}

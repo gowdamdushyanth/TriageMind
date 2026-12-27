@@ -13,6 +13,7 @@ import streamlit as st
 from streamlit.testing.v1 import AppTest
 
 from src.database import db_manager
+from src.pipeline.flow_triage import load_pipeline_config
 from src.triage import mitre_retrieval
 from src.triage.parser import LogTriageParser
 
@@ -27,7 +28,7 @@ class FakePipeline:
 
     level = {}
 
-    def triage(self, row, flow_id, generator=None):
+    def triage(self, row, flow_id, generator=None, other_network=False):
         return {
             "attack_category": {"predicted": f"Type-{row['proto']}", "probability": 0.9, "top3": [{"category": "Exploits", "probability": 0.9}]},
             "severity": {"risk_score": 0.5, "severity": "Medium", "components": dict.fromkeys(("P_A", "C_A", "E_X", "I_P", "T_I"), 0.5),
@@ -40,7 +41,7 @@ class FakePipeline:
             "rejected_technique_ids": [], "selected_technique": None, "evidence": {"flow_evidence_card": [{"ref": "LOG-1", "text": "x"}]},
             "recommendation": {"text": "Review.", "actions": []},
             "confidence": {"mapping_confidence": 0.2, "mapping_threshold": 0.4},
-            "decision": {"outcome": "Human Analyst Review Required", "reasons": ["low confidence"]}, "generation": None,
+            "decision": {"outcome": "Human Analyst Review Required", "reasons": ["another network" if other_network else "low confidence"]}, "generation": None,
             "explanation": {"text": "t", "type": "template", "note": "n"},
             "trace": {"input_sha256": "0" * 64, "retrieval_config": {"method": "semantic"}},
         }
@@ -66,7 +67,7 @@ def flow_page():
     from app.views import network_flow_view as view
 
     view._load_pipeline = lambda: st.session_state["fake_pipeline"]
-    view._render_integrated_triage(st.session_state["frame"])
+    view._render_integrated_triage(st.session_state["frame"], "foreign" in st.session_state)
 
 
 def history_page():
@@ -134,6 +135,17 @@ class AppPages(unittest.TestCase):
         tables = " ".join(t.value.to_string() for t in self.open("Settings & Capabilities").table)
         self.assertIn(r"w1\*P\_A + w2\*C\_A", tables)
 
+    def test_settings_name_every_version_and_the_rule_for_critical(self):
+        app = self.open("Settings & Capabilities")
+        shown = [e.label for e in app.expander if e.label.startswith("Changes from pipeline")]
+        versions = sorted((k.rsplit("_", 1)[1] for k in load_pipeline_config() if k.startswith("changes_from_")), key=lambda v: int(v[1:]), reverse=True)
+        self.assertEqual(shown, [f"Changes from pipeline {v}" for v in versions])
+        self.assertIn("v8", versions)
+        stages = " ".join(t.value.to_string() for t in app.table)
+        built = (ROOT / "models/critical_rule_v9/metadata.json").is_file()
+        for text in ("Step from High to Critical", "400,000 if the classifier says Exploits or Worms" if built else "Critical", "the reason of every recommended step", "Checks of Gemini's answer"):
+            self.assertIn(text, stages.replace("\\", ""))
+
     def test_settings_name_every_stage_of_the_current_pipeline(self):
         app = self.open("Settings & Capabilities")
         tables = " ".join(t.value.to_string() for t in app.table)
@@ -168,6 +180,38 @@ class AppPages(unittest.TestCase):
         self.assertIn(f"{alone['median_seconds']:.1f}", shown)
         self.assertIn("Did they follow TriageMind?", " ".join(s.value for s in app.subheader))
 
+    def test_analysts_section_shows_the_second_round(self):
+        import json
+
+        folder = ROOT / "results/human_study_v1/workload_v2"
+        if not (folder / "summary.json").is_file() or not (folder / "time_check.json").is_file():
+            self.skipTest("second timed study not available")
+        part = json.loads((folder / "summary.json").read_text(encoding="utf-8"))["by_condition"]["with"]
+        app = self.open("Research Results")
+        app.session_state["results_section"] = "Analysts"
+        app.run()
+        self.assertClean(app)
+        self.assertIn("A second round with 80 new alerts", " ".join(s.value for s in app.subheader))
+        self.assertIn(f"{round(part['decision_right'] * part['answers'])} of {part['answers']} alerts", " ".join(m.value for m in app.markdown))
+
+    def test_the_category_list_and_the_choice_of_labels_are_shown(self):
+        import json
+
+        for section, folder, heading in (("Classification", "category_sets_v1", "One answer, or a short list of possible types"),
+                                         ("Other networks", "label_choice_v1", "Which flows should be labelled first?")):
+            with self.subTest(section=section):
+                self.assertTrue((ROOT / "results" / folder / "summary.json").is_file())
+                app = self.open("Research Results")
+                app.session_state["results_section"] = section
+                app.run()
+                self.assertClean(app)
+                self.assertIn(heading, [s.value for s in app.subheader])
+        data = json.loads((ROOT / "results/category_sets_v1/summary.json").read_text(encoding="utf-8"))["official_test"]["right"]
+        app = self.open("Research Results")
+        app.session_state["results_section"] = "Classification"
+        app.run()
+        self.assertIn(f"{data['list']['attacks']:.0%} of the attacks", " ".join(m.value for m in app.markdown))
+
     def test_classification_section_shows_the_fresh_test(self):
         import json
 
@@ -190,6 +234,9 @@ class AppPages(unittest.TestCase):
                   ("Severity", "Priority for an organisation, rated by people", "results/human_study_v1/priority_v1/summary.json"),
                   ("Gemini", "Bigger entailment models as an automatic support check", "results/nli_support_v2/summary.json"),
                   ("Analysts", "Can fewer alerts go to an analyst without less safety?", "results/review_reduction_v1/summary.json"),
+                  ("Analysts", "The second round with a third person", "results/human_study_v1/workload_v2_third/summary.json"),
+                  ("Analysts", "A second look before an attack is closed", "results/second_look_v1/summary.json"),
+                  ("Other networks", "Does the app notice a file from another network?", "results/network_check_v1/summary.json"),
                   ("Other networks", "Splits by capture, time and host", "results/disjoint_splits_v1/summary.json"),
                   ("Other networks", "Severity on inputs that UNSW-NB15 and ToN-IoT both record", "results/severity_shared_fields_v1/summary.json"),
                   ("Other networks", "Severity on ToN-IoT, rated by people", "results/human_study_v1/severity_toniot/summary.json"),
@@ -291,6 +338,74 @@ class AppPages(unittest.TestCase):
         self.assertIn("Flow severity Critical; the target's importance is Low, which gives one level lower.", text)
         self.assertIn("Tested once with two reviewers on 48 cases", text)
 
+    def test_closing_an_attack_needs_a_reason_and_is_saved(self):
+        app = self.flow_app(flows(["tcp"], ["DoS"]))
+        app.button(key="integrated_triage_button").click().run()
+        key = "0" * 16
+        app.radio(key=f"says_{key}").set_value("normal")
+        app.radio(key=f"action_{key}").set_value("close").run()
+        self.assertIn("Take a second look", " ".join(w.value for w in app.warning))
+        app.button(key="save_decision").click().run()
+        self.assertIn("Write in a few words", app.error[-1].value)
+        self.assertEqual(db_manager.DatabaseManager().get_flow_decisions(), [])
+        app.text_input(key=f"reason_{key}").set_value("nightly backup job")
+        app.button(key="save_decision").click().run()
+        self.assertClean(app)
+        saved = db_manager.DatabaseManager().get_flow_decisions()
+        self.assertEqual([(r["analyst_says"], r["action"], r["reason"], r["tm_category"]) for r in saved], [("normal", "close", "nightly backup job", "Type-tcp")])
+        self.assertIn("analyst_decision", [r["action"] for r in db_manager.DatabaseManager().get_audit_log()])
+        self.assertIn("Saved:", " ".join(s.value for s in app.success))
+        app = self.open("Incident History")
+        self.assertClean(app)
+        self.assertIn("nightly backup job", next(d.value for d in app.dataframe if "analyst says" in d.value.columns)["reason"].tolist())
+
+    def test_every_reason_of_the_pipeline_has_words(self):
+        from types import SimpleNamespace
+
+        from app.views.network_flow_view import reason_words
+        from src.pipeline.flow_triage import OTHER_NETWORK, FlowTriagePipeline
+
+        stand_in = SimpleNamespace(tau_classifier=0.534, mapping_estimator=SimpleNamespace(tau_map=0.412))
+        top = [{"id": "T1190", "name": "Exploit"}]
+        for case in (("DoS", 0.3, top, 0.6), ("Normal", 0.9, [], None), ("DoS", 0.9, top, 0.2), ("DoS", 0.9, top, 0.6)):
+            for reason in FlowTriagePipeline._decide(stand_in, *case)[1]:
+                self.assertNotRegex(reason_words(reason), "[<>=]")
+        self.assertEqual(reason_words("classifier 0.993 >= 0.534"), "The classifier is 99% sure of the type. It needs 53%.")
+        self.assertEqual(reason_words("no verified ATT&CK candidate was retrieved"), "no verified ATT&CK candidate was retrieved")
+        self.assertIn("a person decides", reason_words(OTHER_NETWORK))
+
+    def test_a_file_from_another_network_gets_a_warning(self):
+        def page():
+            from types import SimpleNamespace
+
+            import numpy as np
+            import streamlit as st
+
+            from app.views import network_flow_view as view
+
+            view._load_network_check = lambda: (SimpleNamespace(unfamiliar=lambda f: np.full(len(f), st.session_state["odd"])), {"file_share": 0.3, "file_at_least": 3})
+            st.session_state["foreign"] = view._render_network_check(st.session_state["frame"])
+
+        for odd, rows, errors, captions in ((True, 4, 1, 1), (False, 4, 0, 1), (True, 2, 0, 0)):
+            app = AppTest.from_function(page, default_timeout=60)
+            app.session_state["odd"], app.session_state["frame"] = odd, flows(["tcp"] * rows, ["DoS"] * rows)
+            app.run()
+            self.assertClean(app)
+            self.assertEqual((len(app.error), len(app.caption)), (errors, captions))
+            self.assertEqual(app.session_state["foreign"], errors == 1)
+
+    def test_the_warning_reaches_the_pipeline(self):
+        said = lambda: " ".join(m.value for m in [*app.markdown, *app.warning, *app.info, *app.error, *app.caption, *app.success])  # noqa: E731
+        app = self.flow_app(flows(["tcp"], ["DoS"]))
+        app.button(key="integrated_triage_button").click().run()
+        self.assertIn("low confidence", said())
+        app.session_state["foreign"] = True
+        app.run()
+        self.assertEqual(len(app.metric), 0)  # the earlier report was made without the warning, so it is not shown any more
+        app.button(key="integrated_triage_button").click().run()
+        self.assertClean(app)
+        self.assertIn("another network", said())
+
     def test_diagnostics_tab_without_the_original_model(self):
         def page():
             from unittest import mock
@@ -346,6 +461,14 @@ class AppPages(unittest.TestCase):
 
 
 class Backend(unittest.TestCase):
+    def test_severity_comparison_uses_the_classifier_of_the_app(self):
+        """The Severity section and the report take these numbers from the same file."""
+        from app.views import data
+        rows = data.severity_rows(data.load(data.SEVERITY_SETTINGS)).set_index("settings")
+        self.assertEqual([round(rows.loc[name, "macro-F1"], 3) for name in (data.SEVERITY_NOW, "R(x), learned weights", "R(x), starting weights")], [0.757, 0.636, 0.223])
+        self.assertEqual(rows.loc[data.SEVERITY_NOW, "serious alerts caught"], 42)
+        self.assertEqual(rows.loc["R(x), learned weights", "false High alerts"], 12)
+
     def test_commands_are_extracted(self):
         found = LogTriageParser.extract_iocs(
             "parent=WINWORD.EXE CommandLine: powershell.exe -enc AAAA\nuser ran cmd.exe /c whoami\nsh -c is not listed alone\n"

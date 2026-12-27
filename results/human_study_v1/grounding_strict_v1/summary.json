@@ -1,0 +1,131 @@
+{
+  "experiment": "grounding_strict_v1",
+  "plan": "Second grounding study: strict evidence rules, the app's current pipeline and citation completion.\n\nPLAN, written on 26 Dec 2026 and committed before the first answer of this run existed.\nWhy     In the first study (13 Dec 2026, 1,133 statements) people judged 20 statements unsupported. Most of them named the\n        predicted category, the duration, the protocol or the service without citing the line that gives it; three misread the\n        connection state INT; a few stated a guess as a fact.\nChanges 1. STRICT_EVIDENCE_RULES in both prompts (src/ai/prompt_builder_v2.py, written 20 Dec 2026).\n        2. The app's current pipeline (flow_pipeline_v6) writes the evidence cards and chooses the RAG candidates.\n        3. Citation completion (src/ai/citation_completion.py, written 26 Dec 2026): after the answer, a rule adds existing\n           evidence lines that a statement names but does not cite. It never changes the text of a statement.\nData    60 other flows, a fixed random choice from the severity test of 150 alerts. None was in the first grounding study.\n        One Gemini answer per flow and condition (RAG, LLM-only): 120 answers from gemini-3.8-flash.\nForms   Every statement is one item, with the lines the model cited. If completion adds lines to a statement, a second item\n        shows the same statement with the completed lines. All items are shuffled together; a page never says which condition\n        wrote a statement, or that some citations were completed. The 60 flows are split at random into part A and part B\n        (30 flows each), so the work can be handed in as two halves. Two reviewers judge every item alone; a third person\n        judges the items on which they differ.\nMeasures (people's final answers; 95% intervals from 10,000 bootstrap samples of flows)\n        1. Grounded Claim Rate and Unsupported Action Rate of each condition, with the citations the model wrote.\n        2. RAG minus LLM-only, paired by flow.\n        3. RAG here against RAG in the first study. The flows, the prompts and the pipeline all differ, so this difference is\n           described and is not credited to one of the changes.\n        4. Citation completion, over the statements it changed: how many turn from unsupported to supported, and how many turn\n           from supported to unsupported. The app adopts completion only if more statements are repaired than broken and the\n           Grounded Claim Rate of RAG is not lower with it.\n        Without people: Fabricated-ID rate, verifier results, and the share of statements with a mention that the cited lines\n        lack (src/ai/support_check.py), before and after completion.\nIf only part A comes back, part A alone is analysed, and the report says so. The result is reported whatever it shows.\n\nUsage   python scripts/grounding_strict_v1.py forms RUN                  after the Gemini run: machine measures and the pages\n        python scripts/grounding_strict_v1.py receive PART FILE SLOT     check a returned file and put it in place (3 = third person)\n        python scripts/grounding_strict_v1.py third PART                 page with the disagreements for the third person\n        python scripts/grounding_strict_v1.py check                      which parts are complete\n        python scripts/grounding_strict_v1.py evaluate RUN               once, after the reviewers and the third person\n        PART is part_a or part_b.\n",
+  "run": "app_strict_gemini_20261226_221957",
+  "created_local": "2026-12-27T09:31:16",
+  "parts": [
+    "part_a",
+    "part_b"
+  ],
+  "flows": 60,
+  "items": 1166,
+  "agreement": 0.9785591766723842,
+  "cohen_kappa": 0.5672891369533593,
+  "decided_by_third_person": 25,
+  "results": {
+    "rag": {
+      "claims": 457,
+      "recommendations": 115,
+      "grounded_claim_rate": {
+        "value": 0.986870897155361,
+        "ci95": [
+          0.9763948497854077,
+          0.9955947136563876
+        ]
+      },
+      "unsupported_action_rate": {
+        "value": 0.07826086956521738,
+        "ci95": [
+          0.034782608695652195,
+          0.1271186440677966
+        ]
+      }
+    },
+    "rag_completed": {
+      "claims": 457,
+      "recommendations": 115,
+      "grounded_claim_rate": {
+        "value": 0.986870897155361,
+        "ci95": [
+          0.9763948497854077,
+          0.9955947136563876
+        ]
+      },
+      "unsupported_action_rate": {
+        "value": 0.06956521739130439,
+        "ci95": [
+          0.026548672566371723,
+          0.11570247933884292
+        ]
+      }
+    },
+    "llm_only": {
+      "claims": 418,
+      "recommendations": 118,
+      "grounded_claim_rate": {
+        "value": 0.9808612440191388,
+        "ci95": [
+          0.9663448033707865,
+          0.9928571428571429
+        ]
+      },
+      "unsupported_action_rate": {
+        "value": 0.05084745762711862,
+        "ci95": [
+          0.008695652173912993,
+          0.09917355371900827
+        ]
+      }
+    },
+    "llm_only_completed": {
+      "claims": 418,
+      "recommendations": 118,
+      "grounded_claim_rate": {
+        "value": 0.9856459330143541,
+        "ci95": [
+          0.9721545276069637,
+          0.9974874371859297
+        ]
+      },
+      "unsupported_action_rate": {
+        "value": 0.0423728813559322,
+        "ci95": [
+          0.008620689655172376,
+          0.07965486725663705
+        ]
+      }
+    }
+  },
+  "rag_minus_llm_only": {
+    "grounded_claim_rate": {
+      "value": 0.006009653136222259,
+      "ci95": [
+        -0.007527584862471071,
+        0.021034039276736815
+      ]
+    },
+    "unsupported_action_rate": {
+      "value": 0.027413411938098764,
+      "ci95": [
+        -0.038162936585348646,
+        0.08845691180283359
+      ]
+    }
+  },
+  "rag_now_minus_first_study": {
+    "first_study": 0.9707207207207207,
+    "difference": {
+      "value": 0.01615017643464034,
+      "ci95": [
+        -0.002040529065714844,
+        0.03551666992091361
+      ]
+    },
+    "note": "other flows, prompts and pipeline: described, not credited to one change"
+  },
+  "citation_completion": {
+    "rag": {
+      "changed": 33,
+      "repaired": 1,
+      "broken": 0,
+      "still_unsupported": 2
+    },
+    "llm_only": {
+      "changed": 25,
+      "repaired": 3,
+      "broken": 0,
+      "still_unsupported": 0
+    }
+  },
+  "completion_adopted_by_the_rule": true
+}

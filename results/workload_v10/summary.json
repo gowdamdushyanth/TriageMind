@@ -1,0 +1,38 @@
+{
+  "experiment": "workload_v10",
+  "created_local": "2026-12-27T16:04:06",
+  "plan": "How much an analyst has to look at with pipeline v10 (27 Dec 2026).\n\nBoth parts were tested on their own: the rule for recommending a technique (results/feedback_ranking_v2) and the grouped review\n(results/alert_groups_v2). Here they work together on the official test file. Nothing is chosen.\n  one by one   the share of flows sent to an analyst: with pipeline v9 and with v10\n  in groups    the share of flows that the analyst has to open if alerts that look the same are checked together (nothing is closed unseen)\nThe analyst's answers are the labels of the dataset, so the groups' figures hold for right answers. No person has worked with the groups yet: this is\na count of alerts, not of minutes.\n\nUsage: python -I scripts/workload_v10.py   -> results/workload_v10/summary.json\n",
+  "flows": 82332,
+  "one_by_one": {
+    "v9": {
+      "alerts": 47401,
+      "share": 0.5757299713355681
+    },
+    "v10": {
+      "alerts": 44350,
+      "share": 0.5386726910557256
+    }
+  },
+  "in_groups": {
+    "v9": {
+      "opened": 18663,
+      "share": 0.22667978428800467
+    },
+    "v10": {
+      "opened": 18842,
+      "share": 0.2288539085653209
+    }
+  },
+  "v10_queue": {
+    "alerts": 44350,
+    "opened": 18842,
+    "opened_share": 0.424847801578354,
+    "groups_at_the_start": 775,
+    "groups_at_the_end": 2148,
+    "attacks_closed_by_mistake": 0,
+    "attacks_closed_by_mistake_share": 0.0,
+    "of_these_never_opened": 0,
+    "normal_called_attack": 40,
+    "normal_called_attack_share": 0.0039670732916790635
+  }
+}

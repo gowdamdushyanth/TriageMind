@@ -1,0 +1,133 @@
+{
+  "experiment": "workload_v2",
+  "created_local": "2026-12-26T21:30:05",
+  "plan": "A larger timed workload study, version 2 (prepared 23 Dec 2026; asked by the project guide, point 42).\n\nVersion 1 (scripts/workload_study_v1.py) had 40 alerts and two reviewers, and only 15 of its alerts were attacks, so it said\nlittle about missed attacks. Version 2 keeps its design and form, with four changes fixed before any alert is seen:\n  1 80 alerts instead of 40: 40 attacks and 40 normal flows, drawn at random (seed 20261224) from the official test file,\n    none used in any earlier study (all earlier keys, workload v1 and severity round 4 included), no two with the same field\n    values. Blocks A and B of 40 each hold 20 attacks and 20 normal flows. Half attacks is more than a SOC sees; it is chosen\n    so that missed attacks can be counted, and the report must say so.\n  2 Up to four reviewers: reviewers 1 and 2 are required; reviewers 3 and 4, if there are two more people, repeat the plan\n    of 1 and 2 on the same alerts. They should be people who did not do version 1.\n  3 \"Following TriageMind\" is measured on the main choice, attack or normal (the corrected measure of\n    scripts/workload_study_followup_v1.py), not on the category.\n  4 The paired tests are part of the plan: time per alert (Wilcoxon signed-rank, mean of the reviewers per alert and\n    condition) and decision right (exact McNemar, per alert, on the first pair of reviewers).\nDesign   crossover; each reviewer works alone and sees one alert at a time:\n           reviewers 1 and 3   part 1: block A without TriageMind   part 2: block B with TriageMind's output\n           reviewers 2 and 4   part 1: block A with TriageMind      part 2: block B without TriageMind\n         The dataset category is never shown. With TriageMind the reviewer also sees its category and confidence, severity,\n         decision with reasons and the first five techniques (pipeline v6).\nAnswers  per alert: attack or normal (or cannot tell), close or escalate, the attack type, the severity; the time while the\n         alert is on screen and the page is visible; a Pause button stops the clock.\nMeasures per condition: median and total time, decisions right, attacks closed (false dismissals), category right on attacks;\n         per reviewer; following TriageMind when it was right and when it was wrong. Evaluated once, after the files are back.\n\nUsage: python scripts/workload_study_v2.py build | check | evaluate\n         build     -> data/human_study_v1/workload_v2/ (forms, PRIVATE_key.csv, manifest.json, COORDINATOR_README.md)\n         check     checks the returned files in data/human_study_v1/workload_v2/returned/\n         evaluate  -> results/human_study_v1/workload_v2/summary.json, per_answer.csv (runs once)\n",
+  "alerts": 80,
+  "by_condition": {
+    "alone": {
+      "answers": 80,
+      "median_seconds": 24.2,
+      "mean_seconds": 84.94624999999999,
+      "total_minutes": 113.26166666666667,
+      "decision_right": 0.4,
+      "cannot_tell": 0.25,
+      "action_right": 0.5375,
+      "attacks_closed": [
+        33,
+        40
+      ],
+      "category_right_on_attacks": 0.075
+    },
+    "with": {
+      "answers": 80,
+      "median_seconds": 19.25,
+      "mean_seconds": 41.8725,
+      "total_minutes": 55.830000000000005,
+      "decision_right": 0.5375,
+      "cannot_tell": 0.325,
+      "action_right": 0.6625,
+      "attacks_closed": [
+        24,
+        40
+      ],
+      "category_right_on_attacks": 0.25
+    }
+  },
+  "by_reviewer": {
+    "reviewer 1": {
+      "alone": {
+        "answers": 40,
+        "median_seconds": 17.95,
+        "mean_seconds": 58.7525,
+        "total_minutes": 39.16833333333333,
+        "decision_right": 0.375,
+        "cannot_tell": 0.1,
+        "action_right": 0.5,
+        "attacks_closed": [
+          18,
+          20
+        ],
+        "category_right_on_attacks": 0.0
+      },
+      "with": {
+        "answers": 40,
+        "median_seconds": 15.6,
+        "mean_seconds": 46.120000000000005,
+        "total_minutes": 30.74666666666667,
+        "decision_right": 0.425,
+        "cannot_tell": 0.325,
+        "action_right": 0.675,
+        "attacks_closed": [
+          11,
+          20
+        ],
+        "category_right_on_attacks": 0.05
+      }
+    },
+    "reviewer 2": {
+      "alone": {
+        "answers": 40,
+        "median_seconds": 27.95,
+        "mean_seconds": 111.13999999999999,
+        "total_minutes": 74.09333333333332,
+        "decision_right": 0.425,
+        "cannot_tell": 0.4,
+        "action_right": 0.575,
+        "attacks_closed": [
+          15,
+          20
+        ],
+        "category_right_on_attacks": 0.15
+      },
+      "with": {
+        "answers": 40,
+        "median_seconds": 29.9,
+        "mean_seconds": 37.625,
+        "total_minutes": 25.083333333333332,
+        "decision_right": 0.65,
+        "cannot_tell": 0.325,
+        "action_right": 0.65,
+        "attacks_closed": [
+          13,
+          20
+        ],
+        "category_right_on_attacks": 0.45
+      }
+    }
+  },
+  "paired_seconds": {
+    "median_alone_minus_with": -0.55,
+    "mean_alone_minus_with": 43.07375,
+    "median_ratio_with_over_alone": 0.7954545454545455,
+    "wilcoxon_statistic": 1619.5,
+    "wilcoxon_p_two_sided": 0.9980865573330358
+  },
+  "reviewers": 2,
+  "decision_right_mcnemar_first_pair": {
+    "right_only_with": 18,
+    "right_only_alone": 7,
+    "exact_p_two_sided": 0.043285250663757324
+  },
+  "following_triagemind_on_attack_or_normal": {
+    "when_triagemind_was_wrong": {
+      "answers": 12,
+      "followed": 3,
+      "cannot_tell": 6,
+      "went_against": 3
+    },
+    "when_triagemind_was_right": {
+      "answers": 68,
+      "followed": 40,
+      "cannot_tell": 20,
+      "went_against": 8
+    }
+  },
+  "triagemind_on_these_alerts": {
+    "category_right": 0.7625,
+    "attacks_said_no_attack": 0
+  },
+  "returned_sha256": {
+    "reviewer_1_workload_v2.csv": "44dbb29eb15a0f548b38944c97c3cba25c4d3eefaadb5b436ca14beaa59cb14e",
+    "reviewer_2_workload_v2.csv": "5e6c25dc02d618529fbf6530da3b917f390da1dded34a1806f5359bc2c332ba3"
+  }
+}

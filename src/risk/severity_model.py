@@ -73,45 +73,66 @@ class LearnedSeverity:
         at = LEVELS.index(level)
         ranked = sorted(moves, key=lambda n: -moves[n][at])[:top]
         if critical_rule is not None:
-            reason = critical_rule.reason(flow) if level == "High" else None
+            category = max(probabilities, key=lambda name: probabilities[name]) if probabilities else None
+            reason = critical_rule.reason(flow, category) if level == "High" else None
         else:
             reason = f"R(x) = {score:.2f} is at least {critical_from:.2f}" if level == "High" and score >= critical_from else None
+        tested = critical_rule.information.get("tested_on") if critical_rule is not None and reason else None
+        hint = critical_rule.possible(flow) if critical_rule is not None and level == "High" and not reason else None
         return {"severity": "Critical" if reason else level,
                 "critical_reason": reason,
+                **({"possible_critical": hint} if hint else {}),
+                **({"critical_rule_tested_on": tested} if tested else {}),
                 "level_probabilities": {k: round(v, 6) for k, v in chances.items()},
                 "level_reasons": [{"field": n, "value": _shown(n, flow, probabilities, parts), "moved": round(float(moves[n][at]), 4)}
                                   for n in ranked if moves[n][at] > 0]}
 
 
 class CriticalRule:
-    """Which High alerts become Critical (pipeline v6), learned from 530 human ratings by scripts/select_critical_rule_v6.py.
+    """Which High alerts become Critical. v6 was learned from 530 human ratings (scripts/select_critical_rule_v6.py).
 
-    The rule follows the reviewers' guide for Critical: a completed session (connection state FIN) on an important service,
-    in which the server returned at least ``least_bytes`` bytes or an FTP login took place.
+    v6 follows the reviewers' guide for Critical: a completed session (connection state FIN) on an important service, in which
+    the server returned at least ``least_bytes`` bytes or an FTP login took place. Since v8 (scripts/select_critical_rule_v8.py)
+    the limit is higher, a login alone is not enough, and the ``hint`` rule marks High alerts that people called Critical in one
+    round and High in another. A hint never changes the level. Since v9 (scripts/select_critical_rule_v9.py) a lower limit,
+    ``lower``, applies to alerts that the classifier itself gives one of the categories for which round 6 tested it.
     """
 
-    def __init__(self, least_bytes: float, services: Sequence[str], state: str = "FIN", information: dict[str, Any] | None = None):
+    def __init__(self, least_bytes: float, services: Sequence[str], state: str | Sequence[str] = "FIN", information: dict[str, Any] | None = None,
+                 login: bool = True, hint: "CriticalRule | None" = None, lower: Mapping[str, Any] | None = None):
         self.least_bytes, self.services, self.state = float(least_bytes), tuple(services), state
-        self.information = information or {}
+        self.states = (state,) if isinstance(state, str) else tuple(state)
+        self.information, self.login, self.hint = information or {}, login, hint
+        self.lower_for, self.lower_bytes = (tuple(lower["categories"]), float(lower["setting"])) if lower else ((), self.least_bytes)
 
     @classmethod
     def load(cls, directory: Path) -> "CriticalRule":
         information = json.loads((Path(directory) / "metadata.json").read_text(encoding="utf-8"))
         if information.get("rule") != "rubric":
             raise ValueError(f"Unsupported Critical rule: {information.get('rule')!r}")
-        return cls(information["setting"], information["services"], information.get("state", "FIN"), information)
+        hint = information.get("hint")
+        return cls(information["setting"], information["services"], information.get("state", "FIN"), information, information.get("ftp_login", True),
+                   cls(hint["setting"], hint["services"], hint["state"], login=hint["ftp_login"]) if hint else None, information.get("lower"))
 
-    def reason(self, flow: Mapping[str, Any]) -> str | None:
-        """A sentence that says why the alert is Critical, or None if the rule does not apply."""
+    def reason(self, flow: Mapping[str, Any], category: str | None = None) -> str | None:
+        """A sentence that says why the alert is Critical, or None if the rule does not apply. ``category``: the classifier's answer."""
         service, state = str(flow.get("service", "")).strip().lower(), str(flow.get("state", "")).strip().upper()
         returned, login = float(flow.get("dbytes", 0) or 0), float(flow.get("is_ftp_login", 0) or 0)
-        if state != self.state or service not in self.services:
+        if state not in self.states or service not in self.services:
             return None
+        session = "completed session" if state == "FIN" else "open session"
         if returned >= self.least_bytes:
-            return f"completed session ({state}) on {service}; the server returned {returned:,.0f} bytes (at least {self.least_bytes:,.0f})"
-        if login >= 1:
-            return f"completed session ({state}) on {service} with an FTP login"
+            return f"{session} ({state}) on {service}; the server returned {returned:,.0f} bytes (at least {self.least_bytes:,.0f})"
+        if category in self.lower_for and returned >= self.lower_bytes:
+            return (f"{session} ({state}) on {service}; the server returned {returned:,.0f} bytes (at least {self.lower_bytes:,.0f}, "
+                    f"the limit for {' and '.join(self.lower_for)})")
+        if self.login and login >= 1:
+            return f"{session} ({state}) on {service} with an FTP login"
         return None
+
+    def possible(self, flow: Mapping[str, Any]) -> str | None:
+        """Why a High alert may still be Critical (the hint rule), or None. The level stays High."""
+        return self.hint.reason(flow) if self.hint else None
 
 
 def _shown(name: str, flow: Mapping[str, Any], probabilities: Mapping[str, float], parts: Mapping[str, float]) -> float:

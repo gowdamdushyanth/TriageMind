@@ -1,0 +1,15 @@
+{
+  "answer": "Exploits",
+  "attack_flows_right_by_any_name": 0.37000352951557397,
+  "per_type": {
+    "Analysis": 0.914327917282127,
+    "Backdoor": 0.902229845626072,
+    "DoS": 0.7026167767180239,
+    "Exploits": 1.0,
+    "Fuzzers": 0.20405806664467172,
+    "Generic": 0.002596576757988448,
+    "Reconnaissance": 0.09639588100686498,
+    "Shellcode": 0.0,
+    "Worms": 0.0
+  }
+}

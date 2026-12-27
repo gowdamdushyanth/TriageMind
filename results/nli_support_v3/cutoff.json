@@ -1,0 +1,25 @@
+{
+  "plan": "When should the adopted entailment model mark a claim? The cut-off comes from the first study and is tested on the second (27 Dec 2026).\n\nThe model's own answer would mark about half of the supported claims (results/nli_support_v3). A mark on every second claim does not\nhelp an analyst. The cut-off is therefore the P(entailment) below which 15% of the supported claims of the FIRST study lie. It is then\napplied once to the claims of the second study. A mark never changes the status of an answer.\n\nUsage: python scripts/choose_entailment_cutoff_v1.py   -> results/nli_support_v3/cutoff.json\n",
+  "model": "cross-encoder/nli-deberta-v3-base",
+  "cutoff": 0.0019928998799999998,
+  "first_study_where_it_was_chosen": {
+    "unsupported_marked": [
+      9,
+      15
+    ],
+    "supported_marked": [
+      130,
+      867
+    ]
+  },
+  "second_study_test": {
+    "unsupported_marked": [
+      12,
+      14
+    ],
+    "supported_marked": [
+      37,
+      186
+    ]
+  }
+}

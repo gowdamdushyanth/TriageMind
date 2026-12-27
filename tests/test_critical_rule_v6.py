@@ -115,7 +115,7 @@ class TestSettingsV6(unittest.TestCase):
                          {k: v for k, v in new["severity_thresholds"].items() if k != "status"})
         self.assertEqual(old["severity_level"]["model_dir"], new["severity_level"]["model_dir"])
         self.assertEqual(new["severity_level"]["critical_rule_dir"], "models/critical_rule_v6")
-        pipeline_old, pipeline_new = load_pipeline_config(ROOT / "configs/flow_pipeline_v5.json"), load_pipeline_config()
+        pipeline_old, pipeline_new = load_pipeline_config(ROOT / "configs/flow_pipeline_v5.json"), load_pipeline_config(ROOT / "configs/flow_pipeline_v7.json")
         self.assertEqual(pipeline_new["artifacts"]["risk_config"], "configs/flow_risk_v6.json")
         for key in ("calibrated_classifier", "severity_model", "mapping_confidence_metadata", "retrieval_config"):
             self.assertEqual(pipeline_old["artifacts"][key], pipeline_new["artifacts"][key])

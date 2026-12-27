@@ -24,16 +24,41 @@ def esc(value: Any) -> str:
     return html.escape(str(value))
 
 
+def literal(value: Any) -> str:
+    """Text from a log, a file or a language model for Markdown, shown exactly as written. Without this, a picture link in Gemini's answer would be
+    loaded by the browser at once and could carry data out (OWASP LLM05:2025, improper output handling). No web address becomes a link."""
+    text = re.sub(r"(?i)(://|www\.)", lambda m: m[0][0] + "\u2060" + m[0][1:], str(value))  # an invisible character
+    return re.sub(r"([\\`*_{}\[\]<>#~$|:.])", r"\\\1", text)
+
+
+def csv_bytes(frame: pd.DataFrame) -> bytes:
+    """A CSV export in which no text can start a spreadsheet formula (OWASP, CSV injection): an apostrophe goes before such a sign. This also holds
+    after a semicolon, a tab or a new line, because a spreadsheet may split the text there. Numbers stay as they are."""
+    def safe(value: Any) -> Any:
+        if not isinstance(value, str) or len(value) < 2:
+            return value
+        try:
+            float(value)
+            return value
+        except ValueError:
+            return re.sub(r"(^|[;\t\r\n])([\s\"']*)(?=[=+\-@\uff1d\uff0b\uff0d\uff20])", r"\1\2'", value)
+
+    words = {name: frame[name].map(safe) for name in frame.columns if not pd.api.types.is_numeric_dtype(frame[name])}
+    return frame.assign(**words).rename(columns=safe).to_csv(index=False).encode("utf-8")
+
+
 def page_header(title: str, lead: str) -> None:
     st.title(title)
     st.markdown(f'<p class="tm-lead">{esc(lead)}</p>', unsafe_allow_html=True)
 
 
 def kpis(items: Iterable[tuple[str, str, str]]) -> None:
-    """Cards of (label, value, note)."""
+    """Cards of (label, value, note); five or six are drawn in rows of three, so that no card stands alone."""
+    items = list(items)
+    columns = ' style="grid-template-columns: repeat(auto-fit, minmax(240px, 1fr))"' if len(items) in (5, 6) else ""
     cards = "".join(f'<div class="tm-kpi"><div class="l">{esc(label)}</div><div class="v">{esc(value)}</div>'
                     f'<div class="n">{esc(note)}</div></div>' for label, value, note in items)
-    st.markdown(f'<div class="tm-grid">{cards}</div>', unsafe_allow_html=True)
+    st.markdown(f'<div class="tm-grid"{columns}>{cards}</div>', unsafe_allow_html=True)
 
 
 def badge(text: str) -> str:
@@ -105,7 +130,7 @@ def grouped_bars(frame: pd.DataFrame, category: str, value: str, series: str, or
         x=alt.X(f"{value}:Q", scale=scale, title=title or value, axis=alt.Axis(tickCount=5)),
         color=alt.Color(f"{series}:N", sort=order, title=None, scale=alt.Scale(domain=order, range=SERIES[:len(order)])),
         tooltip=[category, series, alt.Tooltip(value, format=fmt)],
-    ).properties(height=32 * frame[category].nunique() + AXIS + 28)
+    ).properties(height=(32 if len(order) <= 2 else 19 * len(order)) * frame[category].nunique() + AXIS + 28)  # room for every bar of a group
 
 
 def heatmap(frame: pd.DataFrame, x: str, y: str, value: str, *, order_x: list[str], order_y: list[str], fmt: str = ".0%",
@@ -153,12 +178,7 @@ def deferral(curve: pd.DataFrame, answered: float, wrong: float, name: str | Non
 
 def text_table(frame: pd.DataFrame) -> None:
     """A table of sentences: the text wraps, so nothing is cut off. Cells are shown as written: no Markdown, and no web address becomes a link."""
-    def plain(value: Any) -> str:
-        text = f"{value:g}" if isinstance(value, float) else str(value)
-        text = re.sub(r"(?i)(://|www\.)", lambda m: m[0][0] + "\u2060" + m[0][1:], text)  # an invisible character; attack commands hold addresses
-        return re.sub(r"([\\`*_{}\[\]<>#~$|:.])", r"\\\1", text)
-
-    st.table(frame.map(plain).set_index(frame.columns[0]))
+    st.table(frame.map(lambda value: literal(f"{value:g}" if isinstance(value, float) else value)).set_index(frame.columns[0]))
 
 
 def table(frame: pd.DataFrame, label: str = "Show the numbers as a table", digits: int | None = 3, **options: Any) -> None:

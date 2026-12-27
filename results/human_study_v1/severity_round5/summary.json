@@ -1,0 +1,61 @@
+{
+  "experiment": "severity_round5_v1",
+  "created_local": "2026-12-27T09:31:07",
+  "design": "Severity round 5: the 34 most extreme unused alerts, to test a stricter rule for Critical (prepared 26 Dec 2026).\n\nWhy: in round 4 the app called 38 alerts Critical and people agreed on 1. The rule asks for 100,000 returned bytes. In all\nrounds so far, attack flows on an important service that returned at least 800,000 bytes were labelled Critical in 4 of 5\ncases, and at least 1,000,000 bytes in 3 of 3. This cut-off was found by looking at the earlier ratings, so it needs new alerts.\n\nDesign, fixed before any of these flows was rated\n  Flows     every flow of the official UNSW-NB15 test file that is an attack, on http, ftp, ftp-data, smtp, pop3 or ssh, with at\n            least 800,000 returned bytes, a feature vector absent from the training file, and in no earlier severity or timed\n            study. That is 34 flows: all there are, no sampling. Shuffled with seed 20261226.\n  Ratings   as in round 4: reviewers 1 and 2 alone, the same guide and cards; reviewer 3 rates the disagreements blind; median.\n            The reviewers are not told how the cases were chosen or what level is expected.\n  Reported  level counts; the share labelled Critical at 800,000 and at 1,000,000 bytes (Wilson 95%); agreement; what the app says.\n  Reading   for the rule \"at least 800,000 bytes\": \"supported\" if the lower end of the Wilson interval of its precision is at\n            least 0.5; \"partly supported\" if the share itself is at least 0.5; otherwise \"not supported\". The same for 1,000,000.\n  Limits    Every flow was chosen to be extreme. The round adds Critical examples and measures how often such an alert is\n            Critical. It cannot show how many Critical alerts the rule misses, and its level counts do not describe real traffic.\n            It is not pooled with round 4, whose result stays as it is.\n\nUsage: python scripts/severity_round5_v1.py build | check | third | evaluate (once)\n",
+  "flows": 34,
+  "labelled": 34,
+  "exact_agreement_r1_r2": 33,
+  "rated_by_r3": 1,
+  "agreement_r1_r2": {
+    "cases": 34,
+    "sufficiency_agreement": 1.0,
+    "sufficiency_kappa": null,
+    "both_sufficient": 34,
+    "severity_percent_agreement": 0.9705882352941176,
+    "severity_kappa": 0.7848101265822784,
+    "severity_kappa_ci95": [
+      0.0,
+      1.0
+    ],
+    "severity_quadratic_weighted_kappa": 0.7848101265822784,
+    "severity_quadratic_weighted_kappa_ci95": [
+      0.0,
+      1.0
+    ]
+  },
+  "level_counts": {
+    "Low": 0,
+    "Medium": 0,
+    "High": 3,
+    "Critical": 31
+  },
+  "at_least_returned_bytes": {
+    "800000": {
+      "critical": 31,
+      "alerts": 34,
+      "wilson_95": [
+        0.770395132949397,
+        0.969534056562893
+      ],
+      "reading": "supported"
+    },
+    "1000000": {
+      "critical": 27,
+      "alerts": 28,
+      "wilson_95": [
+        0.8228780209422653,
+        0.9936674802210835
+      ],
+      "reading": "supported"
+    }
+  },
+  "app_levels": {
+    "Critical": 33,
+    "High": 1
+  },
+  "returned_sha256": {
+    "reviewer_1_round5.csv": "3f77f369d6779f4a2a2bfed41968c9580c13ca19f92fea7907777f064e946333",
+    "reviewer_2_round5.csv": "e26d9492b373b8a4f9b34bd960c4066a89f421da48ed67212a6ba45417e0ed41",
+    "reviewer_3_round5.csv": "03681a6e0cb73fee90b5722bcdb025b9158c1b6818b4131587ece60b14a03d47"
+  }
+}

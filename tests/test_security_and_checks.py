@@ -123,6 +123,12 @@ class MentionCheckTests(unittest.TestCase):
         self.assertEqual(set(found), {"field:dbytes", "value:999", "category:Backdoor", "technique:T1486"})
         self.assertIn("value:0.18", unsupported_mentions("It lasted 0.18 seconds.", self.CITED))
 
+    def test_absurd_numbers_do_not_crash_the_check(self):  # "1e999" in an answer once raised OverflowError
+        for text in ("1e999 seconds", "1e-999", "5e" + "9" * 5000, "9" * 5000, "0." + "1" * 3000):
+            with self.subTest(text=text[:12]):
+                self.assertIsInstance(unsupported_mentions(text, self.CITED), list)
+        self.assertEqual(unsupported_mentions("It lasted 1.74883e-1 seconds.", self.CITED), [])
+
 
 class VerifierFlagTests(unittest.TestCase):
     def _answer(self, text: str) -> str:

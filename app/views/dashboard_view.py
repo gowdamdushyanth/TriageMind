@@ -21,8 +21,8 @@ def _headline_cards() -> None:
     rated = data.load(data.SEVERITY_SETTINGS)
     if rated:
         rows = data.severity_rows(rated).set_index("settings")
-        now, start = rows.loc[data.SEVERITY_NOW], rows.loc[data.SEVERITY_TEST_MODELS["initial"]]
-        cards.append(("Serious alerts caught", f"{now['serious alerts caught']} of {rated['serious_alerts']}", f"among {rated['alerts']} alerts rated by people, each scored by a "
+        now, start = rows.loc[data.SEVERITY_NOW], rows.loc[data.SEVERITY_WAYS["r_x_synopsis_start"]]
+        cards.append(("Serious alerts caught", f"{now['serious alerts caught']} of {rated['levels']['High+']}", f"among {rated['alerts']} alerts rated by people, each scored by a "
                       "model that had not seen it"))
         cards.append(("Severity score (macro-F1)", f"{now['macro-F1']:.2f}", f"against {start['macro-F1']:.2f} with the synopsis's starting weights"))
     study = data.grounding_study()
@@ -35,6 +35,11 @@ def _headline_cards() -> None:
         point = classifier["models"]["app"]
         cards.append(("Attack type decided automatically", f"{point['coverage_at_threshold']:.0%}",
                       f"of alerts, {1 - point['error_at_threshold']:.0%} of them right; the rest go to an analyst"))
+    people = data.load("results/human_study_v1/workload_v2_third/summary.json")
+    if people:
+        gain = people["three_people"]["decision_right"]
+        cards.append(("People decide better with it", f"+{gain['estimate'] * 100:.1f} points", f"more right answers in a study with 3 people and 80 alerts (95% interval "
+                      f"{gain['low'] * 100:.1f} to {gain['high'] * 100:.1f}); no time saved"))
     speed = data.load(data.latest("results/flow_pipeline_efficiency_v1/run_*/summary.json"))
     if speed:
         cards.append(("Time per alert", f"{speed['per_stage_wall_seconds']['total']['median'] * 1000:.0f} ms", "median, offline, on the development computer"))
@@ -47,8 +52,8 @@ def _severity_chart() -> None:
     if not result:
         return
     rows = data.severity_rows(result)
-    rows = rows[rows["settings"].isin([data.SEVERITY_NOW, data.SEVERITY_TEST_MODELS["v3"], data.SEVERITY_TEST_MODELS["initial"]])].reset_index(drop=True)
-    serious = result["serious_alerts"]
+    rows = rows[rows["settings"].isin([data.SEVERITY_NOW, data.SEVERITY_WAYS["r_x_app"], data.SEVERITY_WAYS["r_x_synopsis_start"]])].reset_index(drop=True)
+    serious = result["levels"]["High+"]
     for column, title, top in (("serious alerts caught", f"Serious alerts caught (of {serious})", serious * 1.15), ("false High alerts", "False High alerts", 310)):
         ui.show(ui.bars(rows, "settings", column, fmt="d", highlight=data.SEVERITY_NOW, domain=(0, top), title="alerts"), title)
     st.caption(f"{result['alerts']} alerts labelled by independent reviewers. The starting weights catch every serious alert only by calling most alerts High. "
@@ -89,7 +94,7 @@ def _incidents() -> None:
     st.dataframe(frame, hide_index=True, width="stretch",
                  column_config={"confidence": st.column_config.ProgressColumn("confidence", format="percent", min_value=0, max_value=1)})
     st.caption("These come from free-text logs analysed on the New Incident page. Network-flow reports are kept for your session on the "
-               "Network Flow page and can be downloaded there.")
+               "Network Flow page and can be downloaded there; the decisions you save on them are listed under Incident History.")
 
 
 def render_dashboard() -> None:

@@ -1,0 +1,16 @@
+{
+  "method": "neighbour",
+  "cutoff": 0.2895473562062154,
+  "file_share": 0.3,
+  "file_at_least": 3,
+  "model": "models/network_check_v1/check.joblib",
+  "fields": [
+    "proto",
+    "dur",
+    "spkts",
+    "dpkts",
+    "sbytes",
+    "dbytes"
+  ],
+  "chosen_on": "official UNSW-NB15 training file; development network ToN-IoT (results/network_check_v1/choice.json)"
+}

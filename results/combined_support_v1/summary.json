@@ -1,0 +1,39 @@
+{
+  "experiment": "combined_support_v1",
+  "plan": "Can the three support checks together find unsupported claims better than the entailment model alone? (plan of 27 Dec 2026)\n\nWhy       The entailment model marks 12 of 14 unsupported new claims, and also 37 of 186 supported ones. Two other checks exist: the word\n          check (support_check.py) and the similarity of the claim to its cited lines. Learned together, they may make fewer false marks.\nLearn     On the FIRST study only (882 claims, 15 unsupported): logistic regression, balanced classes, C = 1, on three standardised values:\n          the logit of P(entailment) of the base model, the similarity, and whether the word check marks the claim. Nothing is tuned.\nTest      Once on the claims of the SECOND study (14 unsupported, 186 supported; results/nli_support_v3). All scores were saved before.\nMeasures  AUC of the combination and of the entailment model alone; interval of the gain from 2,000 paired bootstrap draws within each answer.\n          With the cut-off below which 15% of the supported claims of the first study lie: how many claims of each kind are marked.\nAdoption  The app uses the combination only if the whole 95% interval of the gain lies above 0. Otherwise it keeps the entailment model.\nLimit     15 unsupported claims are few to learn from. A small gain cannot be seen with this data.\n\nUsage: python scripts/evaluate_combined_support_v1.py   -> results/combined_support_v1/summary.json\n",
+  "weights": {
+    "logit_p_entailment": -1.3766243603983468,
+    "similarity": -1.136237347259522,
+    "word_check": -0.3605577288508208
+  },
+  "auc_combination": 0.8068356374807988,
+  "auc_entailment_alone": 0.8936251920122888,
+  "gain": -0.08678955453149007,
+  "gain_ci95": [
+    -0.1616839477726575,
+    0.007709293394777148
+  ],
+  "marks_on_new_claims": {
+    "combination": {
+      "unsupported_marked": [
+        5,
+        14
+      ],
+      "supported_marked": [
+        24,
+        186
+      ]
+    },
+    "entailment_alone": {
+      "unsupported_marked": [
+        12,
+        14
+      ],
+      "supported_marked": [
+        37,
+        186
+      ]
+    }
+  },
+  "adopted": false
+}

@@ -1,0 +1,122 @@
+{
+  "experiment": "feedback_ranking_v1",
+  "created_local": "2026-12-27T15:29:23",
+  "plan": "Can the ratings that people have already given make the ATT&CK ranking better? No new forms (27 Dec 2026).\n\nAsked by the guide (points 35, 36, 41). 41% of the official test flows go to an analyst only because no technique passes the mapping check.\nThe search often lists the right technique, but not in the first place, and only the first place can be recommended.\nThe rule is in src/retrieval/feedback_ranking.py: the search gives a starting chance, and ratings of earlier alerts with the same predicted\ncategory correct it.\n\nWhat was known before this plan: the counts of accepted techniques per category, and that a list learned from the ratings puts an accepted\ntechnique first for 34 of 43 alerts and the search for 19 (results/attack_mapping_baselines_v2). So a gain is expected, and this is a check of\nthe rule, not a surprise test. The weight of the search (2 ratings) and the three groups of places were fixed before the first run. The results\nfor the threshold and for one reviewer against the other were not known.\n\nData        60 alerts, 846 pairs of alert and technique, two reviewers, down to rank 10 of the app's search. Accepted = both reviewers said\n            relevant (strict).\nCheck       leave one alert out: everything (places, counts, confidence, threshold) is learned from the other 59 alerts.\nRanking     alerts whose first technique is accepted, for the search and for the new ranking, exact McNemar test; also the mean reciprocal\n            rank over the 43 alerts with an accepted technique.\nReviewers   learned from reviewer 1 alone and judged by reviewer 2, and the other way round (always for other alerts).\nConfidence  C(x) = chance that the first technique is accepted: logistic regression (scikit-learn defaults) on two values, the log-odds of the\n            chance above and the classifier's confidence. In the 59 alerts of a round the chance is itself computed without the alert in question.\n            Threshold as before: the lowest value with at least 70% accepted first techniques in the 59 alerts.\nAdoption    the app uses the new ranking and confidence (pipeline v10) if (1) the McNemar p-value is below 0.05 in favour of the new ranking, and\n            (2) more alerts pass the threshold than with the present confidence, and at least 70% of them have an accepted first technique.\n            Otherwise nothing changes.\nEffect      if adopted: the decisions for the official test file with the new ranking. No label is used for a choice; reported are the share\n            of alerts sent to an analyst, and how many of the recommendations are for real attacks and for the right category.\nLimits      the same two reviewers and the same 60 alerts as before; they saw the dataset's attack category; some categories have 3 or 4 alerts.\n            New alerts rated by other people would be a harder test.\n\nUsage: python -I scripts/evaluate_feedback_ranking_v1.py          once -> results/feedback_ranking_v1/summary.json, per_alert.csv\n       python -I scripts/evaluate_feedback_ranking_v1.py build    if adopted: configs/technique_feedback_v1.json and models/flow_mapping_confidence_v4/\n       python -I scripts/evaluate_feedback_ranking_v1.py effect   if adopted: results/feedback_ranking_v1/effect.json\n",
+  "alerts": 60,
+  "alerts_with_an_accepted_technique": 43,
+  "first_technique_accepted": {
+    "new_right": 34,
+    "search_right": 19,
+    "only_new_right": 15,
+    "only_search_right": 0,
+    "mcnemar_exact_p": 6.103515625e-05
+  },
+  "first_technique_nobody_rated": 6,
+  "mean_reciprocal_rank": {
+    "search": 0.5531284606866002,
+    "new": 0.8303248431155409
+  },
+  "per_category": {
+    "Backdoor": {
+      "alerts": 4,
+      "search_right": 0,
+      "new_right": 4,
+      "pass": 4
+    },
+    "DoS": {
+      "alerts": 6,
+      "search_right": 0,
+      "new_right": 0,
+      "pass": 0
+    },
+    "Exploits": {
+      "alerts": 20,
+      "search_right": 10,
+      "new_right": 10,
+      "pass": 16
+    },
+    "Fuzzers": {
+      "alerts": 3,
+      "search_right": 0,
+      "new_right": 0,
+      "pass": 1
+    },
+    "Generic": {
+      "alerts": 6,
+      "search_right": 0,
+      "new_right": 0,
+      "pass": 5
+    },
+    "Reconnaissance": {
+      "alerts": 9,
+      "search_right": 0,
+      "new_right": 9,
+      "pass": 9
+    },
+    "Shellcode": {
+      "alerts": 3,
+      "search_right": 1,
+      "new_right": 3,
+      "pass": 3
+    },
+    "Worms": {
+      "alerts": 9,
+      "search_right": 8,
+      "new_right": 8,
+      "pass": 9
+    }
+  },
+  "one_reviewer_teaches_the_other_judges": {
+    "learned from reviewer one, judged by reviewer two": {
+      "new_right": 37,
+      "search_right": 23,
+      "only_new_right": 16,
+      "only_search_right": 2,
+      "mcnemar_exact_p": 0.001312255859375
+    },
+    "learned from reviewer two, judged by reviewer one": {
+      "new_right": 35,
+      "search_right": 19,
+      "only_new_right": 16,
+      "only_search_right": 0,
+      "mcnemar_exact_p": 3.0517578125e-05
+    }
+  },
+  "confidence": {
+    "auc": 0.9377828054298643,
+    "operating_point": {
+      "flows": 60,
+      "accepted": 47,
+      "coverage": 0.7833333333333333,
+      "accepted_top1_precision": 0.723404255319149,
+      "accepted_top1_precision_wilson95": [
+        0.5824143625833024,
+        0.8306343669787376
+      ],
+      "rejected_top1_precision": 0.0
+    },
+    "present": {
+      "auc": 0.730423620025674,
+      "operating_point": {
+        "flows": 60,
+        "accepted": 14,
+        "coverage": 0.23333333333333334,
+        "accepted_top1_precision": 0.7142857142857143,
+        "accepted_top1_precision_wilson95": [
+          0.45350915474002584,
+          0.8827862143729825
+        ],
+        "rejected_top1_precision": 0.1956521739130435
+      }
+    }
+  },
+  "adoption": {
+    "rules": {
+      "ranking_better": true,
+      "more_alerts_pass": true,
+      "at_least_70_percent_right": true
+    },
+    "adopted": true
+  },
+  "present_experiment": "flow_mapping_confidence_v3"
+}

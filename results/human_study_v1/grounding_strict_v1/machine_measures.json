@@ -1,0 +1,50 @@
+{
+  "run": "app_strict_gemini_20261226_221957",
+  "created_local": "2026-12-26T23:03:16",
+  "items": 1166,
+  "items_by_kind": {
+    "rag": 572,
+    "rag_completed": 33,
+    "llm_only": 536,
+    "llm_only_completed": 25
+  },
+  "without_people": {
+    "rag": {
+      "statements": 572,
+      "completed_statements": 33,
+      "with_missing_mention_before": 51,
+      "with_missing_mention_after": 43,
+      "fabricated_id": {
+        "generated_ids": 70,
+        "unsupported_ids": 0,
+        "not_in_corpus": 0,
+        "not_in_retrieved_candidates": 0,
+        "retrieval_check_applied": true,
+        "fabricated_id_rate_percent": 0.0
+      },
+      "verifier_status_counts": {
+        "REVIEW_REQUIRED": 60
+      },
+      "answers": 60
+    },
+    "llm_only": {
+      "statements": 536,
+      "completed_statements": 25,
+      "with_missing_mention_before": 51,
+      "with_missing_mention_after": 47,
+      "fabricated_id": {
+        "generated_ids": 59,
+        "unsupported_ids": 0,
+        "not_in_corpus": 0,
+        "not_in_retrieved_candidates": null,
+        "retrieval_check_applied": false,
+        "fabricated_id_rate_percent": 0.0
+      },
+      "verifier_status_counts": {
+        "REJECTED": 57,
+        "REVIEW_REQUIRED": 3
+      },
+      "answers": 60
+    }
+  }
+}

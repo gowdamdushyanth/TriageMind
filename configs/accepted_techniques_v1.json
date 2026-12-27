@@ -1,0 +1,88 @@
+{
+ "source": "60 alerts, two independent reviewers, strict (both accept); scripts/build_accepted_techniques_v1.py",
+ "evidence": "results/attack_mapping_baselines_v2/summary.json",
+ "min_alerts": 3,
+ "min_accepted": 2,
+ "categories": {
+  "Backdoor": {
+   "alerts": 4,
+   "techniques": [
+    {
+     "technique_id": "T1041",
+     "name": "Exfiltration Over C2 Channel",
+     "accepted": 4
+    }
+   ]
+  },
+  "DoS": {
+   "alerts": 6,
+   "techniques": [
+    {
+     "technique_id": "T1498",
+     "name": "Network Denial of Service",
+     "accepted": 2
+    },
+    {
+     "technique_id": "T1499",
+     "name": "Endpoint Denial of Service",
+     "accepted": 2
+    }
+   ]
+  },
+  "Exploits": {
+   "alerts": 20,
+   "techniques": [
+    {
+     "technique_id": "T1190",
+     "name": "Exploit Public-Facing Application",
+     "accepted": 10
+    },
+    {
+     "technique_id": "T1210",
+     "name": "Exploitation of Remote Services",
+     "accepted": 7
+    },
+    {
+     "technique_id": "T1499",
+     "name": "Endpoint Denial of Service",
+     "accepted": 2
+    }
+   ]
+  },
+  "Reconnaissance": {
+   "alerts": 9,
+   "techniques": [
+    {
+     "technique_id": "T1590.006",
+     "name": "Network Security Appliances",
+     "accepted": 9
+    }
+   ]
+  },
+  "Shellcode": {
+   "alerts": 3,
+   "techniques": [
+    {
+     "technique_id": "T1210",
+     "name": "Exploitation of Remote Services",
+     "accepted": 3
+    }
+   ]
+  },
+  "Worms": {
+   "alerts": 9,
+   "techniques": [
+    {
+     "technique_id": "T1190",
+     "name": "Exploit Public-Facing Application",
+     "accepted": 8
+    },
+    {
+     "technique_id": "T1210",
+     "name": "Exploitation of Remote Services",
+     "accepted": 6
+    }
+   ]
+  }
+ }
+}

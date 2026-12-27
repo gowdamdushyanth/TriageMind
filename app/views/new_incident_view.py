@@ -101,7 +101,7 @@ def _display_risk_assessment(logs, severity, confidence, category, category_crit
         for name, items in assessment.evidence.items():
             st.markdown(f"**{name.replace('_', ' ').capitalize()}**")
             for item in items:
-                st.markdown(f"- {item}")
+                st.markdown("- " + ui.literal(item).replace("\n", " "))
     with st.expander("Limits of this score"):
         for limitation in assessment.limitations:
             st.markdown(f"- {limitation}")
@@ -336,7 +336,7 @@ def render_new_incident() -> None:
         _render_result(st.session_state["incident_result"])
 
     except ValueError as error:
-        st.error(f"Could not analyze the logs: {error}")
+        st.error(f"Could not analyze the logs: {ui.literal(error)}")
 
     except Exception as error:
         st.error(

@@ -1,0 +1,256 @@
+{
+  "experiment": "genis_v1",
+  "plan": "A new network from 2025: GeNIS (plan of 27 Dec 2026, fixed before any score was calculated).\n\nWhy     TriageMind learned from UNSW-NB15 (2015). ToN-IoT, BoT-IoT and UWF-ZeekData were used while it was built. GeNIS was never used for any choice. It was\n        recorded in February 2025 and measured with Argus, the tool family of UNSW-NB15, so most fields exist, not only six. Every flow has one name.\nData    the flow files with a limit of 60 seconds, because the longest flows of UNSW-NB15 last 60 seconds: 25,147 normal flows (administration, background,\n        users) and 313,673 attack flows of 8 types (password guessing on FTP, SMB and SSH; floods with HTTP, ICMP, UDP, TCP push-ack, and Slowloris).\nFields  prepare() writes them with the names of UNSW-NB15. The service comes from the port (53 dns, 80 http, ...), the counts of the last 100 connections are\n        counted here, and a TCP window counts as 255 if one was seen, as in UNSW-NB15. Six fields do not exist in GeNIS and are 0: trans_depth,\n        response_body_len, is_ftp_login, ct_ftp_cmd, ct_flw_http_mthd and ct_state_ttl.\n\ntransfer  Does what was learned on UNSW-NB15 work here without any label? 10,000 normal flows and 1,250 of each attack type (seed 20261230).\n            app     the app's classifier with all 42 fields\n            six     a Random Forest on the six fields that every tool records\n            common  a Random Forest on every field that has the same meaning in both, without time to live, TCP window and sequence numbers, which describe the\n                    laboratory and not the attack\n          The two forests learn from the official training file only. Measure: ROC-AUC, attack against normal, and for each attack type the share called an\n          attack. Reading: \"works\" at 0.80 or more, \"partly\" at 0.65 or more, otherwise \"does not work\".\n          Also: does the app's warning for another network appear? 1,000 files of 50 flows of each kind, as in evaluate_network_check_v1.py. Reading: \"warns\" if\n          at least 80% of the files that are half attack, half normal are warned about (the rule of that test).\nanswers   The app's detector from 20 answers (src/pipeline/local_detector.py), unchanged. 20 repeats: 10,000 normal flows and 1,250 of each attack type to choose from\n          and learn, as many others to test. The answers are the labels of the dataset. Compared with 20 flows picked by chance. Reading: \"holds on a new\n          network\" if the mean ROC-AUC is at least 0.85 and the lowest at least 0.70 (the app promises 0.92 and 0.73).\nnames     On UNSW-NB15 the types Analysis and Backdoor, 1% of the training data each, are recognized in 8 to 9% of the cases. Is this because they are rare, or\n          because the same flows carry several names? The same forest and fields (common) learn both datasets. GeNIS: the first 60% of each type by time to\n          learn, the rest to test; the three password attacks are cut to 1% of the training data each. UNSW-NB15: a random 60% of the training file, the\n          rest of the same file to test. Measures: recall of the rare types, and the share of their flows whose values in all fields also occur under\n          another name. Once more without the service, because the port alone names two of the three password attacks. Reading: rare types with clear names \"are learned\" if their mean\n          recall is at least 0.80, \"partly\" at 0.50 or more, otherwise \"are not learned\".\nLimits    A simulated network with 8 attack types, most of them one run of one tool. Normal traffic and attacks were recorded on different days, so a model can also\n          learn the day. This makes \"answers\" and \"names\" easier than real work. \"transfer\" learns nothing from GeNIS.\n\nFollow-up \"gate\", written after the result of \"transfer\" was seen: the classifier called nearly every attack normal, and the app would have closed these alerts, although it warns\n          about the file. So the app now sends every alert of such a file to a person. \"gate\" counts what it would have closed before and what it closes now, in 1,000 files\n          of 25 normal flows and 25 attacks. What the rule costs on the app's own network is known from results/network_check_v1: the share of files warned about by mistake.\n\nUsage: python -I scripts/evaluate_genis_v1.py transfer | answers | names   (each once, side by side), gate, then sum -> results/genis_v1/summary.json\n",
+  "transfer": {
+    "created_local": "2026-12-27T17:54:20",
+    "seconds": 26,
+    "flows": 20000,
+    "fields": {
+      "app": 42,
+      "six": 6,
+      "common": 29
+    },
+    "models": {
+      "app": {
+        "roc_auc": 0.08473501000000001,
+        "reading": "does not work",
+        "called_an_attack": {
+          "benign-admin": 0.8987577639751553,
+          "benign-background": 0.4746070133010883,
+          "benign-user": 0.25757575757575757,
+          "bruteforce-ftp": 0.0008,
+          "bruteforce-smb": 0.0,
+          "bruteforce-ssh": 0.0,
+          "dos-hulk": 0.0,
+          "dos-icmp": 0.0,
+          "dos-pushack": 0.0,
+          "dos-slowloris": 0.0,
+          "dos-udp": 0.0
+        }
+      },
+      "six": {
+        "roc_auc": 0.45562590999999997,
+        "reading": "does not work",
+        "called_an_attack": {
+          "benign-admin": 0.906832298136646,
+          "benign-background": 0.8624546553808948,
+          "benign-user": 0.8884297520661157,
+          "bruteforce-ftp": 1.0,
+          "bruteforce-smb": 0.1992,
+          "bruteforce-ssh": 0.0672,
+          "dos-hulk": 0.632,
+          "dos-icmp": 1.0,
+          "dos-pushack": 0.2064,
+          "dos-slowloris": 0.7088,
+          "dos-udp": 1.0
+        }
+      },
+      "common": {
+        "roc_auc": 0.13548981999999998,
+        "reading": "does not work",
+        "called_an_attack": {
+          "benign-admin": 0.9347826086956522,
+          "benign-background": 0.6974002418379686,
+          "benign-user": 0.7156631247540338,
+          "bruteforce-ftp": 0.0032,
+          "bruteforce-smb": 0.0024,
+          "bruteforce-ssh": 0.0016,
+          "dos-hulk": 0.0016,
+          "dos-icmp": 1.0,
+          "dos-pushack": 0.9944,
+          "dos-slowloris": 0.0152,
+          "dos-udp": 1.0
+        }
+      }
+    },
+    "warning": {
+      "unfamiliar_flows": {
+        "normal": 0.9947084510660159,
+        "attack": 0.9999013924425092
+      },
+      "files_warned": {
+        "normal": 1.0,
+        "attack": 1.0,
+        "half": 1.0
+      },
+      "reading": "warns"
+    }
+  },
+  "answers": {
+    "created_local": "2026-12-27T17:53:51",
+    "seconds": 8,
+    "repeats": 20,
+    "answers": 20,
+    "ways": {
+      "chance": {
+        "roc_auc_mean": 0.8957209765,
+        "roc_auc_lowest": 0.85641283,
+        "attacks_found_mean": 0.90213,
+        "false_alerts_mean": 0.213995
+      },
+      "typical": {
+        "roc_auc_mean": 0.93119732775,
+        "roc_auc_lowest": 0.9000147,
+        "attacks_found_mean": 0.9636049999999999,
+        "false_alerts_mean": 0.16219500000000003
+      }
+    },
+    "reading": "holds on a new network"
+  },
+  "names": {
+    "created_local": "2026-12-27T17:54:44",
+    "seconds": 22,
+    "GeNIS": {
+      "learned_from": {
+        "normal": 15000,
+        "dos-hulk": 5000,
+        "dos-icmp": 5000,
+        "dos-pushack": 5000,
+        "dos-slowloris": 5000,
+        "dos-udp": 5000,
+        "bruteforce-ftp": 412,
+        "bruteforce-smb": 412,
+        "bruteforce-ssh": 412
+      },
+      "tested_on": 135524,
+      "fields": {
+        "all": {
+          "recall": {
+            "bruteforce-ftp": 1.0,
+            "bruteforce-smb": 1.0,
+            "bruteforce-ssh": 0.9989333333333333,
+            "dos-hulk": 0.8403763355126774,
+            "dos-icmp": 1.0,
+            "dos-pushack": 0.986703138059418,
+            "dos-slowloris": 1.0,
+            "dos-udp": 1.0,
+            "normal": 1.0
+          },
+          "rare_recall_mean": 0.9996444444444444,
+          "same_values_under_another_name": {
+            "bruteforce-ftp": 0.0,
+            "bruteforce-smb": 0.0,
+            "bruteforce-ssh": 0.0,
+            "dos-hulk": 0.0,
+            "dos-icmp": 0.0,
+            "dos-pushack": 0.0,
+            "dos-slowloris": 0.0,
+            "dos-udp": 0.0,
+            "normal": 0.0
+          }
+        },
+        "without service": {
+          "recall": {
+            "bruteforce-ftp": 0.9880329094988781,
+            "bruteforce-smb": 1.0,
+            "bruteforce-ssh": 0.9962666666666666,
+            "dos-hulk": 0.8504225801307607,
+            "dos-icmp": 1.0,
+            "dos-pushack": 0.986703138059418,
+            "dos-slowloris": 0.9955052921560099,
+            "dos-udp": 1.0,
+            "normal": 1.0
+          },
+          "rare_recall_mean": 0.9947665253885148,
+          "same_values_under_another_name": {
+            "bruteforce-ftp": 0.0,
+            "bruteforce-smb": 0.0,
+            "bruteforce-ssh": 0.0,
+            "dos-hulk": 0.0,
+            "dos-icmp": 0.0,
+            "dos-pushack": 0.0,
+            "dos-slowloris": 0.0,
+            "dos-udp": 0.0,
+            "normal": 0.0
+          }
+        }
+      }
+    },
+    "UNSW-NB15": {
+      "learned_from": {
+        "Normal": 33629,
+        "Generic": 23819,
+        "Exploits": 20069,
+        "Fuzzers": 10887,
+        "DoS": 7409,
+        "Reconnaissance": 6308,
+        "Analysis": 1232,
+        "Backdoor": 1064,
+        "Shellcode": 701,
+        "Worms": 86
+      },
+      "tested_on": 70137,
+      "fields": {
+        "all": {
+          "recall": {
+            "Analysis": 0.2760416666666667,
+            "Backdoor": 0.25219941348973607,
+            "DoS": 0.2243048403707518,
+            "Exploits": 0.5309216451516061,
+            "Fuzzers": 0.8681649993147869,
+            "Generic": 0.9781842902169211,
+            "Normal": 0.8369764427160162,
+            "Reconnaissance": 0.7975137461152283,
+            "Shellcode": 0.8888888888888888,
+            "Worms": 0.6136363636363636
+          },
+          "rare_recall_mean": 0.2641205400782014,
+          "same_values_under_another_name": {
+            "Analysis": 0.7205,
+            "Backdoor": 0.7674684994272624,
+            "DoS": 0.7946836268754077,
+            "Exploits": 0.39831701254753993,
+            "Fuzzers": 0.11427628684557853,
+            "Generic": 0.008,
+            "Normal": 0.007071428571428571,
+            "Reconnaissance": 0.18005909827471167,
+            "Shellcode": 0.00617828773168579,
+            "Worms": 0.1
+          }
+        },
+        "without service": {
+          "recall": {
+            "Analysis": 0.26171875,
+            "Backdoor": 0.24633431085043989,
+            "DoS": 0.2243048403707518,
+            "Exploits": 0.532422695887121,
+            "Fuzzers": 0.8644648485679046,
+            "Generic": 0.9777516840739139,
+            "Normal": 0.8386750704036475,
+            "Reconnaissance": 0.7884293569208702,
+            "Shellcode": 0.7708333333333334,
+            "Worms": 0.5909090909090909
+          },
+          "rare_recall_mean": 0.25402653042521994,
+          "same_values_under_another_name": {
+            "Analysis": 0.7205,
+            "Backdoor": 0.7674684994272624,
+            "DoS": 0.7953359425962165,
+            "Exploits": 0.39834695894349115,
+            "Fuzzers": 0.11427628684557853,
+            "Generic": 0.00825,
+            "Normal": 0.007071428571428571,
+            "Reconnaissance": 0.22476408350014299,
+            "Shellcode": 0.01500441306266549,
+            "Worms": 0.1
+          }
+        }
+      }
+    },
+    "reading": "are learned"
+  },
+  "gate": {
+    "created_local": "2026-12-27T17:56:16",
+    "seconds": 3,
+    "files": 1000,
+    "attacks": 25000,
+    "files_warned": 1000,
+    "attacks_closed_without_the_rule": 24987,
+    "attacks_closed_with_the_rule": 0,
+    "files_of_50_warned_by_mistake_on_the_own_network": {
+      "official test file": 0.0,
+      "unused UNSW records, January": 0.0,
+      "unused UNSW records, February": 0.0
+    }
+  }
+}

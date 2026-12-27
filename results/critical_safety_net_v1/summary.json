@@ -1,0 +1,100 @@
+{
+  "experiment": "critical_safety_net_v1",
+  "created_local": "2026-12-27T15:51:27",
+  "plan": "What does the app say about the alerts that people rated Critical? (27 Dec 2026)\n\nWeak point  The Critical rule of the app (v9) calls only 5 of the 17 alerts Critical that people rated Critical before the guide had a clear border\n            between High and Critical. The report gives this number, but not what the analyst sees for the other 12.\nCount       every alert that people rated Critical in all rounds (the 610 earlier ratings, round 5 and round 6), by what the app shows:\n              Critical             the rule applies\n              High with a hint     \"This High alert may be Critical\", so the analyst is told\n              High                 no hint\n              below High           a missed serious alert\n            The level comes from a model that had not seen the alert (held-out levels of results/severity_v7 and the levels saved before rounds 5\n            and 6). Also counted: how many alerts carry the hint without being Critical, which is its price.\nThis is a description of ratings that exist. Nothing is chosen and no reviewer is asked again.\n\nUsage: python scripts/critical_safety_net_v1.py   -> results/critical_safety_net_v1/summary.json, critical_alerts.csv\n",
+  "rated_critical": {
+    "earlier 610 ratings": {
+      "Critical": 5,
+      "High with a hint": 11,
+      "High": 1,
+      "below High": 0,
+      "alerts": 17
+    },
+    "rounds 5 and 6": {
+      "Critical": 77,
+      "High with a hint": 0,
+      "High": 0,
+      "below High": 0,
+      "alerts": 77
+    },
+    "all": {
+      "Critical": 82,
+      "High with a hint": 11,
+      "High": 1,
+      "below High": 0,
+      "alerts": 94
+    }
+  },
+  "by_round": {
+    "fourth 80": {
+      "Critical": 2,
+      "High with a hint": 0,
+      "High": 0,
+      "below High": 0,
+      "alerts": 2
+    },
+    "later 150": {
+      "Critical": 0,
+      "High with a hint": 0,
+      "High": 1,
+      "below High": 0,
+      "alerts": 1
+    },
+    "main 300": {
+      "Critical": 1,
+      "High with a hint": 2,
+      "High": 0,
+      "below High": 0,
+      "alerts": 3
+    },
+    "round 5": {
+      "Critical": 31,
+      "High with a hint": 0,
+      "High": 0,
+      "below High": 0,
+      "alerts": 31
+    },
+    "round 6": {
+      "Critical": 46,
+      "High with a hint": 0,
+      "High": 0,
+      "below High": 0,
+      "alerts": 46
+    },
+    "third 80": {
+      "Critical": 2,
+      "High with a hint": 9,
+      "High": 0,
+      "below High": 0,
+      "alerts": 11
+    }
+  },
+  "alerts_with_the_hint": {
+    "High": 37,
+    "Critical": 11
+  },
+  "all_rated_alerts": 691,
+  "levels_shown_for_other_labels": {
+    "High": {
+      "Critical": 13,
+      "High with a hint": 37,
+      "High": 83,
+      "below High": 10,
+      "alerts": 143
+    },
+    "Low": {
+      "Critical": 0,
+      "High with a hint": 0,
+      "High": 3,
+      "below High": 276,
+      "alerts": 279
+    },
+    "Medium": {
+      "Critical": 0,
+      "High with a hint": 0,
+      "High": 38,
+      "below High": 137,
+      "alerts": 175
+    }
+  }
+}

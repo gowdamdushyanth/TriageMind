@@ -10,7 +10,11 @@ Cases     input check (missing, text, empty, negative, infinite, too large, free
 Flows     from results/analyst_workload_v1/per_flow.csv.gz, the first test flow of each kind (no choice by hand).
 Pass      when the actual result is the expected one.
 
-Usage: python scripts/run_report_test_cases_v1.py   -> results/report_test_cases_v1/summary.json
+27 Dec 2026: "again NAME" runs the same cases with the present pipeline and saves them beside the first run. Two cases were added for pipeline v10:
+          the first flow whose technique comes from the reviewers' ratings, and the first of an attack type that nobody has rated.
+
+Usage: python scripts/run_report_test_cases_v1.py              -> results/report_test_cases_v1/summary.json
+       python scripts/run_report_test_cases_v1.py again v10    -> results/report_test_cases_v10/summary.json
 """
 
 from __future__ import annotations
@@ -30,7 +34,7 @@ from src.pipeline.flow_triage import FlowInputError, FlowTriagePipeline  # noqa:
 
 TEST = ROOT / "data/datasets/unsw_nb15/UNSW_NB15_testing-set.csv"
 PER_FLOW = ROOT / "results/analyst_workload_v1/per_flow.csv.gz"
-OUT = ROOT / "results/report_test_cases_v1"
+OUT = ROOT / ("results/report_test_cases_v1" if len(sys.argv) < 3 else f"results/report_test_cases_{sys.argv[2]}")
 REVIEW = "Human Analyst Review Required"
 
 
@@ -83,6 +87,10 @@ def main() -> None:
              "TC-07": first((per_flow["classifier_confidence"] >= tau) & (per_flow["predicted"] != "Normal")
                             & (per_flow["decision"] == REVIEW))}
     wanted = {"TC-04": REVIEW, "TC-05": "No attack indicated", "TC-06": "Recommendation", "TC-07": REVIEW}
+    if pipe.technique_feedback is not None:
+        sure = per_flow["classifier_confidence"] >= tau
+        picks |= {"TC-51": first(sure & (per_flow["predicted"] == "Reconnaissance")), "TC-52": first(sure & (per_flow["predicted"] == "Analysis"))}
+        wanted |= {"TC-51": "Recommendation", "TC-52": REVIEW}
     for number, flow_id in picks.items():
         result = pipe.triage(flows.loc[flow_id].to_dict(), flow_id=str(flow_id))
         outcome, reasons = result["decision"]["outcome"], result["decision"]["reasons"]
@@ -153,7 +161,7 @@ def main() -> None:
     OUT.mkdir(parents=True)
     summary = {"experiment": "report_test_cases_v1", "created_local": datetime.now().isoformat(timespec="seconds"),
                "plan": __doc__, "flows_used": picks, "cases": cases,
-               "passed": sum(c["pass"] for c in cases), "total": len(cases)}
+               "pipeline": one["trace"].get("pipeline_version", ""), "passed": sum(c["pass"] for c in cases), "total": len(cases)}
     (OUT / "summary.json").write_text(json.dumps(summary, indent=1, ensure_ascii=False), encoding="utf-8")
     print(summary["passed"], "of", summary["total"], "passed")
 

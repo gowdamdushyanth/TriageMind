@@ -1,0 +1,53 @@
+{
+  "experiment": "stress_test_v1",
+  "plan": "Stress test of the app's pipeline: damaged, strange and extreme flow records (26 Dec 2026).\n\nEach record starts as a real flow of the official test file and is then changed at random. The pipeline must do one of two\nthings: refuse the record with FlowInputError and a plain message, or return a complete result that keeps these rules:\n  - every number is finite, every probability lies in 0..1, and the result can be saved as strict JSON;\n  - category, severity and decision are known words; the list of possible categories starts with the classifier's answer;\n  - below the classifier's threshold the decision is a human review, and a technique is named only with a recommendation;\n  - the same record gives the same result again, and the caller's record is not changed.\nLabels are never read. Retrieval is left out for speed (it does not depend on these fields' validity); --retrieval adds it\nfor the first 40 records of each kind.\nUsage: python scripts/stress_test_pipeline_v1.py [--retrieval]   -> results/stress_test_v1/summary.json\n",
+  "retrieval": true,
+  "pipeline": "flow_triage_v7",
+  "records": 400,
+  "by_kind": {
+    "bad number": {
+      "refused": 40,
+      "problems": 0
+    },
+    "bad text": {
+      "refused": 40,
+      "problems": 0
+    },
+    "missing field": {
+      "refused": 40,
+      "problems": 0
+    },
+    "all zero": {
+      "answered": 40,
+      "problems": 0
+    },
+    "extra fields": {
+      "answered": 40,
+      "problems": 0
+    },
+    "mixed flows": {
+      "answered": 40,
+      "problems": 0
+    },
+    "numbers as text": {
+      "answered": 40,
+      "problems": 0
+    },
+    "unchanged": {
+      "answered": 40,
+      "problems": 0
+    },
+    "unseen text": {
+      "answered": 40,
+      "problems": 0
+    },
+    "extreme number": {
+      "answered": 26,
+      "problems": 0,
+      "refused": 14
+    }
+  },
+  "problems": 0,
+  "first_problems": [],
+  "runtime_seconds": 29.9
+}

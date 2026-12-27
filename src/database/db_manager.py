@@ -216,7 +216,7 @@ class DatabaseManager:
     # ------------------------------------------------------------------
     # Audit log (added 22 Dec 2026): who did what, and when. Rows are only added, never changed or deleted by the app.
     AUDIT_ACTIONS = ("sign_in", "sign_in_failed", "sign_out", "flow_triage", "batch_triage", "llm_run_approved", "incident_analysis",
-                     "incident_saved", "incident_deleted", "permission_denied", "sign_in_locked", "session_expired")
+                     "incident_saved", "incident_deleted", "permission_denied", "sign_in_locked", "session_expired", "analyst_decision")
 
     def _initialize_audit(self, connection: sqlite3.Connection) -> None:
         connection.execute(
@@ -250,6 +250,64 @@ class DatabaseManager:
         except sqlite3.Error as error:
             print(f"[DatabaseManager] Could not write the audit log: {error}")
             return False
+
+    # ------------------------------------------------------------------
+    # Decisions of the analyst on network alerts (added 27 Dec 2026). Like the audit log, rows are only added. The reason is encrypted.
+    FLOW_DECISION_FIELDS = ("input_sha256", "flow_id", "tm_category", "tm_probability", "tm_severity", "tm_decision", "analyst_says", "action", "reason")
+
+    def _initialize_flow_decisions(self, connection: sqlite3.Connection) -> None:
+        connection.execute(
+            """
+            CREATE TABLE IF NOT EXISTS flow_decisions (
+                decision_id INTEGER PRIMARY KEY AUTOINCREMENT,
+                created_at TEXT NOT NULL,
+                username TEXT NOT NULL,
+                input_sha256 TEXT NOT NULL,
+                flow_id TEXT NOT NULL,
+                tm_category TEXT NOT NULL,
+                tm_probability REAL NOT NULL,
+                tm_severity TEXT NOT NULL,
+                tm_decision TEXT NOT NULL,
+                analyst_says TEXT NOT NULL,
+                action TEXT NOT NULL,
+                reason TEXT NOT NULL
+            )
+            """
+        )
+
+    def save_flow_decision(self, user: dict | None, decision: dict[str, Any]) -> bool:
+        """Add what the analyst decided about one network alert, next to what TriageMind had said."""
+        if set(decision) != set(self.FLOW_DECISION_FIELDS):
+            raise ValueError(f"A decision needs exactly these fields: {', '.join(self.FLOW_DECISION_FIELDS)}")
+        values = {**decision, "reason": encrypt(str(decision["reason"])[:1000]), "flow_id": str(decision["flow_id"])[:64]}
+        try:
+            with self._connection() as connection:
+                self._initialize_flow_decisions(connection)
+                connection.execute(
+                    f"INSERT INTO flow_decisions (created_at, username, {', '.join(self.FLOW_DECISION_FIELDS)}) VALUES ({', '.join('?' * 11)})",
+                    (datetime.now(timezone.utc).isoformat(timespec="seconds"), str((user or {}).get("username", "unknown"))[:64],
+                     *(values[f] for f in self.FLOW_DECISION_FIELDS)))
+            return True
+        except (sqlite3.Error, TypeError, ValueError, OSError) as error:
+            print(f"[DatabaseManager] Could not save the decision: {error}")
+            return False
+
+    def get_flow_decisions(self, input_sha256: str | None = None, limit: int = 1000) -> list[dict[str, Any]]:
+        """The newest decisions first, for one flow or for all."""
+        where, values = ("WHERE input_sha256 = ? ", (input_sha256,)) if input_sha256 else ("", ())
+        try:
+            with self._connection() as connection:
+                self._initialize_flow_decisions(connection)
+                rows = [dict(r) for r in connection.execute(f"SELECT * FROM flow_decisions {where}ORDER BY decision_id DESC LIMIT ?", (*values, int(limit)))]
+        except sqlite3.Error as error:
+            print(f"[DatabaseManager] Could not read the decisions: {error}")
+            return []
+        for row in rows:
+            try:
+                row["reason"] = decrypt(row["reason"])
+            except ValueError:
+                row["reason"] = "(cannot be read with this key)"
+        return rows
 
     def recent_failures(self, username: str, minutes: int) -> int:
         """Failed sign-ins for this name in the last ``minutes`` minutes (for the lockout in app/views/access.py)."""

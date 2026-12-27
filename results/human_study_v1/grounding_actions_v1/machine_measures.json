@@ -1,0 +1,50 @@
+{
+  "old": {
+    "answers": 60,
+    "verifier": {
+      "REVIEW_REQUIRED": 60
+    },
+    "answers_with_a_technique_outside_the_candidates": 0,
+    "steps": 115,
+    "answers_with_a_step": 60,
+    "steps_without_a_reason_line": {
+      "marked": 54,
+      "of": 115,
+      "share": 0.46956521739130436
+    },
+    "other_statements_word_check": {
+      "marked": 30,
+      "of": 457,
+      "share": 0.06564551422319474
+    },
+    "other_statements_entailment_check": {
+      "marked": 104,
+      "of": 457,
+      "share": 0.2275711159737418
+    }
+  },
+  "new": {
+    "answers": 60,
+    "verifier": {
+      "REVIEW_REQUIRED": 60
+    },
+    "answers_with_a_technique_outside_the_candidates": 0,
+    "steps": 76,
+    "answers_with_a_step": 58,
+    "steps_without_a_reason_line": {
+      "marked": 0,
+      "of": 76,
+      "share": 0.0
+    },
+    "other_statements_word_check": {
+      "marked": 23,
+      "of": 415,
+      "share": 0.05542168674698795
+    },
+    "other_statements_entailment_check": {
+      "marked": 76,
+      "of": 415,
+      "share": 0.18313253012048192
+    }
+  }
+}

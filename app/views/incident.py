@@ -25,7 +25,7 @@ def as_record(report: Any) -> dict[str, Any]:
 
 
 def _bullets(items: list[Any], empty: str) -> None:
-    st.markdown("\n".join(f"- {ui.esc(item)}" for item in items) if items else empty)
+    st.markdown("\n".join("- " + ui.literal(item).replace("\n", " ") for item in items) if items else empty)
 
 
 def _found_by_search(mappings: list[dict[str, Any]]) -> None:
@@ -66,8 +66,8 @@ def _techniques(mappings: list[dict[str, Any]], offline: bool) -> None:
     if details:
         with st.expander("What these techniques are"):
             for m in details:
-                st.markdown(f"**{ui.esc(m.get('technique_id', ''))} {ui.esc(m.get('name') or m.get('technique_name') or '')}**")
-                st.write(m["description"])
+                st.markdown(f"**{ui.literal(m.get('technique_id', ''))} {ui.literal(m.get('name') or m.get('technique_name') or '')}**")
+                st.write(ui.literal(m["description"]))
     st.caption("Suggested by simple keyword rules. Check them against the original evidence." if offline else
                "Found in ATT&CK and proposed by Gemini. The confidence is the model's own and is not calibrated. Check them against the original evidence.")
 
@@ -85,7 +85,7 @@ def render_incident(incident: dict[str, Any], key: str) -> None:
     iocs = incident["iocs"]
     summary, techniques, actions, logs = st.tabs(["Summary", "ATT&CK techniques", "What to do", "Original log"])
     with summary:
-        st.write(incident["summary"] or "No summary was returned.")
+        st.write(ui.literal(incident["summary"] or "No summary was returned."))
         left, right = st.columns(2, gap="large")
         with left:
             st.markdown("**What was seen**")
@@ -110,7 +110,7 @@ def render_incident(incident: dict[str, Any], key: str) -> None:
         if not incident["recommended_actions"]:
             st.write("No actions were recorded.")
         for action in incident["recommended_actions"]:
-            st.markdown(f"- {ui.esc(action)}" + ("  \n  :orange[Needs a person's approval. TriageMind never carries it out.]" if is_high_impact_action(action) else ""))
+            st.markdown("- " + ui.literal(action).replace("\n", " ") + ("  \n  :orange[Needs a person's approval. TriageMind never carries it out.]" if is_high_impact_action(action) else ""))
         if incident["limitations"]:
             with st.expander("Limits of this analysis"):
                 _bullets(incident["limitations"], "")

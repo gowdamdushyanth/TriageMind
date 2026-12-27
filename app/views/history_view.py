@@ -7,6 +7,8 @@ import streamlit as st
 
 from src.database.db_manager import DatabaseManager
 
+from src.risk.second_look import ACTIONS, ANALYST_WORDS
+
 from . import ui
 from .access import audit, require
 
@@ -20,6 +22,24 @@ def _clear_filters() -> None:
     st.session_state.update(history_search="", history_severity=[], history_category=[])
 
 
+def _flow_decisions(database: DatabaseManager) -> None:
+    """What analysts decided about network alerts, next to what TriageMind had said."""
+    rows = database.get_flow_decisions()
+    if not rows:
+        return
+    st.header("Decisions on network alerts")
+    clear = [r for r in rows if r["analyst_says"] != "cannot tell"]
+    same = sum((r["analyst_says"] == "normal") == (r["tm_category"] == "Normal") for r in clear)
+    against = sum(r["action"] == "close" and r["tm_category"] != "Normal" for r in rows)
+    st.write(f"{len(rows)} saved. The analyst agreed with TriageMind on attack or normal in {same} of {len(clear)} clear answers, and closed {against} "
+             f"alert{'' if against == 1 else 's'} that TriageMind calls an attack, each with a reason.")
+    frame = pd.DataFrame([{"time (UTC)": r["created_at"][:16].replace("T", " "), "user": r["username"], "flow": r["flow_id"], "TriageMind": r["tm_category"],
+                           "sure": r["tm_probability"], "severity": r["tm_severity"], "analyst says": ANALYST_WORDS.get(r["analyst_says"], r["analyst_says"]),
+                           "action": ACTIONS.get(r["action"], r["action"]), "reason": r["reason"]} for r in rows])
+    st.dataframe(frame, hide_index=True, width="stretch", column_config={"sure": st.column_config.NumberColumn(format="percent")})
+    st.download_button("Export the decisions (CSV)", data=ui.csv_bytes(frame), file_name="triagemind_decisions.csv", mime="text/csv", icon=":material/download:")
+
+
 def render_history() -> None:
     ui.page_header("Incident History", "Find a saved incident, open it, export the list or delete a record.")
     database = DatabaseManager()
@@ -29,6 +49,7 @@ def render_history() -> None:
         st.success(notice)
     if not incidents:
         st.info("There are no saved incidents yet. Analyse a log on the New Incident page first.")
+        _flow_decisions(database)
         return
 
     one, two, three = st.columns([1.4, 1, 1])
@@ -43,6 +64,7 @@ def render_history() -> None:
     if not shown:
         st.info("Nothing matches these filters.")
         st.button("Clear the filters", on_click=_clear_filters)
+        _flow_decisions(database)
         return
 
     frame = pd.DataFrame([{"severity": i["severity"], "title": i["title"], "category": i["category"], "confidence": i["confidence_score"],
@@ -51,15 +73,15 @@ def render_history() -> None:
                          column_config={"confidence": st.column_config.ProgressColumn(format="percent", min_value=0, max_value=1)})
     rows = [r for r in event.selection.rows if r < len(shown)]
     left, right = st.columns([1, 3])
-    left.download_button("Export this list (CSV)", data=frame.to_csv(index=False).encode("utf-8"), file_name="triagemind_incidents.csv",
+    left.download_button("Export this list (CSV)", data=ui.csv_bytes(frame), file_name="triagemind_incidents.csv",
                          mime="text/csv", icon=":material/download:", width="stretch")
     if not rows:
         right.caption("Tick a row to open it or delete it.")
     else:
         incident = shown[rows[0]]
         with st.container(border=True):
-            st.markdown(f"**{ui.esc(incident['title'])}** &nbsp; {ui.badge(incident['severity'])}", unsafe_allow_html=True)
-            st.write(incident["summary"])
+            st.markdown(f"**{ui.literal(incident['title'])}** &nbsp; {ui.badge(incident['severity'])}", unsafe_allow_html=True)
+            st.write(ui.literal(incident["summary"]))
             open_, delete, _ = st.columns([1, 1, 2])
             open_.button("Open full analysis", type="primary", width="stretch", on_click=_open, args=(incident["incident_id"],))
             with delete.popover("Delete", icon=":material/delete:", width="stretch"):
@@ -78,4 +100,5 @@ def render_history() -> None:
     with right, st.container(border=True, height="stretch"):
         per_day = pd.DataFrame(sorted(Counter(i["created_at"][:10] for i in shown).items(), reverse=True)[:8], columns=["day", "incidents"])
         ui.show(ui.bars(per_day, "day", "incidents", fmt="d"), "Most recent days with incidents")
+    _flow_decisions(database)
     ui.footer()

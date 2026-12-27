@@ -101,7 +101,7 @@ def _calculator(risk: dict) -> None:
 
 LEVEL_MODEL = "results/severity_model_v5/summary.json"
 ROUND4 = "results/human_study_v1/severity_round4/summary.json"
-LEVEL_ROWS = (("chosen_inside", "Model in the app"), ("v3_as_the_app_had_it", "Formula R(x) alone"))
+LEVEL_ROWS = (("chosen_inside", "Model in the app"), ("v3_with_new_classifier", "Formula R(x) alone"))
 
 
 def _critical_words(level: dict, critical_from: float) -> str:
@@ -109,6 +109,22 @@ def _critical_words(level: dict, critical_from: float) -> str:
     if not level.get("critical_rule_dir"):
         return f"when R(x) is at least {critical_from:.2f}. This step is not validated, because people rated only 4 alerts Critical."
     rule = data.load(f"{level['critical_rule_dir']}/metadata.json") or {}
+    decided = data.load(rule.get("results")) if rule.get("tested_on") else None
+    if decided and "round_6" in decided:  # since v9
+        fifth, groups, before = data.load("results/critical_rule_v8/summary.json")["round_5_reading"], decided["round_6"]["groups"], decided["earlier_rounds"]["v9"]["earlier_610"]
+        return (f"when the session was open or completed on an important service ({', '.join(rule['services'])}) and the server returned at least "
+                f"{float(rule['setting']):,.0f} bytes, or {float(rule['lower']['setting']):,.0f} bytes if the classifier says {' or '.join(rule['lower']['categories'])}. On new alerts, people rated "
+                f"{fifth['critical'] + groups['strong']['critical']} of {fifth['alerts'] + groups['strong']['alerts']} very large replies Critical and {groups['medium']['critical']} of "
+                f"{groups['medium']['alerts']} between the two limits. These last ratings used a guide with a clear border between High and Critical. In the 610 ratings made before that, only "
+                f"{before['right']} of the {before['called']} alerts that the rule calls Critical were rated so. Smaller replies stay High, and the app says that they may be Critical.")
+    if decided:
+        test, old, new = decided["round_5_reading"], decided["earlier_610"]["v6"], decided["earlier_610"]["v8"]
+        return (f"when the session was open or completed on an important service ({', '.join(rule['services'])}) and the server returned at least "
+                f"{float(rule['setting']):,.0f} bytes. On new alerts that reach this limit (round 5), people rated {test['critical']} of {test['alerts']} Critical. "
+                f"On the 610 earlier ratings, {new['right']} of its {new['called']} Critical calls are right; for the rule before it, with "
+                f"{float(rule['hint']['setting']):,.0f} bytes or an FTP login, it was {old['right']} of {old['called']}. The price: it finds only {new['right']} of the "
+                f"{new['critical']} Critical alerts there. The others stay High, and the app says that they may be Critical, because people called such alerts "
+                "Critical in one round and High in another.")
     words = (f"when the session was completed on an important service ({', '.join(rule.get('services', []))}) and the server returned at least "
              f"{float(rule.get('setting', 0)):,.0f} bytes or there was an FTP login. This follows the reviewers' guide for Critical and was learned "
              "from 530 rated alerts. The earlier rule, R(x) at least 0.75, found none of the 11 Critical alerts of the third rating round.")
@@ -146,8 +162,8 @@ def _level_model(critical_from: float, level: dict) -> None:
             ui.show(ui.grouped_bars(long, "measure", "score", "severity from", [n for _, n in LEVEL_ROWS], fmt=".0%", domain=(0, 1)),
                     "On alerts the model had not seen (cross-validation)")
             ui.table(rows)
-    st.caption("High and Critical count as one level here. Cross-validation means that every alert was scored by a model trained without it. It is not a test on "
-               "new alerts, because all rated alerts are now used.")
+    st.caption("High and Critical count as one level here. Cross-validation means that every alert was scored by a model trained without it. The tests on "
+               "new alerts are under Research Results, Severity.")
 
 
 def render_severity_framework() -> None:

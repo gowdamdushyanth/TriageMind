@@ -8,6 +8,7 @@
       -> evidence-preserving flow evidence card                 (section 16)
       -> ATT&CK retrieval (shared code; method from the config)  (section 19; v2: Sentence-BERT)
       -> ATT&CK identifier verification                         (section 21)
+      -> what people accepted for earlier alerts of the type    (v10; a second look at the ranking, not at Gemini's list)
       -> mapping confidence C(x) and abstention                 (section 22)
       -> optional evidence-grounded generation + verifier       (section 20/21; offline by default)
       -> analyst-facing report with trace                       (section 34)
@@ -32,18 +33,22 @@ from typing import Any, Callable, Mapping
 import numpy as np
 import pandas as pd
 
-from src.ai.grounding_verifier_v2 import verify_grounded_response_v2
+from src.ai.citation_completion import complete_citations
+from src.ai.grounding_verifier_v2 import decode_model_response, verify_grounded_response_v2
 from src.ai.prompt_builder_v2 import build_grounded_prompt_v2
 from src.model_file import file_sha256, load_recorded_model
+from src.pipeline.category_list import load_limits, possible_categories
+from src.retrieval.feedback_ranking import load as load_technique_feedback
+from src.retrieval.feedback_ranking import may_recommend, rank as rank_by_ratings
 from src.retrieval.mapping_confidence import MappingConfidenceEstimator, features_for
 from src.risk.abstention import ABSTENTION_MESSAGE
 from src.risk.flow_components import FlowRiskScorer, load_bounds, load_flow_risk_config
 from src.risk.priority import success_signs
 from src.risk.severity_model import CriticalRule, LearnedSeverity
 
-PIPELINE_VERSION = "flow_triage_v6"
+PIPELINE_VERSION = "flow_triage_v10"
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
-DEFAULT_CONFIG = PROJECT_ROOT / "configs" / "flow_pipeline_v6.json"
+DEFAULT_CONFIG = PROJECT_ROOT / "configs" / "flow_pipeline_v10.json"
 # Pipeline v3 made the evidence cards and ATT&CK candidates that people rated and that Gemini answered. Scripts that use
 # those ratings or answers load this file, so their results can be repeated.
 STUDY_CONFIG = PROJECT_ROOT / "configs" / "flow_pipeline_v3.json"
@@ -54,6 +59,7 @@ CATEGORY_VALUE_RE = re.compile(r"[A-Za-z0-9_.+/\-]{1,32}")
 
 DECISION_RECOMMEND = "Recommendation"
 DECISION_NO_ATTACK = "No attack indicated"
+OTHER_NETWORK = "the file does not look like the network that the classifier learned from, so its answer closes and recommends nothing here"
 # Optional, off by default: a confident alert of a listed category whose technique is uncertain reports the category without a
 # technique instead of going to review (setting "confident_category_without_technique"; results/review_reduction_v1).
 DECISION_CATEGORY_ONLY = "Attack confirmed; technique not verified"
@@ -122,6 +128,7 @@ class GenerationOutcome:
     prompt_sha256: str | None
     prompt_version: str | None = None
     error_detail: str | None = None
+    citations_added: list[dict[str, Any]] | None = None  # by a rule, after the answer; without them the text is as the model wrote it
 
 
 _SECRET_PATTERNS = (
@@ -178,10 +185,12 @@ class FlowTriagePipeline:
         rule_dir = (level or {}).get("critical_rule_dir")
         self.critical_rule = CriticalRule.load(PROJECT_ROOT / rule_dir) if rule_dir else None  # None: R(x) cut-off, as in v5
         self.pipeline_version = str(self.config.get("pipeline_version", PIPELINE_VERSION))
+        self.entailment_check: Any = None  # loaded with the first Gemini answer; False if the model is not on this computer
         self.category_only = frozenset(str(c) for c in self.config.get("confident_category_without_technique") or [])
         unknown = sorted(self.category_only - set(self.classes))
         if unknown or "Normal" in self.category_only:
             raise ValueError(f"confident_category_without_technique lists categories the classifier cannot use: {unknown or ['Normal']}")
+        self.category_limits = load_limits(paths["category_limits"], self.classes) if "category_limits" in paths else None  # since v7
         self.retriever = retriever
         self.retrieval_method = self.config.get("retrieval_method")
         if retriever is not None and self.retrieval_method is None:
@@ -197,6 +206,11 @@ class FlowTriagePipeline:
             mitigation_index = load_mitigation_index()
         self.mitigation_index = mitigation_index
         self.top_k = int(self.config.get("top_k", 5))
+        self.more_candidates = int(self.config.get("more_candidates", 0))  # since v8: shown to the analyst only
+        accepted = self.config.get("accepted_techniques")  # also for the analyst only: what reviewers accepted for alerts of the same type
+        self.accepted_before = json.loads((PROJECT_ROOT / accepted).read_text(encoding="utf-8"))["categories"] if accepted else {}
+        feedback = self.config.get("technique_feedback")  # since v10: what people accepted for earlier alerts moves a technique up or down
+        self.technique_feedback = load_technique_feedback(PROJECT_ROOT / feedback) if feedback else None
         self.artifact_hashes = {k: file_sha256(p) for k, p in paths.items() if p.exists()}
 
     # ------------------------------------------------------------------
@@ -235,6 +249,8 @@ class FlowTriagePipeline:
                 values[name] = text if name == "state" else text.lower()  # the dataset writes "tcp", some tools write "TCP"
             else:
                 try:
+                    if not isinstance(value, (str, int, float, np.number, np.bool_)):  # float(b"1") works, the scoring then fails
+                        raise TypeError("not a number")
                     if isinstance(value, str):  # one bad cell makes pandas read a whole CSV column as text
                         value = pd.to_numeric(value.strip())
                     number = float(value)
@@ -262,12 +278,22 @@ class FlowTriagePipeline:
         generator: Callable[[str], str] | None = None,
         include_classifier_in_query: bool = True,
         generation_mode: str = "rag",
-        strict_evidence: bool = False,
+        strict_evidence: bool | None = None,
+        reasoned_actions: bool | None = None,
+        other_network: bool = False,
     ) -> dict[str, Any]:
         """Triage one flow. ``generation_mode="llm_only_baseline"`` is for the generation
         study only: it needs a pipeline without a retriever and lets the model name ATT&CK
         techniques from its own knowledge (see prompt_builder_v2.LLM_ONLY_PROMPT_VERSION).
-        ``strict_evidence`` adds the optional, not yet measured STRICT_EVIDENCE_RULES to the prompt."""
+        ``strict_evidence`` adds STRICT_EVIDENCE_RULES to the prompt (judged in results/human_study_v1/grounding_strict_v1);
+        ``reasoned_actions`` adds REASONED_ACTION_RULES after them (judged in results/human_study_v1/grounding_actions_v1). None:
+        as the settings of the pipeline say. Both are used since v9; earlier pipelines name neither and use neither.
+        ``other_network``: the network check warned about the file of this flow (src/pipeline/network_check.py). Then the flow always goes to a
+        person: without this the classifier would have closed 99.9% of the attacks of a network it never saw (results/genis_v1)."""
+        if strict_evidence is None:
+            strict_evidence = bool(self.config.get("strict_evidence"))
+        if reasoned_actions is None:  # these rules exist only for the prompt with retrieved techniques, after the strict rules
+            reasoned_actions = bool(self.config.get("reasoned_actions")) and strict_evidence and generation_mode == "rag"
         if generation_mode not in GENERATION_MODES:
             raise ValueError(f"generation_mode must be one of {GENERATION_MODES}")
         if generation_mode == "llm_only_baseline" and self.retriever is not None:
@@ -303,6 +329,7 @@ class FlowTriagePipeline:
         )
 
         candidates: list[dict[str, Any]] = []
+        more: list[dict[str, Any]] = []
         rejected_ids: list[str] = []
         mapping_confidence = None
         mapping_features_used = None
@@ -313,12 +340,14 @@ class FlowTriagePipeline:
             forget = getattr(self.retriever, "forget_last_query", None)
             if forget is not None:  # each call measures and computes its own retrieval
                 forget()
-            raw = self.retriever.retrieve(query, top_k=self.top_k, method=self.retrieval_method)
-            for item in raw:
-                if self.retriever.verify_technique_id(item["id"]):
+            raw = self.retriever.retrieve(query, top_k=self.top_k + self.more_candidates, method=self.retrieval_method)
+            for position, item in enumerate(raw):
+                if not self.retriever.verify_technique_id(item["id"]):
+                    rejected_ids.append(item["id"])
+                elif position < self.top_k:  # only these reach the decision and the language model
                     candidates.append(item)
                 else:
-                    rejected_ids.append(item["id"])
+                    more.append(item)
             retrieval_status = "OK" if candidates else "NO_CANDIDATES"
             timings["retrieval"] = time.perf_counter() - t
             if self.mapping_estimator is not None and candidates:
@@ -329,11 +358,15 @@ class FlowTriagePipeline:
                 mapping_confidence = self.mapping_estimator.confidence(mapping_features_used)
                 timings["mapping_confidence"] = time.perf_counter() - t
 
-        decision, reasons, selected = self._decide(predicted, classifier_confidence, candidates, mapping_confidence)
+        ranking = self._ranking_with_ratings(predicted, candidates + more) if candidates else []
+        decision, reasons, selected = self._decide(predicted, classifier_confidence, candidates, mapping_confidence, ranking)
+        if other_network and decision != ABSTENTION_MESSAGE:
+            decision, reasons, selected = ABSTENTION_MESSAGE, [OTHER_NETWORK], None
 
         recommendation = self._recommendation(decision, selected)
         generation = (self._generate(generator, card, candidates, flow_id,
-                                     llm_only_baseline=generation_mode == "llm_only_baseline", strict_evidence=strict_evidence)
+                                     llm_only_baseline=generation_mode == "llm_only_baseline", strict_evidence=strict_evidence,
+                                     reasoned_actions=reasoned_actions)
                       if generator is not None else None)
         timings["total"] = time.perf_counter() - started
 
@@ -341,6 +374,8 @@ class FlowTriagePipeline:
             {"category": self.classes[int(i)], "probability": round(float(probabilities[int(i)]), 6)}
             for i in order[:3]
         ]
+        possible = ({} if getattr(self, "category_limits", None) is None  # tests may pass a minimal stand-in
+                    else {"possible": possible_categories(class_probabilities, self.category_limits)})
         return {
             "pipeline_version": self.pipeline_version,
             "flow_id": flow_id,
@@ -349,6 +384,7 @@ class FlowTriagePipeline:
                 "predicted": predicted,
                 "probability": round(classifier_confidence, 6),
                 "top3": ranked_probabilities,
+                **possible,
                 "probability_source": self.config.get("classifier_description", "isotonic-calibrated Random Forest (validation-fold calibration)"),
             },
             "severity": severity,
@@ -359,6 +395,10 @@ class FlowTriagePipeline:
                  "reference_url": c.get("reference_url", ""), "evidence_ref": f"ATTACK-CAND-{c['rank']:03d}"}
                 for c in candidates
             ],
+            "more_candidates": [{"rank": c["rank"], "technique_id": c["id"], "name": c["name"], "tactics": c.get("tactics", []),
+                                 "retrieval_score": c["score"], "reference_url": c.get("reference_url", "")} for c in more],
+            "accepted_before": getattr(self, "accepted_before", {}).get(predicted),
+            **({"technique_ranking": ranking[: self.top_k]} if ranking else {}),
             "rejected_technique_ids": rejected_ids,
             "selected_technique": selected,
             "evidence": {"flow_evidence_card": [{"ref": f"LOG-L{i:06d}", "text": line} for i, line in enumerate(card, start=1)],
@@ -390,7 +430,18 @@ class FlowTriagePipeline:
         }
 
     # ------------------------------------------------------------------
-    def _decide(self, predicted: str, classifier_confidence: float, candidates: list[dict], mapping_confidence: float | None):
+    def _ranking_with_ratings(self, predicted: str, listed: list[dict]) -> list[dict[str, Any]]:
+        """The search's techniques and those that people accepted for this attack type, best chance first (since v10; otherwise empty)."""
+        feedback = getattr(self, "technique_feedback", None)  # tests may pass a minimal stand-in
+        if feedback is None or predicted == "Normal":
+            return []
+        known = {t["id"]: t for t in [*getattr(self.retriever, "techniques", []), *listed]}
+        rows = [r for r in rank_by_ratings(feedback, predicted, [c["id"] for c in listed]) if self.retriever.verify_technique_id(r["technique_id"]) and r["technique_id"] in known]
+        return [{"rank": i, **r, "chance": round(r["chance"], 6), "name": known[r["technique_id"]]["name"], "tactics": known[r["technique_id"]].get("tactics", []),
+                 "reference_url": known[r["technique_id"]].get("reference_url", "")} for i, r in enumerate(rows, start=1)]
+
+    def _decide(self, predicted: str, classifier_confidence: float, candidates: list[dict], mapping_confidence: float | None,
+                ranking: list[dict] | None = None):
         reasons: list[str] = []
         if not math.isfinite(classifier_confidence):
             return ABSTENTION_MESSAGE, ["classifier confidence missing or invalid"], None
@@ -408,6 +459,8 @@ class FlowTriagePipeline:
 
         if not candidates:
             return technique_uncertain("no verified ATT&CK candidate was retrieved")
+        if ranking:
+            return self._decide_with_ratings(predicted, classifier_confidence, candidates, mapping_confidence, ranking[0], technique_uncertain)
         if mapping_confidence is None or not math.isfinite(mapping_confidence):
             return technique_uncertain("mapping confidence unavailable (missing confidence is never treated as high)")
         tau_map = self.mapping_estimator.tau_map
@@ -418,6 +471,27 @@ class FlowTriagePipeline:
                     "mapping_confidence": round(mapping_confidence, 6)}
         return DECISION_RECOMMEND, [f"classifier {classifier_confidence:.3f} >= {self.tau_classifier:.3f}",
                                     f"mapping {mapping_confidence:.3f} >= {tau_map:.3f}", "technique ID verified in local corpus"], selected
+
+    def _decide_with_ratings(self, predicted: str, classifier_confidence: float, candidates: list[dict], mapping_confidence: float | None,
+                             top: dict, technique_uncertain: Callable[[str], tuple]):
+        """Since v10: recommend what people accepted often enough for this attack type, or what C(x) supports and the ratings also put first."""
+        least, tau_map = float(self.technique_feedback["least_chance"]), getattr(self.mapping_estimator, "tau_map", None)
+        passes = mapping_confidence is not None and math.isfinite(mapping_confidence) and tau_map is not None and mapping_confidence >= tau_map
+        known = predicted in self.technique_feedback["techniques"]  # was any alert of this type ever rated?
+        why = may_recommend(top, candidates[0]["id"], passes, least, known)
+        ratings = f"accepted for {top['accepted']} of {top['rated']} rated {predicted} alerts" if top["rated"] else f"not rated yet for {predicted} alerts"
+        if not known:
+            return technique_uncertain(f"nobody has rated a technique for {predicted} alerts yet")
+        if why is None:
+            shown = "unavailable (missing confidence is never treated as high)" if mapping_confidence is None or tau_map is None else f"{mapping_confidence:.3f}, threshold {tau_map:.3f}"
+            return technique_uncertain(f"{top['technique_id']} was {ratings}: chance {top['chance']:.3f} < {least:.3f}; mapping confidence {shown}")
+        listed = next((c["rank"] for c in candidates if c["id"] == top["technique_id"]), None)
+        selected = {"technique_id": top["technique_id"], "name": top["name"], "chosen_by": why, "chance": top["chance"], "accepted": top["accepted"], "rated": top["rated"],
+                    "evidence_ref": f"ATTACK-CAND-{listed:03d}" if listed else f"ATTACK-CORPUS-{top['technique_id']}",
+                    "mapping_confidence": None if mapping_confidence is None else round(mapping_confidence, 6)}
+        reason = (f"{top['technique_id']} was {ratings}: chance {top['chance']:.3f} >= {least:.3f}" if why == "ratings"
+                  else f"mapping {mapping_confidence:.3f} >= {tau_map:.3f}")
+        return DECISION_RECOMMEND, [f"classifier {classifier_confidence:.3f} >= {self.tau_classifier:.3f}", reason, "technique ID verified in local corpus"], selected
 
     def _recommendation(self, decision: str, selected: dict | None) -> dict[str, Any]:
         if decision == ABSTENTION_MESSAGE:
@@ -457,14 +531,18 @@ class FlowTriagePipeline:
             chance = severity["level_probabilities"].get(severity["severity"], severity["level_probabilities"]["High"])
             parts.insert(1, f"Severity {severity['severity']}: the model trained on people's ratings gives this level {chance:.0%}.")
         if selected:
-            parts.append(f"Top verified ATT&CK candidate: {selected['technique_id']} {selected['name']} "
-                         f"(mapping confidence {selected['mapping_confidence']:.3f}).")
+            if selected.get("chosen_by") == "ratings":
+                parts.append(f"Recommended ATT&CK technique: {selected['technique_id']} {selected['name']}, which people accepted for {selected['accepted']} of "
+                             f"{selected['rated']} rated {predicted} alerts.")
+            else:
+                parts.append(f"Top verified ATT&CK candidate: {selected['technique_id']} {selected['name']} "
+                             f"(mapping confidence {selected['mapping_confidence']:.3f}).")
         parts.append(f"Decision: {decision}.")
         return {"text": " ".join(parts), "type": "extractive template (no language model)",
                 "note": "Every statement is copied from pipeline outputs; this is not RAG generation."}
 
     def _generate(self, generator: Callable[[str], str], card: list[str], candidates: list[dict], flow_id: str | None,
-                  llm_only_baseline: bool = False, strict_evidence: bool = False) -> GenerationOutcome:
+                  llm_only_baseline: bool = False, strict_evidence: bool = False, reasoned_actions: bool = False) -> GenerationOutcome:
         bundle = build_grounded_prompt_v2(
             title=f"Network flow {flow_id or ''}".strip(),
             category="network-flow",
@@ -473,6 +551,7 @@ class FlowTriagePipeline:
             retrieved_techniques=[{**c, "description": c.get("description", "")} for c in candidates],
             allow_unretrieved_mappings=llm_only_baseline,
             strict_evidence=strict_evidence,
+            reasoned_actions=reasoned_actions,
         )
         version = bundle["prompt_version"]
         prompt_hash = hashlib.sha256(bundle["prompt"].encode("utf-8")).hexdigest()
@@ -483,12 +562,46 @@ class FlowTriagePipeline:
             return GenerationOutcome(f"GENERATION_FAILED:{type(error).__name__}", None, None, None, time.perf_counter() - t,
                                      prompt_hash, version, safe_error_detail(error))
         latency = time.perf_counter() - t
+        added = None
+        if self.config.get("complete_citations"):  # since v8; adds evidence lines that a statement names, never changes its words
+            text, added = self._completed(text, bundle["log_evidence"])
         corpus_ids = set(self.retriever.technique_ids) if self.retriever is not None else None
-        verdict = verify_grounded_response_v2(text, log_evidence=bundle["log_evidence"],
-                                              retrieved_candidates=bundle["retrieved_candidates"], local_corpus_ids=corpus_ids)
+        try:
+            verdict = verify_grounded_response_v2(text, log_evidence=bundle["log_evidence"],
+                                                  retrieved_candidates=bundle["retrieved_candidates"], local_corpus_ids=corpus_ids)
+        except Exception as error:  # an answer that breaks the check is never shown as checked
+            verdict = {"status": "REJECTED", "issues": [f"verifier_error:{type(error).__name__}"], "flags": [],
+                       "semantic_entailment_verified": False, "user_facing_accepted": False}
+        if self.config.get("entailment_check") and verdict["status"] != "REJECTED":
+            verdict = {**verdict, **self._entailment_marks(text, bundle["log_evidence"], verdict.get("flags") or [])}
         llm_conf = None
         if verdict.get("validated_response"):
             value = verdict["validated_response"].get("confidence_score")
             llm_conf = float(value) if isinstance(value, (int, float)) and not isinstance(value, bool) else None
         return GenerationOutcome(verdict["status"], text, {k: v for k, v in verdict.items() if k != "validated_response"},
-                                 llm_conf, latency, prompt_hash, version)
+                                 llm_conf, latency, prompt_hash, version, citations_added=added)
+
+    def _entailment_marks(self, text: str, log_evidence: list[dict[str, Any]], flags: list[str]) -> dict[str, Any]:
+        """Marks for claims that their cited lines hardly entail (since v8). Advisory: the status of the answer never changes."""
+        try:
+            if self.entailment_check is None:
+                from src.ai.entailment_check import EntailmentCheck
+                self.entailment_check = EntailmentCheck.load(self.config["entailment_check"]) or False
+            if self.entailment_check is False:
+                return {"entailment_check": "MODEL_NOT_ON_THIS_COMPUTER"}
+            found = self.entailment_check.flags(decode_model_response(text) or {}, {item["ref"]: item["text"] for item in log_evidence})
+            return {"entailment_check": "DONE", "flags": [*flags, *found]}
+        except Exception as error:  # noqa: BLE001 - an advisory check must not break triage
+            return {"entailment_check": f"FAILED:{type(error).__name__}"}
+
+    @staticmethod
+    def _completed(text: str, log_evidence: list[dict[str, Any]]) -> tuple[str, list[dict[str, Any]]]:
+        """The answer with its citations completed, and what was added. An answer that cannot be read stays as it is."""
+        answer = decode_model_response(text)
+        if answer is None:
+            return text, []
+        try:
+            completed, added = complete_citations(answer, {item["ref"]: item["text"] for item in log_evidence})
+        except Exception:  # noqa: BLE001 - the verifier judges the original answer
+            return text, []
+        return (json.dumps(completed, ensure_ascii=False), added) if added else (text, [])

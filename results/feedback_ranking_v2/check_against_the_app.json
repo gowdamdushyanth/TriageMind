@@ -1,0 +1,10 @@
+{
+ "pipeline": "flow_triage_v10",
+ "flows": 288,
+ "different": [],
+ "by_decision": {
+  "Human Analyst Review Required": 188,
+  "Recommendation": 80,
+  "No attack indicated": 20
+ }
+}

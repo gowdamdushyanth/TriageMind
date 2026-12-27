@@ -1,0 +1,41 @@
+{
+  "experiment": "second_look_v1",
+  "created_local": "2026-12-27T11:24:01",
+  "plan": "How often would the second look be asked? (27 Dec 2026)\n\nThe app asks for a written reason when an analyst closes an alert that TriageMind calls an attack (src/risk/second_look.py). This\nscript counts, in the answers of the second timed study given with TriageMind's output (three people, 120 answers), how many\nwrong closings the question would have reached and how many right closings it would have slowed down. It cannot say how many\npeople would have changed their mind: that needs a new study. The question was designed after these answers were known.\n\nUsage: python scripts/evaluate_second_look_v1.py -> results/second_look_v1/summary.json\n",
+  "answers": 120,
+  "closed": 94,
+  "asked": 51,
+  "attacks_closed": 40,
+  "attacks_closed_asked": 39,
+  "normal_closed": 54,
+  "normal_closed_asked": 12,
+  "by_reviewer": {
+    "reviewer 1": {
+      "answers": 40,
+      "closed": 29,
+      "asked": 16,
+      "attacks_closed": 11,
+      "attacks_closed_asked": 11,
+      "normal_closed": 18,
+      "normal_closed_asked": 5
+    },
+    "reviewer 2": {
+      "answers": 40,
+      "closed": 32,
+      "asked": 15,
+      "attacks_closed": 13,
+      "attacks_closed_asked": 12,
+      "normal_closed": 19,
+      "normal_closed_asked": 3
+    },
+    "reviewer 3": {
+      "answers": 40,
+      "closed": 33,
+      "asked": 20,
+      "attacks_closed": 16,
+      "attacks_closed_asked": 16,
+      "normal_closed": 17,
+      "normal_closed_asked": 4
+    }
+  }
+}

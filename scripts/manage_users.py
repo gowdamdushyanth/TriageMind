@@ -14,7 +14,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-from src.security.access import USERS_FILE, load_users, save_user  # noqa: E402
+from src.security.access import load_users, save_user, users_file  # noqa: E402
 
 
 def main() -> None:
@@ -29,7 +29,7 @@ def main() -> None:
     if password != getpass.getpass("The same password again: "):
         raise SystemExit("The two passwords differ.")
     save_user(name, password, role)
-    print(f"Saved {name} as {role} in {USERS_FILE.relative_to(ROOT)}. They can sign in now.")
+    print(f"Saved {name} as {role} in {users_file()}. They can sign in now.")
 
 
 if __name__ == "__main__":

@@ -7,11 +7,14 @@ saved scores and stops if they differ. It never replaces an existing model.
   1. classifier          models/unsw_nb15_blend_v3          needs the UNSW-NB15 files (fetch_and_verify_data_v1.py)
   2. severity model      models/flow_severity_v5            needs step 1; the ratings come from results/severity_model_v5/rated_alerts.csv
   3. mapping confidence  models/flow_mapping_confidence_v3  from the saved ratings in results/flow_mapping_confidence_v3
-  3b. Critical rule      models/critical_rule_v6             the setting chosen in results/critical_rule_v6/summary.json (pipeline v6)
+  3b. Critical rule      models/critical_rule_v6             the setting chosen in results/critical_rule_v6/summary.json (pipelines v6 and v7)
+                         models/critical_rule_v8             the stricter rule of results/critical_rule_v8/summary.json (pipeline v8)
+                         models/critical_rule_v9             the same with the lower limit of round 6, results/critical_rule_v9/summary.json (the app, pipeline v9)
+  3c. network check      models/network_check_v1             the method and cut-off of configs/network_check_v1.json, fitted on the training file
   4. search data         data/cache/attack_embeddings       the sentence vectors of the attack examples, so that the app's first search is quick
 
 Usage: python scripts/build_app_models_v5.py [--folder models]    (about 8 minutes)
-       With another folder only steps 1 and 2 run, to check that they give the same models.
+       With another folder only steps 1, 2, 3b and 3c run, to check that they give the same models.
 """
 
 from __future__ import annotations
@@ -37,6 +40,7 @@ sys.argv[1:1] = ["--version", "v5"]  # the severity script reads its version fro
 import select_severity_model_v4 as severity  # noqa: E402
 
 del sys.argv[1:3]
+from src.model_file import record_model  # noqa: E402
 from src.risk.severity_model import LEVELS, CriticalRule, LearnedSeverity  # noqa: E402
 from src.triage.flow_classifier import BlendedFlowClassifier, FlowFeatures, share_factors  # noqa: E402
 from src.triage.mitre_retrieval import MitreRetriever  # noqa: E402
@@ -109,6 +113,47 @@ def critical_rule(folder: Path) -> None:
     CriticalRule.load(folder)
 
 
+def critical_rule_v8(folder: Path) -> None:
+    """The stricter rule of pipeline v8, as saved by scripts/select_critical_rule_v8.py."""
+    saved = json.loads((ROOT / "results/critical_rule_v8/summary.json").read_text(encoding="utf-8"))
+    if not saved["adopted"]:
+        raise SystemExit("The saved Critical rule of v8 was not adopted.")
+    folder.mkdir(parents=True)
+    (folder / "metadata.json").write_text(json.dumps({**saved["rule"], "tested_on": "34 new alerts of severity round 5 with independent human labels",
+        "built_by": "scripts/build_app_models_v5.py", "results": "results/critical_rule_v8/summary.json"}, indent=2), encoding="utf-8")
+    CriticalRule.load(folder)
+
+
+def critical_rule_v9(folder: Path) -> None:
+    """The rule of pipeline v9 with the lower limit that round 6 supported, as saved by scripts/select_critical_rule_v9.py."""
+    saved = json.loads((ROOT / "results/critical_rule_v9/summary.json").read_text(encoding="utf-8"))
+    if not saved["adopted"]:
+        raise SystemExit("The saved Critical rule of v9 was not adopted.")
+    folder.mkdir(parents=True)
+    (folder / "metadata.json").write_text(json.dumps({**saved["rule"], "tested_on": saved["tested_on"], "built_by": "scripts/build_app_models_v5.py",
+                                                      "results": "results/critical_rule_v9/summary.json"}, indent=2), encoding="utf-8")
+    CriticalRule.load(folder)
+
+
+def network_check(folder: Path) -> None:
+    """The check for files from another network, with the method and the cut-off chosen by scripts/evaluate_network_check_v1.py."""
+    import evaluate_network_check_v1 as check
+
+    settings = json.loads(check.CONFIG.read_text(encoding="utf-8"))
+    fitted = check.NetworkCheck(settings["method"]).fit(check.tidy(check.unsw(check.TRAIN), ["attack_cat"]))
+    fitted.cutoff = settings["cutoff"]
+    flags = fitted.unfamiliar(check.tidy(check.unsw(check.TEST), ["label"]))
+    before = json.loads((check.OUT / "summary.json").read_text(encoding="utf-8"))["sets"]["official test file"]
+    counts = before["distinct_flows"]
+    expected = sum(before["unfamiliar_flows"][k] * counts[k] for k in counts) / sum(counts.values())
+    print(f"network check: {flags.mean():.4f} of the official test flows are unfamiliar (saved: {expected:.4f})", flush=True)
+    if abs(flags.mean() - expected) > TOLERANCE:
+        raise SystemExit("The network check differs from the saved results.")
+    folder.mkdir(parents=True)
+    joblib.dump(fitted, folder / "check.joblib", compress=3)
+    record_model(folder / "check.joblib", built_by="scripts/build_app_models_v5.py", settings="configs/network_check_v1.json")
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     parser.add_argument("--folder", type=Path, default=ROOT / "models")
@@ -118,10 +163,12 @@ def main() -> None:
             print(f"{name}: already there, not replaced")
         else:
             build(folder / name)
-    if (folder / "critical_rule_v6").exists():
-        print("critical_rule_v6: already there, not replaced")
-    else:
-        critical_rule(folder / "critical_rule_v6")
+    for name, build in (("critical_rule_v6", critical_rule), ("critical_rule_v8", critical_rule_v8), ("critical_rule_v9", critical_rule_v9),
+                        ("network_check_v1", network_check)):
+        if (folder / name).exists():
+            print(f"{name}: already there, not replaced")
+        else:
+            build(folder / name)
     mapping = folder / "flow_mapping_confidence_v3"
     if folder == ROOT / "models" and not mapping.exists():
         subprocess.run([sys.executable, str(ROOT / "scripts/fit_flow_mapping_confidence_v2.py"), "--version", "v5", "--rebuild"], check=True)

@@ -1,0 +1,108 @@
+{
+  "experiment": "grounding_actions_v1",
+  "plan": "Third grounding study: does a rule for recommended steps lower the share of unsupported steps?\n\nPLAN, written on 27 Dec 2026 and committed before the first answer of this run existed.\nWhy     In the second study (grounding_strict_v1) people rejected 9 of the 115 steps that Gemini recommended with RAG (7.8%). In both\n        studies together, all 20 rejected steps cited no line that gives a reason to act, and none of the 270 steps with such a\n        line was rejected.\nChange  REASONED_ACTION_RULES (src/ai/prompt_builder_v2.py) are added after the strict evidence rules: say the reason of a step, cite\n        the line that gives it, and leave out a step without a reason. Nothing else changes: the same 60 alerts, the same pipeline\n        (flow_pipeline_v6), the same evidence and candidates, the same model (gemini-3.8-flash). RAG only, one answer per alert: 60.\nForms   One page with all recommended steps of the new answers and all RAG steps of the second study, shuffled together. The page does\n        not say that there are two groups. The old steps are judged again, because the strictness of the reviewers changed between the\n        first two studies; both groups must be judged in the same sitting to be comparable. Two reviewers judge every step alone; a third\n        person judges the steps on which they differ. The earlier answers are not used and stay as they are.\nMeasure 1. Unsupported Action Rate (UAR) of the new and the old steps, and new minus old: 95% interval from 10,000 bootstrap samples of\n           alerts, the same alerts for both.\n        2. Steps per answer and answers without a step: a prompt must not look better only because it recommends nothing.\n        3. How often a reviewer gives an old step the same answer as in the second study.\n        Without people, over both runs: verifier results, technique IDs outside the candidates, steps without a reason line, and the\n        share of the other statements marked by the word check (support_check) and by the entailment check (entailment_check).\nReading \"lower\": the whole interval of new minus old is below 0. \"lower in this sample, not shown in general\": the difference is below 0\n        and the interval includes 0. Otherwise \"not lower\".\nAdopt   The app uses the new prompt if the difference is below 0, at least 54 of the 60 new answers recommend a step, no new answer names a\n        technique outside the candidates, no more new answers than old ones are rejected by the verifier, and neither mark is more than 5\n        percentage points more frequent on the other statements than before. Otherwise the app keeps its prompt.\nLimits  The rule was written after the rejected steps of these same alerts had been read. The result shows whether the correction works\n        there; it is not a test on new alerts. The other statements of the new answers are checked only by the machine measures.\nThe result is reported whatever it shows.\n\nUsage   python scripts/grounding_actions_v1.py run --live-approved      60 calls; repeat the command to continue an interrupted run\n        python scripts/grounding_actions_v1.py forms                    machine measures and the two pages\n        python scripts/grounding_actions_v1.py receive FILE SLOT        check a returned file and put it in place (3 = third person)\n        python scripts/grounding_actions_v1.py third                    page with the disagreements for the third person\n        python scripts/grounding_actions_v1.py evaluate                 once, after all forms\n",
+  "created_local": "2026-12-27T14:03:29",
+  "items": 191,
+  "agreement": 0.900523560209424,
+  "cohen_kappa": 0.19409282700421948,
+  "decided_by_third_person": 19,
+  "rates": {
+    "old": {
+      "steps": 115,
+      "unsupported": 11,
+      "rate": 0.09565217391304348,
+      "ci95": [
+        0.045454545454545456,
+        0.14912280701754385
+      ]
+    },
+    "new": {
+      "steps": 76,
+      "unsupported": 2,
+      "rate": 0.02631578947368421,
+      "ci95": [
+        0.0,
+        0.06493506493506493
+      ]
+    }
+  },
+  "new_minus_old": {
+    "value": -0.06933638443935927,
+    "ci95": [
+      -0.13392878709454795,
+      -0.006061875097317058
+    ]
+  },
+  "reading": "lower",
+  "same_answer_again": {
+    "reviewer_1": {
+      "steps": 115,
+      "same": 102
+    },
+    "reviewer_2": {
+      "steps": 115,
+      "same": 100
+    }
+  },
+  "without_people": {
+    "old": {
+      "answers": 60,
+      "verifier": {
+        "REVIEW_REQUIRED": 60
+      },
+      "answers_with_a_technique_outside_the_candidates": 0,
+      "steps": 115,
+      "answers_with_a_step": 60,
+      "steps_without_a_reason_line": {
+        "marked": 54,
+        "of": 115,
+        "share": 0.46956521739130436
+      },
+      "other_statements_word_check": {
+        "marked": 30,
+        "of": 457,
+        "share": 0.06564551422319474
+      },
+      "other_statements_entailment_check": {
+        "marked": 104,
+        "of": 457,
+        "share": 0.2275711159737418
+      }
+    },
+    "new": {
+      "answers": 60,
+      "verifier": {
+        "REVIEW_REQUIRED": 60
+      },
+      "answers_with_a_technique_outside_the_candidates": 0,
+      "steps": 76,
+      "answers_with_a_step": 58,
+      "steps_without_a_reason_line": {
+        "marked": 0,
+        "of": 76,
+        "share": 0.0
+      },
+      "other_statements_word_check": {
+        "marked": 23,
+        "of": 415,
+        "share": 0.05542168674698795
+      },
+      "other_statements_entailment_check": {
+        "marked": 76,
+        "of": 415,
+        "share": 0.18313253012048192
+      }
+    }
+  },
+  "adoption": {
+    "rules": {
+      "unsupported_rate_lower": true,
+      "at_least_54_answers_with_a_step": true,
+      "no_technique_outside_the_candidates": true,
+      "not_more_rejected_answers": true,
+      "word_check_not_worse": true,
+      "entailment_check_not_worse": true
+    },
+    "adopted": true
+  }
+}

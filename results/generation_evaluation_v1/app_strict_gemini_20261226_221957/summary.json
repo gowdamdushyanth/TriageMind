@@ -1,0 +1,177 @@
+{
+  "generator": "gemini",
+  "model": "gemini-3.8-flash",
+  "synthetic": false,
+  "flows": 60,
+  "prompt_versions": {
+    "llm_only": "triagemind_llm_only_baseline_prompt_v2_strict_evidence",
+    "rag": "triagemind_grounded_prompt_v3_strict_evidence"
+  },
+  "pipeline_version": "flow_triage_v6",
+  "retrieval_method": "semantic",
+  "fabricated_id_definition": "RAG: technique ID not in ATT&CK 19.2 or not among the 5 retrieved candidates. LLM-only: technique ID not in ATT&CK 19.2 (no candidates exist to check against).",
+  "latency_note": "Wall-clock time of one API call, answered calls only. Live runs on the free tier span several days, and the time includes the service's queueing and retries, so it describes the service on those days rather than the model or the pipeline (the offline pipeline takes about 0.1 s per flow: results/ablation_v6).",
+  "conditions": {
+    "llm_only": {
+      "fabricated_id": {
+        "generated_ids": 59,
+        "unsupported_ids": 0,
+        "not_in_corpus": 0,
+        "not_in_retrieved_candidates": null,
+        "retrieval_check_applied": false,
+        "fabricated_id_rate_percent": 0.0
+      },
+      "verifier_status_counts": {
+        "REJECTED": 57,
+        "REVIEW_REQUIRED": 3
+      },
+      "answers": 60,
+      "generation_latency_seconds_mean": 17.155063569999978,
+      "generation_latency_seconds_median": 17.5814624500008
+    },
+    "llm_only_verifier_not_applied": "n/a",
+    "rag": {
+      "fabricated_id": {
+        "generated_ids": 70,
+        "unsupported_ids": 0,
+        "not_in_corpus": 0,
+        "not_in_retrieved_candidates": 0,
+        "retrieval_check_applied": true,
+        "fabricated_id_rate_percent": 0.0
+      },
+      "verifier_status_counts": {
+        "REVIEW_REQUIRED": 60
+      },
+      "answers": 60,
+      "generation_latency_seconds_mean": 25.73812618833326,
+      "generation_latency_seconds_median": 22.724823900000047
+    },
+    "rag_verifier": {
+      "fabricated_id": {
+        "generated_ids": 70,
+        "unsupported_ids": 0,
+        "not_in_corpus": 0,
+        "not_in_retrieved_candidates": 0,
+        "retrieval_check_applied": true,
+        "fabricated_id_rate_percent": 0.0
+      },
+      "outputs_passing_verifier": 60,
+      "generation_ids": [
+        "0425cc568163528b:rag",
+        "fdf117b843b21766:rag",
+        "ad17f03d29c31a8b:rag",
+        "5856f30eef883260:rag",
+        "121eebc1edfe9d79:rag",
+        "04a4cc468e5bc867:rag",
+        "14ec784910a4e65e:rag",
+        "2cdcc9137dcb0a3c:rag",
+        "1df02a449a1f5c2b:rag",
+        "b6b27546622cb26f:rag",
+        "daaac1cd63270d7b:rag",
+        "ef1b707bc12b80e8:rag",
+        "cf7be533b8ef5279:rag",
+        "1da4ba9da45bd661:rag",
+        "19d5492f60742832:rag",
+        "2150f674085726a0:rag",
+        "6dfa22e642b47210:rag",
+        "61d9595bf707f326:rag",
+        "996c1384b3b08b12:rag",
+        "5e3815c3e450d4c1:rag",
+        "0c8cd7226becff88:rag",
+        "b7162dcf341dec96:rag",
+        "b1b976cd9ccaea41:rag",
+        "96bc55f48cd7f483:rag",
+        "6cb1c370f40eb324:rag",
+        "20596c7d21402e04:rag",
+        "d9bd38e4960ab9cc:rag",
+        "f4d93da22d9604bb:rag",
+        "8e2c789b1bd66de5:rag",
+        "6d8d52516336b12b:rag",
+        "10a0ed04aed39bcf:rag",
+        "6186a37fb7d554b0:rag",
+        "2685293938fe31f3:rag",
+        "11c4309d9097e1fc:rag",
+        "ee6e2c19949629f6:rag",
+        "9444b63569912843:rag",
+        "efdcb1e07cf7ebc8:rag",
+        "1ff3ea1ce67e3878:rag",
+        "3b6fb15705488316:rag",
+        "d32ba17f3008d5e7:rag",
+        "2fa8f7ac337120ca:rag",
+        "d2a9d4cd5bfdab5c:rag",
+        "d07823a456e613a7:rag",
+        "6652be585df88408:rag",
+        "41dd61e7fb4fb035:rag",
+        "5e4ffba7c853e84e:rag",
+        "29fb1b70f5a5c5c4:rag",
+        "42779f64784d8618:rag",
+        "01df1da55d0d0e89:rag",
+        "3f2e05428205f004:rag",
+        "789dbcb73025c9fe:rag",
+        "a96119bafe2ca398:rag",
+        "b5c8d69bfd642c79:rag",
+        "b3deebb7754e9bdf:rag",
+        "1fd3ce20f68b145e:rag",
+        "f652ede85b7d5556:rag",
+        "0c584845d07621e2:rag",
+        "bef45ac9402d79ac:rag",
+        "475d88563fbf6bf6:rag",
+        "1db52f099611c5d2:rag"
+      ]
+    },
+    "complete_framework": {
+      "status": "LEAVE_ONE_OUT_DECISIONS_UNAVAILABLE",
+      "definition": "RAG output that passed the verifier, whose flow passed the classifier gates (confidence at or above the validated threshold, attack category predicted, verified candidates) AND whose top-1 candidate passed the LEAVE-ONE-OUT mapping-confidence gate (model and threshold fitted on the other 59 flows; results/flow_mapping_confidence_v3/per_flow.csv); every other flow goes to Human Analyst Review",
+      "leave_one_out_problems": [
+        "not needed: C(x) was not fitted on these flows; use complete_framework_as_deployed"
+      ],
+      "pipeline_decision_counts": {
+        "Human Analyst Review Required": 37,
+        "Recommendation": 20,
+        "No attack indicated": 3
+      }
+    },
+    "complete_framework_as_deployed": {
+      "definition": "RAG output that passed the verifier AND whose pipeline decision is 'Recommendation', as the app decides.",
+      "fabricated_id": {
+        "generated_ids": 38,
+        "unsupported_ids": 0,
+        "not_in_corpus": 0,
+        "not_in_retrieved_candidates": 0,
+        "retrieval_check_applied": true,
+        "fabricated_id_rate_percent": 0.0
+      },
+      "outputs_shown_to_analyst": 20,
+      "generation_ids": [
+        "121eebc1edfe9d79:rag",
+        "04a4cc468e5bc867:rag",
+        "1df02a449a1f5c2b:rag",
+        "cf7be533b8ef5279:rag",
+        "6dfa22e642b47210:rag",
+        "996c1384b3b08b12:rag",
+        "5e3815c3e450d4c1:rag",
+        "96bc55f48cd7f483:rag",
+        "6cb1c370f40eb324:rag",
+        "6d8d52516336b12b:rag",
+        "2685293938fe31f3:rag",
+        "9444b63569912843:rag",
+        "efdcb1e07cf7ebc8:rag",
+        "1ff3ea1ce67e3878:rag",
+        "2fa8f7ac337120ca:rag",
+        "d2a9d4cd5bfdab5c:rag",
+        "41dd61e7fb4fb035:rag",
+        "3f2e05428205f004:rag",
+        "b3deebb7754e9bdf:rag",
+        "1fd3ce20f68b145e:rag"
+      ]
+    }
+  },
+  "grounding_forms": {
+    "folder": "data\\human_study_v1\\grounding\\app_strict_gemini_20261226_221957",
+    "items": 1108,
+    "reviewer_material": [
+      "REVIEWER_GUIDE_GROUNDING.md",
+      "TECHNIQUE_DEFINITIONS.md"
+    ]
+  }
+}

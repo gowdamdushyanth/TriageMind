@@ -1,0 +1,232 @@
+{
+  "experiment": "label_choice_v2",
+  "plan": "Fewer labels for a new network: let one answer count for the whole group (plan of 27 Dec 2026).\n\nWeak point  On another network the detector fails until people label some flows there, and the report speaks of about 50 labels.\nIdea        results/label_choice_v1 picked the typical flow of each k-means group, but trained only on these k flows. The other flows of the group\n            look alike, so the person's answer can count for them too (cluster-based label propagation). This costs the person nothing.\nSetup       as scripts/evaluate_label_choice_v1.py: the same pools, test flows, groups, forest and 20 paired repeats. Budgets 10, 20 and 50.\nWays        groups  the k typical flows only (as before; recomputed for the pairing)\n            whole   every flow of the pool with the answer of its group; each group has the same total weight\n            near    the same, but only the half of each group that is nearest to its centre\nMeasure     ROC-AUC on the test flows. Main comparison, fixed here: \"whole\" against \"groups\" at k = 20 on both networks, mean paired difference with a\n            95% t interval. The way is called better only if the interval lies above 0 on BOTH networks.\nLimit       two public datasets with six shared fields. The repeats draw from the same dataset, so the interval describes the luck of the draw.\n\nUsage: python -I scripts/evaluate_label_choice_v2.py ToN-IoT   and   python -I scripts/evaluate_label_choice_v2.py BoT-IoT   (side by side)\n       python -I scripts/evaluate_label_choice_v2.py sum       -> results/label_choice_v2/summary.json\n",
+  "repeats": 20,
+  "results": {
+    "BoT-IoT | groups | 10": {
+      "roc_auc_mean": 0.5023512937708934,
+      "roc_auc_lowest": 0.3244731099656357,
+      "balanced_accuracy_mean": 0.624955489421022,
+      "one_class_repeats": 0,
+      "answers_right_for_the_group": 0.9730625000000002
+    },
+    "BoT-IoT | groups | 20": {
+      "roc_auc_mean": 0.9243597121216933,
+      "roc_auc_lowest": 0.7290840026558025,
+      "balanced_accuracy_mean": 0.8106449386498819,
+      "one_class_repeats": 0,
+      "answers_right_for_the_group": 0.9710700000000001
+    },
+    "BoT-IoT | groups | 50": {
+      "roc_auc_mean": 0.9385284645665453,
+      "roc_auc_lowest": 0.854433199043025,
+      "balanced_accuracy_mean": 0.8292911988488987,
+      "one_class_repeats": 0,
+      "answers_right_for_the_group": 0.9906900000000001
+    },
+    "BoT-IoT | near | 10": {
+      "roc_auc_mean": 0.726260010591252,
+      "roc_auc_lowest": 0.615073650302388,
+      "balanced_accuracy_mean": 0.6816942151568677,
+      "one_class_repeats": 0,
+      "answers_right_for_the_group": 0.9730625000000002
+    },
+    "BoT-IoT | near | 20": {
+      "roc_auc_mean": 0.9067019489884169,
+      "roc_auc_lowest": 0.8113380481320911,
+      "balanced_accuracy_mean": 0.8304563794676401,
+      "one_class_repeats": 0,
+      "answers_right_for_the_group": 0.9710700000000001
+    },
+    "BoT-IoT | near | 50": {
+      "roc_auc_mean": 0.9001770363316709,
+      "roc_auc_lowest": 0.7964047535718923,
+      "balanced_accuracy_mean": 0.8394491178100614,
+      "one_class_repeats": 0,
+      "answers_right_for_the_group": 0.9906900000000001
+    },
+    "BoT-IoT | whole | 10": {
+      "roc_auc_mean": 0.6370002287323894,
+      "roc_auc_lowest": 0.4485580780700816,
+      "balanced_accuracy_mean": 0.6765559882795695,
+      "one_class_repeats": 0,
+      "answers_right_for_the_group": 0.9730625000000002
+    },
+    "BoT-IoT | whole | 20": {
+      "roc_auc_mean": 0.8927394111276247,
+      "roc_auc_lowest": 0.7803839257242999,
+      "balanced_accuracy_mean": 0.8207273344796159,
+      "one_class_repeats": 0,
+      "answers_right_for_the_group": 0.9710700000000001
+    },
+    "BoT-IoT | whole | 50": {
+      "roc_auc_mean": 0.9003810564605264,
+      "roc_auc_lowest": 0.7932727716829522,
+      "balanced_accuracy_mean": 0.8426482520239388,
+      "one_class_repeats": 0,
+      "answers_right_for_the_group": 0.9906900000000001
+    },
+    "ToN-IoT | groups | 10": {
+      "roc_auc_mean": 0.8959209773763014,
+      "roc_auc_lowest": 0.8263445491731588,
+      "balanced_accuracy_mean": 0.8347765751396807,
+      "one_class_repeats": 0,
+      "answers_right_for_the_group": 0.8781075000000002
+    },
+    "ToN-IoT | groups | 20": {
+      "roc_auc_mean": 0.9228419609655385,
+      "roc_auc_lowest": 0.8938278837773275,
+      "balanced_accuracy_mean": 0.90419631221967,
+      "one_class_repeats": 0,
+      "answers_right_for_the_group": 0.9126750000000001
+    },
+    "ToN-IoT | groups | 50": {
+      "roc_auc_mean": 0.9446998407522305,
+      "roc_auc_lowest": 0.9178195779695372,
+      "balanced_accuracy_mean": 0.9185039867651741,
+      "one_class_repeats": 0,
+      "answers_right_for_the_group": 0.9421825
+    },
+    "ToN-IoT | near | 10": {
+      "roc_auc_mean": 0.9073437007283353,
+      "roc_auc_lowest": 0.8161530570867993,
+      "balanced_accuracy_mean": 0.8712636464917407,
+      "one_class_repeats": 0,
+      "answers_right_for_the_group": 0.8781075000000002
+    },
+    "ToN-IoT | near | 20": {
+      "roc_auc_mean": 0.9308930501212769,
+      "roc_auc_lowest": 0.895451292968531,
+      "balanced_accuracy_mean": 0.910541851377406,
+      "one_class_repeats": 0,
+      "answers_right_for_the_group": 0.9126750000000001
+    },
+    "ToN-IoT | near | 50": {
+      "roc_auc_mean": 0.9553670546428542,
+      "roc_auc_lowest": 0.9275969487996448,
+      "balanced_accuracy_mean": 0.9301308943291231,
+      "one_class_repeats": 0,
+      "answers_right_for_the_group": 0.9421825
+    },
+    "ToN-IoT | whole | 10": {
+      "roc_auc_mean": 0.8952323921869553,
+      "roc_auc_lowest": 0.8002705543990046,
+      "balanced_accuracy_mean": 0.8794979756731605,
+      "one_class_repeats": 0,
+      "answers_right_for_the_group": 0.8781075000000002
+    },
+    "ToN-IoT | whole | 20": {
+      "roc_auc_mean": 0.9311953804762352,
+      "roc_auc_lowest": 0.8927877023497858,
+      "balanced_accuracy_mean": 0.9088196788117162,
+      "one_class_repeats": 0,
+      "answers_right_for_the_group": 0.9126750000000001
+    },
+    "ToN-IoT | whole | 50": {
+      "roc_auc_mean": 0.9576785116805333,
+      "roc_auc_lowest": 0.9181441211590916,
+      "balanced_accuracy_mean": 0.9291107453371529,
+      "one_class_repeats": 0,
+      "answers_right_for_the_group": 0.9421825
+    }
+  },
+  "against_groups": {
+    "BoT-IoT | whole | 10": {
+      "mean_difference": 0.13464893496149602,
+      "ci95": [
+        0.060752087519119105,
+        0.20854578240387295
+      ],
+      "better_repeats": 15
+    },
+    "BoT-IoT | near | 10": {
+      "mean_difference": 0.2239087168203587,
+      "ci95": [
+        0.17076700912836457,
+        0.27705042451235284
+      ],
+      "better_repeats": 19
+    },
+    "BoT-IoT | whole | 20": {
+      "mean_difference": -0.03162030099406863,
+      "ci95": [
+        -0.05893432543672615,
+        -0.0043062765514111055
+      ],
+      "better_repeats": 7
+    },
+    "BoT-IoT | near | 20": {
+      "mean_difference": -0.0176577631332764,
+      "ci95": [
+        -0.04401056569852546,
+        0.008695039431972657
+      ],
+      "better_repeats": 8
+    },
+    "BoT-IoT | whole | 50": {
+      "mean_difference": -0.03814740810601881,
+      "ci95": [
+        -0.07077845744498057,
+        -0.005516358767057063
+      ],
+      "better_repeats": 7
+    },
+    "BoT-IoT | near | 50": {
+      "mean_difference": -0.03835142823487413,
+      "ci95": [
+        -0.06705830227239074,
+        -0.009644554197357515
+      ],
+      "better_repeats": 8
+    },
+    "ToN-IoT | whole | 10": {
+      "mean_difference": -0.0006885851893460582,
+      "ci95": [
+        -0.027732856756719257,
+        0.02635568637802714
+      ],
+      "better_repeats": 10
+    },
+    "ToN-IoT | near | 10": {
+      "mean_difference": 0.011422723352033847,
+      "ci95": [
+        -0.015101943046128384,
+        0.03794738975019608
+      ],
+      "better_repeats": 14
+    },
+    "ToN-IoT | whole | 20": {
+      "mean_difference": 0.00835341951069663,
+      "ci95": [
+        -0.0041439742463701325,
+        0.02085081326776339
+      ],
+      "better_repeats": 11
+    },
+    "ToN-IoT | near | 20": {
+      "mean_difference": 0.008051089155738378,
+      "ci95": [
+        -0.004766152238305456,
+        0.02086833054978221
+      ],
+      "better_repeats": 15
+    },
+    "ToN-IoT | whole | 50": {
+      "mean_difference": 0.012978670928302988,
+      "ci95": [
+        0.004565691430275675,
+        0.021391650426330303
+      ],
+      "better_repeats": 16
+    },
+    "ToN-IoT | near | 50": {
+      "mean_difference": 0.010667213890623705,
+      "ci95": [
+        0.0025400052135563303,
+        0.01879442256769108
+      ],
+      "better_repeats": 13
+    }
+  },
+  "whole_is_better_at_20": false
+}

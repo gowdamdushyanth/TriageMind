@@ -1,0 +1,77 @@
+{
+  "plan": "The two Gemini runs side by side, by measures that need no people (26 Dec 2026).\n\nThe second run (strict evidence rules, the app's current pipeline) uses 60 other alerts, so a difference between the runs is\ndescribed and not credited to one change. The word searches are simple and were written after the first run had been read:\n  needs a line      the citation completion (src/ai/citation_completion.py) finds an evidence line that the statement names but\n                    does not cite\n  missing mention   the statement names a field, value, category or technique that its cited lines lack (src/ai/support_check.py)\n  INT misread       a statement about the state INT also says interrupted, initialising, internal or attempted\n  no doubt word     a hypothesis without a word such as may, might, could, possible or likely\nNone of them says whether a statement is supported: only people decide that.\nOutput: results/human_study_v1/grounding_strict_v1/compared_with_first_run.json\n",
+  "first run, rag": {
+    "statements": 568,
+    "need_a_line": 49,
+    "need_a_line_share": 0.08626760563380281,
+    "missing_mention": 69,
+    "missing_mention_share": 0.12147887323943662,
+    "missing_mention_after_completion": 63,
+    "about_int": 23,
+    "int_misread": 4,
+    "hypotheses": 79,
+    "hypotheses_without_doubt_word": 1,
+    "lines_cited_mean": 3.533450704225352,
+    "invented_technique_ids": 0,
+    "technique_ids": 56,
+    "verifier": {
+      "REVIEW_REQUIRED": 60
+    }
+  },
+  "first run, llm_only": {
+    "statements": 565,
+    "need_a_line": 34,
+    "need_a_line_share": 0.06017699115044248,
+    "missing_mention": 58,
+    "missing_mention_share": 0.10265486725663717,
+    "missing_mention_after_completion": 57,
+    "about_int": 20,
+    "int_misread": 1,
+    "hypotheses": 72,
+    "hypotheses_without_doubt_word": 1,
+    "lines_cited_mean": 3.5168141592920352,
+    "invented_technique_ids": 0,
+    "technique_ids": 67,
+    "verifier": {
+      "REJECTED": 59,
+      "REVIEW_REQUIRED": 1
+    }
+  },
+  "second run, rag": {
+    "statements": 572,
+    "need_a_line": 33,
+    "need_a_line_share": 0.057692307692307696,
+    "missing_mention": 51,
+    "missing_mention_share": 0.08916083916083917,
+    "missing_mention_after_completion": 43,
+    "about_int": 32,
+    "int_misread": 0,
+    "hypotheses": 77,
+    "hypotheses_without_doubt_word": 0,
+    "lines_cited_mean": 3.3863636363636362,
+    "invented_technique_ids": 0,
+    "technique_ids": 70,
+    "verifier": {
+      "REVIEW_REQUIRED": 60
+    }
+  },
+  "second run, llm_only": {
+    "statements": 536,
+    "need_a_line": 25,
+    "need_a_line_share": 0.04664179104477612,
+    "missing_mention": 51,
+    "missing_mention_share": 0.09514925373134328,
+    "missing_mention_after_completion": 47,
+    "about_int": 31,
+    "int_misread": 0,
+    "hypotheses": 67,
+    "hypotheses_without_doubt_word": 0,
+    "lines_cited_mean": 3.5055970149253732,
+    "invented_technique_ids": 0,
+    "technique_ids": 59,
+    "verifier": {
+      "REJECTED": 57,
+      "REVIEW_REQUIRED": 3
+    }
+  }
+}

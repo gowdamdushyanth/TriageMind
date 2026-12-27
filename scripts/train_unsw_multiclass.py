@@ -442,6 +442,11 @@ def main():
             )
 
         joblib.dump(model, MODEL_DIR / f"{name}.joblib")
+        if name == "random_forest":  # the app loads this one and compares its SHA-256
+            sys.path.insert(0, str(ROOT))
+            from src.model_file import record_model
+
+            record_model(MODEL_DIR / "random_forest.joblib", built_by="scripts/train_unsw_multiclass.py")
 
         if name == "random_forest":
             rf_matrix = matrix

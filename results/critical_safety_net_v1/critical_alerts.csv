@@ -1,0 +1,95 @@
+label,round,flow,level,category,shown,returned_bytes
+Critical,main 300,50680,High,Worms,Critical,915210
+Critical,main 300,46658,High,Exploits,High with a hint,1626
+Critical,main 300,43985,High,Worms,High with a hint,308476
+Critical,later 150,49251,High,Exploits,High,69962
+Critical,third 80,11454,High,Exploits,High with a hint,136473
+Critical,third 80,46285,High,Exploits,High with a hint,194269
+Critical,third 80,48730,High,Exploits,High with a hint,142017
+Critical,third 80,9493,High,Exploits,High with a hint,319792
+Critical,third 80,43774,High,Exploits,High with a hint,132808
+Critical,third 80,954,High,Exploits,Critical,538175
+Critical,third 80,8598,High,Exploits,High with a hint,253634
+Critical,third 80,46384,High,Exploits,Critical,1632226
+Critical,third 80,59796,High,Worms,High with a hint,263720
+Critical,third 80,1014,High,Exploits,High with a hint,134364
+Critical,third 80,1489,High,Exploits,High with a hint,128808
+Critical,fourth 80,10555,High,DoS,Critical,14590859
+Critical,fourth 80,263,High,Exploits,Critical,1747118
+Critical,round 5,2353,High,Exploits,Critical,1633722
+Critical,round 5,49961,High,Exploits,Critical,2425476
+Critical,round 5,53456,High,Exploits,Critical,1927203
+Critical,round 5,10369,High,Exploits,Critical,4304371
+Critical,round 5,1789,High,Exploits,Critical,1936422
+Critical,round 5,11241,High,Exploits,Critical,856218
+Critical,round 5,51382,High,Exploits,Critical,3939007
+Critical,round 5,4885,High,Exploits,Critical,1940235
+Critical,round 5,45179,High,Generic,Critical,963063
+Critical,round 5,53313,High,Exploits,Critical,2389904
+Critical,round 5,52741,High,Exploits,Critical,2803818
+Critical,round 5,60678,High,Exploits,Critical,1428743
+Critical,round 5,46636,High,Exploits,Critical,4252752
+Critical,round 5,11897,High,Exploits,Critical,1088341
+Critical,round 5,304,High,Exploits,Critical,2055289
+Critical,round 5,43779,High,Exploits,Critical,1087989
+Critical,round 5,10895,High,Exploits,Critical,2139471
+Critical,round 5,44689,High,Exploits,Critical,857090
+Critical,round 5,516,High,DoS,Critical,14657531
+Critical,round 5,43905,High,Exploits,Critical,2279776
+Critical,round 5,47629,High,Exploits,Critical,1804776
+Critical,round 5,1099,High,Exploits,Critical,1087639
+Critical,round 5,3581,High,Exploits,Critical,2285861
+Critical,round 5,972,High,Exploits,Critical,856582
+Critical,round 5,10444,High,Exploits,Critical,1925649
+Critical,round 5,44144,High,DoS,Critical,14655417
+Critical,round 5,11308,High,Exploits,Critical,1071649
+Critical,round 5,46704,High,Exploits,Critical,4750303
+Critical,round 5,48027,High,Exploits,Critical,3566898
+Critical,round 5,4759,High,Exploits,Critical,2069314
+Critical,round 5,10155,High,DoS,Critical,10625785
+Critical,round 6,train:168415,Critical,Exploits,Critical,2219071
+Critical,round 6,test:43677,High,Exploits,Critical,473757
+Critical,round 6,test:45088,High,Exploits,Critical,646666
+Critical,round 6,test:4056,High,Exploits,Critical,432720
+Critical,round 6,train:99782,Critical,Exploits,Critical,1400878
+Critical,round 6,train:128544,Critical,Generic,Critical,2026793
+Critical,round 6,test:1561,High,Exploits,Critical,580884
+Critical,round 6,test:10557,High,Exploits,Critical,467299
+Critical,round 6,train:116306,Critical,Exploits,Critical,2770137
+Critical,round 6,test:1245,High,Exploits,Critical,741455
+Critical,round 6,test:44503,High,Exploits,Critical,542678
+Critical,round 6,train:107196,Critical,Exploits,Critical,1368815
+Critical,round 6,test:5144,High,Exploits,Critical,423762
+Critical,round 6,train:103846,Critical,Exploits,Critical,4166606
+Critical,round 6,test:11072,High,Exploits,Critical,428580
+Critical,round 6,train:74583,Critical,Exploits,Critical,3773136
+Critical,round 6,test:8961,High,Exploits,Critical,425854
+Critical,round 6,test:44520,High,Exploits,Critical,724848
+Critical,round 6,test:10357,High,Exploits,Critical,476223
+Critical,round 6,train:89111,Critical,Exploits,Critical,1410201
+Critical,round 6,train:83300,Critical,Exploits,Critical,1855367
+Critical,round 6,train:140768,Critical,Exploits,Critical,4859013
+Critical,round 6,test:520,High,Exploits,Critical,449181
+Critical,round 6,train:132337,Critical,DoS,Critical,2166417
+Critical,round 6,train:75789,Critical,Exploits,Critical,2888730
+Critical,round 6,test:54074,High,Exploits,Critical,501903
+Critical,round 6,train:112819,Critical,Exploits,Critical,4352433
+Critical,round 6,train:170048,Critical,Exploits,Critical,1975225
+Critical,round 6,train:51132,Critical,Exploits,Critical,1467380
+Critical,round 6,test:43903,High,Exploits,Critical,434171
+Critical,round 6,test:49373,High,Exploits,Critical,529463
+Critical,round 6,train:153525,Critical,DoS,Critical,8645430
+Critical,round 6,test:11791,High,Exploits,Critical,564560
+Critical,round 6,train:49077,Critical,Exploits,Critical,4044540
+Critical,round 6,train:145961,Critical,Exploits,Critical,3088502
+Critical,round 6,train:58289,Critical,Exploits,Critical,1856986
+Critical,round 6,train:143779,Critical,Exploits,Critical,3531055
+Critical,round 6,test:46678,High,Exploits,Critical,410868
+Critical,round 6,train:86522,Critical,Exploits,Critical,3618028
+Critical,round 6,train:52715,Critical,Exploits,Critical,2899012
+Critical,round 6,test:51549,High,Exploits,Critical,798315
+Critical,round 6,train:100287,Critical,Exploits,Critical,4985064
+Critical,round 6,test:48895,High,Exploits,Critical,518412
+Critical,round 6,train:103369,Critical,Exploits,Critical,1686666
+Critical,round 6,train:70581,Critical,Exploits,Critical,1905943
+Critical,round 6,test:59461,High,Exploits,Critical,743594

@@ -1,0 +1,197 @@
+{
+  "experiment": "category_sets_v1",
+  "plan": "A short list of possible attack categories instead of one forced answer (conformal prediction sets).\n\nPLAN, written on 26 Dec 2026 before the first run.\nWhy     The classifier must name one of ten categories, but several UNSW-NB15 attack categories overlap: identical flows carry\n        different labels, so no model can always name the right one. A list with a stated chance of holding the right category\n        tells the analyst more than one uncertain name.\nClassifier  the app's present one (models/unsw_nb15_blend_v3). It is not changed; the lists are built from its probabilities.\nLists   from the held-out training probabilities (five folds), aimed at holding the right category for 90% of flows:\n          one_limit       a category is listed if its probability reaches one common limit\n          running_sum     categories are listed from the most likely down until their probabilities add up to a limit\n          own_limits      each category has its own limit, so that 90% of the flows of every category keep it\n        A list is never empty: it always holds the classifier's own answer.\nChoice  on the training folds only, cross-fitted (limits from four folds, scored on the fifth): of the ways that hold the right\n        category for at least 90% of all flows and at least 80% of the flows of every category, the one with the shortest\n        average list on attack flows. If none does, own_limits.\nTest    one look at the official test file for the chosen way. It is the fourth look at that file and changes nothing in the\n        classifier. The training and test files differ, so the 90% may not hold there; the measured share is what counts.\nMeasures    share of flows whose list holds the right category (all, per category, average over categories), length of the list,\n        share of lists with one category; next to them the share right for the classifier's single answer and for its two most\n        likely categories. 95% intervals from 2,000 bootstrap samples of flows.\n\nUsage: python scripts/category_sets_v1.py          -> training folds only\n       python scripts/category_sets_v1.py --test   -> also results/category_sets_v1/summary.json and the limits (one time)\n",
+  "classes": [
+    "Analysis",
+    "Backdoor",
+    "DoS",
+    "Exploits",
+    "Fuzzers",
+    "Generic",
+    "Normal",
+    "Reconnaissance",
+    "Shellcode",
+    "Worms"
+  ],
+  "looks_at_the_test_file": 4,
+  "target": 0.9,
+  "training_folds_cross_fitted": {
+    "one_limit": {
+      "holds_right": 0.9012438619604086,
+      "holds_right_attacks": 0.8747706152956654,
+      "holds_right_category_average": 0.7339998113613816,
+      "holds_right_each": {
+        "Analysis": 0.2345,
+        "Backdoor": 0.1729667812142039,
+        "DoS": 0.797945205479452,
+        "Exploits": 0.8911747971131674,
+        "Fuzzers": 0.8463484381874176,
+        "Generic": 0.98455,
+        "Normal": 0.9576607142857143,
+        "Reconnaissance": 0.7864836526546564,
+        "Shellcode": 0.8375992939099736,
+        "Worms": 0.8307692307692308
+      },
+      "length": 1.1803628358455809,
+      "length_attacks": 1.22476768252319,
+      "one_category": 0.8196371641544191,
+      "one_category_attacks": 0.7752323174768101,
+      "longest": 2
+    },
+    "running_sum": {
+      "holds_right": 0.9000633052166921,
+      "holds_right_attacks": 0.8858648746030283,
+      "holds_right_category_average": 0.7333379898974091,
+      "holds_right_each": {
+        "Analysis": 0.2005,
+        "Backdoor": 0.18041237113402062,
+        "DoS": 0.8595075016307893,
+        "Exploits": 0.9597819902374749,
+        "Fuzzers": 0.7682578090629124,
+        "Generic": 0.984325,
+        "Normal": 0.9303214285714285,
+        "Reconnaissance": 0.761605185397007,
+        "Shellcode": 0.8578993821712269,
+        "Worms": 0.8307692307692308
+      },
+      "length": 1.186898671731084,
+      "length_attacks": 1.2666392941235618,
+      "one_category": 0.8135860979462876,
+      "one_category_attacks": 0.7340561919206308,
+      "longest": 3
+    },
+    "own_limits": {
+      "holds_right": 0.9273586896390462,
+      "holds_right_attacks": 0.9291609756915059,
+      "holds_right_category_average": 0.9109577326894979,
+      "holds_right_each": {
+        "Analysis": 0.903,
+        "Backdoor": 0.9014891179839634,
+        "DoS": 0.9000326157860404,
+        "Exploits": 0.9033929266612764,
+        "Fuzzers": 0.9000769907611087,
+        "Generic": 0.98365,
+        "Normal": 0.9235178571428572,
+        "Reconnaissance": 0.9009627299590125,
+        "Shellcode": 0.9011473962930273,
+        "Worms": 0.8923076923076924
+      },
+      "length": 1.5628746271550864,
+      "length_attacks": 1.776774117863936,
+      "one_category": 0.7397129022875426,
+      "one_category_attacks": 0.6672224968786922,
+      "longest": 5
+    }
+  },
+  "chosen": "own_limits",
+  "limits": {
+    "Analysis": 0.09677914501738513,
+    "Backdoor": 0.06698711631943713,
+    "DoS": 0.20581436177521986,
+    "Exploits": 0.30838770792235826,
+    "Fuzzers": 0.16150241224285639,
+    "Generic": 0.9997488906912034,
+    "Normal": 0.5682430910529154,
+    "Reconnaissance": 0.0262797986794548,
+    "Shellcode": 0.20670208571247095,
+    "Worms": 0.1755134128899936
+  },
+  "official_test": {
+    "lists": {
+      "holds_right": 0.8187946363503863,
+      "holds_right_attacks": 0.8705991352686844,
+      "holds_right_category_average": 0.8366449691151091,
+      "holds_right_each": {
+        "Analysis": 0.7503692762186115,
+        "Backdoor": 0.9691252144082333,
+        "DoS": 0.5928099779897286,
+        "Exploits": 0.8448616600790514,
+        "Fuzzers": 0.7756516001319697,
+        "Generic": 0.9739282496952997,
+        "Normal": 0.7553243243243243,
+        "Reconnaissance": 0.8841533180778032,
+        "Shellcode": 0.9338624338624338,
+        "Worms": 0.8863636363636364
+      },
+      "length": 1.3710586406257592,
+      "length_attacks": 1.5192358598782316,
+      "one_category": 0.7650974104843803,
+      "one_category_attacks": 0.7236830495014559,
+      "longest": 5
+    },
+    "right": {
+      "list": {
+        "all": 0.8187946363503863,
+        "all_ci95": [
+          0.8161954039741535,
+          0.8214788903464024
+        ],
+        "attacks": 0.8705991352686844,
+        "attacks_ci95": [
+          0.8675819005080787,
+          0.8736116863087499
+        ],
+        "each": {
+          "Analysis": 0.7503692762186115,
+          "Backdoor": 0.9691252144082333,
+          "DoS": 0.5928099779897286,
+          "Exploits": 0.8448616600790514,
+          "Fuzzers": 0.7756516001319697,
+          "Generic": 0.9739282496952997,
+          "Normal": 0.7553243243243243,
+          "Reconnaissance": 0.8841533180778032,
+          "Shellcode": 0.9338624338624338,
+          "Worms": 0.8863636363636364
+        }
+      },
+      "single_answer": {
+        "all": 0.763032599718214,
+        "all_ci95": [
+          0.7601892338337463,
+          0.7660693897876889
+        ],
+        "attacks": 0.7693240977675814,
+        "attacks_ci95": [
+          0.7655397469427967,
+          0.7732583082164477
+        ],
+        "each": {
+          "Analysis": 0.0827178729689808,
+          "Backdoor": 0.09262435677530018,
+          "DoS": 0.25116165321594525,
+          "Exploits": 0.7865612648221344,
+          "Fuzzers": 0.5682942923127681,
+          "Generic": 0.9739282496952997,
+          "Normal": 0.7553243243243243,
+          "Reconnaissance": 0.8034897025171625,
+          "Shellcode": 0.8333333333333334,
+          "Worms": 0.7727272727272727
+        }
+      },
+      "two_most_likely": {
+        "all": 0.9207962881989992,
+        "all_ci95": [
+          0.9189740926978575,
+          0.9226181800514988
+        ],
+        "attacks": 0.8754522191829172,
+        "attacks_ci95": [
+          0.8723613823869857,
+          0.8785023726830247
+        ],
+        "each": {
+          "Analysis": 0.1358936484490399,
+          "Backdoor": 0.18524871355060035,
+          "DoS": 0.6644656395206652,
+          "Exploits": 0.9093604024434064,
+          "Fuzzers": 0.7695480039590894,
+          "Generic": 0.9847384876265168,
+          "Normal": 0.9763513513513513,
+          "Reconnaissance": 0.8586956521739131,
+          "Shellcode": 0.9417989417989417,
+          "Worms": 0.9090909090909091
+        }
+      }
+    }
+  }
+}

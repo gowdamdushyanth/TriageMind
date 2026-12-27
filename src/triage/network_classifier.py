@@ -3,9 +3,10 @@
 from pathlib import Path
 from typing import Any
 
-import joblib
 import numpy as np
 import pandas as pd
+
+from src.model_file import load_beside
 
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
@@ -35,7 +36,7 @@ def load_attack_classifier(model_path: str | Path = DEFAULT_MODEL_PATH) -> Any:
     if not path.is_file():
         raise FileNotFoundError(f"Attack-category model not found: {path}")
 
-    model = joblib.load(path)
+    model = load_beside(path)  # refused if the file is not the recorded one
     feature_names = getattr(model, "feature_names_in_", None)
     if feature_names is None:
         raise ValueError(

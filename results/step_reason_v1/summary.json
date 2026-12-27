@@ -1,0 +1,20 @@
+{
+  "experiment": "step_reason_v1",
+  "plan": "Does a recommended step cite a line that gives a reason to act? A review mark tested on both grounding studies (27 Dec 2026).\n\nThe rule (src/ai/support_check.py, step_without_reason) was found by reading the 15 steps that people rejected in the second study.\nThe first study was not used to find it, so it is the test; the second one is shown only for comparison. The mark never rejects an\nanswer. Reported: how many rejected steps are marked, how many accepted ones are marked too, and Fisher's exact test.\n\nUsage: python scripts/evaluate_step_reason_v1.py   -> results/step_reason_v1/summary.json\n",
+  "first_study_test": {
+    "steps": 251,
+    "rejected_by_people": 5,
+    "marked": 112,
+    "rejected_and_marked": 5,
+    "accepted_but_marked": 107,
+    "fisher_p": 0.016819854271122696
+  },
+  "second_study_where_the_rule_was_found": {
+    "steps": 233,
+    "rejected_by_people": 15,
+    "marked": 102,
+    "rejected_and_marked": 15,
+    "accepted_but_marked": 87,
+    "fisher_p": 2.2318695533392563e-06
+  }
+}

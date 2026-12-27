@@ -1,0 +1,334 @@
+{
+  "experiment": "critical_rule_v9",
+  "plan": "A lower limit for Critical where round 6 supports it (27 Dec 2026).\n\nWhy     The rule of v8 (at least 800,000 returned bytes) is right on new alerts, but it leaves most smaller Critical alerts at High.\n        The rounds before contradicted each other below that limit, because the reviewers' guide had no clear border between High\n        and Critical. Round 6 (scripts/severity_round6_v1.py) had one.\nDecided The decision was fixed in the plan of round 6, before anybody rated it: if the group of 400,000 to 799,999 bytes is \"supported\",\nbefore  the limit falls to 400,000 bytes for alerts that the app itself calls Exploits or Worms. Nothing is chosen here.\nRule    v9: level High, service http, ftp, ftp-data, smtp, pop3 or ssh, state FIN or CON, and at least 800,000 returned bytes, or at\n        least 400,000 if the classifier's answer is Exploits or Worms. The hint for the other High alerts stays as in v8.\nReported    round 6 as the rule sees it (the app's own level and category), each reviewer alone, the earlier rounds (610 ratings and\n            round 5) with the rules of v6, v8 and v9, and the number of Critical alerts on the whole official test file.\nLimits      Written after round 6 was evaluated. The earlier rounds were rated with the guide without the border, so they answer\n            another question about the same alerts; they are reported and do not decide. Round 6 holds only large replies: it shows how\n            often such an alert is Critical, not how well people separate High from Critical in general.\n\nUsage: python scripts/select_critical_rule_v9.py    once -> results/critical_rule_v9/ and, if supported, models/critical_rule_v9/,\n                                                    configs/flow_risk_v9.json, configs/flow_pipeline_v9.json\n",
+  "created_local": "2026-12-27T14:07:56",
+  "rule": {
+    "rule": "rubric",
+    "setting": 800000.0,
+    "services": [
+      "http",
+      "ftp",
+      "ftp-data",
+      "smtp",
+      "pop3",
+      "ssh"
+    ],
+    "state": [
+      "FIN",
+      "CON"
+    ],
+    "ftp_login": false,
+    "hint": {
+      "setting": 100000.0,
+      "services": [
+        "http",
+        "ftp",
+        "ftp-data",
+        "smtp",
+        "pop3",
+        "ssh"
+      ],
+      "state": "FIN",
+      "ftp_login": true
+    },
+    "lower": {
+      "setting": 400000.0,
+      "categories": [
+        "Exploits",
+        "Worms"
+      ]
+    }
+  },
+  "tested_on": "81 new alerts of severity rounds 5 and 6 with independent human labels",
+  "round_6": {
+    "groups": {
+      "medium": {
+        "alerts": 22,
+        "critical": 21,
+        "wilson_95": [
+          0.7820195397089796,
+          0.991930572468161
+        ],
+        "reading": "supported",
+        "level_counts": {
+          "Low": 0,
+          "Medium": 0,
+          "High": 1,
+          "Critical": 21
+        }
+      },
+      "strong": {
+        "alerts": 25,
+        "critical": 25,
+        "wilson_95": [
+          0.866807747239609,
+          1.0
+        ],
+        "reading": "supported",
+        "level_counts": {
+          "Low": 0,
+          "Medium": 0,
+          "High": 0,
+          "Critical": 25
+        }
+      }
+    },
+    "medium_called_critical_by_v9": {
+      "called": 22,
+      "right": 21,
+      "wilson_95": [
+        0.7820195397089796,
+        0.991930572468161
+      ]
+    },
+    "medium_categories_of_the_app": {
+      "Exploits": 22
+    },
+    "critical_of_rated_by_each_reviewer_alone": {
+      "reviewer_1": {
+        "medium": [
+          11,
+          22
+        ],
+        "strong": [
+          25,
+          25
+        ]
+      },
+      "reviewer_2": {
+        "medium": [
+          21,
+          22
+        ],
+        "strong": [
+          25,
+          25
+        ]
+      },
+      "reviewer_3": {
+        "medium": [
+          10,
+          10
+        ],
+        "strong": [
+          0,
+          0
+        ]
+      }
+    }
+  },
+  "earlier_rounds": {
+    "v6": {
+      "earlier_610": {
+        "called": 61,
+        "right": 15,
+        "critical": 17,
+        "precision": 0.2459016393442623,
+        "precision_wilson_95": [
+          0.15506657643404198,
+          0.36684424212494365
+        ],
+        "recall": 0.8823529411764706
+      },
+      "by_round": {
+        "main 300": {
+          "called": 5,
+          "right": 3,
+          "critical": 3,
+          "precision": 0.6,
+          "precision_wilson_95": [
+            0.23072427940911852,
+            0.8823792268590027
+          ],
+          "recall": 1.0
+        },
+        "later 150": {
+          "called": 1,
+          "right": 0,
+          "critical": 1,
+          "precision": 0.0,
+          "precision_wilson_95": [
+            0.0,
+            0.7934506882081973
+          ],
+          "recall": 0.0
+        },
+        "third 80": {
+          "called": 17,
+          "right": 11,
+          "critical": 11,
+          "precision": 0.6470588235294118,
+          "precision_wilson_95": [
+            0.41300363314903776,
+            0.8269027970331224
+          ],
+          "recall": 1.0
+        },
+        "fourth 80": {
+          "called": 38,
+          "right": 1,
+          "critical": 2,
+          "precision": 0.02631578947368421,
+          "precision_wilson_95": [
+            0.004660587634200073,
+            0.1349487624572532
+          ],
+          "recall": 0.5
+        },
+        "round 5": {
+          "called": 33,
+          "right": 30,
+          "critical": 31,
+          "precision": 0.9090909090909091,
+          "precision_wilson_95": [
+            0.7642739420848934,
+            0.9685960587203023
+          ],
+          "recall": 0.967741935483871
+        }
+      },
+      "official_test_file": 622
+    },
+    "v8": {
+      "earlier_610": {
+        "called": 5,
+        "right": 4,
+        "critical": 17,
+        "precision": 0.8,
+        "precision_wilson_95": [
+          0.375534627029995,
+          0.9637758917743693
+        ],
+        "recall": 0.23529411764705882
+      },
+      "by_round": {
+        "main 300": {
+          "called": 1,
+          "right": 1,
+          "critical": 3,
+          "precision": 1.0,
+          "precision_wilson_95": [
+            0.20654931179180275,
+            1.0
+          ],
+          "recall": 0.3333333333333333
+        },
+        "later 150": {
+          "called": 0,
+          "right": 0,
+          "critical": 1,
+          "precision": 0.0,
+          "precision_wilson_95": null,
+          "recall": 0.0
+        },
+        "third 80": {
+          "called": 1,
+          "right": 1,
+          "critical": 11,
+          "precision": 1.0,
+          "precision_wilson_95": [
+            0.20654931179180275,
+            1.0
+          ],
+          "recall": 0.09090909090909091
+        },
+        "fourth 80": {
+          "called": 3,
+          "right": 2,
+          "critical": 2,
+          "precision": 0.6666666666666666,
+          "precision_wilson_95": [
+            0.2076595988078242,
+            0.9385080559790691
+          ],
+          "recall": 1.0
+        },
+        "round 5": {
+          "called": 34,
+          "right": 31,
+          "critical": 31,
+          "precision": 0.9117647058823529,
+          "precision_wilson_95": [
+            0.770395132949397,
+            0.969534056562893
+          ],
+          "recall": 1.0
+        }
+      },
+      "official_test_file": 40
+    },
+    "v9": {
+      "earlier_610": {
+        "called": 14,
+        "right": 5,
+        "critical": 17,
+        "precision": 0.35714285714285715,
+        "precision_wilson_95": [
+          0.16344731650094957,
+          0.6123557707570447
+        ],
+        "recall": 0.29411764705882354
+      },
+      "by_round": {
+        "main 300": {
+          "called": 1,
+          "right": 1,
+          "critical": 3,
+          "precision": 1.0,
+          "precision_wilson_95": [
+            0.20654931179180275,
+            1.0
+          ],
+          "recall": 0.3333333333333333
+        },
+        "later 150": {
+          "called": 1,
+          "right": 0,
+          "critical": 1,
+          "precision": 0.0,
+          "precision_wilson_95": [
+            0.0,
+            0.7934506882081973
+          ],
+          "recall": 0.0
+        },
+        "third 80": {
+          "called": 3,
+          "right": 2,
+          "critical": 11,
+          "precision": 0.6666666666666666,
+          "precision_wilson_95": [
+            0.2076595988078242,
+            0.9385080559790691
+          ],
+          "recall": 0.18181818181818182
+        },
+        "fourth 80": {
+          "called": 9,
+          "right": 2,
+          "critical": 2,
+          "precision": 0.2222222222222222,
+          "precision_wilson_95": [
+            0.06322510654056956,
+            0.5474110333077882
+          ],
+          "recall": 1.0
+        },
+        "round 5": {
+          "called": 34,
+          "right": 31,
+          "critical": 31,
+          "precision": 0.9117647058823529,
+          "precision_wilson_95": [
+            0.770395132949397,
+            0.969534056562893
+          ],
+          "recall": 1.0
+        }
+      },
+      "official_test_file": 98
+    },
+    "official_test_flows": 82332
+  },
+  "adopted": true
+}

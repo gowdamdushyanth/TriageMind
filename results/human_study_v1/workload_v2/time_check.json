@@ -1,0 +1,36 @@
+{
+  "rule_seconds": [
+    5.0,
+    200.0
+  ],
+  "answers": 160,
+  "under_3_s": 26,
+  "under_5_s": 32,
+  "over_200_s": 6,
+  "unusual_by_reviewer_and_condition": {
+    "1 alone": 10,
+    "1 with": 14,
+    "2 alone": 10,
+    "2 with": 4
+  },
+  "without_unusual": {
+    "alone": {
+      "answers": 60,
+      "median_seconds": 27.45,
+      "decision_right": 24,
+      "action_right": 34
+    },
+    "with": {
+      "answers": 62,
+      "median_seconds": 29.700000000000003,
+      "decision_right": 37,
+      "action_right": 45
+    }
+  },
+  "pairs_left": 47,
+  "median_alone_minus_with": -6.300000000000004,
+  "wilcoxon_p_two_sided": 0.47204681126927994,
+  "right_only_with": 12,
+  "right_only_alone": 3,
+  "mcnemar_exact_p": 0.03515625
+}
