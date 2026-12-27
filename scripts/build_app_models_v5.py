@@ -11,10 +11,13 @@ saved scores and stops if they differ. It never replaces an existing model.
                          models/critical_rule_v8             the stricter rule of results/critical_rule_v8/summary.json (pipeline v8)
                          models/critical_rule_v9             the same with the lower limit of round 6, results/critical_rule_v9/summary.json (the app, pipeline v9)
   3c. network check      models/network_check_v1             the method and cut-off of configs/network_check_v1.json, fitted on the training file
+  3d. ordinary traffic   models/ordinary_traffic_v1          5,000 attack flows of the training file (six fields), used when the app learns the ordinary
+                         traffic of another network (src/pipeline/ordinary_traffic.py)
+  3e. all names          models/unsw_nb15_all_names_v1       the names that fit an attack flow, learned from results/all_names_v1/training_names.npz
   4. search data         data/cache/attack_embeddings       the sentence vectors of the attack examples, so that the app's first search is quick
 
 Usage: python scripts/build_app_models_v5.py [--folder models]    (about 8 minutes)
-       With another folder only steps 1, 2, 3b and 3c run, to check that they give the same models.
+       With another folder only steps 1, 2 and 3b to 3e run, to check that they give the same models.
 """
 
 from __future__ import annotations
@@ -154,6 +157,41 @@ def network_check(folder: Path) -> None:
     record_model(folder / "check.joblib", built_by="scripts/build_app_models_v5.py", settings="configs/network_check_v1.json")
 
 
+def ordinary_traffic(folder: Path) -> None:
+    """The known attacks that one of the five methods of src/pipeline/ordinary_traffic.py compares ordinary traffic with."""
+    import normal_only_v1 as check
+    from src.pipeline.ordinary_traffic import FIELDS, KNOWN_ATTACKS
+
+    flows = check.attacks_of_unsw().sample(5_000, random_state=0)
+    folder.mkdir(parents=True)
+    flows[list(FIELDS)].to_csv(folder / KNOWN_ATTACKS.name, index=False)
+    print(f"ordinary traffic: {len(flows):,} known attack flows saved", flush=True)
+
+
+def every_name(folder: Path) -> None:
+    """The adopted model of scripts/all_names_v1.py, from the saved names of the training flows."""
+    import all_names_v1 as study
+
+    choice = json.loads((study.OUT / "choice.json").read_text(encoding="utf-8"))
+    packed = np.load(study.OUT / "training_names.npz")
+    classes = [str(c) for c in packed["classes"]]
+    truth, train = np.unpackbits(packed["names"], axis=1)[:, :len(classes)].astype(int), study.official("train")
+    features = FlowFeatures().fit(train[study.fields()])
+    model = study.models()["boosted"].fit(features.transform(train[study.fields()]), truth)
+    limits = np.array([choice["limits"].get(c, 2.0) for c in classes])
+    bundle = {"kind": "boosted", "add_own": True, "classes": classes, "limits": limits, "features": features, "models": {"boosted": model}, "table": None}
+    rows = packed["rows"]
+    own = train["attack_cat"].iloc[rows].map({c: i for i, c in enumerate(classes)}).to_numpy()
+    answer = study.names_for(bundle, train[study.fields()].iloc[rows], own)
+    same = float((answer == np.unpackbits(packed["answer"], axis=1)[:, :len(classes)].astype(bool)).all(axis=1).mean())
+    print(f"all names: {same:.2%} of {len(rows):,} checked flows get the same names as before", flush=True)
+    if same < 0.98:
+        raise SystemExit("The model for all names differs from the saved results.")
+    folder.mkdir(parents=True)
+    joblib.dump(bundle, folder / "all_names.joblib", compress=3)
+    record_model(folder / "all_names.joblib", built_by="scripts/build_app_models_v5.py", choice="results/all_names_v1/choice.json")
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     parser.add_argument("--folder", type=Path, default=ROOT / "models")
@@ -164,7 +202,7 @@ def main() -> None:
         else:
             build(folder / name)
     for name, build in (("critical_rule_v6", critical_rule), ("critical_rule_v8", critical_rule_v8), ("critical_rule_v9", critical_rule_v9),
-                        ("network_check_v1", network_check)):
+                        ("network_check_v1", network_check), ("ordinary_traffic_v1", ordinary_traffic), ("unsw_nb15_all_names_v1", every_name)):
         if (folder / name).exists():
             print(f"{name}: already there, not replaced")
         else:

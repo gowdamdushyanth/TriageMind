@@ -1,0 +1,124 @@
+{
+  "experiment": "normal_only_v1",
+  "plan": "A new network without any attack label: learn only what its ordinary traffic looks like (plan of 27 Dec 2026, before any score).\n\nWhy        What the classifier learned on UNSW-NB15 does not carry over (ROC-AUC 0.09 to 0.46 on the other networks), and until now the only\n           remedy was 20 answers from a person (results/label_choice_v1, results/genis_v1). An attack label is hard to get. A recording of ordinary\n           traffic is not: it only has to run for a while after the tool is installed. Learning from normal traffic alone is the\n           classic setting of anomaly detection.\nNeeds      a recording of the new network that holds ordinary traffic. It may hold some attacks by mistake; that is tested too.\nFields     the six that every tool records: protocol, duration, packets and bytes in both directions, on a log scale. Set B adds bytes per\n           packet in both directions and the share of packets and bytes that the sender sent.\n\nWays       near      distance to the 5th nearest flow of the ordinary traffic\n           isolation an isolation forest\n           density   a mixture of 12 normal distributions\n           shuffled  a forest that tells ordinary flows from flows whose fields were shuffled independently\n           swap      a forest that tells ordinary flows of the NEW network from attacks of UNSW-NB15 (training file)\n           average   the mean rank of the five\nchoose     ToN-IoT only. 10 repeats: 2,000 ordinary flows to learn from; 5,000 other ordinary flows and 5,000 attacks to test on, drawn at random\n           from the distinct flows. Way and field set with the highest mean ROC-AUC. ToN-IoT is spent by this and is not reported as a test.\ntest       once, the chosen way only: BoT-IoT, GeNIS (8 attack types, the same number of each) and the four UWF-ZeekData releases.\n           These recordings were used in earlier experiments with other questions, never for this one. 10 repeats each, as above.\n           Also with 500 and 5,000 ordinary flows, and with 1% and 5% attacks hidden in the recording that is learned from.\n           And: when 1 in 100 ordinary flows of the recording would be marked, how many attacks and how many new ordinary flows are marked?\nReading    a network \"works\" at a mean ROC-AUC of 0.80 or more, \"partly\" at 0.65 or more, otherwise \"does not work\"\nAdoption   into the app if the mean over the three families (BoT-IoT, GeNIS, mean of the four UWF releases) is at least 0.80 and no family is below 0.65.\n           The app would use it to put the alerts of an unknown network in order. It never closes an alert there: that rule stays.\nLimits     six public recordings of laboratories and teaching networks. Ordinary traffic and attacks were partly recorded at different times, so part of the\n           difference can be the time and not the attack. An attack that looks like ordinary traffic cannot be found this way.\n\nUsage: python scripts/normal_only_v1.py choose | test   -> results/normal_only_v1/choice.json, test.json   (about a minute each)\n",
+  "created_local": "2026-12-27T20:37:29",
+  "ToN-IoT": {
+    "near A": {
+      "roc_auc_mean": 0.9608343900000001,
+      "roc_auc_lowest": 0.95615028,
+      "tested": [
+        5000,
+        5000
+      ],
+      "attacks_marked": 0.13482,
+      "normal_marked": 0.0108
+    },
+    "near B": {
+      "roc_auc_mean": 0.9632204099999999,
+      "roc_auc_lowest": 0.95777192,
+      "tested": [
+        5000,
+        5000
+      ],
+      "attacks_marked": 0.14989999999999998,
+      "normal_marked": 0.00978
+    },
+    "isolation A": {
+      "roc_auc_mean": 0.9439804520000001,
+      "roc_auc_lowest": 0.9381390999999999,
+      "tested": [
+        5000,
+        5000
+      ],
+      "attacks_marked": 0.03934,
+      "normal_marked": 0.010600000000000002
+    },
+    "isolation B": {
+      "roc_auc_mean": 0.9475823800000001,
+      "roc_auc_lowest": 0.9387612599999999,
+      "tested": [
+        5000,
+        5000
+      ],
+      "attacks_marked": 0.013939999999999998,
+      "normal_marked": 0.010620000000000001
+    },
+    "density A": {
+      "roc_auc_mean": 0.9486500179999998,
+      "roc_auc_lowest": 0.9437491999999998,
+      "tested": [
+        5000,
+        5000
+      ],
+      "attacks_marked": 0.22767999999999997,
+      "normal_marked": 0.0104
+    },
+    "density B": {
+      "roc_auc_mean": 0.958955854,
+      "roc_auc_lowest": 0.9523144000000001,
+      "tested": [
+        5000,
+        5000
+      ],
+      "attacks_marked": 0.33832000000000007,
+      "normal_marked": 0.010280000000000001
+    },
+    "shuffled A": {
+      "roc_auc_mean": 0.9344736039999999,
+      "roc_auc_lowest": 0.9144253600000001,
+      "tested": [
+        5000,
+        5000
+      ],
+      "attacks_marked": 0.35063999999999995,
+      "normal_marked": 0.0117
+    },
+    "shuffled B": {
+      "roc_auc_mean": 0.95816478,
+      "roc_auc_lowest": 0.9487094599999999,
+      "tested": [
+        5000,
+        5000
+      ],
+      "attacks_marked": 0.37158,
+      "normal_marked": 0.011359999999999999
+    },
+    "swap A": {
+      "roc_auc_mean": 0.9251601619999998,
+      "roc_auc_lowest": 0.8937906200000001,
+      "tested": [
+        5000,
+        5000
+      ],
+      "attacks_marked": 0.08696,
+      "normal_marked": 0.00968
+    },
+    "swap B": {
+      "roc_auc_mean": 0.949318922,
+      "roc_auc_lowest": 0.9380373,
+      "tested": [
+        5000,
+        5000
+      ],
+      "attacks_marked": 0.08923999999999999,
+      "normal_marked": 0.009139999999999999
+    },
+    "average A": {
+      "roc_auc_mean": 0.9607568839999999,
+      "roc_auc_lowest": 0.9572991799999999,
+      "tested": [
+        5000,
+        5000
+      ]
+    },
+    "average B": {
+      "roc_auc_mean": 0.965778108,
+      "roc_auc_lowest": 0.9610484400000001,
+      "tested": [
+        5000,
+        5000
+      ]
+    }
+  },
+  "chosen": "average B"
+}

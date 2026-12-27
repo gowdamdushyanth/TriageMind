@@ -1,0 +1,77 @@
+{
+  "experiment": "clean_choice_test_v1",
+  "plan": "One score for the classifier that the training file alone chooses (plan of 27 Dec 2026, written before the score).\n\nWhy        results/clean_choice_v1 repeated the whole choice without the test file. It chose the same three models with one factor per category, like the\n           app, but not the app's larger share of normal traffic (0.38): the training file alone keeps the share it has (0.32). That\n           setting of the app therefore owes something to the first look at the test file.\nHere       the classifier with the training file's own choice is scored on the official test file. Its members are those of the app (trained on\n           the whole training file), its power, share and factors come from results/clean_choice_v1. NOTHING IS DECIDED FROM THIS SCORE:\n           the app keeps its classifier, whichever is better, because every later study was made with it. The report gives both scores.\nReading    the difference between the two is what the reuse of the test file may have added to the project's main numbers\nInterval   2,000 paired bootstrap draws of flows (compare() of select_unsw_classifier_v3.py)\n\nUsage: python scripts/clean_choice_test_v1.py    -> results/clean_choice_v1/test_score.json (one time)\n",
+  "created_local": "2026-12-27T20:55:04",
+  "test_flows": 82332,
+  "classifier": {
+    "chosen": "factors",
+    "share": 0.3193776697977085,
+    "power": 1.2655781494573537,
+    "factors": {
+      "Analysis": 1.632316219955379,
+      "Backdoor": 1.2840254166877414,
+      "DoS": 1.1274968515793757,
+      "Exploits": 1.0,
+      "Fuzzers": 0.6838614092123558,
+      "Generic": 2.691234472349262,
+      "Normal": 1.0,
+      "Reconnaissance": 0.7788007830714049,
+      "Shellcode": 0.7710515858035663,
+      "Worms": 2.3869108535242765
+    }
+  },
+  "scores": {
+    "training file alone": {
+      "macro_f1": 0.5321472025914394,
+      "accuracy": 0.7518218918524996,
+      "balanced_accuracy": 0.5928657978940313,
+      "precision_macro": 0.5216996125218126,
+      "weighted_f1": 0.7806603189687827,
+      "right_in_first_two": 0.9144561045523004,
+      "attack_or_normal_accuracy": 0.868665889326143,
+      "attacks_found": 0.9781611223859525,
+      "normal_kept": 0.7345135135135135,
+      "roc_auc_ovr_macro": 0.9600776569207351,
+      "pr_auc_ovr_macro": 0.5914803571876531,
+      "brier": 0.3073335220337848,
+      "calibration_error": 0.07156417054891238
+    },
+    "app": {
+      "macro_f1": 0.5416232348788597,
+      "accuracy": 0.763032599718214,
+      "balanced_accuracy": 0.5920162322692522,
+      "precision_macro": 0.5307764062494231,
+      "weighted_f1": 0.7875471719217707,
+      "right_in_first_two": 0.9207962881989992,
+      "attack_or_normal_accuracy": 0.8770465918476412,
+      "attacks_found": 0.9763963645989588,
+      "normal_kept": 0.7553243243243243,
+      "roc_auc_ovr_macro": 0.9609097876387617,
+      "pr_auc_ovr_macro": 0.5931237519310104,
+      "brier": 0.29706258837732813,
+      "calibration_error": 0.062031547365296605
+    }
+  },
+  "app_minus_training_file_alone": {
+    "macro_f1": {
+      "difference": 0.009476032287420222,
+      "ci95": [
+        0.0064048512397835485,
+        0.012942731947324412
+      ]
+    },
+    "accuracy": {
+      "difference": 0.011210707865714431,
+      "ci95": [
+        0.010384783559247879,
+        0.012012340280814219
+      ]
+    },
+    "mcnemar": {
+      "only_new_right": 1076,
+      "only_old_right": 153,
+      "p": 3.2380620899105173e-171
+    }
+  },
+  "same_answer": 0.9755987951221882
+}

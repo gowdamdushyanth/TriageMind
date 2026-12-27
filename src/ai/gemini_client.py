@@ -15,6 +15,7 @@ from src.ai.prompt_builder_v2 import build_grounded_prompt_v2
 from src.security.redaction import mask_identifiers
 from src.triage.models import TriageReport
 from src.triage.parser import LogTriageParser
+from src.retrieval.line_search import search_by_line
 from src.triage.mitre_retrieval import MitreRetriever, incident_query
 
 
@@ -69,14 +70,16 @@ class GeminiTriageClient:
         # Retrieve relevant ATT&CK techniques from the local corpus.
         # Title and log lines without labels: words such as "Security logs"
         # pull in techniques about logs (results/example_search_sigma_v1).
-        retrieval_query = incident_query(title, logs)
-
-        retrieved_techniques = self.mitre_retriever.retrieve(
-            query=retrieval_query,
-            top_k=5,
-            method=retrieval_method,
-            alpha=retrieval_alpha,
-        )
+        # Line by line, so that one planted line cannot steer the candidates (results/search_injection_v2).
+        if retrieval_method == "examples":
+            retrieved_techniques = search_by_line(self.mitre_retriever, title, logs, top_k=5)
+        else:
+            retrieved_techniques = self.mitre_retriever.retrieve(
+                query=incident_query(title, logs),
+                top_k=5,
+                method=retrieval_method,
+                alpha=retrieval_alpha,
+            )
 
         # Only the prompt leaves the computer: IP, MAC and e-mail addresses and user and host names are masked in it
         # (src/security/redaction.py). Retrieval above ran locally on the original logs.

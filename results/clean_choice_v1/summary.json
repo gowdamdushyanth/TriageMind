@@ -1,0 +1,406 @@
+{
+  "experiment": "clean_choice_v1",
+  "plan": "Would the training file ALONE have chosen the app's classifier? (plan of 27 Dec 2026, written before the first run)\n\nWhy        The official test file was looked at three times while the classifier was built (select_unsw_classifier_v3.py,\n           set_normal_share_v1.py, balance_categories_v1.py). That was a mistake: a test file should be scored once. It cannot be undone.\n           What can be checked is whether the test file changed the choice. Here everything is chosen again without it.\n           THE TEST FILE IS NOT OPENED IN THIS SCRIPT.\n\nPart A, UNSW-NB15 training file only\n  Candidates six steps, in the order in which the project took them:\n               1 balanced     forest with class weights (the kind of model the app had first)\n               2 unweighted   forest without class weights\n               3 xgboost      gradient boosted trees\n               4 average      the three together, with one calibration power\n               5 share        4, with the expected share of normal traffic: the largest share (steps of 1%) with which the average still finds\n                              at least as many attacks as candidate 1 on the same held-out flows\n               6 factors      5, with one factor per attack category (fit_factors of balance_categories_v1.py). THE APP USES THIS ONE.\n  Rule       the candidate with the highest (macro-F1 + accuracy) / 2 on held-out flows, mean of the folds, as in the first selection\n  Nested     five outer folds. For each, the whole selection (power, share, factors, best candidate) is repeated on the other four with\n             models that never saw the outer fold; then the chosen candidate is scored on it once. This score is free of selection.\n             Flows with the same 42 values always stay in one fold.\n  Choice     the same selection on all five folds gives the classifier that the training file alone would choose\n  Reading    \"same choice\" if the rule picks candidate 6 with a share of normal traffic from 0.33 to 0.43 (the app: 0.38).\n             Otherwise the difference is reported.\n  Not solved the IDEAS of steps 5 and 6 came after the first look at the test file. Part B asks if they also help on data that had no\n             part in them.\n\nPart B, two other networks (their own labels, their own fields, their own folds; nothing from UNSW-NB15)\n  Data       ToN-IoT (10 types) and GeNIS (9 types; its three kinds of normal traffic count as one), 60,000 flows each,\n             drawn at random with seed 42\n  Question   the same six steps, power, share and factors fitted on four folds and scored on the fifth. Is step 4 better than step 1, and is\n             step 6 better than step 4? Paired difference of the choice score over the five folds with a 95% t interval.\n\nUsage: python scripts/clean_choice_v1.py    -> results/clean_choice_v1/summary.json    (about 20 minutes)\n",
+  "test_file_opened": false,
+  "other_networks": {
+    "ToN-IoT": {
+      "flows": 60000,
+      "types": 10,
+      "distinct_flows": 29165,
+      "fields": 32,
+      "candidates": {
+        "balanced": {
+          "macro_f1": 0.8385015474835591,
+          "accuracy": 0.8174701246706089,
+          "choice_score": 0.827985836077084,
+          "by_fold": [
+            0.7217885098855652,
+            0.7758081377040298,
+            0.7948794691627343,
+            0.9283128852491327,
+            0.9191401783839582
+          ]
+        },
+        "unweighted": {
+          "macro_f1": 0.8453091078891701,
+          "accuracy": 0.8261217211984565,
+          "choice_score": 0.8357154145438134,
+          "by_fold": [
+            0.7228181630373006,
+            0.7784545739601355,
+            0.7988015725003409,
+            0.9587569994251592,
+            0.9197457637961302
+          ]
+        },
+        "xgboost": {
+          "macro_f1": 0.8715407264003844,
+          "accuracy": 0.8660236323256584,
+          "choice_score": 0.8687821793630212,
+          "by_fold": [
+            0.7007172050944296,
+            0.9569672075293247,
+            0.8004777817765769,
+            0.961532087218989,
+            0.9242166151957861
+          ]
+        },
+        "average": {
+          "macro_f1": 0.8502137628874096,
+          "accuracy": 0.8282267044698608,
+          "choice_score": 0.8392202336786353,
+          "by_fold": [
+            0.7276534468975431,
+            0.7805528785897362,
+            0.8017402821303825,
+            0.9632197947132957,
+            0.9229347660622187
+          ]
+        },
+        "share": {
+          "macro_f1": 0.8500217060086648,
+          "accuracy": 0.8281583343309489,
+          "choice_score": 0.8390900201698066,
+          "by_fold": [
+            0.7276534468975431,
+            0.7804120693291086,
+            0.8017402821303825,
+            0.962709536429781,
+            0.9229347660622187
+          ]
+        },
+        "factors": {
+          "macro_f1": 0.8324646431211853,
+          "accuracy": 0.8152125891577482,
+          "choice_score": 0.8238386161394666,
+          "by_fold": [
+            0.7003742597583609,
+            0.7779633081036263,
+            0.8008369233320882,
+            0.9617246028145775,
+            0.8782939866886805
+          ]
+        }
+      },
+      "best": "xgboost",
+      "differences": {
+        "average minus balanced": {
+          "mean": 0.011234397601551182,
+          "ci95": [
+            -0.005259340695969646,
+            0.027728135899072012
+          ]
+        },
+        "factors minus average": {
+          "mean": -0.015381617539168535,
+          "ci95": [
+            -0.039931892613770816,
+            0.009168657535433748
+          ]
+        },
+        "factors minus balanced": {
+          "mean": -0.004147219937617352,
+          "ci95": [
+            -0.03925285803306371,
+            0.030958418157829008
+          ]
+        }
+      }
+    },
+    "GeNIS": {
+      "flows": 60000,
+      "types": 9,
+      "distinct_flows": 59981,
+      "fields": 40,
+      "candidates": {
+        "balanced": {
+          "macro_f1": 0.999592293996851,
+          "accuracy": 0.9997666722212962,
+          "choice_score": 0.9996794831090737,
+          "by_fold": [
+            0.9996120623107705,
+            0.9995598677746111,
+            0.9994622908441835,
+            0.9998365664383386,
+            0.9999266281774644
+          ]
+        },
+        "unweighted": {
+          "macro_f1": 0.9995918962861114,
+          "accuracy": 0.9997666722212962,
+          "choice_score": 0.9996792842537039,
+          "by_fold": [
+            0.9996120623107705,
+            0.9993910111971043,
+            0.9997035269492751,
+            0.9998365664383386,
+            0.9998532543730309
+          ]
+        },
+        "xgboost": {
+          "macro_f1": 0.9996041709923539,
+          "accuracy": 0.9997833361104167,
+          "choice_score": 0.9996937535513852,
+          "by_fold": [
+            0.9996120583990595,
+            0.9997065785164074,
+            0.9997035269492751,
+            0.9998365664383386,
+            0.9996100374538455
+          ]
+        },
+        "average": {
+          "macro_f1": 0.9996847982113319,
+          "accuracy": 0.9998000041658563,
+          "choice_score": 0.9997424011885941,
+          "by_fold": [
+            0.9996854302163869,
+            0.9996332279659397,
+            0.9997035269492751,
+            0.9998365664383386,
+            0.9998532543730309
+          ]
+        },
+        "share": {
+          "macro_f1": 0.9996041781103246,
+          "accuracy": 0.9997833374991897,
+          "choice_score": 0.9996937578047571,
+          "by_fold": [
+            0.9996854302163869,
+            0.9996332279659397,
+            0.9997035269492751,
+            0.9998365664383386,
+            0.9996100374538455
+          ]
+        },
+        "factors": {
+          "macro_f1": 0.9996488784292389,
+          "accuracy": 0.9998333333328702,
+          "choice_score": 0.9997411058810546,
+          "by_fold": [
+            0.9996854282501159,
+            0.9998532853706519,
+            0.9997035269492751,
+            0.9998532513813848,
+            0.9996100374538455
+          ]
+        }
+      },
+      "best": "average",
+      "differences": {
+        "average minus balanced": {
+          "mean": 6.291807952061302e-05,
+          "ci95": [
+            -8.208270265752223e-05,
+            0.00020791886169874827
+          ]
+        },
+        "factors minus average": {
+          "mean": -1.2953075396060498e-06,
+          "ci95": [
+            -0.00020517953182715363,
+            0.00020258891674794155
+          ]
+        },
+        "factors minus balanced": {
+          "mean": 6.162277198100697e-05,
+          "ci95": [
+            -0.00023688868874984902,
+            0.00036013423271186293
+          ]
+        }
+      }
+    }
+  },
+  "unsw_training_file": {
+    "flows": 175341,
+    "candidates": {
+      "balanced": {
+        "macro_f1": 0.5969215505891331,
+        "accuracy": 0.7658847683302233,
+        "choice_score": 0.6814031594596782,
+        "by_fold": [
+          0.6744022957321529,
+          0.6807089305648459,
+          0.6817946182401595,
+          0.6895293638068293,
+          0.6805805889544037
+        ]
+      },
+      "unweighted": {
+        "macro_f1": 0.6155057426776447,
+        "accuracy": 0.8346022947288233,
+        "choice_score": 0.7250540187032339,
+        "by_fold": [
+          0.722553312005082,
+          0.7267652527010036,
+          0.7259153609247974,
+          0.7266210272736181,
+          0.7234151406116683
+        ]
+      },
+      "xgboost": {
+        "macro_f1": 0.6219011508243348,
+        "accuracy": 0.8373626239288405,
+        "choice_score": 0.7296318873765879,
+        "by_fold": [
+          0.7255339326227915,
+          0.735131724225542,
+          0.7328508630742723,
+          0.730718145233451,
+          0.723924771726882
+        ]
+      },
+      "average": {
+        "macro_f1": 0.6499450863000978,
+        "accuracy": 0.8334673625857437,
+        "choice_score": 0.7417062244429208,
+        "by_fold": [
+          0.7378049058810459,
+          0.7454513393422064,
+          0.740666119752053,
+          0.7444687513090673,
+          0.7401400059302315
+        ]
+      },
+      "share": {
+        "macro_f1": 0.6499450863000978,
+        "accuracy": 0.8334673625857437,
+        "choice_score": 0.7417062244429208,
+        "by_fold": [
+          0.7378049058810459,
+          0.7454513393422064,
+          0.740666119752053,
+          0.7444687513090673,
+          0.7401400059302315
+        ]
+      },
+      "factors": {
+        "macro_f1": 0.6612403768308895,
+        "accuracy": 0.8313172628441349,
+        "choice_score": 0.7462788198375121,
+        "by_fold": [
+          0.7447201391190893,
+          0.7492351708809826,
+          0.7472732852010565,
+          0.7468686476975666,
+          0.743296856288866
+        ]
+      }
+    },
+    "nested_rounds": [
+      {
+        "chosen": "factors",
+        "share": 0.3193772144318579,
+        "power": 1.2540918481495362,
+        "best_score_inside": 0.7421277113400673,
+        "score_on_the_outer_fold": {
+          "macro_f1": 0.6504641240130438,
+          "accuracy": 0.8316128664309342,
+          "choice_score": 0.7410384952219891
+        }
+      },
+      {
+        "chosen": "factors",
+        "share": 0.31937949127409604,
+        "power": 1.2575729951125623,
+        "best_score_inside": 0.7396510814001511,
+        "score_on_the_outer_fold": {
+          "macro_f1": 0.6674272629873059,
+          "accuracy": 0.8308192420656421,
+          "choice_score": 0.7491232525264739
+        }
+      },
+      {
+        "chosen": "factors",
+        "share": 0.3193772144318579,
+        "power": 1.2582662849275028,
+        "best_score_inside": 0.7397110010057424,
+        "score_on_the_outer_fold": {
+          "macro_f1": 0.6635797345843558,
+          "accuracy": 0.8293030683243983,
+          "choice_score": 0.746441401454377
+        }
+      },
+      {
+        "chosen": "factors",
+        "share": 0.3193772144318579,
+        "power": 1.2564734889033897,
+        "best_score_inside": 0.7398068913237628,
+        "score_on_the_outer_fold": {
+          "macro_f1": 0.6647462267293401,
+          "accuracy": 0.8306718375727159,
+          "choice_score": 0.747709032151028
+        }
+      },
+      {
+        "chosen": "factors",
+        "share": 0.3193772144318579,
+        "power": 1.2518410268984927,
+        "best_score_inside": 0.7410535095013894,
+        "score_on_the_outer_fold": {
+          "macro_f1": 0.6545601666907175,
+          "accuracy": 0.8323827991331129,
+          "choice_score": 0.7434714829119151
+        }
+      }
+    ],
+    "selection_free_score": {
+      "macro_f1": 0.6601555030009527,
+      "accuracy": 0.8309579627053607,
+      "choice_score": 0.7455567328531567
+    },
+    "measures_of_the_nested_answers": {
+      "macro_f1": 0.6602428368758023,
+      "accuracy": 0.8309579619142129,
+      "balanced_accuracy": 0.6617300573217595,
+      "precision_macro": 0.6876280080723763,
+      "weighted_f1": 0.8330116046301925,
+      "right_in_first_two": 0.9511580292116505,
+      "attack_or_normal_accuracy": 0.9565589337348367,
+      "attacks_found": 0.9777444465858339,
+      "normal_kept": 0.9114107142857143,
+      "roc_auc_ovr_macro": 0.9714896364799491,
+      "pr_auc_ovr_macro": 0.6863114801384398,
+      "brier": 0.21654034085616206,
+      "calibration_error": 0.009159052086245954
+    },
+    "score_of_the_winner_with_selection": 0.7462788198375121,
+    "optimism": 0.0007220869843553857,
+    "training_file_alone_chooses": {
+      "chosen": "factors",
+      "share": 0.3193776697977085,
+      "power": 1.2655781494573537,
+      "factors": {
+        "Analysis": 1.632316219955379,
+        "Backdoor": 1.2840254166877414,
+        "DoS": 1.1274968515793757,
+        "Exploits": 1.0,
+        "Fuzzers": 0.6838614092123558,
+        "Generic": 2.691234472349262,
+        "Normal": 1.0,
+        "Reconnaissance": 0.7788007830714049,
+        "Shellcode": 0.7710515858035663,
+        "Worms": 2.3869108535242765
+      }
+    },
+    "app": {
+      "chosen": "factors",
+      "share": 0.38,
+      "factors": {
+        "Analysis": 1.1388283833246218,
+        "Backdoor": 1.0,
+        "DoS": 1.1274968515793757,
+        "Exploits": 1.0,
+        "Fuzzers": 0.8780954309205613,
+        "Generic": 2.0959355144943643,
+        "Normal": 1.0,
+        "Reconnaissance": 0.6907343306373547,
+        "Shellcode": 0.6838614092123558,
+        "Worms": 2.117000016612675
+      }
+    },
+    "same_choice": false
+  },
+  "created_local": "2026-12-27T20:54:20"
+}

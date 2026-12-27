@@ -171,8 +171,9 @@ def render_settings() -> None:
                                                           + (" and to give the reason of every recommended step" if pipeline.get("reasoned_actions") else ""),
          "chosen on": "191 recommended steps judged by people (results/human_study_v1/grounding_actions_v1); approval per run"},
         {"stage": "8. Checks of Gemini's answer", "active setting": "citations and technique IDs must exist, or the answer is withheld; a rule adds missing citations; "
-                                                                    "marks for unsupported mentions, steps without a reason and claims that may not follow from their lines",
-         "chosen on": "statements judged by people (results/human_study_v1/grounding, grounding_strict_v1)"},
+                                                                    "marks for unsupported mentions, steps without a reason and claims that may not follow from their lines"
+                                                                    + ("; a second request reads every statement again" if pipeline.get("second_reader") else ""),
+         "chosen on": "statements judged by people, and planted errors (results/human_study_v1/grounding, grounding_strict_v1, results/second_reader_v1)"},
     ]
     ui.text_table(pd.DataFrame(stages))
     with st.expander("Decision rule"):
@@ -236,6 +237,8 @@ def render_settings() -> None:
         there = (HUB / f"models--{entailment['model'].replace('/', '--')}" / "snapshots" / entailment["revision"]).is_dir()
         extras.append({"artifact": "Entailment model for Gemini's claims (optional)", "path": f"{entailment['model']} @ {entailment['revision'][:12]}",
                        "present": "yes" if there else "no", "size": "", "integrity": "pinned revision"})
+    if pipeline.get("all_names"):
+        extras.append(_artifact_row("All names that fit an attack (optional)", f"{pipeline['all_names']}/all_names.joblib", (_read_json(f"{pipeline['all_names']}/metadata.json") or {}).get("artifact_sha256")))
     rows.append({"artifact": "Sentence-BERT encoder (local cache)", "path": f"{retrieval.get('embedding_model', '')} @ {revision[:12]}",
                  "present": "yes" if revision and snapshot.is_dir() else "MISSING", "size": "",
                  "integrity": "pinned revision" if revision else ""})

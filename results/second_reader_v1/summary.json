@@ -1,0 +1,232 @@
+{
+  "experiment": "second_reader_v1",
+  "plan": "A second reader for Gemini's statements, and a test with errors that were planted on purpose (plan of 27 Dec 2026, before any answer).\n\nWhy        The app marks statements that may not follow from their cited lines, with a word check and a small entailment model (guide's point 39). People judged\n           only 29 statements unsupported in both studies, too few to know which KINDS of error the marks find. And the entailment model still marks\n           12 of 186 good statements.\nIdea 1     Planted errors: take statements that people judged supported and change them so that they are certainly wrong. The right answer is then\n           known without another form for the reviewers (the approach of Kryscinski et al., FactCC, EMNLP 2020).\nIdea 2     A second reader: a separate request to Gemini that sees only the cited lines and the statement, not who wrote it, and gets the rule that the\n           reviewers had (\"one wrong or unsupported detail makes the answer No\").\n\nStatements judged  the 200 of results/nli_support_v3 (14 unsupported, 186 supported, judged by people)\n           planted  from the other supported facts and summary claims of the second study (seed 20261229), up to 40 of each kind:\n                      number     a cited number is replaced by another one\n                      exchanged  two cited numbers of the statement change places\n                      direction  source and destination change places in a statement about packets, bytes or time to live\n                      name       the protocol or service is replaced by another one\n                      added      something that no line says is added, such as a successful login\n                    and as many unchanged statements as planted ones. No statement is used twice.\nWays       present  the marks of the app today: word check or entailment model\n           reader   the second reader alone\n           either   present or reader\nPrompt     one, written before any answer and not changed. 15 statements per request, in mixed order.\nMeasures   errors marked and good statements marked, for both sets and each kind of error\nAdoption   \"either\" goes into the app if it marks at least 13 of the 14 judged errors and at least 95% of the planted ones, and at most 10% of the good statements in\n           both sets. If \"either\" fails only by false marks and \"reader\" alone passes all of this, \"reader\" replaces the entailment model.\n           Otherwise the app keeps what it has.\nLimits     The reader is the same model that writes the answers, so it can share its blind spots; that is why the other marks stay. Planted\n           errors are cruder than real ones. The 200 judged statements have been used to test other checks before.\n\nUsage: python scripts/second_reader_v1.py plant                 -> results/second_reader_v1/planted.csv (no request)\n       python scripts/second_reader_v1.py ask --live-approved   -> results/second_reader_v1/summary.json (about 40 requests to Gemini)\n",
+  "prompt": "You check statements that were written about network connections. Each item has evidence lines and one statement.\nDecide whether the evidence lines support the statement. One wrong or unsupported detail makes the answer \"no\".\nGeneral knowledge about what a protocol, a field or a classifier's prediction means may be used. A statement worded as a possibility is supported if the\nlines make this possibility reasonable; it is not supported if it brings in a cause, a target or an event that no line points to.\nReturn only a JSON list with one entry per item: [{{\"n\": 1, \"supported\": \"yes\", \"why\": \"at most ten words\"}}]\n\n{items}",
+  "created_local": "2026-12-27T20:58:16",
+  "model": "gemini-3.8-flash",
+  "requests": 40,
+  "unreadable": 0,
+  "result": {
+    "word check": {
+      "judged": {
+        "errors_marked": [
+          8,
+          14
+        ],
+        "good_marked": [
+          13,
+          186
+        ]
+      },
+      "planted": {
+        "errors_marked": [
+          40,
+          200
+        ],
+        "good_marked": [
+          0,
+          200
+        ],
+        "by_kind": {
+          "number": [
+            40,
+            40
+          ],
+          "exchanged": [
+            0,
+            40
+          ],
+          "direction": [
+            0,
+            40
+          ],
+          "name": [
+            0,
+            40
+          ],
+          "added": [
+            0,
+            40
+          ]
+        }
+      }
+    },
+    "entailment model": {
+      "judged": {
+        "errors_marked": [
+          12,
+          14
+        ],
+        "good_marked": [
+          12,
+          186
+        ]
+      },
+      "planted": {
+        "errors_marked": [
+          76,
+          200
+        ],
+        "good_marked": [
+          3,
+          200
+        ],
+        "by_kind": {
+          "number": [
+            18,
+            40
+          ],
+          "exchanged": [
+            3,
+            40
+          ],
+          "direction": [
+            3,
+            40
+          ],
+          "name": [
+            14,
+            40
+          ],
+          "added": [
+            38,
+            40
+          ]
+        }
+      }
+    },
+    "present": {
+      "judged": {
+        "errors_marked": [
+          12,
+          14
+        ],
+        "good_marked": [
+          17,
+          186
+        ]
+      },
+      "planted": {
+        "errors_marked": [
+          98,
+          200
+        ],
+        "good_marked": [
+          3,
+          200
+        ],
+        "by_kind": {
+          "number": [
+            40,
+            40
+          ],
+          "exchanged": [
+            3,
+            40
+          ],
+          "direction": [
+            3,
+            40
+          ],
+          "name": [
+            14,
+            40
+          ],
+          "added": [
+            38,
+            40
+          ]
+        }
+      }
+    },
+    "reader": {
+      "judged": {
+        "errors_marked": [
+          11,
+          14
+        ],
+        "good_marked": [
+          0,
+          186
+        ]
+      },
+      "planted": {
+        "errors_marked": [
+          200,
+          200
+        ],
+        "good_marked": [
+          2,
+          200
+        ],
+        "by_kind": {
+          "number": [
+            40,
+            40
+          ],
+          "exchanged": [
+            40,
+            40
+          ],
+          "direction": [
+            40,
+            40
+          ],
+          "name": [
+            40,
+            40
+          ],
+          "added": [
+            40,
+            40
+          ]
+        }
+      }
+    },
+    "either": {
+      "judged": {
+        "errors_marked": [
+          14,
+          14
+        ],
+        "good_marked": [
+          17,
+          186
+        ]
+      },
+      "planted": {
+        "errors_marked": [
+          200,
+          200
+        ],
+        "good_marked": [
+          3,
+          200
+        ],
+        "by_kind": {
+          "number": [
+            40,
+            40
+          ],
+          "exchanged": [
+            40,
+            40
+          ],
+          "direction": [
+            40,
+            40
+          ],
+          "name": [
+            40,
+            40
+          ],
+          "added": [
+            40,
+            40
+          ]
+        }
+      }
+    }
+  },
+  "adopted": "either"
+}

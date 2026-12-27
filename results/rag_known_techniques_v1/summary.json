@@ -1,0 +1,71 @@
+{
+  "experiment": "rag_known_techniques_v1",
+  "plan": "Does the ATT&CK search (RAG) make Gemini's technique right more often? A test with known answers (plan of 27 Dec 2026, before any answer).\n\nWhy        In the reviewed answers, RAG and Gemini alone were about equally right (results/human_study_v1), and Gemini alone never gave an invented\n           technique number there, because floods and scans belong to old, well-known techniques. So the benefit that RAG is known for, up-to-date\n           facts, was never put to the test. ATT&CK version 19 (April 2026) offers one: it gave many techniques a new number and withdrew the old one.\nQuestions  Real sentences from ATT&CK about what a group or program did; the technique is known from ATT&CK. As in build_queries (attack_examples.py):\n           sentences that name their technique, are too short or belong to several techniques are left out. The name of the group or program is\n           replaced by \"the intruder\", so that it cannot be looked up from memory.\n           changed    the right number did not exist before September 2025; every technique of this kind, at most 8 sentences each\n           unchanged  as many sentences of other techniques, one per technique, drawn with seed 20261228\nTwo ways   alone  Gemini gets the sentence and is asked for the technique in ATT&CK version 19.2\n           rag    the same request plus the ten best candidates of the app's search, and the app's rule: choose one of them, or NONE\n           Same model, same batches of ten sentences. The tested sentences, and any other example with the same words, are taken out of the search first.\nMeasures   right        exactly the technique number that ATT&CK gives. MAIN MEASURE\n           unusable     the number is not in the current version: withdrawn, or never existed\n           right idea   right after withdrawn numbers are replaced by their successors and sub-techniques by their parent, in both ways alike\n           Also: how often the right technique is first among the candidates, and among the ten.\nReading    for each kind apart: RAG \"helps\" or \"harms\" if the exact McNemar test on \"right\" gives p < 0.05, otherwise \"no difference shown\"\nLimits     The sentences are short and written by experts; a log is harder. Gemini may know some of them. That would help both ways alike.\n\nUsage: python scripts/rag_known_techniques_v1.py --live-approved   -> results/rag_known_techniques_v1/   (about 40 requests to Gemini)\n",
+  "created_local": "2026-12-27T21:01:15",
+  "model": "gemini-3.8-flash",
+  "attack_version": "19.2",
+  "sentences_taken_out_of_the_search": 197,
+  "requests": 40,
+  "result": {
+    "changed": {
+      "alone": {
+        "right": 0,
+        "right_idea": 51,
+        "gave_a_number": 98,
+        "withdrawn_number": 57,
+        "never_existed": 0,
+        "withdrawn_but_its_successor_is_right": 41
+      },
+      "rag": {
+        "right": 59,
+        "right_idea": 66,
+        "gave_a_number": 96,
+        "withdrawn_number": 0,
+        "never_existed": 0,
+        "withdrawn_but_its_successor_is_right": 0
+      },
+      "sentences": 98,
+      "techniques": 23,
+      "right_only_with": {
+        "rag": 59,
+        "alone": 0
+      },
+      "mcnemar_exact_p": 3.469446951953614e-18,
+      "reading": "RAG helps",
+      "search": {
+        "right_technique_first": 41,
+        "right_technique_among_ten": 78
+      }
+    },
+    "unchanged": {
+      "alone": {
+        "right": 64,
+        "right_idea": 74,
+        "gave_a_number": 98,
+        "withdrawn_number": 2,
+        "never_existed": 0,
+        "withdrawn_but_its_successor_is_right": 1
+      },
+      "rag": {
+        "right": 69,
+        "right_idea": 75,
+        "gave_a_number": 95,
+        "withdrawn_number": 0,
+        "never_existed": 0,
+        "withdrawn_but_its_successor_is_right": 0
+      },
+      "sentences": 98,
+      "techniques": 98,
+      "right_only_with": {
+        "rag": 12,
+        "alone": 7
+      },
+      "mcnemar_exact_p": 0.359283447265625,
+      "reading": "no difference shown",
+      "search": {
+        "right_technique_first": 51,
+        "right_technique_among_ten": 83
+      }
+    }
+  }
+}

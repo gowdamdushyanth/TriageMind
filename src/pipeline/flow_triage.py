@@ -36,7 +36,9 @@ import pandas as pd
 from src.ai.citation_completion import complete_citations
 from src.ai.grounding_verifier_v2 import decode_model_response, verify_grounded_response_v2
 from src.ai.prompt_builder_v2 import build_grounded_prompt_v2
+from src.ai.second_reader import second_reading
 from src.model_file import file_sha256, load_recorded_model
+from src.pipeline.all_names import AllNames
 from src.pipeline.category_list import load_limits, possible_categories
 from src.retrieval.feedback_ranking import load as load_technique_feedback
 from src.retrieval.feedback_ranking import may_recommend, rank as rank_by_ratings
@@ -46,9 +48,9 @@ from src.risk.flow_components import FlowRiskScorer, load_bounds, load_flow_risk
 from src.risk.priority import success_signs
 from src.risk.severity_model import CriticalRule, LearnedSeverity
 
-PIPELINE_VERSION = "flow_triage_v10"
+PIPELINE_VERSION = "flow_triage_v11"
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
-DEFAULT_CONFIG = PROJECT_ROOT / "configs" / "flow_pipeline_v10.json"
+DEFAULT_CONFIG = PROJECT_ROOT / "configs" / "flow_pipeline_v11.json"
 # Pipeline v3 made the evidence cards and ATT&CK candidates that people rated and that Gemini answered. Scripts that use
 # those ratings or answers load this file, so their results can be repeated.
 STUDY_CONFIG = PROJECT_ROOT / "configs" / "flow_pipeline_v3.json"
@@ -191,6 +193,8 @@ class FlowTriagePipeline:
         if unknown or "Normal" in self.category_only:
             raise ValueError(f"confident_category_without_technique lists categories the classifier cannot use: {unknown or ['Normal']}")
         self.category_limits = load_limits(paths["category_limits"], self.classes) if "category_limits" in paths else None  # since v7
+        names = self.config.get("all_names")  # since v11; optional, without the model the short list stays
+        self.all_names = AllNames.load(PROJECT_ROOT / names) if names else None
         self.retriever = retriever
         self.retrieval_method = self.config.get("retrieval_method")
         if retriever is not None and self.retrieval_method is None:
@@ -376,6 +380,8 @@ class FlowTriagePipeline:
         ]
         possible = ({} if getattr(self, "category_limits", None) is None  # tests may pass a minimal stand-in
                     else {"possible": possible_categories(class_probabilities, self.category_limits)})
+        if getattr(self, "all_names", None) is not None and predicted != "Normal":
+            possible = {"possible": self.all_names.names(frame, predicted), "possible_from": "all names"}
         return {
             "pipeline_version": self.pipeline_version,
             "flow_id": flow_id,
@@ -574,6 +580,8 @@ class FlowTriagePipeline:
                        "semantic_entailment_verified": False, "user_facing_accepted": False}
         if self.config.get("entailment_check") and verdict["status"] != "REJECTED":
             verdict = {**verdict, **self._entailment_marks(text, bundle["log_evidence"], verdict.get("flags") or [])}
+        if self.config.get("second_reader") and verdict["status"] != "REJECTED":  # since v11: one more request
+            verdict = {**verdict, **self._second_reading(generator, text, bundle["log_evidence"], verdict.get("flags") or [])}
         llm_conf = None
         if verdict.get("validated_response"):
             value = verdict["validated_response"].get("confidence_score")
@@ -593,6 +601,14 @@ class FlowTriagePipeline:
             return {"entailment_check": "DONE", "flags": [*flags, *found]}
         except Exception as error:  # noqa: BLE001 - an advisory check must not break triage
             return {"entailment_check": f"FAILED:{type(error).__name__}"}
+
+    def _second_reading(self, generator: Callable[[str], str], text: str, log_evidence: list[dict[str, Any]], flags: list[str]) -> dict[str, Any]:
+        """Marks for statements that a second request finds unsupported by their lines (since v11). Advisory, like the other marks."""
+        try:
+            state, found = second_reading(generator, decode_model_response(text) or {}, {item["ref"]: item["text"] for item in log_evidence})
+            return {"second_reader": state, "flags": [*flags, *found]}
+        except Exception as error:  # noqa: BLE001 - an advisory check must not break triage
+            return {"second_reader": f"FAILED:{type(error).__name__}"}
 
     @staticmethod
     def _completed(text: str, log_evidence: list[dict[str, Any]]) -> tuple[str, list[dict[str, Any]]]:

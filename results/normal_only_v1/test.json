@@ -1,0 +1,413 @@
+{
+  "experiment": "normal_only_v1",
+  "created_local": "2026-12-27T20:51:35",
+  "way": "average",
+  "fields": "B",
+  "networks": {
+    "BoT-IoT": {
+      "main": {
+        "roc_auc_mean": 0.9827567220000001,
+        "roc_auc_lowest": 0.9771178399999999,
+        "tested": [
+          5000,
+          5000
+        ],
+        "attacks_marked": 0.42548,
+        "normal_marked": 0.01216,
+        "roc_auc_fixed_scale": 0.9792981299999999
+      },
+      "500 flows": {
+        "roc_auc_mean": 0.9637709339999999,
+        "roc_auc_lowest": 0.9556979800000002,
+        "tested": [
+          5000,
+          5000
+        ],
+        "attacks_marked": 0.24394,
+        "normal_marked": 0.0161,
+        "roc_auc_fixed_scale": 0.958887086
+      },
+      "5,000 flows": {
+        "roc_auc_mean": 0.9902449089859491,
+        "roc_auc_lowest": 0.988169908061732,
+        "tested": [
+          2965,
+          2965
+        ],
+        "attacks_marked": 0.49332209106239455,
+        "normal_marked": 0.00893760539629005,
+        "roc_auc_fixed_scale": 0.9875214830697654
+      },
+      "1% attacks inside": {
+        "roc_auc_mean": 0.9525324319999999,
+        "roc_auc_lowest": 0.9435352599999999,
+        "tested": [
+          5000,
+          5000
+        ],
+        "attacks_marked": 0.17556,
+        "normal_marked": 0.010719999999999999,
+        "roc_auc_fixed_scale": 0.954138872
+      },
+      "5% attacks inside": {
+        "roc_auc_mean": 0.8809849280000002,
+        "roc_auc_lowest": 0.8692390600000001,
+        "tested": [
+          5000,
+          5000
+        ],
+        "attacks_marked": 0.0048000000000000004,
+        "normal_marked": 0.011640000000000001,
+        "roc_auc_fixed_scale": 0.886450612
+      },
+      "reading": "works"
+    },
+    "GeNIS": {
+      "main": {
+        "roc_auc_mean": 0.9910601560000002,
+        "roc_auc_lowest": 0.9888018,
+        "tested": [
+          5000,
+          5000
+        ],
+        "attacks_marked": 0.69328,
+        "normal_marked": 0.013699999999999999,
+        "roc_auc_fixed_scale": 0.9901242179999998,
+        "per_type": {
+          "bruteforce-ftp": 0.9961974490526273,
+          "bruteforce-smb": 0.9717070023862995,
+          "bruteforce-ssh": 0.9880759788248914,
+          "dos-hulk": 0.9950782398301996,
+          "dos-icmp": 0.9999385572267702,
+          "dos-pushack": 0.9996504769889698,
+          "dos-slowloris": 0.9779063088556341,
+          "dos-udp": 0.9999934559241611
+        }
+      },
+      "500 flows": {
+        "roc_auc_mean": 0.9784602399999999,
+        "roc_auc_lowest": 0.97503268,
+        "tested": [
+          5000,
+          5000
+        ],
+        "attacks_marked": 0.56568,
+        "normal_marked": 0.01652,
+        "roc_auc_fixed_scale": 0.979318822,
+        "per_type": {
+          "bruteforce-ftp": 0.9844634279842278,
+          "bruteforce-smb": 0.940143603855855,
+          "bruteforce-ssh": 0.9710410074135343,
+          "dos-hulk": 0.9849703514147599,
+          "dos-icmp": 0.9972550475322481,
+          "dos-pushack": 0.9952262735431567,
+          "dos-slowloris": 0.9558094122246288,
+          "dos-udp": 0.9989906971789635
+        }
+      },
+      "5,000 flows": {
+        "roc_auc_mean": 0.99381664,
+        "roc_auc_lowest": 0.99216682,
+        "tested": [
+          5000,
+          5000
+        ],
+        "attacks_marked": 0.7815000000000001,
+        "normal_marked": 0.011699999999999999,
+        "roc_auc_fixed_scale": 0.9932783180000001,
+        "per_type": {
+          "bruteforce-ftp": 0.9982445822638034,
+          "bruteforce-smb": 0.9802394955795746,
+          "bruteforce-ssh": 0.992183361412482,
+          "dos-hulk": 0.9967647942649369,
+          "dos-icmp": 0.9999900337699484,
+          "dos-pushack": 0.9997731305486918,
+          "dos-slowloris": 0.9834359674225095,
+          "dos-udp": 1.0
+        }
+      },
+      "1% attacks inside": {
+        "roc_auc_mean": 0.9830094319999999,
+        "roc_auc_lowest": 0.97538172,
+        "tested": [
+          5000,
+          5000
+        ],
+        "attacks_marked": 0.42408,
+        "normal_marked": 0.008639999999999998,
+        "roc_auc_fixed_scale": 0.9813378580000001,
+        "per_type": {
+          "bruteforce-ftp": 0.9712094597493579,
+          "bruteforce-smb": 0.9657464497165551,
+          "bruteforce-ssh": 0.9762659273720613,
+          "dos-hulk": 0.9941297570773004,
+          "dos-icmp": 0.9886013403080286,
+          "dos-pushack": 0.9902105829625183,
+          "dos-slowloris": 0.9789908893898416,
+          "dos-udp": 0.998956155179966
+        }
+      },
+      "5% attacks inside": {
+        "roc_auc_mean": 0.90728996,
+        "roc_auc_lowest": 0.8935091200000002,
+        "tested": [
+          5000,
+          5000
+        ],
+        "attacks_marked": 0.09344,
+        "normal_marked": 0.009999999999999998,
+        "roc_auc_fixed_scale": 0.90178763,
+        "per_type": {
+          "bruteforce-ftp": 0.8409654913580431,
+          "bruteforce-smb": 0.8806214342285209,
+          "bruteforce-ssh": 0.915486468567672,
+          "dos-hulk": 0.9786966423215672,
+          "dos-icmp": 0.9012458125582967,
+          "dos-pushack": 0.894769962786978,
+          "dos-slowloris": 0.9637913845158511,
+          "dos-udp": 0.8827118996558548
+        }
+      },
+      "reading": "works"
+    },
+    "UWF-ZeekData24": {
+      "main": {
+        "roc_auc_mean": 0.9986408680000001,
+        "roc_auc_lowest": 0.9972792,
+        "tested": [
+          5000,
+          5000
+        ],
+        "attacks_marked": 0.9862399999999999,
+        "normal_marked": 0.01378,
+        "roc_auc_fixed_scale": 0.9988171539999999
+      },
+      "500 flows": {
+        "roc_auc_mean": 0.9948070379999999,
+        "roc_auc_lowest": 0.9874041,
+        "tested": [
+          5000,
+          5000
+        ],
+        "attacks_marked": 0.9508600000000001,
+        "normal_marked": 0.02448,
+        "roc_auc_fixed_scale": 0.99498332
+      },
+      "5,000 flows": {
+        "roc_auc_mean": 0.9986316800000001,
+        "roc_auc_lowest": 0.998299,
+        "tested": [
+          5000,
+          5000
+        ],
+        "attacks_marked": 0.98444,
+        "normal_marked": 0.012539999999999999,
+        "roc_auc_fixed_scale": 0.999068712
+      },
+      "1% attacks inside": {
+        "roc_auc_mean": 0.9644400540000001,
+        "roc_auc_lowest": 0.9562218,
+        "tested": [
+          5000,
+          5000
+        ],
+        "attacks_marked": 0.1186,
+        "normal_marked": 0.012879999999999999,
+        "roc_auc_fixed_scale": 0.966919138
+      },
+      "5% attacks inside": {
+        "roc_auc_mean": 0.890851838,
+        "roc_auc_lowest": 0.85542366,
+        "tested": [
+          5000,
+          5000
+        ],
+        "attacks_marked": 0.043879999999999995,
+        "normal_marked": 0.011620000000000002,
+        "roc_auc_fixed_scale": 0.892576536
+      },
+      "reading": "works"
+    },
+    "UWF-ZeekDataFall22": {
+      "main": {
+        "roc_auc_mean": 0.763735978,
+        "roc_auc_lowest": 0.69671166,
+        "tested": [
+          5000,
+          5000
+        ],
+        "attacks_marked": 0.26427999999999996,
+        "normal_marked": 0.01568,
+        "roc_auc_fixed_scale": 0.763063746
+      },
+      "500 flows": {
+        "roc_auc_mean": 0.727304902,
+        "roc_auc_lowest": 0.6389122600000001,
+        "tested": [
+          5000,
+          5000
+        ],
+        "attacks_marked": 0.2294,
+        "normal_marked": 0.01696,
+        "roc_auc_fixed_scale": 0.7318593
+      },
+      "5,000 flows": {
+        "roc_auc_mean": 0.7401913920000001,
+        "roc_auc_lowest": 0.69750992,
+        "tested": [
+          5000,
+          5000
+        ],
+        "attacks_marked": 0.26744,
+        "normal_marked": 0.01082,
+        "roc_auc_fixed_scale": 0.7636264580000001
+      },
+      "1% attacks inside": {
+        "roc_auc_mean": 0.758920656,
+        "roc_auc_lowest": 0.68653378,
+        "tested": [
+          5000,
+          5000
+        ],
+        "attacks_marked": 0.23669999999999997,
+        "normal_marked": 0.013739999999999999,
+        "roc_auc_fixed_scale": 0.754367678
+      },
+      "5% attacks inside": {
+        "roc_auc_mean": 0.709305018,
+        "roc_auc_lowest": 0.65226362,
+        "tested": [
+          5000,
+          5000
+        ],
+        "attacks_marked": 0.03434,
+        "normal_marked": 0.01232,
+        "roc_auc_fixed_scale": 0.711310268
+      },
+      "reading": "partly"
+    },
+    "UWF-ZeekDataFall24-2": {
+      "main": {
+        "roc_auc_mean": 0.8137759179999999,
+        "roc_auc_lowest": 0.79884602,
+        "tested": [
+          5000,
+          5000
+        ],
+        "attacks_marked": 0.39978,
+        "normal_marked": 0.016640000000000002,
+        "roc_auc_fixed_scale": 0.807390546
+      },
+      "500 flows": {
+        "roc_auc_mean": 0.795554572,
+        "roc_auc_lowest": 0.7869552,
+        "tested": [
+          5000,
+          5000
+        ],
+        "attacks_marked": 0.39044,
+        "normal_marked": 0.02462,
+        "roc_auc_fixed_scale": 0.796627346
+      },
+      "5,000 flows": {
+        "roc_auc_mean": 0.8194776020000001,
+        "roc_auc_lowest": 0.81068344,
+        "tested": [
+          5000,
+          5000
+        ],
+        "attacks_marked": 0.44501999999999997,
+        "normal_marked": 0.01354,
+        "roc_auc_fixed_scale": 0.8156334940000001
+      },
+      "1% attacks inside": {
+        "roc_auc_mean": 0.8013076979999999,
+        "roc_auc_lowest": 0.7766363599999999,
+        "tested": [
+          5000,
+          5000
+        ],
+        "attacks_marked": 0.32496,
+        "normal_marked": 0.01042,
+        "roc_auc_fixed_scale": 0.79488326
+      },
+      "5% attacks inside": {
+        "roc_auc_mean": 0.756690784,
+        "roc_auc_lowest": 0.73271254,
+        "tested": [
+          5000,
+          5000
+        ],
+        "attacks_marked": 0.16306,
+        "normal_marked": 0.00524,
+        "roc_auc_fixed_scale": 0.755597532
+      },
+      "reading": "works"
+    },
+    "UWF-ZeekDataSum25-1": {
+      "main": {
+        "roc_auc_mean": 0.9879485440000002,
+        "roc_auc_lowest": 0.98551838,
+        "tested": [
+          5000,
+          5000
+        ],
+        "attacks_marked": 0.6360599999999998,
+        "normal_marked": 0.0162,
+        "roc_auc_fixed_scale": 0.986189534
+      },
+      "500 flows": {
+        "roc_auc_mean": 0.9835593179999998,
+        "roc_auc_lowest": 0.97999906,
+        "tested": [
+          5000,
+          5000
+        ],
+        "attacks_marked": 0.56916,
+        "normal_marked": 0.0212,
+        "roc_auc_fixed_scale": 0.9805030240000001
+      },
+      "5,000 flows": {
+        "roc_auc_mean": 0.9916223500000001,
+        "roc_auc_lowest": 0.9896541600000001,
+        "tested": [
+          5000,
+          5000
+        ],
+        "attacks_marked": 0.7716000000000001,
+        "normal_marked": 0.011219999999999999,
+        "roc_auc_fixed_scale": 0.991431944
+      },
+      "1% attacks inside": {
+        "roc_auc_mean": 0.9672674180000002,
+        "roc_auc_lowest": 0.9593945399999999,
+        "tested": [
+          5000,
+          5000
+        ],
+        "attacks_marked": 0.18462,
+        "normal_marked": 0.013379999999999998,
+        "roc_auc_fixed_scale": 0.9585889199999998
+      },
+      "5% attacks inside": {
+        "roc_auc_mean": 0.8818511880000001,
+        "roc_auc_lowest": 0.8703918199999999,
+        "tested": [
+          5000,
+          5000
+        ],
+        "attacks_marked": 0.06132,
+        "normal_marked": 0.01366,
+        "roc_auc_fixed_scale": 0.8616087939999998
+      },
+      "reading": "works"
+    }
+  },
+  "families": {
+    "BoT-IoT": 0.9827567220000001,
+    "GeNIS": 0.9910601560000002,
+    "UWF-ZeekData": 0.8910253269999999
+  },
+  "mean_of_families": 0.9549474016666668,
+  "adopted": true
+}

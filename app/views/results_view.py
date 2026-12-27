@@ -1012,6 +1012,30 @@ def _summary() -> None:
     if foreign and foreign["rule"]["outcome"] == "adopted":
         good.append("**It notices a file from another network:** every mixed test file from three other networks got the warning, and no file from its own network did. "
                     "Every alert of such a file goes to a person.")
+    ordinary = _load("results/normal_only_v1/test.json")
+    if ordinary and ordinary["adopted"]:
+        low, high = min(ordinary["families"].values()), max(ordinary["families"].values())
+        good.append("**It can start on a new network without attack labels:** it learns the network's ordinary traffic and puts unusual flows first. On three groups of recordings "
+                    f"the mean ROC-AUC is {low:.2f} to {high:.2f} (0.50 is guessing).")
+    names = _load("results/all_names_v1/test_report.json")
+    if names:
+        part, rare = names["result"]["all test flows"], "mean_f1_of_the_five_rare_names"
+        good.append(f"**It gives all names that fit an attack:** one connection can have several names. For the five rare types the mean F1 of the names is {part['all names'][rare]:.2f}, "
+                    f"against {part['one name'][rare]:.2f} with one name.")
+    numbers = _load("results/rag_known_techniques_v1/summary.json")
+    if numbers:
+        part = numbers["result"]["changed"]
+        good.append(f"**The search keeps Gemini up to date:** for {part['sentences']} attacks whose technique got a new number, Gemini alone gave the right number {part['alone']['right']} times, and "
+                    f"{part['rag']['right']} times with the search.")
+    reader = _load("results/second_reader_v1/summary.json")
+    if reader:
+        part = reader["result"]["either"]["planted"]["errors_marked"]
+        good.append(f"**Wrong statements get a mark:** of {part[1]} errors planted on purpose the checks find {part[0]}, before {reader['result']['present']['planted']['errors_marked'][0]}.")
+    clean = _load("results/clean_choice_v1/test_score.json")
+    if clean:
+        fair, app_ = clean["scores"]["training file alone"], clean["scores"]["app"]
+        weak.append(f"**The test file was used for three decisions,** which it should not be. Chosen with the training file only, the classifier scores {fair['accuracy']:.1%} accuracy and "
+                    f"{fair['macro_f1']:.3f} macro-F1; the app's {app_['accuracy']:.1%} and {app_['macro_f1']:.3f} may be about one point too good.")
     if limits:
         ceiling = limits["ceiling"]
         weak.append(f"**Some attack types cannot be told apart:** {ceiling['test_flows_with_conflicting_twin']:.0%} of test flows have an exact twin with a different "
@@ -1025,17 +1049,18 @@ def _summary() -> None:
                     (" A second round with 80 alerts showed the same: more right calls, no time saved." if _load(SOURCES["workload_round2"]) else ""))
     if comparison:
         gap = comparison["claims"]["rag_minus_llm_only_points"]
-        weak.append(f"**Retrieval did not improve Gemini's claims:** they were supported slightly less often than without it ({gap['estimate']:+.1f} points).")
+        weak.append(f"**The search did not make Gemini's sentences better supported:** they were supported slightly less often than without it ({gap['estimate']:+.1f} points). "
+                    "What it adds are technique numbers that are right and can be checked.")
     if cross:
         value = cross["raw"]["zero_shot"]["UNSW-NB15 -> ToN-IoT"]["roc_auc"]
         local = cross["raw"]["few_shot"]["ToN-IoT k=200"]["target_only"]["roc_auc_mean"]
-        weak.append(f"**A new network needs its own examples:** a model trained on UNSW-NB15 scores {value:.2f} on ToN-IoT (guessing is 0.50). "
+        weak.append(f"**To name attacks on a new network, it needs examples from there:** a model trained on UNSW-NB15 scores {value:.2f} on ToN-IoT (guessing is 0.50). "
                     f"Trained on 200 labelled ToN-IoT flows, it scores {local:.2f}.")
     if mapping and max(block["retrieval"][f"{m}, field card, all techniques"]["recall_at_1"] for study_ in mapping["results"].values()
                        for block in study_["tests"].values() for m in ("semantic", "hybrid")) == 0:
         weak.append("**A bare flow record is not enough to name the technique:** text matching never ranked the right one first on flows with real labels.")
     st.info("**Main claim.** A network alert can be triaged more reliably by learning severity from independent human ratings and by leaving unsure "
-            "alerts to an analyst. Retrieved ATT&CK evidence makes Gemini's explanation traceable, but not better supported.")
+            "alerts to an analyst. Retrieved ATT&CK evidence makes Gemini's explanation traceable and keeps its technique numbers up to date, but its sentences are not better supported.")
     left, right = st.columns(2, gap="medium")
     with left, st.container(border=True, height="stretch"):
         st.subheader("What works")
@@ -1056,10 +1081,10 @@ def _with(section, *extra):
     return draw
 
 
-SECTIONS = {"Summary": _summary, "Classification": _with(_classification, added.category_list, added.several_names, added.minority_ports),
-            "Severity": _with(_severity, added.safety_net, added.severity_established, added.success_signs, added.severity_round4, added.severity_round5, added.severity_round6, added.priority_review), "ATT&CK": _with(_retrieval, added.technique_ratings),
-            "Gemini": _with(_grounding, added.second_gemini_review, added.recommended_steps, added.nli_models, added.fact_checkers), "Analysts": _with(_analysts, added.grouped_review, added.workload_third, added.second_look, added.review_reduction),
-            "Other networks": _with(_cross_dataset, added.genis, added.network_warning, added.label_choice, added.disjoint_splits, added.shared_severity, added.toniot_severity), "Ablation": _with(_ablation, added.first_planned),
+SECTIONS = {"Summary": _summary, "Classification": _with(_classification, added.clean_choice, added.category_list, added.several_names, added.all_names, added.minority_ports),
+            "Severity": _with(_severity, added.safety_net, added.severity_established, added.success_signs, added.severity_round4, added.severity_round5, added.severity_round6, added.priority_review), "ATT&CK": _with(_retrieval, added.technique_ratings, added.renumbered_techniques),
+            "Gemini": _with(_grounding, added.second_gemini_review, added.recommended_steps, added.nli_models, added.fact_checkers, added.second_reader, added.planted_text), "Analysts": _with(_analysts, added.one_reviewer, added.grouped_review, added.workload_third, added.second_look, added.review_reduction),
+            "Other networks": _with(_cross_dataset, added.ordinary_traffic, added.genis, added.network_warning, added.label_choice, added.disjoint_splits, added.shared_severity, added.toniot_severity), "Ablation": _with(_ablation, added.first_planned),
             "Explainability": _with(_explainability, added.ensemble_shap), "Speed": _efficiency, "Figures": _figures}
 
 

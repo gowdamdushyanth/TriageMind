@@ -1,0 +1,96 @@
+{
+  "experiment": "learned_priority_v1",
+  "plan": "A priority table learned from people instead of one fixed by hand (plan of 27 Dec 2026, guide's point 18).\n\nWhy        The app combines the severity of the flow with the importance of the target. Its table was fixed by hand, and the study with two reviewers\n           (scripts/priority_validation_v1.py, 48 cases) showed that people raise the level less often than the table does. The answers were known\n           when this plan was written. So the new table is judged on cases it has not learned from.\nLearned    for each of the 16 pairs (severity, importance) the lower median of the reviewers' answers\nTests      left out   each case is judged by the table learned from the other 47 cases (both reviewers' answers to the case are left out)\n           other person   the table learned from reviewer 1 alone, judged on reviewer 2, and the other way round\n           Beside it: the present table, severity alone, and one simple rule without any learning, \"the average of the two levels, rounded down\"\n           (this rule was noticed in the same answers, so its score is not independent).\nMeasure    cases with exactly the reviewer's answer. Difference from the present table with a paired bootstrap interval over cases (2,000 draws).\nAdoption   the learned table replaces the present one if it agrees more often with BOTH reviewers in the left-out test and both 95% intervals lie above 0.\nLimits     48 cases of an imagined company and two people. New cases from a real company would be the proper next test.\n\nUsage: python scripts/learn_priority_table_v1.py    -> results/learned_priority_v1/summary.json, configs/priority_table_v2.json if adopted\n",
+  "created_local": "2026-12-27T20:48:15",
+  "cases": 48,
+  "exact_agreement": {
+    "present table": {
+      "reviewer_1": 26,
+      "reviewer_2": 24,
+      "within one level": {
+        "reviewer_1": 47,
+        "reviewer_2": 47
+      }
+    },
+    "severity alone": {
+      "reviewer_1": 27,
+      "reviewer_2": 23,
+      "within one level": {
+        "reviewer_1": 44,
+        "reviewer_2": 42
+      }
+    },
+    "average rounded down": {
+      "reviewer_1": 39,
+      "reviewer_2": 39,
+      "within one level": {
+        "reviewer_1": 48,
+        "reviewer_2": 48
+      }
+    },
+    "learned, left out": {
+      "reviewer_1": 38,
+      "reviewer_2": 40,
+      "within one level": {
+        "reviewer_1": 48,
+        "reviewer_2": 48
+      }
+    },
+    "learned, same cases (too good)": {
+      "reviewer_1": 41,
+      "reviewer_2": 43,
+      "within one level": {
+        "reviewer_1": 48,
+        "reviewer_2": 48
+      }
+    }
+  },
+  "learned_from_one_person": {
+    "learned from reviewer_1, judged on reviewer_2": 42,
+    "learned from reviewer_2, judged on reviewer_1": 41
+  },
+  "reviewers_agree_with_each_other": 42,
+  "gain_over_the_present_table": {
+    "reviewer_1": {
+      "difference": 0.25,
+      "ci95": [
+        0.0625,
+        0.4375
+      ]
+    },
+    "reviewer_2": {
+      "difference": 0.3333333333333333,
+      "ci95": [
+        0.16666666666666666,
+        0.5
+      ]
+    }
+  },
+  "adopted": true,
+  "table": {
+    "Low": {
+      "Low": "Low",
+      "Medium": "Low",
+      "High": "Medium",
+      "Critical": "Medium"
+    },
+    "Medium": {
+      "Low": "Low",
+      "Medium": "Medium",
+      "High": "Medium",
+      "Critical": "High"
+    },
+    "High": {
+      "Low": "Low",
+      "Medium": "Medium",
+      "High": "High",
+      "Critical": "High"
+    },
+    "Critical": {
+      "Low": "Medium",
+      "Medium": "High",
+      "High": "Critical",
+      "Critical": "Critical"
+    }
+  }
+}

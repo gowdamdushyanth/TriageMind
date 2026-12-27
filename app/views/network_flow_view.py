@@ -22,11 +22,12 @@ from src.triage.network_classifier import (
 from src.ai.grounding_verifier_v2 import decode_model_response
 from src.ai.live_generator import DEFAULT_MODEL, gemini_configured, make_gemini_generator
 from src.database.db_manager import DatabaseManager
-from src.pipeline import local_detector, network_check
+from src.pipeline import local_detector, network_check, ordinary_traffic
 from src.pipeline.alert_groups import ReviewQueue
 from src.pipeline.flow_triage import DECISION_NO_ATTACK, DEFAULT_CONFIG, OTHER_NETWORK, FlowInputError, FlowTriagePipeline
 from src.risk import second_look
-from src.risk.priority import IMPORTANCE, organisational_priority
+from src.risk.priority import IMPORTANCE
+from src.risk.priority_v2 import HARM, QUESTIONS, importance_from_harm, organisational_priority
 from src.risk.abstention import ABSTENTION_MESSAGE
 
 from . import data as store
@@ -97,10 +98,55 @@ def _render_network_check(frame: pd.DataFrame) -> bool:
         st.error(f"**This file does not look like the network TriageMind learned from.** {count} are unlike its training data. On three other networks a "
                  "model trained on the same data was worse than guessing until it got examples from there. **So every alert of this file goes to a person: TriageMind "
                  "closes nothing and recommends nothing here.** Do not rely on the attack types and levels below.", icon=":material/warning:")
+        _render_ordinary_traffic(frame)
         _render_teach_network(frame)
         return True
     st.caption(f"Network check: this file looks like the training data ({count} look unusual). That is no proof that every answer is right.")
     return False
+
+
+def _render_ordinary_traffic(frame: pd.DataFrame) -> None:
+    """Order the flows by how unusual they are for this network, learned from a recording of its ordinary traffic (src/pipeline/ordinary_traffic.py)."""
+    if not ordinary_traffic.ready():
+        st.caption("Learning from ordinary traffic is not available on this computer. scripts/build_app_models_v5.py builds its file.")
+        return
+    flows = local_detector.usable(frame.head(local_detector.LARGEST))
+    if flows.empty:
+        return
+    with st.expander("No attack labels? Show TriageMind this network's ordinary traffic", icon=":material/network_check:"):
+        st.write(f"Record the network for a while when nothing special happens, and upload that recording here (CSV with the fields {', '.join(local_detector.FIELDS)}; at least "
+                 f"{ordinary_traffic.LEAST:,} different flows). TriageMind learns what is usual **here** and puts the most unusual alerts first. You label nothing.")
+        file = st.file_uploader("Recording of ordinary traffic", type="csv", key="ordinary_file")
+        if file is not None and st.button("Learn what is usual here", key="ordinary_button") and require("triage"):
+            try:
+                validate_upload_size(file.size)
+                ordinary = ordinary_traffic.recording(pd.read_csv(file, low_memory=False))
+                with st.spinner("Learning..."):
+                    values, limit = ordinary_traffic.how_unusual(ordinary, flows)
+            except (ValueError, pd.errors.ParserError, UnicodeDecodeError) as error:
+                st.session_state.pop("ordinary_result", None)
+                st.error(ui.literal(str(error)))
+            else:
+                audit("learn_ordinary_traffic", f"{len(flows)} flows", f"learned from {len(ordinary)} ordinary flows")
+                scored = flows.assign(**{"how unusual": values, "stands out": values > limit})
+                scored.insert(0, "row", np.flatnonzero(frame.index.isin(flows.index)) + 1)
+                st.session_state["ordinary_result"] = (store_key(flows), scored.sort_values("how unusual", ascending=False), len(ordinary))
+        saved = st.session_state.get("ordinary_result")
+        if saved is not None and saved[0] == store_key(flows):
+            result, learned = saved[1], saved[2]
+            st.success(f"Learned from {learned:,} ordinary flows. {int(result['stands out'].sum()):,} of {len(result):,} flows stand out. Look at the top of the list first.")
+            st.dataframe(result.head(500), hide_index=True, width="stretch", column_config=_FLOW_COLUMNS | {
+                "how unusual": st.column_config.ProgressColumn(format="%.2f", min_value=0, max_value=1),
+                "stands out": st.column_config.CheckboxColumn("Stands out", help="More unusual than 99 of 100 ordinary flows")})
+            st.download_button("Download all flows in this order (CSV)", data=ui.csv_bytes(result), file_name="triagemind_unusual_flows.csv", mime="text/csv",
+                               icon=":material/download:", key="ordinary_download")
+        st.caption("Tested once on six recordings of other networks: the ROC-AUC was 0.98, 0.99, 1.00, 0.99, 0.81 and 0.76 (1.0 is perfect, 0.5 is guessing). \"Unusual\" does not mean "
+                   "\"attack\", and an attack that looks like ordinary traffic is not found. If the recording holds many attacks (5%), few attacks stand out any more. "
+                   "It is an order for your work: nothing is closed.")
+
+
+def store_key(flows: pd.DataFrame) -> str:
+    return hashlib.sha256(pd.util.hash_pandas_object(flows).to_numpy().tobytes()).hexdigest()[:16]
 
 
 def _render_teach_network(frame: pd.DataFrame) -> None:
@@ -113,7 +159,7 @@ def _render_teach_network(frame: pd.DataFrame) -> None:
     with st.expander(f"Teach TriageMind this network with {count} answers", icon=":material/school:"):
         st.write(f"These {count} flows stand for {count} groups of similar flows in your file. **Tick every flow that is an attack.** The others count as normal traffic. "
                  "A small detector then learns from your answers and scores every flow of the file.")
-        key = hashlib.sha256(pd.util.hash_pandas_object(flows).to_numpy().tobytes()).hexdigest()[:16]
+        key = store_key(flows)
         if st.session_state.get("teach_key") != key:
             st.session_state["teach_key"], st.session_state["teach_rows"] = key, local_detector.flows_to_label(flows)
             st.session_state.pop("teach_result", None)
@@ -400,7 +446,10 @@ def _render_report(report: dict, frame_row: pd.Series) -> None:
     left, middle, right = st.columns(3)
     left.metric("Attack category", category["predicted"], f"p = {category['probability']:.3f}", delta_color="off", delta_arrow="off")
     others = category.get("possible", [])[1:]
-    if others:
+    if others and category.get("possible_from") == "all names":
+        left.caption(f"Also fits: **{', '.join(others)}**", help="The dataset lists many connections under several attack names, so the app gives every name that fits. "
+                     "In the one report on the test data, the mean F1 of the nine attack names is 0.77 with all names, 0.66 with the earlier short list and 0.51 with one name.")
+    elif others:
         left.caption(f"Could also be: **{', '.join(others)}**", help="Some attack types look the same in the flow data, so one name is often not "
                      "enough. In the test data the right type was in this short list for 87% of attacks, and was the single answer for 77%.")
     if category["predicted"] in SEVERAL_NAMES:
@@ -560,16 +609,23 @@ def _render_success_signs(severity: dict) -> None:
                "(results/success_signs_v1). The reviewers' guide names these signs, so this is not an independent test.")
 
 
-PRIORITY_TESTED = ("Tested once with two reviewers on 48 cases (results/human_study_v1/priority_v1): the table did not agree with them better than "
-                   "the flow severity alone. They lowered the priority for unimportant machines more, and raised it less for important ones. "
-                   "Use it as a rough guide; you set the importance of the target.")
+PRIORITY_TESTED = ("The table is learned from two reviewers. On cases left out of the learning it gave exactly their answer in 38 and 40 of 48 cases; the earlier "
+                   "table, set by hand, in 26 and 24 (results/learned_priority_v1).")
 
 
 def _render_priority(report: dict) -> None:
-    """Flow severity combined with the importance of the target, which only the analyst knows (src/risk/priority.py)."""
+    """Flow severity combined with the importance of the target, which only the analyst knows (src/risk/priority_v2.py)."""
+    flow, questions = report.get("flow_id", ""), "three questions"
     choice = st.selectbox("How important is the targeted machine to your organisation? (what the business loses if it is harmed)",
-                          ("not given", *IMPORTANCE), key=f"importance_{report.get('flow_id', '')}",
-                          help="The data set has no information about the machines, so you choose it. The table is fixed by hand.")
+                          ("not given", *IMPORTANCE, questions), key=f"importance_{flow}",
+                          format_func=lambda c: "I am not sure: ask me three questions" if c == questions else c,
+                          help="The data set has no information about the machines, so you choose it.")
+    if choice == questions:
+        columns = st.columns(3)
+        given = {name: column.selectbox(text, tuple(HARM), key=f"harm_{name}_{flow}") for column, (name, text) in zip(columns, QUESTIONS.items())}
+        found = importance_from_harm(**given)
+        choice = found["importance"]
+        st.caption(f"Importance: **{choice}**, because of {found['because_of']}. The highest of the three counts, as in the US standard FIPS 200.")
     result = organisational_priority(report["severity"]["severity"], None if choice == "not given" else choice)
     st.markdown(f"#### Priority for your organisation: {ui.badge(result['priority'])}", unsafe_allow_html=True)
     st.caption(f"{result['explanation']} {PRIORITY_TESTED}")
@@ -673,7 +729,8 @@ MARKS = {  # the verifier's advisory flags about one statement, in words for the
     "field_not_in_cited_evidence": "names a field that its lines do not show", "value_not_in_cited_evidence": "gives a number that its lines do not show",
     "category_not_in_cited_evidence": "names an attack type that its lines do not show", "technique_not_in_cited_evidence": "names a technique that its lines do not show",
     "indicator_not_in_cited_evidence": "names an address or a hash that its lines do not show", "timestamp_not_in_cited_evidence": "gives a time that its lines do not show",
-    "weak_support_by_entailment": "may not follow from its lines", "no_reason_in_cited_evidence": "its lines give no reason for this step", "possible_source_outcome_contradiction": "may contradict its lines",
+    "weak_support_by_entailment": "may not follow from its lines", "second_reader_says_no": "a second reading found that its lines do not support it",
+    "no_reason_in_cited_evidence": "its lines give no reason for this step", "possible_source_outcome_contradiction": "may contradict its lines",
     "absence_claim_requires_human_review": "says that something is missing", "causal_claim_requires_human_review": "claims a cause",
     "absolute_claim_requires_human_review": "sounds certain", "instruction_like_text_requires_review": "reads like an instruction"}
 
@@ -724,6 +781,11 @@ def _render_generation(report: dict) -> None:
     if (generation.get("verifier") or {}).get("entailment_check") == "MODEL_NOT_ON_THIS_COMPUTER":
         st.caption("The model that checks whether a claim follows from its lines is not on this computer, so this check was skipped. "
                    "`python -m src.ai.entailment_check` downloads it once (about 700 MB).")
+    second = (generation.get("verifier") or {}).get("second_reader")
+    if second == "DONE":
+        st.caption("Gemini read each statement again in a second request that showed only the statement and its evidence lines. Recommended steps are not read again.")
+    elif second:
+        st.caption(f"The second reading of the statements did not work ({second}), so only the other checks were made.")
     if data.get("mitre_mappings"):
         st.markdown("**Model-proposed ATT&CK mappings (from retrieved candidates only)**")
         st.dataframe(pd.DataFrame(data["mitre_mappings"]).astype(str), hide_index=True, width="stretch")
@@ -755,7 +817,8 @@ def _analysis_mode_selector() -> tuple[str, bool]:
     if mode == MODE_GEMINI:
         st.info(
             "Gemini analysis sends this flow's feature values (evidence card) and the retrieved "
-            "ATT&CK candidates to Google's Gemini API. It may incur API charges. Batch triage "
+            "ATT&CK candidates to Google's Gemini API. A second request sends the statements and their "
+            "evidence lines again, to check them. It may incur API charges. Batch triage "
             f"always runs offline. Session limit: {SESSION_GEMINI_CALL_LIMIT} calls."
         )
         consent = st.checkbox("I approve sending this flow to the Gemini API", key="flow_gemini_consent")

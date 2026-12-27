@@ -228,6 +228,14 @@ class AppPages(unittest.TestCase):
 
     def test_checks_added_after_the_review_are_shown(self):
         blocks = (("Classification", "Would port numbers help the small categories?", "results/minority_ports_v1/summary.json"),
+                  ("Classification", "Did using the test file for three decisions help the score?", "results/clean_choice_v1/test_score.json"),
+                  ("Classification", "All names that fit, instead of one", "results/all_names_v1/test_report.json"),
+                  ("Severity", "A priority table learned from these cases", "results/learned_priority_v1/summary.json"),
+                  ("ATT&CK", "Techniques that got a new number: where the search helps Gemini", "results/rag_known_techniques_v1/summary.json"),
+                  ("Gemini", "A second reader for Gemini's statements", "results/second_reader_v1/summary.json"),
+                  ("Gemini", "Orders to an AI, planted in the logs", "results/search_injection_v2/summary.json"),
+                  ("Analysts", "Do the results depend on one reviewer?", "results/one_reviewer_check_v1/summary.json"),
+                  ("Other networks", "A new network without any attack labels", "results/normal_only_v1/test.json"),
                   ("Severity", "Compared with established ways of rating alerts", "results/severity_established_v1/summary.json"),
                   ("Severity", "Signs that an attack succeeded", "results/success_signs_v1/summary.json"),
                   ("Severity", "Round 4: does the rule for Critical hold on new alerts?", "results/human_study_v1/severity_round4/summary.json"),
@@ -335,8 +343,8 @@ class AppPages(unittest.TestCase):
         app.selectbox(key="importance_").set_value("Low").run()
         self.assertClean(app)
         text = " ".join([m.value for m in app.markdown] + [c.value for c in app.caption])
-        self.assertIn("Flow severity Critical; the target's importance is Low, which gives one level lower.", text)
-        self.assertIn("Tested once with two reviewers on 48 cases", text)
+        self.assertIn("Flow severity Critical; the target's importance is Low, which gives 2 levels lower.", text)
+        self.assertIn("in 38 and 40 of 48 cases; the earlier table, set by hand, in 26 and 24", text)
 
     def test_closing_an_attack_needs_a_reason_and_is_saved(self):
         app = self.flow_app(flows(["tcp"], ["DoS"]))
@@ -386,13 +394,44 @@ class AppPages(unittest.TestCase):
             view._load_network_check = lambda: (SimpleNamespace(unfamiliar=lambda f: np.full(len(f), st.session_state["odd"])), {"file_share": 0.3, "file_at_least": 3})
             st.session_state["foreign"] = view._render_network_check(st.session_state["frame"])
 
-        for odd, rows, errors, captions in ((True, 4, 1, 1), (False, 4, 0, 1), (True, 2, 0, 0)):
+        for odd, rows, errors, captions in ((True, 4, 1, 2), (False, 4, 0, 1), (True, 2, 0, 0)):
             app = AppTest.from_function(page, default_timeout=60)
             app.session_state["odd"], app.session_state["frame"] = odd, flows(["tcp"] * rows, ["DoS"] * rows)
             app.run()
             self.assertClean(app)
             self.assertEqual((len(app.error), len(app.caption)), (errors, captions))
             self.assertEqual(app.session_state["foreign"], errors == 1)
+
+    def test_ordinary_traffic_puts_the_unusual_flows_first(self):
+        def page():
+            import io
+            from unittest import mock
+
+            import numpy as np
+            import pandas as pd
+            import streamlit as st
+
+            from app.views import network_flow_view as view
+
+            rows = st.session_state["rows"]
+            flows = pd.DataFrame({"proto": "tcp", "dur": np.linspace(.1, 2, rows), "spkts": 10, "dpkts": 9, "sbytes": np.arange(rows) + 500, "dbytes": 4000})
+            file = io.BytesIO(flows.to_csv(index=False).encode())
+            file.size = len(file.getvalue())
+            alerts = pd.concat([flows.head(3), flows.head(1).assign(sbytes=9e8, spkts=1e6)], ignore_index=True)
+            with mock.patch.object(view.ordinary_traffic, "ready", lambda: True), mock.patch.object(view.st, "file_uploader", lambda *a, **k: file), \
+                    mock.patch.object(view.ordinary_traffic, "how_unusual", lambda ordinary, part: ((part["sbytes"] > 1e8).to_numpy(float), 0.5)):
+                view._render_ordinary_traffic(alerts)
+
+        for rows, errors in ((600, 0), (50, 1)):
+            app = AppTest.from_function(page, default_timeout=60)
+            app.session_state["rows"] = rows
+            app.run()
+            app.button(key="ordinary_button").click().run()
+            self.assertClean(app)
+            self.assertEqual((len(app.error), len(app.success)), (errors, 1 - errors))
+            if not errors:
+                self.assertEqual(app.dataframe[0].value["row"].tolist()[0], 4)  # the odd flow is the fourth of the file
+                self.assertIn("1 of 4 flows stand out", app.success[0].value)
 
     def test_the_warning_reaches_the_pipeline(self):
         said = lambda: " ".join(m.value for m in [*app.markdown, *app.warning, *app.info, *app.error, *app.caption, *app.success])  # noqa: E731

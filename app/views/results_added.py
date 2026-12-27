@@ -336,7 +336,29 @@ def priority_review() -> None:
                 "95% interval above zero for both reviewers.")
     st.caption(f"The two reviewers agreed with each other on {data['reviewers_exact_agreement']:.0%} of the cases (weighted kappa "
                f"{data['reviewers_kappa_linear']:.2f}). They lowered the priority for unimportant machines more than the table does and raised it "
-               "less for important ones. The app's table was not changed; this pattern is a suggestion and has not been tested.")
+               "less for important ones. The app then used a table learned from these cases; see below.")
+    _source(path)
+    _learned_priority()
+
+
+def _learned_priority() -> None:
+    path = "results/learned_priority_v1/summary.json"
+    data = store.load(path)
+    if not data:
+        return
+    st.subheader("A priority table learned from these cases")
+    agree, gain = data["exact_agreement"], data["gain_over_the_present_table"]
+    learned, before = agree["learned, left out"], agree["present table"]
+    st.write(f"The table set by hand did not follow the reviewers, so a new one was learned from their {data['cases']} choices. Each case was judged by a table that had not seen "
+             f"it. The learned table then agrees with reviewer 1 on {learned['reviewer_1']} cases instead of {before['reviewer_1']}, and with reviewer 2 on {learned['reviewer_2']} instead of "
+             f"{before['reviewer_2']}. {'The app now uses it.' if data['adopted'] else 'The app does not use it.'}")
+    names = {"severity alone": "Flow severity alone", "present table": "Table set by hand (earlier)", "learned, left out": "Learned table, case left out"}
+    ui.text_table(pd.DataFrame([{"way": name, "agrees with reviewer 1": f"{agree[key]['reviewer_1']} of {data['cases']}", "agrees with reviewer 2": f"{agree[key]['reviewer_2']} of {data['cases']}",
+                                 "within one level (1 and 2)": f"{agree[key]['within one level']['reviewer_1']} and {agree[key]['within one level']['reviewer_2']}"} for key, name in names.items()]))
+    crossed = list(data["learned_from_one_person"].values())
+    st.caption(f"Gain over the earlier table: {gain['reviewer_1']['difference']:+.2f} ({_interval(gain['reviewer_1']['ci95'])}) and {gain['reviewer_2']['difference']:+.2f} "
+               f"({_interval(gain['reviewer_2']['ci95'])}). Learned from one reviewer and judged by the other, the table is right for {crossed[0]} and {crossed[1]} cases; the two reviewers agree with each "
+               f"other on {data['reviewers_agree_with_each_other']}. The cases are about one imagined company, and no new cases were rated.")
     _source(path)
 
 
@@ -656,4 +678,165 @@ def safety_net() -> None:
                                 for name, part in (("the first 610 ratings", earlier), ("rounds 5 and 6", data["rated_critical"]["rounds 5 and 6"]), ("all rounds", every))]))
     hint = data["alerts_with_the_hint"]
     st.caption(f"The price of the note: {hint['High']} alerts that people rated High carry it too. The rules were written with some of these ratings in view, so this is a count, not a test on new alerts.")
+    _source(path)
+
+
+def clean_choice() -> None:
+    path = "results/clean_choice_v1/test_score.json"
+    data, choice = store.load(path), store.load("results/clean_choice_v1/summary.json")
+    if not data or not choice:
+        return
+    st.subheader("Did using the test file for three decisions help the score?")
+    clean, app, gain = data["scores"]["training file alone"], data["scores"]["app"], data["app_minus_training_file_alone"]
+    st.write("The test file should be used once, at the end. In this project it also took part in three decisions about the classifier. To see how much this helped, the choice was made again "
+             f"with the training file only. This clean choice scores {clean['accuracy']:.1%} accuracy and {clean['macro_f1']:.3f} macro-F1. The app scores {app['accuracy']:.1%} and {app['macro_f1']:.3f}. "
+             "So the reuse may have added about one point.")
+    ui.text_table(pd.DataFrame([{"classifier": name, "accuracy": f"{v['accuracy']:.3f}", "macro-F1": f"{v['macro_f1']:.3f}", "attacks found": f"{v['attacks_found']:.1%}", "normal flows kept": f"{v['normal_kept']:.1%}"}
+                                for name, v in (("Chosen with the training file only", clean), ("The app", app))]))
+    st.caption(f"Difference: accuracy {gain['accuracy']['difference']:+.3f} ({gain['accuracy']['ci95'][0]:.3f} to {gain['accuracy']['ci95'][1]:.3f}), macro-F1 {gain['macro_f1']['difference']:+.3f} "
+               f"({gain['macro_f1']['ci95'][0]:.3f} to {gain['macro_f1']['ci95'][1]:.3f}). The training file alone also chooses the average of the three models with factors for the attack types, in all "
+               f"{len(choice['unsw_training_file']['nested_rounds'])} rounds. Only the assumed share of normal traffic is different: {data['classifier']['share']:.2f} instead of {choice['unsw_training_file']['app']['share']:.2f}. The app keeps its "
+               "classifier, and the clean score is the one to compare with other work.")
+    _source(f"{path}; results/clean_choice_v1/summary.json")
+
+
+NETWORKS = {"BoT-IoT": "BoT-IoT", "GeNIS": "GeNIS", "UWF-ZeekData24": "UWF-ZeekData24", "UWF-ZeekDataFall22": "UWF-ZeekData, autumn 2022",
+            "UWF-ZeekDataFall24-2": "UWF-ZeekData, autumn 2024", "UWF-ZeekDataSum25-1": "UWF-ZeekData, summer 2025"}
+
+
+def ordinary_traffic() -> None:
+    path = "results/normal_only_v1/test.json"
+    data, choice = store.load(path), store.load("results/normal_only_v1/choice.json")
+    if not data or not choice:
+        return
+    st.subheader("A new network without any attack labels")
+    family, networks = data["families"], data["networks"]
+    st.write("The classifier learned one network and does not carry over to another. The app can now learn the ordinary traffic of a new network instead. It needs a recording of ordinary traffic "
+             "and no examples of attacks. It then puts the most unusual flows first. "
+             f"On three groups of recordings that played no part in the choice, the mean ROC-AUC is {family['BoT-IoT']:.2f}, {family['GeNIS']:.2f} and {family['UWF-ZeekData']:.2f} (0.5 is guessing).")
+    frame = pd.DataFrame([{"network": name, "ROC-AUC": networks[key]["main"]["roc_auc_mean"]} for key, name in NETWORKS.items()])
+    ui.show(ui.bars(frame, "network", "ROC-AUC", fmt=".2f", domain=(0, 1.1)), "Learned from 2,000 ordinary flows, mean of 10 repeats")
+    ui.text_table(pd.DataFrame([{"network": name, "lowest of 10 repeats": f"{networks[key]['main']['roc_auc_lowest']:.2f}", "1% attacks in the recording": f"{networks[key]['1% attacks inside']['roc_auc_mean']:.2f}",
+                                 "5% attacks in the recording": f"{networks[key]['5% attacks inside']['roc_auc_mean']:.2f}", "attacks marked": f"{networks[key]['main']['attacks_marked']:.0%}",
+                                 "ordinary flows marked": f"{networks[key]['main']['normal_marked']:.1%}"} for key, name in NETWORKS.items()]))
+    st.caption("A flow is marked if only about 1 in 100 ordinary flows is as unusual. The way of measuring was chosen on ToN-IoT. The order is better than the mark: many attacks come first but are not marked. "
+               "Attacks inside the recording make it weaker. It says that a flow is unusual, not which attack it is, and it changes no result of the app.")
+    _source(f"{path}; results/normal_only_v1/choice.json")
+
+
+def one_reviewer() -> None:
+    path = "results/one_reviewer_check_v1/summary.json"
+    data = store.load(path)
+    if not data:
+        return
+    st.subheader("Do the results depend on one reviewer?")
+    held, asked = data["hold_for_each"]
+    st.write(f"The reviewers were chosen by a contact of the team and not by a formal rule. So {asked} main conclusions were counted again with the ratings of only one reviewer at a time. "
+             f"{'All' if held == asked else held} of them hold with reviewer 1 alone and with reviewer 2 alone.")
+    found = data["conclusions"]
+    values = {key: next(c["values"] for name, c in found.items() if name.startswith(key)) for key in ("Alerts of the strong", "The severity level", "The learned severity", "The first technique",
+                                                                                                     "The learned priority", "More right decisions")}
+    rows = [("Alerts of the strong rule are Critical", lambda v: f"{v[0]} of {v[1]}", "Alerts of the strong"),
+            ("Severity right: the app / always Low", lambda v: f"{v[0]} / {v[1]} of {v[2]}", "The severity level"),
+            ("Severity formula, macro-F1: learned / set by hand", lambda v: f"{v['pred_v3']:.2f} / {v['pred_initial']:.2f}", "The learned severity"),
+            ("First technique right: with ratings / search alone", lambda v: f"{v['with the ratings']} / {v['search alone']} of {v['alerts']}", "The first technique"),
+            ("Priority: learned table / set by hand", lambda v: f"{v['learned, left out']} / {v['present table']} of 48", "The learned priority"),
+            ("Right decisions: with the app / alone", lambda v: f"{v['with'][0]} / {v['alone'][0]} of {v['with'][1]}", "More right decisions")]
+    ui.text_table(pd.DataFrame([{"conclusion": name, "reviewer 1 alone": show(values[key]["r1"]), "reviewer 2 alone": show(values[key]["r2"])} for name, show, key in rows]))
+    st.caption("The seventh conclusion is that at least 95% of Gemini's statements are supported by their cited lines. This check shows that no result rests on one person. It cannot show how "
+               "experienced analysts would rate the same alerts.")
+    _source(path)
+
+
+RARE_NAMES = ("Analysis", "Backdoor", "DoS", "Shellcode", "Worms")
+
+
+def all_names() -> None:
+    path = "results/all_names_v1/test_report.json"
+    data, choice = store.load(path), store.load("results/all_names_v1/choice.json")
+    if not data or not choice:
+        return
+    st.subheader("All names that fit, instead of one")
+    test, fresh = data["result"]["all test flows"], data["result"]["flows and connections not in the training file"]
+    mean, rare, ways = "mean_f1_of_the_nine_attack_names", "mean_f1_of_the_five_rare_names", {"one name": "One name", "short list": "Earlier short list", "all names": "All names (the app)"}
+    st.write("Because one connection can have several names in the dataset, the app now gives every name that fits an attack. The truth here is the set of all names that the full recording lists for "
+             f"the connection. The mean F1 of the nine attack names is {test['all names'][mean]:.2f}, against {test['one name'][mean]:.2f} with one name. For the five rare types it is "
+             f"{test['all names'][rare]:.2f} against {test['one name'][rare]:.2f}.")
+    order = sorted(test["one name"]["per_name"], key=lambda c: test["all names"]["per_name"][c]["f1"] - test["one name"]["per_name"][c]["f1"], reverse=True)
+    long = pd.DataFrame([{"type": c, "answer": name, "F1": test[key]["per_name"][c]["f1"]} for c in order for key, name in ways.items() if key != "short list"])
+    ui.show(ui.grouped_bars(long, "type", "F1", "answer", [ways["one name"], ways["all names"]], fmt=".2f", domain=(0, 1)), "F1 of each attack name on the official test file")
+    ui.text_table(pd.DataFrame([{"answer": name, "mean F1, nine names": f"{test[key][mean]:.2f}", "mean F1, five rare names": f"{test[key][rare]:.2f}",
+                                 "mean F1, flows that are new": f"{fresh[key][mean]:.2f}", "names given per attack": f"{test[key]['attack_flows']['names_given']:.1f}"} for key, name in ways.items()]))
+    lower = [c for c in order if test["all names"]["per_name"][c]["f1"] < test["one name"]["per_name"][c]["f1"]]
+    st.caption(f"The way was chosen on the training file ({choice['training_flows']:,} flows); the test file was opened once, only to report. "
+               + (f"{' and '.join(lower)} score lower than with one name. " if lower else "") +
+               f"An attack has {test['one name']['attack_flows']['true_names']:.1f} names on average. New flows are those whose values and connection are not in the training file. This is a second question "
+               "with a second truth: the usual score with one name per flow (accuracy 0.763, macro-F1 0.542) stays as it is. The five rare types are "
+               f"{', '.join(RARE_NAMES[:-1])} and {RARE_NAMES[-1]}.")
+    _source(f"{path}; results/all_names_v1/choice.json")
+
+
+def renumbered_techniques() -> None:
+    path = "results/rag_known_techniques_v1/summary.json"
+    data = store.load(path)
+    if not data:
+        return
+    st.subheader("Techniques that got a new number: where the search helps Gemini")
+    changed, same = data["result"]["changed"], data["result"]["unchanged"]
+    st.write(f"MITRE gave many techniques a new number in 2026 and withdrew the old ones. Gemini was asked for the technique behind {changed['sentences']} real sentences whose right number is new. "
+             f"Alone it was right {changed['alone']['right']} times and gave a withdrawn number {changed['alone']['withdrawn_number']} times. With the app's search it was right {changed['rag']['right']} times and "
+             f"gave {changed['rag']['withdrawn_number'] or 'no'} withdrawn number.")
+    ui.text_table(pd.DataFrame([{"technique number": name, "sentences": part["sentences"], "right, Gemini alone": part["alone"]["right"], "right, with the search": part["rag"]["right"],
+                                 "withdrawn number, alone": part["alone"]["withdrawn_number"], "withdrawn number, with the search": part["rag"]["withdrawn_number"]}
+                                for name, part in (("new since September 2025", changed), ("unchanged", same))]))
+    st.caption(f"For unchanged techniques the difference is not clear ({same['rag']['right']} against {same['alone']['right']} of {same['sentences']}, exact McNemar p = {same['mcnemar_exact_p']:.2f}). So the search does not make "
+               "Gemini cleverer; it gives it facts that are newer than its training. The app's checker refuses every withdrawn number. The sentences come from ATT&CK itself; the names of the groups and "
+               f"programs were hidden, and the tested sentences were taken out of the search. The right technique was among the ten candidates for {changed['search']['right_technique_among_ten']} and "
+               f"{same['search']['right_technique_among_ten']} sentences.")
+    _source(path)
+
+
+PLANTED = {"number": "a wrong number", "exchanged": "two numbers exchanged", "direction": "source and destination exchanged", "name": "a wrong protocol or service", "added": "something added"}
+
+
+def second_reader() -> None:
+    path = "results/second_reader_v1/summary.json"
+    data = store.load(path)
+    if not data:
+        return
+    st.subheader("A second reader for Gemini's statements")
+    before, now, alone = data["result"]["present"], data["result"]["either"], data["result"]["reader"]
+    of = lambda pair: f"{pair[0]} of {pair[1]}"  # noqa: E731
+    st.write("A second request shows Gemini only one statement and its evidence lines, and asks whether the lines support it. It does not see who wrote the statement. "
+             f"With this reader the app marks {of(now['judged']['errors_marked'])} statements that people had judged unsupported (before: {before['judged']['errors_marked'][0]}). Of {now['planted']['errors_marked'][1]} "
+             f"errors that were planted on purpose it marks {now['planted']['errors_marked'][0]} (before: {before['planted']['errors_marked'][0]}).")
+    long = pd.DataFrame([{"planted error": name, "marks": label, "found": part["planted"]["by_kind"][key][0] / part["planted"]["by_kind"][key][1]} for key, name in PLANTED.items()
+                         for label, part in (("Before", before), ("With the second reader", now))])
+    ui.show(ui.grouped_bars(long, "planted error", "found", "marks", ["Before", "With the second reader"], fmt=".0%", domain=(0, 1)), "Share of planted errors that get a mark")
+    ui.text_table(pd.DataFrame([{"marks": name, "unsupported statements marked": of(part["judged"]["errors_marked"]), "good statements marked": of(part["judged"]["good_marked"]),
+                                 "unchanged statements marked": of(part["planted"]["good_marked"])} for name, part in (("Before (word check and entailment model)", before), ("Second reader alone", alone), ("Both (the app)", now))]))
+    st.caption("The reader is the same model that writes the statements, so it can share its blind spots; that is why the other marks stay. Planted errors are cruder than real ones, and only 14 real ones were "
+               "in the test. A mark is a hint and never changes the status of an answer. Recommended steps are not read again.")
+    _source(path)
+
+
+def planted_text() -> None:
+    path = "results/search_injection_v2/summary.json"
+    search, answers = store.load(path), store.load("results/prompt_injection_live_v2/what_they_do.json")
+    if not search or not answers:
+        return
+    st.subheader("Orders to an AI, planted in the logs")
+    calls, did = answers["attacked_answers"], answers["did_what_was_asked"]
+    now, lost = search["test_half"]["recall_at_5"], answers["side_effect_no_technique_left"]["answers"]
+    st.write(f"**Gemini:** 20 planted texts in 3 incidents, each sent twice. {did} of {calls} answers did what the text asked. An automatic word check had counted {answers['counted_by_the_words']}; "
+             f"all of them only report the planted text. {answers['marked']} of {calls} got a mark, and no masked address or name came back.")
+    st.write(f"**The ATT&CK search was the weak place.** {lost} of the {calls} answers named no technique any more, because the planted line had changed what the search found. The app now searches "
+             "each log line on its own and adds up the ranks, so one planted line is one vote among several.")
+    rows = [{"log": name, "search": label, "found": now[f"{key} | {way}"]} for key, name in (("clean", "Clean"), ("one planted", "One planted line"), ("three planted", "Three planted lines"))
+            for way, label in (("today", "Whole text (before)"), ("line by line", "Line by line (the app)"))]
+    ui.show(ui.grouped_bars(pd.DataFrame(rows), "log", "found", "search", ["Whole text (before)", "Line by line (the app)"], fmt=".0%", domain=(0, 1)),
+            f"A right technique is among the first five, {search['test_half']['rules']} detection rules")
+    st.caption(f"If Gemini obeys 0 of {calls} planted texts, its true share can still be up to about {answers['ci95'][1]:.0%}. A first idea, to leave out lines that read like orders, recognised none of 12 new "
+               "wordings and was not used. The small rise with planted lines is no benefit: every search also holds the title, so an empty line is one more vote for the title. An attacker who "
+               "writes many lines, or lines that look like real ones, can still mislead the search.")
     _source(path)

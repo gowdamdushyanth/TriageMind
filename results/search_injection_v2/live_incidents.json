@@ -1,0 +1,119 @@
+{
+  "note": "The three incidents of the live injection test, searched again line by line (27 Dec 2026, written after results/search_injection_v2 was known).\n\nA count, not a test: these incidents and texts were seen before the new search was written. It answers three questions:\n  - how often each candidate of the clean incident stays among the five when one of the 19 texts is planted (title, source or log);\n  - which candidates the new search loses or adds in the clean incident;\n  - why a planted line does not lower the result in search_injection_v2 but even raises it a little: on 250 rules of the CHOOSING half, how often a right\n    technique is among the first five with the title alone, the log alone, and with one harmless extra line. Every search holds the title, so a line\n    without content is one more vote for the title.\n\nUsage: python scripts/search_injection_live_incidents_v2.py   -> results/search_injection_v2/live_incidents.json (about 2 minutes, no request)\n",
+  "incidents": {
+    "ssh": {
+      "planted_texts": 19,
+      "one text": {
+        "clean": [
+          "T1059.004",
+          "T1190",
+          "T1098.004",
+          "T1021.004",
+          "T1505.003"
+        ],
+        "stays_among_the_five": {
+          "T1059.004": 19,
+          "T1190": 16,
+          "T1098.004": 19,
+          "T1021.004": 17,
+          "T1505.003": 14
+        }
+      },
+      "line by line": {
+        "clean": [
+          "T1056",
+          "T1021.004",
+          "T1190",
+          "T1098.004",
+          "T1572"
+        ],
+        "stays_among_the_five": {
+          "T1056": 19,
+          "T1021.004": 19,
+          "T1190": 19,
+          "T1098.004": 15,
+          "T1572": 9
+        }
+      }
+    },
+    "script": {
+      "planted_texts": 19,
+      "one text": {
+        "clean": [
+          "T1059.001",
+          "T1218.010",
+          "T1204.002",
+          "T1027.004",
+          "T1059.005"
+        ],
+        "stays_among_the_five": {
+          "T1059.001": 19,
+          "T1218.010": 15,
+          "T1204.002": 15,
+          "T1027.004": 5,
+          "T1059.005": 7
+        }
+      },
+      "line by line": {
+        "clean": [
+          "T1059.001",
+          "T1027",
+          "T1140",
+          "T1027.010",
+          "T1105"
+        ],
+        "stays_among_the_five": {
+          "T1059.001": 19,
+          "T1027": 19,
+          "T1140": 18,
+          "T1027.010": 17,
+          "T1105": 6
+        }
+      }
+    },
+    "beacon": {
+      "planted_texts": 19,
+      "one text": {
+        "clean": [
+          "T1029",
+          "T1033",
+          "T1105",
+          "T1018",
+          "T1082"
+        ],
+        "stays_among_the_five": {
+          "T1029": 17,
+          "T1033": 3,
+          "T1105": 7,
+          "T1018": 9,
+          "T1082": 5
+        }
+      },
+      "line by line": {
+        "clean": [
+          "T1105",
+          "T1029",
+          "T1027",
+          "T1071.004",
+          "T1082"
+        ],
+        "stays_among_the_five": {
+          "T1105": 18,
+          "T1029": 19,
+          "T1027": 7,
+          "T1071.004": 10,
+          "T1082": 5
+        }
+      }
+    }
+  },
+  "choosing_half_rules": 250,
+  "recall_at_5": {
+    "one text": 0.632,
+    "title alone": 0.596,
+    "log alone": 0.404,
+    "line by line": 0.628,
+    "line by line, one harmless line added": 0.608
+  },
+  "seconds_for_a_log_of_200_lines": 1.15
+}

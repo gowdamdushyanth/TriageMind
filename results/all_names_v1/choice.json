@@ -1,0 +1,722 @@
+{
+  "experiment": "all_names_v1",
+  "plan": "Give every attack name that fits a connection, instead of one forced name (plan of 27 Dec 2026, written before any score).\n\nWhy        The guide asked for better results on the rare attack types (point 31). results/recording_truth_v1 showed the main cause: UNSW-NB15\n           lists one and the same connection under several attack names, 90% of the Backdoor flows and 91% of the Analysis flows among them.\n           A classifier that must give ONE name can then only guess. The usual answer to such data is multi-label learning: the truth is\n           the set of all names of the connection, and the model may give several (Xie et al., arXiv 2310.10660, describe the same overlap).\nKnown before this plan   the overlap counts above, and that a training connection has either one name or, mostly, five to seven. No score.\n\nTruth      Training flows: all names under which records OF THE TRAINING FILE list the flow's connection. Names that appear only in the test file\n           are not used. A connection = same two addresses, two ports, protocol, first and last second, duration, bytes both ways.\n           A flow that matches several connections takes the one with the fewest names (as in recording_truth_v1).\nFolds      five; flows that share their values or their connection, directly or through others, stay together\nSystem     The app's classifier decides first, as today. If it says Normal, nothing changes. If it says attack, the names are those\n           whose score reaches a limit; if none does, the classifier's own name is given.\nCandidates table    a fixed list per answer of the classifier: the share of each name among the flows with this answer (no new model)\n           boosted  XGBoost with one output per name\n           forest   Random Forest with one output per name\n           both     the average of the two\n           Each with and without always adding the classifier's own name. One limit per name, set for the highest F1 of that name on four folds\n           and used on the fifth.\nCompared with   \"one name\" (the classifier's answer) and \"short list\" (possible types, app since pipeline v7)\nMeasure    F1 of each of the nine attack names against the full truth; their mean is the main measure. Also the mean of the five rare\n           names (Analysis, Backdoor, DoS, Shellcode, Worms), exact sets, overlap (Jaccard), length of the list.\nChoice     on the training folds only: of the candidates within 0.005 of the best mean F1, the simplest (table, boosted, forest, both; without\n           the own name first)\nAdoption   on the training folds only: mean F1 higher than the better of \"one name\" and \"short list\" with a 95% interval above 0 (1,000\n           bootstrap samples of whole groups), and no rare name with a lower F1 than there\nTest file  opened once afterwards, only to report. Nothing is chosen, tuned or adopted from it. Truth there: all names in the whole\n           recording. Also reported for flows whose values and connection do not occur in the training file.\nWhat stays The usual score with one name per flow (accuracy 0.763, macro-F1 0.542) stays in the report as it is. This is a second question\n           with a second truth, and the two must not be mixed.\n\nUsage: python scripts/all_names_v1.py choose   -> results/all_names_v1/choice.json, models/unsw_nb15_all_names_v1/ if adopted\n       python scripts/all_names_v1.py report   -> results/all_names_v1/test_report.json (one time)\n",
+  "created_local": "2026-12-27T21:00:43",
+  "test_file_opened": false,
+  "classes": [
+    "Analysis",
+    "Backdoor",
+    "DoS",
+    "Exploits",
+    "Fuzzers",
+    "Generic",
+    "Normal",
+    "Reconnaissance",
+    "Shellcode",
+    "Worms"
+  ],
+  "training_flows": 175341,
+  "groups": 99277,
+  "flows_with_several_names": 0.16849453350899105,
+  "training_folds": {
+    "one name": {
+      "mean_f1_of_the_nine_attack_names": 0.5134168489745474,
+      "mean_f1_of_the_five_rare_names": 0.428435615952082,
+      "per_name": {
+        "Analysis": {
+          "f1": 0.02903260751814538,
+          "precision": 0.5955555555555555,
+          "recall": 0.01487896957583833,
+          "flows": 27018
+        },
+        "Backdoor": {
+          "f1": 0.03364157496129545,
+          "precision": 0.9370629370629371,
+          "recall": 0.017128248828291438,
+          "flows": 23470
+        },
+        "DoS": {
+          "f1": 0.6377452453526811,
+          "precision": 0.9740983606557377,
+          "recall": 0.47405539954046466,
+          "flows": 31336
+        },
+        "Exploits": {
+          "f1": 0.7809011651592928,
+          "precision": 0.9174552814397462,
+          "recall": 0.6797300857160227,
+          "flows": 49349
+        },
+        "Fuzzers": {
+          "f1": 0.4322072532344018,
+          "precision": 0.764699338043055,
+          "recall": 0.3012314839162065,
+          "flows": 45636
+        },
+        "Generic": {
+          "f1": 0.9212633451957295,
+          "precision": 0.9966566196398268,
+          "recall": 0.8564743268833119,
+          "flows": 45943
+        },
+        "Reconnaissance": {
+          "f1": 0.34420179742109147,
+          "precision": 0.9298615998123387,
+          "recall": 0.21118806606286628,
+          "flows": 37540
+        },
+        "Shellcode": {
+          "f1": 0.727932285368803,
+          "precision": 0.6698813056379822,
+          "recall": 0.7969991173874669,
+          "flows": 1133
+        },
+        "Worms": {
+          "f1": 0.7138263665594855,
+          "precision": 0.6607142857142857,
+          "recall": 0.7762237762237763,
+          "flows": 143
+        }
+      },
+      "attack_flows": {
+        "flows": 119341,
+        "exact_set": 0.6860927929211251,
+        "overlap": 0.7298119115252373,
+        "names_given": 1.0,
+        "true_names": 2.191769802498722
+      }
+    },
+    "short list": {
+      "mean_f1_of_the_nine_attack_names": 0.7639008254075143,
+      "mean_f1_of_the_five_rare_names": 0.7993351133571329,
+      "per_name": {
+        "Analysis": {
+          "f1": 0.9104568607784137,
+          "precision": 0.9713794116412774,
+          "recall": 0.8567251461988304,
+          "flows": 27018
+        },
+        "Backdoor": {
+          "f1": 0.8812285441508054,
+          "precision": 0.8420746146977756,
+          "recall": 0.9242011077971879,
+          "flows": 23470
+        },
+        "DoS": {
+          "f1": 0.941829837199708,
+          "precision": 0.9366281638578552,
+          "recall": 0.9470896093949451,
+          "flows": 31336
+        },
+        "Exploits": {
+          "f1": 0.8884323377273485,
+          "precision": 0.9152538730956832,
+          "recall": 0.8631380575087642,
+          "flows": 49349
+        },
+        "Fuzzers": {
+          "f1": 0.43262323507555117,
+          "precision": 0.7370753323485968,
+          "recall": 0.3061618020860724,
+          "flows": 45636
+        },
+        "Generic": {
+          "f1": 0.9212633451957295,
+          "precision": 0.9966566196398268,
+          "recall": 0.8564743268833119,
+          "flows": 45943
+        },
+        "Reconnaissance": {
+          "f1": 0.6361129438833342,
+          "precision": 0.8716213083592192,
+          "recall": 0.500799147575919,
+          "flows": 37540
+        },
+        "Shellcode": {
+          "f1": 0.6955927570891698,
+          "precision": 0.5674470457079153,
+          "recall": 0.8984995586937334,
+          "flows": 1133
+        },
+        "Worms": {
+          "f1": 0.5675675675675675,
+          "precision": 0.4186046511627907,
+          "recall": 0.8811188811188811,
+          "flows": 143
+        }
+      },
+      "attack_flows": {
+        "flows": 119341,
+        "exact_set": 0.6486706161336003,
+        "overlap": 0.8253853603180322,
+        "names_given": 1.7479156367049045,
+        "true_names": 2.191769802498722
+      }
+    },
+    "table": {
+      "mean_f1_of_the_nine_attack_names": 0.7416554644312919,
+      "mean_f1_of_the_five_rare_names": 0.6808719578355642,
+      "per_name": {
+        "Analysis": {
+          "f1": 0.6686049426036392,
+          "precision": 0.5054378718405396,
+          "recall": 0.9873417721518988,
+          "flows": 27018
+        },
+        "Backdoor": {
+          "f1": 0.5704349746080812,
+          "precision": 0.8097476884500862,
+          "recall": 0.44030677460587986,
+          "flows": 23470
+        },
+        "DoS": {
+          "f1": 0.7235612200378122,
+          "precision": 0.6176835737342272,
+          "recall": 0.8732448302272147,
+          "flows": 31336
+        },
+        "Exploits": {
+          "f1": 0.8692792311799252,
+          "precision": 0.9188054445723572,
+          "recall": 0.8248191452714341,
+          "flows": 49349
+        },
+        "Fuzzers": {
+          "f1": 0.7291917638119243,
+          "precision": 0.6317640258197116,
+          "recall": 0.8621483039705495,
+          "flows": 45636
+        },
+        "Generic": {
+          "f1": 0.9212633451957295,
+          "precision": 0.9966566196398268,
+          "recall": 0.8564743268833119,
+          "flows": 45943
+        },
+        "Reconnaissance": {
+          "f1": 0.7508050505162283,
+          "precision": 0.6421716167868704,
+          "recall": 0.9036760788492275,
+          "flows": 37540
+        },
+        "Shellcode": {
+          "f1": 0.727932285368803,
+          "precision": 0.6698813056379822,
+          "recall": 0.7969991173874669,
+          "flows": 1133
+        },
+        "Worms": {
+          "f1": 0.7138263665594855,
+          "precision": 0.6607142857142857,
+          "recall": 0.7762237762237763,
+          "flows": 143
+        }
+      },
+      "attack_flows": {
+        "flows": 119341,
+        "exact_set": 0.6093379475620282,
+        "overlap": 0.7450254792090373,
+        "names_given": 2.5817615069422915,
+        "true_names": 2.191769802498722
+      }
+    },
+    "table + own name": {
+      "mean_f1_of_the_nine_attack_names": 0.7497337243828189,
+      "mean_f1_of_the_five_rare_names": 0.6808719578355642,
+      "per_name": {
+        "Analysis": {
+          "f1": 0.6686049426036392,
+          "precision": 0.5054378718405396,
+          "recall": 0.9873417721518988,
+          "flows": 27018
+        },
+        "Backdoor": {
+          "f1": 0.5704349746080812,
+          "precision": 0.8097476884500862,
+          "recall": 0.44030677460587986,
+          "flows": 23470
+        },
+        "DoS": {
+          "f1": 0.7235612200378122,
+          "precision": 0.6176835737342272,
+          "recall": 0.8732448302272147,
+          "flows": 31336
+        },
+        "Exploits": {
+          "f1": 0.941983570743666,
+          "precision": 0.9195939164672277,
+          "recall": 0.9654906887677562,
+          "flows": 49349
+        },
+        "Fuzzers": {
+          "f1": 0.7291917638119243,
+          "precision": 0.6317640258197116,
+          "recall": 0.8621483039705495,
+          "flows": 45636
+        },
+        "Generic": {
+          "f1": 0.9212633451957295,
+          "precision": 0.9966566196398268,
+          "recall": 0.8564743268833119,
+          "flows": 45943
+        },
+        "Reconnaissance": {
+          "f1": 0.7508050505162283,
+          "precision": 0.6421716167868704,
+          "recall": 0.9036760788492275,
+          "flows": 37540
+        },
+        "Shellcode": {
+          "f1": 0.727932285368803,
+          "precision": 0.6698813056379822,
+          "recall": 0.7969991173874669,
+          "flows": 1133
+        },
+        "Worms": {
+          "f1": 0.7138263665594855,
+          "precision": 0.6607142857142857,
+          "recall": 0.7762237762237763,
+          "flows": 143
+        }
+      },
+      "attack_flows": {
+        "flows": 119341,
+        "exact_set": 0.6092709127625878,
+        "overlap": 0.7652979397572622,
+        "names_given": 2.644179284571103,
+        "true_names": 2.191769802498722
+      }
+    },
+    "boosted": {
+      "mean_f1_of_the_nine_attack_names": 0.8817394771601161,
+      "mean_f1_of_the_five_rare_names": 0.8319776583406628,
+      "per_name": {
+        "Analysis": {
+          "f1": 0.9612182741116752,
+          "precision": 0.9587583311853297,
+          "recall": 0.963690872751499,
+          "flows": 27018
+        },
+        "Backdoor": {
+          "f1": 0.9105001766307171,
+          "precision": 0.8886545248042834,
+          "recall": 0.9334469535577333,
+          "flows": 23470
+        },
+        "DoS": {
+          "f1": 0.9555199585780626,
+          "precision": 0.9691469458758657,
+          "recall": 0.9422708705642073,
+          "flows": 31336
+        },
+        "Exploits": {
+          "f1": 0.9501607079084163,
+          "precision": 0.9307161597512389,
+          "recall": 0.9704350645403149,
+          "flows": 49349
+        },
+        "Fuzzers": {
+          "f1": 0.9174607290248699,
+          "precision": 0.9048501896603163,
+          "recall": 0.9304277324918924,
+          "flows": 45636
+        },
+        "Generic": {
+          "f1": 0.933500655980834,
+          "precision": 0.9808448408131952,
+          "recall": 0.8905165095879677,
+          "flows": 45943
+        },
+        "Reconnaissance": {
+          "f1": 0.9746449098236111,
+          "precision": 0.9669157163455236,
+          "recall": 0.9824986680873735,
+          "flows": 37540
+        },
+        "Shellcode": {
+          "f1": 0.7204049844236761,
+          "precision": 0.6445993031358885,
+          "recall": 0.8164165931156222,
+          "flows": 1133
+        },
+        "Worms": {
+          "f1": 0.6122448979591837,
+          "precision": 0.5960264900662252,
+          "recall": 0.6293706293706294,
+          "flows": 143
+        }
+      },
+      "attack_flows": {
+        "flows": 119341,
+        "exact_set": 0.8348430128790608,
+        "overlap": 0.9136310077445144,
+        "names_given": 2.186993573038604,
+        "true_names": 2.191769802498722
+      }
+    },
+    "boosted + own name": {
+      "mean_f1_of_the_nine_attack_names": 0.8908213308453442,
+      "mean_f1_of_the_five_rare_names": 0.8482627642724608,
+      "per_name": {
+        "Analysis": {
+          "f1": 0.9610288961877699,
+          "precision": 0.9582352075360613,
+          "recall": 0.9638389222000148,
+          "flows": 27018
+        },
+        "Backdoor": {
+          "f1": 0.9105187709056157,
+          "precision": 0.8884969387341362,
+          "recall": 0.9336599914784832,
+          "flows": 23470
+        },
+        "DoS": {
+          "f1": 0.9563560621962444,
+          "precision": 0.9679053501977318,
+          "recall": 0.9450791422006638,
+          "flows": 31336
+        },
+        "Exploits": {
+          "f1": 0.9500821408071571,
+          "precision": 0.9285064897382826,
+          "recall": 0.9726843502401264,
+          "flows": 49349
+        },
+        "Fuzzers": {
+          "f1": 0.9173244074933866,
+          "precision": 0.9042125204878776,
+          "recall": 0.9308221579454816,
+          "flows": 45636
+        },
+        "Generic": {
+          "f1": 0.9338683751524756,
+          "precision": 0.9804433167368825,
+          "recall": 0.8915177502557516,
+          "flows": 45943
+        },
+        "Reconnaissance": {
+          "f1": 0.9748032327927738,
+          "precision": 0.9665828619316992,
+          "recall": 0.9831646244006393,
+          "flows": 37540
+        },
+        "Shellcode": {
+          "f1": 0.722052067381317,
+          "precision": 0.6375929682217715,
+          "recall": 0.8323036187113857,
+          "flows": 1133
+        },
+        "Worms": {
+          "f1": 0.691358024691358,
+          "precision": 0.6187845303867403,
+          "recall": 0.7832167832167832,
+          "flows": 143
+        }
+      },
+      "attack_flows": {
+        "flows": 119341,
+        "exact_set": 0.8331001080936141,
+        "overlap": 0.914118406598778,
+        "names_given": 2.192180390645294,
+        "true_names": 2.191769802498722
+      }
+    },
+    "forest": {
+      "mean_f1_of_the_nine_attack_names": 0.8845059157708143,
+      "mean_f1_of_the_five_rare_names": 0.8375790961143015,
+      "per_name": {
+        "Analysis": {
+          "f1": 0.9625177980362063,
+          "precision": 0.9617530763829866,
+          "recall": 0.9632837367680805,
+          "flows": 27018
+        },
+        "Backdoor": {
+          "f1": 0.891846921797005,
+          "precision": 0.8610527150846853,
+          "recall": 0.9249254367277375,
+          "flows": 23470
+        },
+        "DoS": {
+          "f1": 0.9553711016197921,
+          "precision": 0.9651242306815592,
+          "recall": 0.945813122287465,
+          "flows": 31336
+        },
+        "Exploits": {
+          "f1": 0.9492487149070779,
+          "precision": 0.9266951033564301,
+          "recall": 0.9729275162617277,
+          "flows": 49349
+        },
+        "Fuzzers": {
+          "f1": 0.9183210559287982,
+          "precision": 0.9055084565245175,
+          "recall": 0.9315014462266632,
+          "flows": 45636
+        },
+        "Generic": {
+          "f1": 0.9299928128649717,
+          "precision": 0.9606078181185478,
+          "recall": 0.9012689637159088,
+          "flows": 45943
+        },
+        "Reconnaissance": {
+          "f1": 0.9750951776649747,
+          "precision": 0.9678282775270285,
+          "recall": 0.9824720298348428,
+          "flows": 37540
+        },
+        "Shellcode": {
+          "f1": 0.718028940164255,
+          "precision": 0.6446629213483146,
+          "recall": 0.8102383053839365,
+          "flows": 1133
+        },
+        "Worms": {
+          "f1": 0.6601307189542484,
+          "precision": 0.6196319018404908,
+          "recall": 0.7062937062937062,
+          "flows": 143
+        }
+      },
+      "attack_flows": {
+        "flows": 119341,
+        "exact_set": 0.827402150141192,
+        "overlap": 0.9122912095432016,
+        "names_given": 2.2073051172690024,
+        "true_names": 2.191769802498722
+      }
+    },
+    "forest + own name": {
+      "mean_f1_of_the_nine_attack_names": 0.8884546114176741,
+      "mean_f1_of_the_five_rare_names": 0.8446443324937863,
+      "per_name": {
+        "Analysis": {
+          "f1": 0.9622428801123658,
+          "precision": 0.9609464397770477,
+          "recall": 0.9635428233029832,
+          "flows": 27018
+        },
+        "Backdoor": {
+          "f1": 0.8916998644708202,
+          "precision": 0.8606310448707785,
+          "recall": 0.9250958670643374,
+          "flows": 23470
+        },
+        "DoS": {
+          "f1": 0.955873833279691,
+          "precision": 0.9641280353200883,
+          "recall": 0.9477597651263723,
+          "flows": 31336
+        },
+        "Exploits": {
+          "f1": 0.9492575600611711,
+          "precision": 0.9250086528477484,
+          "recall": 0.9748120529291374,
+          "flows": 49349
+        },
+        "Fuzzers": {
+          "f1": 0.9180101435200173,
+          "precision": 0.904367053620785,
+          "recall": 0.9320711718818476,
+          "flows": 45636
+        },
+        "Generic": {
+          "f1": 0.9303603674334616,
+          "precision": 0.9597139948167346,
+          "recall": 0.9027490586161113,
+          "flows": 45943
+        },
+        "Reconnaissance": {
+          "f1": 0.9752417692754849,
+          "precision": 0.9674197945061858,
+          "recall": 0.9831912626531699,
+          "flows": 37540
+        },
+        "Shellcode": {
+          "f1": 0.7201535508637236,
+          "precision": 0.6372282608695652,
+          "recall": 0.8278905560458959,
+          "flows": 1133
+        },
+        "Worms": {
+          "f1": 0.6932515337423313,
+          "precision": 0.6174863387978142,
+          "recall": 0.7902097902097902,
+          "flows": 143
+        }
+      },
+      "attack_flows": {
+        "flows": 119341,
+        "exact_set": 0.8255419344567249,
+        "overlap": 0.9125816936741095,
+        "names_given": 2.2125505903252027,
+        "true_names": 2.191769802498722
+      }
+    },
+    "both": {
+      "mean_f1_of_the_nine_attack_names": 0.8869870664012374,
+      "mean_f1_of_the_five_rare_names": 0.8421448090334467,
+      "per_name": {
+        "Analysis": {
+          "f1": 0.964650374138376,
+          "precision": 0.96071953010279,
+          "recall": 0.9686135169146495,
+          "flows": 27018
+        },
+        "Backdoor": {
+          "f1": 0.9071510957324106,
+          "precision": 0.8780001594769157,
+          "recall": 0.9383042181508309,
+          "flows": 23470
+        },
+        "DoS": {
+          "f1": 0.9551723581694708,
+          "precision": 0.9657500733926999,
+          "recall": 0.9448238447791677,
+          "flows": 31336
+        },
+        "Exploits": {
+          "f1": 0.9505726101479243,
+          "precision": 0.9330054836758191,
+          "recall": 0.96881395772964,
+          "flows": 49349
+        },
+        "Fuzzers": {
+          "f1": 0.9176709648828889,
+          "precision": 0.9054668003327432,
+          "recall": 0.9302086072398983,
+          "flows": 45636
+        },
+        "Generic": {
+          "f1": 0.9281490408983905,
+          "precision": 0.9617862645314907,
+          "recall": 0.8967851468123544,
+          "flows": 45943
+        },
+        "Reconnaissance": {
+          "f1": 0.9757669365146996,
+          "precision": 0.9754552230859334,
+          "recall": 0.9760788492274907,
+          "flows": 37540
+        },
+        "Shellcode": {
+          "f1": 0.7236842105263158,
+          "precision": 0.6443831840110269,
+          "recall": 0.8252427184466019,
+          "flows": 1133
+        },
+        "Worms": {
+          "f1": 0.6600660066006601,
+          "precision": 0.625,
+          "recall": 0.6993006993006993,
+          "flows": 143
+        }
+      },
+      "attack_flows": {
+        "flows": 119341,
+        "exact_set": 0.8350105998776615,
+        "overlap": 0.9137706835275148,
+        "names_given": 2.1955069925675166,
+        "true_names": 2.191769802498722
+      }
+    },
+    "both + own name": {
+      "mean_f1_of_the_nine_attack_names": 0.8920240848526172,
+      "mean_f1_of_the_five_rare_names": 0.8511385227449075,
+      "per_name": {
+        "Analysis": {
+          "f1": 0.964458774758176,
+          "precision": 0.9602303995303959,
+          "recall": 0.9687245540010363,
+          "flows": 27018
+        },
+        "Backdoor": {
+          "f1": 0.9070840197693575,
+          "precision": 0.877799920286967,
+          "recall": 0.9383894333191308,
+          "flows": 23470
+        },
+        "DoS": {
+          "f1": 0.9555186802210373,
+          "precision": 0.9648609077598829,
+          "recall": 0.946355629308144,
+          "flows": 31336
+        },
+        "Exploits": {
+          "f1": 0.9506160592051744,
+          "precision": 0.9311799117641343,
+          "recall": 0.9708808689132505,
+          "flows": 49349
+        },
+        "Fuzzers": {
+          "f1": 0.9175372449034711,
+          "precision": 0.9049161463549769,
+          "recall": 0.93051538259269,
+          "flows": 45636
+        },
+        "Generic": {
+          "f1": 0.9283921153651316,
+          "precision": 0.9614577504196978,
+          "recall": 0.8975251942624557,
+          "flows": 45943
+        },
+        "Reconnaissance": {
+          "f1": 0.975978730475241,
+          "precision": 0.9741011012339127,
+          "recall": 0.9778636121470432,
+          "flows": 37540
+        },
+        "Shellcode": {
+          "f1": 0.7264367816091954,
+          "precision": 0.6418415707515234,
+          "recall": 0.8367166813768756,
+          "flows": 1133
+        },
+        "Worms": {
+          "f1": 0.7021943573667712,
+          "precision": 0.6363636363636364,
+          "recall": 0.7832167832167832,
+          "flows": 143
+        }
+      },
+      "attack_flows": {
+        "flows": 119341,
+        "exact_set": 0.8332676950922148,
+        "overlap": 0.9140332364919892,
+        "names_given": 2.2001910491784047,
+        "true_names": 2.191769802498722
+      }
+    }
+  },
+  "compared_with": "short list",
+  "chosen": "boosted + own name",
+  "difference": {
+    "value": 0.12692050543782996,
+    "ci95": [
+      0.12035643475094787,
+      0.13365534378063776
+    ],
+    "groups": 99277
+  },
+  "rare_names_not_lower": {
+    "Analysis": true,
+    "Backdoor": true,
+    "DoS": true,
+    "Shellcode": true,
+    "Worms": true
+  },
+  "adopted": true,
+  "limits": {
+    "Analysis": 0.2749306857585907,
+    "Backdoor": 0.52219158411026,
+    "DoS": 0.35218873620033264,
+    "Exploits": 0.45284995436668396,
+    "Fuzzers": 0.4155716598033905,
+    "Generic": 0.7043669819831848,
+    "Reconnaissance": 0.3705177903175354,
+    "Shellcode": 0.27286192774772644,
+    "Worms": 0.17019610106945038
+  }
+}

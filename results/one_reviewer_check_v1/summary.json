@@ -1,0 +1,191 @@
+{
+  "experiment": "one_reviewer_check_v1",
+  "plan": "Would the project's conclusions be the same if only one of the reviewers had rated? (27 Dec 2026, guide's point 26)\n\nWhy        The reviewers were chosen by a contact, without written criteria. That cannot be changed afterwards. What can be checked is whether a result\n           depends on ONE person. Every main result that uses people's answers is counted again with the answers of reviewer 1 alone and of\n           reviewer 2 alone. Nothing is rated again, nothing is chosen, and all answers were known before.\nReading    a conclusion \"holds for each\" if it has the same direction with reviewer 1 alone, with reviewer 2 alone and with the final label\nAlso       how often each person was right when working WITHOUT TriageMind in the timed study, where the dataset knows the answer. This says how hard\n           the task is for them, not only whether they agree with each other.\n\nUsage: python scripts/one_reviewer_check_v1.py    -> results/one_reviewer_check_v1/summary.json\n",
+  "created_local": "2026-12-27T20:50:15",
+  "conclusions": {
+    "Alerts of the strong rule are Critical (rounds 5 and 6)": {
+      "values": {
+        "final": [
+          77,
+          81
+        ],
+        "r1": [
+          68,
+          81
+        ],
+        "r2": [
+          77,
+          81
+        ]
+      },
+      "holds_for_each": true,
+      "note": "holds = more than half are Critical"
+    },
+    "The severity level of the app is right more often than always saying Low (round 3)": {
+      "values": {
+        "final": [
+          45,
+          8,
+          80
+        ],
+        "r1": [
+          44,
+          6,
+          80
+        ],
+        "r2": [
+          43,
+          8,
+          80
+        ]
+      },
+      "holds_for_each": true,
+      "note": "[app right, always Low right, alerts]"
+    },
+    "The learned severity formula beats the first one set by hand (round 2, macro-F1)": {
+      "values": {
+        "final": {
+          "pred_v3": 0.427,
+          "pred_initial": 0.237,
+          "pred_always_low": 0.132
+        },
+        "r1": {
+          "pred_v3": 0.359,
+          "pred_initial": 0.225,
+          "pred_always_low": 0.119
+        },
+        "r2": {
+          "pred_v3": 0.414,
+          "pred_initial": 0.243,
+          "pred_always_low": 0.141
+        }
+      },
+      "holds_for_each": true
+    },
+    "The first technique is right more often with the ranking that learned from ratings": {
+      "values": {
+        "final": {
+          "with the ratings": 34,
+          "search alone": 19,
+          "alerts": 60
+        },
+        "r1": {
+          "with the ratings": 34,
+          "search alone": 19,
+          "alerts": 60
+        },
+        "r2": {
+          "with the ratings": 38,
+          "search alone": 23,
+          "alerts": 60
+        }
+      },
+      "holds_for_each": true,
+      "note": "final = accepted by both reviewers"
+    },
+    "At least 95% of Gemini's statements are supported by their cited lines (second study)": {
+      "values": {
+        "final": {
+          "llm_only": [
+            410,
+            418
+          ],
+          "rag": [
+            451,
+            457
+          ]
+        },
+        "r1": {
+          "llm_only": [
+            410,
+            418
+          ],
+          "rag": [
+            450,
+            457
+          ]
+        },
+        "r2": {
+          "llm_only": [
+            412,
+            418
+          ],
+          "rag": [
+            451,
+            457
+          ]
+        }
+      },
+      "holds_for_each": true
+    },
+    "The learned priority table agrees with people more often than the one set by hand (48 cases)": {
+      "values": {
+        "r1": {
+          "learned, left out": 38,
+          "present table": 26
+        },
+        "r2": {
+          "learned, left out": 40,
+          "present table": 24
+        }
+      },
+      "holds_for_each": true
+    },
+    "More right decisions with TriageMind than alone (timed study)": {
+      "values": {
+        "r1": {
+          "alone": [
+            15,
+            40
+          ],
+          "with": [
+            17,
+            40
+          ]
+        },
+        "r2": {
+          "alone": [
+            17,
+            40
+          ],
+          "with": [
+            26,
+            40
+          ]
+        }
+      },
+      "holds_for_each": true
+    }
+  },
+  "hold_for_each": [
+    7,
+    7
+  ],
+  "without_the_app_in_the_timed_study": {
+    "r1": {
+      "right attack or normal": [
+        15,
+        40
+      ],
+      "could not tell": 4
+    },
+    "r2": {
+      "right attack or normal": [
+        17,
+        40
+      ],
+      "could not tell": 16
+    },
+    "r3": {
+      "right attack or normal": [
+        46,
+        120
+      ]
+    }
+  },
+  "possible_answers": [
+    "attack",
+    "cannot tell",
+    "normal"
+  ]
+}

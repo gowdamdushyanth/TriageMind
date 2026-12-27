@@ -1,0 +1,30 @@
+{
+  "built_by": "scripts/learn_priority_table_v1.py",
+  "learned_from": "48 cases judged by two reviewers (scripts/priority_validation_v1.py)",
+  "table": {
+    "Low": {
+      "Low": "Low",
+      "Medium": "Low",
+      "High": "Medium",
+      "Critical": "Medium"
+    },
+    "Medium": {
+      "Low": "Low",
+      "Medium": "Medium",
+      "High": "Medium",
+      "Critical": "High"
+    },
+    "High": {
+      "Low": "Low",
+      "Medium": "Medium",
+      "High": "High",
+      "Critical": "High"
+    },
+    "Critical": {
+      "Low": "Medium",
+      "Medium": "High",
+      "High": "Critical",
+      "Critical": "Critical"
+    }
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "note": "How much longer does one alert take with pipeline v11 than with v10? (27 Dec 2026, no request)\n\n100 flows of the training file, 80 attacks and 20 normal flows. Each one is triaged by both pipelines, one after the other, in turn first v10 and first v11.\nv11 adds one step before the explanation: all names that fit an attack.\n\nUsage: python scripts/added_time_v11.py   -> results/live_check_v11/added_time.json\n",
+  "flows": 100,
+  "median_ms": {
+    "v10": 83.4,
+    "v11": 97.1
+  },
+  "median_added_ms": 13.2,
+  "same_decision_and_severity": 100
+}

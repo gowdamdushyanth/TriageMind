@@ -65,10 +65,10 @@ def get_gemini_client():
 
 
 def _similar_attacks(title: str, logs: str) -> list[dict]:
-    """The five ATT&CK techniques whose descriptions and real examples are closest to the log. Nothing leaves this computer."""
-    from src.triage.mitre_retrieval import incident_query
+    """The five ATT&CK techniques whose descriptions and real examples are closest to the log lines. Nothing leaves this computer."""
+    from src.retrieval.line_search import search_by_line
 
-    found = data.retriever().retrieve(incident_query(title, logs), top_k=5, method="examples")
+    found = search_by_line(data.retriever(), title, logs, top_k=5)
     return [{"technique_id": t["id"], "name": t["name"], "description": t["description"], "similar_example": t["similar_example"],
              "retrieval_method": "examples", "status": "Candidate from search; analyst validation required"} for t in found]
 
