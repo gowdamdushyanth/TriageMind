@@ -32,7 +32,7 @@ def fingerprint() -> str | None:
 
 def run(name: str, command: list[str], folder: Path) -> bool:
     # Four threads each: two checks together must not fight over every core.
-    quiet = {"TRIAGEMIND_DISABLE_DOTENV": "1", "HF_HUB_OFFLINE": "1", "OMP_NUM_THREADS": "4", "PYTHONIOENCODING": "utf-8"}
+    quiet = {"TRIAGEMIND_DISABLE_DOTENV": "1", "HF_HUB_OFFLINE": "1", "OMP_NUM_THREADS": "4", "PYTHONIOENCODING": "utf-8", "PYTHONPATH": str(ROOT / "tests")}
     environment = {k: v for k, v in os.environ.items() if k not in ("GEMINI_API_KEY", "TRIAGEMIND_ALLOW_LIVE_LLM")} | quiet
     started, log = time.perf_counter(), folder / f"{name.replace(' ', '_')}.log"
     with log.open("w", encoding="utf-8") as out:
@@ -53,7 +53,9 @@ def main() -> None:
     folder = ROOT / "results/ui_checks" / datetime.now().strftime("%Y%m%d_%H%M%S")
     folder.mkdir(parents=True)
     before = fingerprint()
-    checks = [("unit tests", ["-m", "unittest", "discover", "-s", "tests"])]
+    names = sorted(p.stem for p in (ROOT / "tests").glob("test_*.py"))
+    others = [n for n in names if n != "test_app_pages"]  # three parts that do not depend on each other
+    checks = [(f"unit tests {n}", ["-m", "unittest", *part]) for n, part in enumerate((["test_app_pages"], others[0::2], others[1::2]), 1)]
     checks += [(name, [f"scripts/{script}.py", "--output-directory", str(folder / script)]) for name, script in UI_CHECKS.items()
                if name != "sensitivity" or ORIGINAL_MODEL.is_file()]
     if not ORIGINAL_MODEL.is_file():

@@ -41,6 +41,29 @@ class JoinedDetector(unittest.TestCase):
         self.assertGreater(roc_auc_score(bad, chance), 0.99)
         np.testing.assert_array_equal(chance, j.attack_chances(ordinary, flows, {r: bool(bad[r]) for r in rows}))
 
+    def test_the_limit_is_learned_and_never_above_one_half(self):
+        ordinary, (flows, bad) = j.recording(traffic(700, 0, 1)[0]), traffic(150, 50, 2)
+        flows = j.with_counts(flows)
+        answers = {r: bool(bad[r]) for r in j.flows_to_ask(ordinary, flows)}
+        limit, chance = j.attack_limit(ordinary, flows, answers), j.attack_chances(ordinary, flows, answers)
+        self.assertTrue(0 <= limit <= 0.5)
+        marked = j.marks(chance, limit)
+        self.assertGreater(marked[bad].mean(), 0.95)
+        self.assertLess(marked[~bad].mean(), 0.05)
+        self.assertEqual(limit, j.attack_limit(ordinary, flows, answers))
+        self.assertEqual(j.marks(np.array([0.4, 0.5, 0.6]), 0.5).tolist(), [False, True, True])  # as before the learned limit
+        self.assertEqual(j.marks(np.array([0.0, 0.1]), 0.0).tolist(), [False, True])  # a chance of 0 is never marked
+
+    def test_the_saved_result_of_the_limit_and_the_counts(self):
+        folder = ROOT / "results/better_new_network_v1"
+        choice, test, app = (json.loads((folder / f"{n}.json").read_text(encoding="utf-8")) for n in ("choice", "test", "app"))
+        self.assertEqual((choice["way"], choice["limit"], test["adopt_way"], test["adopt_limit"]), ("add", "low", True, True))
+        for row in app["app"]:
+            tested = test["mean"][row["network"]]
+            self.assertEqual((row["attacks marked"], row["ordinary marked"]), (tested["attacks low"], tested["ordinary low"]))
+        home = app["app"][1]
+        self.assertEqual([round(home[n], 2) for n in ("attacks marked", "alone auc with counts", "alone attacks above with counts")], [0.91, 0.80, 0.0])  # the numbers on the page
+
     def test_without_an_attack_among_the_answers_nothing_is_learned(self):
         ordinary, flows = j.recording(traffic(700, 0, 1)[0]), j.with_counts(traffic(60, 0, 2)[0])
         self.assertIsNone(j.attack_chances(ordinary, flows, dict.fromkeys(j.flows_to_ask(ordinary, flows), False)))
@@ -107,6 +130,12 @@ class JoinedDetector(unittest.TestCase):
             app.checkbox(key=f"joined_looked_{key}").check().run()
             app.button(key="joined_button").click().run()
             self.assertTrue(any("nothing new can be learned" in i.value for i in app.info))  # no box was ticked
+            with mock.patch("streamlit.data_editor", side_effect=lambda t, **k: t.assign(attack=t["proto"] == "udp")):
+                app.button(key="joined_button").click().run()
+            self.assertEqual(len(app.exception), 0, app.exception)
+            result = app.session_state["joined_result"][1]
+            self.assertGreater(result.loc[result["proto"] == "udp", "marked"].mean(), 0.95)
+            self.assertTrue(any("are marked as attacks" in m.value for m in app.success))
 
 
 if __name__ == "__main__":

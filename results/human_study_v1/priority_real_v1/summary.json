@@ -1,0 +1,184 @@
+{
+  "experiment": "priority_real_machines_v1",
+  "created_local": "2026-12-28T22:18:11",
+  "design": "Does the priority fit REAL machines? A form for a person who looks after them (28 Dec 2026; guide's point 18).\n\nWhy     The app joins the flow severity with the importance of the machine. Its table was learned from two security reviewers and 48 cases of an imagined company. NIST IR 8286D says\n        that the person who is responsible for a system decides what its loss would cost. So such a person judges their own machines here.\nWho     anybody who is responsible for real machines, such as the person in charge of a college laboratory. Not a member of the team and not one of the three reviewers. One person is\n        enough; every further person is reported beside them, not mixed with them.\nForm    one offline HTML page. Part 1: 8 to 12 of their machines, named only by what they are for (\"exam server\"), without address or name of a person. For each the three questions of\n        the app (what if its data became known, were changed, if it stopped) and, separately, their own word for its importance.\n        Part 2: 32 alerts, 8 of each flow severity, described in plain words. Each is given to one of their machines in turn, in an order fixed beforehand. They choose the priority.\n        The page never shows the app's importance, table or priority, and does not say how the app joins the two.\nAlerts  from the alerts that people had rated (rounds 1, 2, 3, 5 and 6), without the 48 of the earlier study. Seed 20261232. The flow severity is the final label of the reviewers.\nScore   for each person, on the 32 alerts: how often is the priority exactly theirs, and at most one level away?\n          app        the app's table (configs/priority_table_v2.json) with the importance from their three answers\n          severity   the flow severity alone, without the machine\n          Beside them, only described: the table of NIST SP 800-30, the importance alone, and the app's table with their own word for the importance.\n        Difference app - severity with a paired bootstrap 95% interval over the alerts (2,000 draws).\n        Also: how often do the three questions give the importance that the person chose in their own words?\nReading fixed before any answer. \"holds on real machines\" if the app gives exactly their priority for at least 60% of the alerts and the interval of the difference lies above 0;\n        \"partly\" if it is exact for at least 50% and more often than the flow severity alone; otherwise \"does not hold\".\nThen    whatever the result, it is reported. The app's table is not changed by it. If it does not hold, the report says so and the app says so beside the table.\nLimits  One or a few people and one organisation. The machines are real, but the alerts did not happen to them.\n\nUsage: python scripts/priority_real_machines_v1.py build | check | evaluate (once)\n",
+  "people": {
+    "person 1": {
+      "machines": 12,
+      "alerts": 32,
+      "responsible": "yes",
+      "exact": {
+        "app": 0.5,
+        "severity": 0.40625,
+        "NIST SP 800-30": 0.4375,
+        "importance alone": 0.3125,
+        "app, importance in their own words": 0.5
+      },
+      "at_most_one_level_away": {
+        "app": 1.0,
+        "severity": 1.0,
+        "NIST SP 800-30": 0.875,
+        "importance alone": 0.78125,
+        "app, importance in their own words": 1.0
+      },
+      "app_minus_severity": {
+        "value": 0.09375,
+        "ci95": [
+          -0.06328124999999996,
+          0.28125
+        ]
+      },
+      "kappa_linear_app": 0.569023569023569,
+      "importance": {
+        "from_three_questions": [
+          "High",
+          "Low",
+          "Low",
+          "Critical",
+          "Critical",
+          "High",
+          "Medium",
+          "Medium",
+          "High",
+          "High",
+          "Low",
+          "Low"
+        ],
+        "in_their_own_words": [
+          "High",
+          "Low",
+          "Low",
+          "Critical",
+          "Critical",
+          "High",
+          "Medium",
+          "Medium",
+          "High",
+          "High",
+          "Low",
+          "Low"
+        ],
+        "equal": 12,
+        "at_most_one_level_apart": 12
+      },
+      "reading": "partly"
+    },
+    "person 2": {
+      "machines": 10,
+      "alerts": 32,
+      "responsible": "yes",
+      "exact": {
+        "app": 0.59375,
+        "severity": 1.0,
+        "NIST SP 800-30": 0.5625,
+        "importance alone": 0.21875,
+        "app, importance in their own words": 0.5625
+      },
+      "at_most_one_level_away": {
+        "app": 0.9375,
+        "severity": 1.0,
+        "NIST SP 800-30": 0.90625,
+        "importance alone": 0.71875,
+        "app, importance in their own words": 0.90625
+      },
+      "app_minus_severity": {
+        "value": -0.40625,
+        "ci95": [
+          -0.5625,
+          -0.25
+        ]
+      },
+      "kappa_linear_app": 0.5945945945945945,
+      "importance": {
+        "from_three_questions": [
+          "High",
+          "High",
+          "Critical",
+          "High",
+          "High",
+          "High",
+          "Medium",
+          "Medium",
+          "Medium",
+          "Low"
+        ],
+        "in_their_own_words": [
+          "High",
+          "Critical",
+          "Critical",
+          "High",
+          "High",
+          "High",
+          "Medium",
+          "Medium",
+          "Low",
+          "Low"
+        ],
+        "equal": 8,
+        "at_most_one_level_apart": 10
+      },
+      "reading": "does not hold"
+    },
+    "person 3": {
+      "machines": 10,
+      "alerts": 32,
+      "responsible": "yes",
+      "exact": {
+        "app": 0.6875,
+        "severity": 0.46875,
+        "NIST SP 800-30": 0.59375,
+        "importance alone": 0.46875,
+        "app, importance in their own words": 0.6875
+      },
+      "at_most_one_level_away": {
+        "app": 1.0,
+        "severity": 0.9375,
+        "NIST SP 800-30": 1.0,
+        "importance alone": 0.875,
+        "app, importance in their own words": 1.0
+      },
+      "app_minus_severity": {
+        "value": 0.21875,
+        "ci95": [
+          0.0,
+          0.40625
+        ]
+      },
+      "kappa_linear_app": 0.727427597955707,
+      "importance": {
+        "from_three_questions": [
+          "Critical",
+          "Critical",
+          "High",
+          "High",
+          "High",
+          "Medium",
+          "Low",
+          "Medium",
+          "Medium",
+          "Low"
+        ],
+        "in_their_own_words": [
+          "Critical",
+          "Critical",
+          "High",
+          "High",
+          "High",
+          "Medium",
+          "Low",
+          "Medium",
+          "Medium",
+          "Low"
+        ],
+        "equal": 10,
+        "at_most_one_level_apart": 10
+      },
+      "reading": "partly"
+    }
+  },
+  "returned_sha256": {
+    "person_1_real_machines.csv": "83cab5471b7a32f733df0e1f8bdc5257d78283c9a3876468cc582dc89e5e9774",
+    "person_2_real_machines.csv": "a47d7a002079e19caf3095a99a899f4f07e68f8b3e7e148d06eb1d8814792f3f",
+    "person_3_real_machines.csv": "b5ac6b3499e95dec689bde1b08fd9f455f09148771a99ec0453045c0f59fbd8f"
+  }
+}

@@ -10,6 +10,7 @@ import streamlit as st
 
 from . import data as store
 from . import results_added as added
+from . import results_rare as rare
 from . import results_v12 as v12
 from . import ui
 
@@ -1094,11 +1095,11 @@ def _with(section, *extra):
     return draw
 
 
-SECTIONS = {"Summary": _summary, "Classification": _with(_classification, added.clean_choice, added.category_list, added.several_names, added.all_names, added.minority_ports),
+SECTIONS = {"Summary": _summary, "Classification": _with(_classification, added.clean_choice, added.category_list, added.several_names, added.all_names, rare.rare_or_unclear, added.minority_ports, rare.first_name_with_port),
             "Severity": _with(_severity, added.safety_net, added.severity_established, added.success_signs, added.severity_round4, added.severity_round5, added.severity_round6, added.priority_review, v12.priority_tables, v12.outside_levels), "ATT&CK": _with(_retrieval, added.technique_ratings, added.renumbered_techniques, v12.same_technique),
             "Gemini": _with(_grounding, added.second_gemini_review, added.recommended_steps, added.nli_models, added.fact_checkers, added.second_reader, v12.good_guesses, v12.invented_numbers, added.planted_text,
                               v12.many_planted_lines), "Analysts": _with(_analysts, v12.own_limit, added.one_reviewer, added.grouped_review, added.workload_third, added.second_look, added.review_reduction),
-            "Other networks": _with(_cross_dataset, v12.joined_detector, added.ordinary_traffic, added.genis, added.network_warning, added.label_choice, added.disjoint_splits, added.shared_severity, added.toniot_severity), "Ablation": _with(_ablation, added.first_planned),
+            "Other networks": _with(_cross_dataset, v12.joined_detector, v12.better_marks, added.ordinary_traffic, added.genis, added.network_warning, added.label_choice, added.disjoint_splits, added.shared_severity, added.toniot_severity), "Ablation": _with(_ablation, added.first_planned),
             "Explainability": _with(_explainability, added.ensemble_shap), "Speed": _efficiency, "Figures": _figures}
 
 

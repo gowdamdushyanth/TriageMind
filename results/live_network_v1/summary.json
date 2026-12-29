@@ -1,0 +1,106 @@
+{
+  "experiment": "live_network_v1",
+  "plan": "TriageMind on a LIVE network for the first time: your own (plan of 28 Dec 2026, before any recording; guide's point 47).\n\nWhy      The detector for a new network (src/pipeline/joined_detector.py) was tested on 14 recordings that researchers had made. Whether it works on a real network that is in use was open.\nWhere    Only on a network and with two devices that belong to the person who runs this. Never on the network of a college or a company without their written permission.\nRecord   Part 1, \"ordinary\": the person works as always. Part 2, \"test\": the person goes on working, and in between this script makes three harmless scans of the person's OWN second device\n         (such as a phone): 300 ports quickly, 60 ports slowly, and 100 connections to one port. It only asks whether a port is open. No password is tried, nothing is sent and nothing is changed.\nPrivacy  Wireshark's dumpcap keeps the first 80 bytes of each packet, not what the packet carries beyond that. The recording is turned into flows at once and then deleted. The flows hold times, sizes and\n         numbers instead of addresses. They stay in data/live_network_v1/ (not in git). Only the measures go into results/.\nFlows    packets between the same two ends, at most 60 seconds long, as in UNSW-NB15. The six fields every tool records and the seven counts over the last 100 connections.\nTruth    a flow of part 2 is an attack if it goes from this computer to the second device while a scan runs. The script writes down when that is.\nMeasure  as in the app: learn the ordinary traffic of part 1, then 20 typical flows of part 2 get their true answer (from the script's own notes, not from a person). ROC-AUC over the other flows, mean of 10 repeats and the lowest; the share\n         of scan flows found and of ordinary flows marked at 0.5; the same with the ordinary traffic alone. Does the app's warning \"another network\" appear?\nReading  fixed before: \"works on this live network\" if the mean ROC-AUC is at least 0.85 and the lowest at least 0.70 (the rule used for GeNIS); \"partly\" if the mean is at least 0.70; otherwise \"does not work\".\n         Too little traffic (fewer than 500 different ordinary flows or fewer than 100 scan flows) gives no result: it is set aside in its own folder, counted, and recorded again.\nLimits   One home network, one day, and scans only. A scan is one of the easier attacks to see.\n\nUsage: python scripts/live_network_v1.py run --second-device 192.168.1.23 --minutes 60 --both-devices-are-mine\n       python scripts/live_network_v1.py evaluate   -> results/live_network_v1/summary.json (once)\n",
+  "created_local": "2026-12-29T11:53:14",
+  "recording": {
+    "date": "2026-12-29",
+    "minutes": 30,
+    "too_small_before": 0,
+    "scans": [
+      {
+        "name": "quick scan",
+        "connections": 300
+      },
+      {
+        "name": "slow scan",
+        "connections": 60
+      },
+      {
+        "name": "one port again and again",
+        "connections": 100
+      }
+    ]
+  },
+  "ordinary_flows": 2483,
+  "test_flows": 3060,
+  "scan_flows": 463,
+  "with_20_answers": {
+    "scans_among_the_20": 2.1,
+    "roc_auc": 0.9926553743064348,
+    "scans_found": 0.6400820522493633,
+    "ordinary_marked": 0.0,
+    "roc_auc_lowest": 0.9799839181643156,
+    "repeats": [
+      {
+        "scans_among_the_20": 2,
+        "roc_auc": 0.9920007166173642,
+        "scans_found": 0.33405639913232105,
+        "ordinary_marked": 0.0
+      },
+      {
+        "scans_among_the_20": 2,
+        "roc_auc": 0.9959067859122447,
+        "scans_found": 0.7396963123644251,
+        "ordinary_marked": 0.0
+      },
+      {
+        "scans_among_the_20": 2,
+        "roc_auc": 0.9959471587214941,
+        "scans_found": 0.7613882863340564,
+        "ordinary_marked": 0.0
+      },
+      {
+        "scans_among_the_20": 2,
+        "roc_auc": 0.9953436693332347,
+        "scans_found": 0.702819956616052,
+        "ordinary_marked": 0.0
+      },
+      {
+        "scans_among_the_20": 2,
+        "roc_auc": 0.9967012050442461,
+        "scans_found": 0.720173535791757,
+        "ordinary_marked": 0.0
+      },
+      {
+        "scans_among_the_20": 3,
+        "roc_auc": 0.9949738793394,
+        "scans_found": 0.7782608695652173,
+        "ordinary_marked": 0.0
+      },
+      {
+        "scans_among_the_20": 2,
+        "roc_auc": 0.9829273482886555,
+        "scans_found": 0.5184381778741866,
+        "ordinary_marked": 0.0
+      },
+      {
+        "scans_among_the_20": 2,
+        "roc_auc": 0.9799839181643156,
+        "scans_found": 0.31670281995661603,
+        "ordinary_marked": 0.0
+      },
+      {
+        "scans_among_the_20": 2,
+        "roc_auc": 0.9967331668515685,
+        "scans_found": 0.7678958785249458,
+        "ordinary_marked": 0.0
+      },
+      {
+        "scans_among_the_20": 2,
+        "roc_auc": 0.9960358947918235,
+        "scans_found": 0.7613882863340564,
+        "ordinary_marked": 0.0
+      }
+    ]
+  },
+  "ordinary_traffic_alone": {
+    "roc_auc": 0.4415665691681131,
+    "scans_above_the_limit": 0.0,
+    "ordinary_above_the_limit": 0.03581055063534848
+  },
+  "warning_for_another_network": {
+    "unfamiliar_flows": 0.9977124183006536,
+    "warned": true
+  },
+  "reading": "works on this live network"
+}

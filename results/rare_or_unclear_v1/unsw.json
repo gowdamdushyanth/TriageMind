@@ -1,0 +1,105 @@
+{
+  "created_local": "2026-12-28T17:11:12",
+  "seconds": 68,
+  "types": {
+    "Analysis": {
+      "distinct_flows": 1594,
+      "purity": 0.4045977011494253,
+      "twins": 0.7534504391468005,
+      "learned_from": 247,
+      "tested_on": 637,
+      "recall": 0.27681841967556253,
+      "recall_lowest": 0.25117739403453687,
+      "recall_highest": 0.29984301412872844,
+      "roc_auc": 0.9081463137801165
+    },
+    "Backdoor": {
+      "distinct_flows": 1535,
+      "purity": 0.3360477741585234,
+      "twins": 0.7374592833876221,
+      "learned_from": 247,
+      "tested_on": 614,
+      "recall": 0.21498371335504884,
+      "recall_lowest": 0.20195439739413681,
+      "recall_highest": 0.22312703583061888,
+      "roc_auc": 0.8873276503467915
+    },
+    "DoS": {
+      "distinct_flows": 3805,
+      "purity": 0.256,
+      "twins": 0.3492772667542707,
+      "learned_from": 234,
+      "tested_on": 1522,
+      "recall": 0.09724047306176083,
+      "recall_lowest": 0.08344283837056504,
+      "recall_highest": 0.10775295663600526,
+      "roc_auc": 0.8063714929699294
+    },
+    "Exploits": {
+      "distinct_flows": 19844,
+      "purity": 0.4815,
+      "twins": 0.07196129812537795,
+      "learned_from": 226,
+      "tested_on": 2000,
+      "recall": 0.2771666666666667,
+      "recall_lowest": 0.2645,
+      "recall_highest": 0.2875,
+      "roc_auc": 0.9095506036316857
+    },
+    "Fuzzers": {
+      "distinct_flows": 16150,
+      "purity": 0.5854000000000001,
+      "twins": 0.0958513931888545,
+      "learned_from": 226,
+      "tested_on": 2000,
+      "recall": 0.47583333333333333,
+      "recall_lowest": 0.468,
+      "recall_highest": 0.4855,
+      "roc_auc": 0.944959922814309
+    },
+    "Generic": {
+      "distinct_flows": 4181,
+      "purity": 0.8254,
+      "twins": 0.06649127003109304,
+      "learned_from": 231,
+      "tested_on": 1672,
+      "recall": 0.7982456140350878,
+      "recall_lowest": 0.7870813397129187,
+      "recall_highest": 0.805622009569378,
+      "roc_auc": 0.9586185864725235
+    },
+    "Reconnaissance": {
+      "distinct_flows": 7522,
+      "purity": 0.5879000000000001,
+      "twins": 0.1745546397234778,
+      "learned_from": 226,
+      "tested_on": 2000,
+      "recall": 0.632,
+      "recall_lowest": 0.614,
+      "recall_highest": 0.663,
+      "roc_auc": 0.9433289916382167
+    },
+    "Shellcode": {
+      "distinct_flows": 1091,
+      "purity": 0.6163358778625954,
+      "twins": 0.005499541704857928,
+      "learned_from": 250,
+      "tested_on": 436,
+      "recall": 0.8004587155963302,
+      "recall_lowest": 0.7981651376146789,
+      "recall_highest": 0.805045871559633,
+      "roc_auc": 0.9887937934856228
+    },
+    "Worms": {
+      "distinct_flows": 127,
+      "purity": 0.1974025974025974,
+      "twins": 0.07874015748031496,
+      "learned_from": 77,
+      "tested_on": 50,
+      "recall": 0.7066666666666667,
+      "recall_lowest": 0.7,
+      "recall_highest": 0.72,
+      "roc_auc": 0.9680421490828671
+    }
+  }
+}

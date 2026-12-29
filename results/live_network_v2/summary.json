@@ -1,0 +1,188 @@
+{
+  "experiment": "live_network_v2",
+  "plan": "A second, fresh recording on the live home network: does the improvement hold? (plan of 29 Dec 2026, before this recording)\n\nWhy      After the first live test (scripts/live_network_v1.py) two things were changed: the limit for a mark is learned from the recording, and the seven counts are also used without answers\n         (scripts/better_new_network_v1.py). The idea came from that first recording, so it could not confirm the change. This recording did not exist when the change was made.\nRecord   exactly as in the first test, with the same code: ordinary use, then ordinary use with three harmless scans of the person's OWN second device. The ports are drawn anew. Recorded packets are\n         deleted at once, and no address is kept.\nMethod   the code of the app as it is now. Nothing is learned from the first recording and nothing is changed after this one.\nMeasure  10 repeats with 20 answers from the script's own notes: ROC-AUC, scan flows and ordinary flows marked with the learned limit and with the old limit of 0.5. The ordinary traffic alone, with and without the counts.\nReading  fixed before:\n         1 \"works\" if the mean ROC-AUC with 20 answers is at least 0.85 and the lowest at least 0.70 (the rule of the first test); \"partly\" if the mean is at least 0.70; otherwise \"does not work\"\n         2 the learned limit is \"confirmed\" if it marks more scan flows than 0.5 and at most 3% of the ordinary flows (the rule by which it was adopted); otherwise \"not confirmed\"\n         3 the counts without answers are \"confirmed\" if the ROC-AUC is higher than without them; otherwise \"not confirmed\"\n         The result is reported whatever it is. Too little traffic gives no result, as in the first test.\nLimits   The same home, the same kind of scan. It confirms the change on new traffic, not on another network or against a real attacker.\n\nUsage: python scripts/live_network_v2.py run --second-device 192.168.1.23 --minutes 30 --both-devices-are-mine\n       python scripts/live_network_v2.py evaluate   -> results/live_network_v2/summary.json (once)\n",
+  "created_local": "2026-12-29T22:15:01",
+  "recording": {
+    "date": "2026-12-29",
+    "minutes": 30,
+    "too_small_before": 0,
+    "scans": [
+      {
+        "name": "quick scan",
+        "connections": 300
+      },
+      {
+        "name": "slow scan",
+        "connections": 60
+      },
+      {
+        "name": "one port again and again",
+        "connections": 100
+      }
+    ]
+  },
+  "ordinary_flows": 718,
+  "test_flows": 935,
+  "scan_flows": 465,
+  "with_20_answers": {
+    "roc_auc": 0.9936435530719571,
+    "roc_auc_lowest": 0.9882772559175131,
+    "learned_limit": {
+      "scans_marked": 0.9640260577235964,
+      "ordinary_marked": 0.0440685148500885
+    },
+    "limit_0.5": {
+      "scans_marked": 0.9044482407780532,
+      "ordinary_marked": 0.03260939612749864
+    },
+    "repeats": [
+      {
+        "scans_among_the_20": 3,
+        "roc_auc": 0.9937860153091941,
+        "limit": 0.19081666666666688,
+        "learned_limit": {
+          "scans_marked": 0.9523809523809523,
+          "ordinary_marked": 0.037527593818984545
+        },
+        "limit_0.5": {
+          "scans_marked": 0.8744588744588745,
+          "ordinary_marked": 0.033112582781456956
+        }
+      },
+      {
+        "scans_among_the_20": 4,
+        "roc_auc": 0.993494796793028,
+        "limit": 0.215,
+        "learned_limit": {
+          "scans_marked": 0.9501084598698482,
+          "ordinary_marked": 0.046255506607929514
+        },
+        "limit_0.5": {
+          "scans_marked": 0.9088937093275488,
+          "ordinary_marked": 0.04185022026431718
+        }
+      },
+      {
+        "scans_among_the_20": 3,
+        "roc_auc": 0.994927993272364,
+        "limit": 0.13,
+        "learned_limit": {
+          "scans_marked": 0.9653679653679653,
+          "ordinary_marked": 0.037527593818984545
+        },
+        "limit_0.5": {
+          "scans_marked": 0.8787878787878788,
+          "ordinary_marked": 0.033112582781456956
+        }
+      },
+      {
+        "scans_among_the_20": 3,
+        "roc_auc": 0.9934085414217865,
+        "limit": 0.10943333333333347,
+        "learned_limit": {
+          "scans_marked": 0.948051948051948,
+          "ordinary_marked": 0.04415011037527594
+        },
+        "limit_0.5": {
+          "scans_marked": 0.8138528138528138,
+          "ordinary_marked": 0.008830022075055188
+        }
+      },
+      {
+        "scans_among_the_20": 4,
+        "roc_auc": 0.9882772559175131,
+        "limit": 0.13081666666666686,
+        "learned_limit": {
+          "scans_marked": 0.9609544468546638,
+          "ordinary_marked": 0.04185022026431718
+        },
+        "limit_0.5": {
+          "scans_marked": 0.8590021691973969,
+          "ordinary_marked": 0.028634361233480177
+        }
+      },
+      {
+        "scans_among_the_20": 5,
+        "roc_auc": 0.9992307692307691,
+        "limit": 0.18471666666666672,
+        "learned_limit": {
+          "scans_marked": 1.0,
+          "ordinary_marked": 0.054945054945054944
+        },
+        "limit_0.5": {
+          "scans_marked": 0.9934782608695653,
+          "ordinary_marked": 0.035164835164835165
+        }
+      },
+      {
+        "scans_among_the_20": 4,
+        "roc_auc": 0.9912682637820481,
+        "limit": 0.3236333333333365,
+        "learned_limit": {
+          "scans_marked": 0.9566160520607375,
+          "ordinary_marked": 0.05066079295154185
+        },
+        "limit_0.5": {
+          "scans_marked": 0.9479392624728851,
+          "ordinary_marked": 0.037444933920704845
+        }
+      },
+      {
+        "scans_among_the_20": 5,
+        "roc_auc": 0.9964906832298136,
+        "limit": 0.2980500000000001,
+        "learned_limit": {
+          "scans_marked": 0.9891304347826086,
+          "ordinary_marked": 0.03956043956043956
+        },
+        "limit_0.5": {
+          "scans_marked": 0.9826086956521739,
+          "ordinary_marked": 0.03296703296703297
+        }
+      },
+      {
+        "scans_among_the_20": 3,
+        "roc_auc": 0.9944143420964613,
+        "limit": 0.15971666666666673,
+        "learned_limit": {
+          "scans_marked": 0.9632034632034632,
+          "ordinary_marked": 0.046357615894039736
+        },
+        "limit_0.5": {
+          "scans_marked": 0.9025974025974026,
+          "ordinary_marked": 0.039735099337748346
+        }
+      },
+      {
+        "scans_among_the_20": 4,
+        "roc_auc": 0.9911368696665935,
+        "limit": 0.155,
+        "learned_limit": {
+          "scans_marked": 0.9544468546637744,
+          "ordinary_marked": 0.04185022026431718
+        },
+        "limit_0.5": {
+          "scans_marked": 0.8828633405639913,
+          "ordinary_marked": 0.03524229074889868
+        }
+      }
+    ]
+  },
+  "ordinary_traffic_alone": {
+    "with counts": {
+      "roc_auc": 0.9249622512010981,
+      "scans_marked": 0.004301075268817204,
+      "ordinary_marked": 0.00851063829787234
+    },
+    "six fields": {
+      "roc_auc": 0.7465408373369938,
+      "scans_marked": 0.004301075268817204,
+      "ordinary_marked": 0.01276595744680851
+    }
+  },
+  "reading": {
+    "method": "works",
+    "learned limit": "not confirmed",
+    "counts without answers": "confirmed"
+  }
+}

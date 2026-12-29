@@ -1,0 +1,77 @@
+{
+ "experiment": "better_new_network_v1",
+ "plan": "A new network, better: the seven counts also without answers, and a limit learned from the network itself (plan of 29 Dec 2026, before any score of this script).\n\nWhy        On the live home network (results/live_network_v1) ordinary traffic alone reached a ROC-AUC of 0.44, and with 20 answers only 64% of the scan flows were marked although the\n           order was nearly perfect (0.993). Two causes are visible in the code. \"ordinary traffic alone\" looks at six fields of ONE flow, and one flow of a port scan is ordinary; work on\n           scan detection counts connections between the same two ends instead. And the limit is 0.5 on every network, although 20 answers hold only two or three attacks.\nChanges    1 ordinary traffic alone, ways compared:  six   as in the app today\n                                                     add   the seven counts over the last 100 connections as further columns of four of the five methods (the fifth compares with\n                                                           attacks of UNSW-NB15 and keeps the six fields)\n                                                     own   the mean of \"six\" and of the same four methods on the seven counts alone\n           2 the limit with 20 answers:  half  0.5 as today\n                                         q99, q98, q95  the value that 1, 2 or 5 in 100 ordinary flows of the recording pass. Each is scored by a model that did not learn from it (three parts)\n                                         low   the smaller one of 0.5 and q99\nDevelop    the 14 recordings of CTU-13 and IoT-23 (results/joined_detector_v1), 4 repeats, clean and with 5% hidden attacks. Their scores with today's ways were known.\nChoice     1 the way with the highest mean ROC-AUC (mean of the two collections, mean of clean and 5% hidden)\n           2 the limit that marks most attacks (same mean) among those that mark at most 2% of the ordinary flows of clean recordings; the others are not allowed\nTest       once, with the choice: GeNIS (10 repeats; it helped to develop the joined detector on 27 Dec, but no choice of this script) and the live home network (10 repeats of the answers, as before).\nAdoption   each change goes into the app only if it is better than today's way on BOTH test networks: 1 a higher mean ROC-AUC; 2 more attacks marked with at most 3% of the ordinary flows marked.\nLimits     The idea came from the bad result on the live network, so that network is no independent test of the idea, only of the choice. It holds port scans only. A new recording is needed for a\n           fresh test. On an unknown network every alert still goes to a person.\n\nUsage: python scripts/better_new_network_v1.py develop | test   -> results/better_new_network_v1/choice.json, test.json (test: once)\n",
+ "created_local": "2026-12-29T13:31:59",
+ "way": "add",
+ "limit": "low",
+ "adopt_way": true,
+ "adopt_limit": true,
+ "mean": {
+  "GeNIS": {
+   "auc six": 0.9911,
+   "auc add": 0.9989,
+   "auc own": 0.9427,
+   "auc 20 answers": 0.9961,
+   "attacks half": 0.9759,
+   "ordinary half": 0.0012,
+   "attacks q99": 0.9822,
+   "ordinary q99": 0.0031,
+   "attacks q98": 0.9822,
+   "ordinary q98": 0.0045,
+   "attacks q95": 0.9822,
+   "ordinary q95": 0.0141,
+   "attacks low": 0.9822,
+   "ordinary low": 0.0031
+  },
+  "live home network": {
+   "auc six": 0.5261,
+   "auc add": 0.8806,
+   "auc own": 0.8106,
+   "auc 20 answers": 0.9927,
+   "attacks half": 0.6401,
+   "ordinary half": 0.0,
+   "attacks q99": 0.9069,
+   "ordinary q99": 0.0081,
+   "attacks q98": 0.9301,
+   "ordinary q98": 0.0154,
+   "attacks q95": 0.9488,
+   "ordinary q95": 0.036,
+   "attacks low": 0.9069,
+   "ordinary low": 0.0081
+  }
+ },
+ "lowest_repeat": {
+  "GeNIS": {
+   "auc six": 0.9888,
+   "auc add": 0.9977,
+   "auc own": 0.916,
+   "auc 20 answers": 0.9938,
+   "attacks half": 0.9586,
+   "ordinary half": 0.0,
+   "attacks q99": 0.9687,
+   "ordinary q99": 0.0,
+   "attacks q98": 0.9687,
+   "ordinary q98": 0.0,
+   "attacks q95": 0.9687,
+   "ordinary q95": 0.001,
+   "attacks low": 0.9687,
+   "ordinary low": 0.0
+  },
+  "live home network": {
+   "auc six": 0.4716,
+   "auc add": 0.8636,
+   "auc own": 0.782,
+   "auc 20 answers": 0.98,
+   "attacks half": 0.3167,
+   "ordinary half": 0.0,
+   "attacks q99": 0.7852,
+   "ordinary q99": 0.0023,
+   "attacks q98": 0.8091,
+   "ordinary q98": 0.0031,
+   "attacks q95": 0.8113,
+   "ordinary q95": 0.0081,
+   "attacks low": 0.7852,
+   "ordinary low": 0.0023
+  }
+ }
+}

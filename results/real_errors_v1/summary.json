@@ -1,0 +1,323 @@
+{
+  "experiment": "real_errors_v1",
+  "plan": "Do the marks on Gemini's answers find REAL errors, also in the recommended steps, and does a reader from ANOTHER model help? (plan of 28 Dec 2026, before any answer; guide's point 39)\n\nWhy      The second reader was tested with 14 real errors and 200 planted ones. It is the model that also writes the answers, and it never read the recommended steps.\n         The four studies in which people judged Gemini's answers hold more real errors. They need no new form.\nItems    every different statement and step that people judged unsupported in the end, and that the second reader has not read (errors), and good ones drawn at random\n         (seed 20261234): 150 statements and 120 steps together. The 200 judged statements of second_reader_v1 are read by the other model only, so that both have read the same.\nReaders  gemini  gemini-3.8-flash, the reader of the app: statements with the prompt of the app, unchanged, and steps with a new prompt that holds the rule the reviewers had for steps\n         gemma   gemma-4-31b-it (planned: gemma-3-27b-it) with the same prompts. Its weights and its size differ from Gemini's. Both come from one company, so it is another model but not a fully independent one.\n         Change of 28 Dec 2026, before any answer was scored: Google no longer offers gemma-3-27b-it (404 on the first request; the 18 answers of gemini were saved by then, but nobody\n         had looked at them against the judgements). Its successor of about the same size, gemma-4-31b-it, takes its place. Prompts, items, measures and readings are unchanged.\n         Also before the score: one request to gemma (15 steps, from row 210) ran into the time limit of the service at each of several starts. Its items are asked in two smaller requests.\n         Answers of gemma to other requests were lost at two earlier starts and asked for again, so more requests were sent than the 80 planned.\n         15 items for each request, in mixed order; an answer that cannot be read is asked for once more and marks its items if it stays unreadable.\nMarks    app  the word check, the entailment model, the rule for guesses and gemini, as in the app; for steps today only \"no reason in the cited lines\"\nMeasures errors marked and good ones marked, with 95% Wilson intervals, for statements and steps\nReading  fixed before. 1 \"the app's marks hold on real errors\" if they mark at least 80% of the errors not read before and at most 10% of the good statements.\n         2 the reader also reads the STEPS in the app if gemini marks at least half of the wrong steps and at most 10% of the good ones.\n         3 gemma's mark is ADDED in the app for statements if it finds at least 3 errors that the app's marks miss, or all that are left if fewer than 3 are, and at least 1, and marks at most\n         5 points more of the good statements. For steps in the same way beside what rule 2 leaves in use.\nLimits   All errors come from Gemini's answers on UNSW-NB15 alerts, judged by the same people. The entailment model's cut-off was fitted on the first study, so the app's marks are partly at home\n         there; the reader's prompt was not. The mark \"no reason in the cited lines\" was found on the steps of the second study, so it is at home on those. Few errors: the intervals are wide.\n\nUsage: python scripts/real_errors_v1.py build                 -> results/real_errors_v1/items.csv (no request)\n       python scripts/real_errors_v1.py ask --live-approved   -> results/real_errors_v1/summary.json (18 requests to gemini-3.8-flash and 32 to gemma-4-31b-it, at most 80 with repeats)\n",
+  "step_prompt": "You check next steps that were recommended to a security analyst for one network connection. Each item has evidence lines and one step.\nGiven only this evidence (one flow record and a classifier's prediction), would a careful analyst take this step now?\nAnswer \"yes\" when the step follows from what the evidence lines show and is in proportion to it: for example, checking other logs or packet captures, looking for\nrepeats of the same pattern, or confirming with a person before blocking anything. Blocking is in proportion when it depends on that confirmation.\nAnswer \"no\" when the step does not follow from the evidence lines, relies on something they do not contain, is out of proportion, or is presented as certainly necessary.\nReturn only a JSON list with one entry per item: [{{\"n\": 1, \"supported\": \"yes\", \"why\": \"at most ten words\"}}]\n\n{items}",
+  "created_local": "2026-12-28T23:33:23",
+  "requests": {
+    "gemini-3.8-flash": 18,
+    "gemma-4-31b-it": 32
+  },
+  "unreadable": 0,
+  "result": {
+    "new statements": {
+      "app_words": {
+        "errors": {
+          "marked": 6,
+          "of": 15,
+          "share": 0.4,
+          "ci95": [
+            0.19824228082594664,
+            0.642535572434923
+          ]
+        },
+        "good": {
+          "marked": 8,
+          "of": 135,
+          "share": 0.05925925925925926,
+          "ci95": [
+            0.030329997338257482,
+            0.1125781800379756
+          ]
+        }
+      },
+      "gemini": {
+        "errors": {
+          "marked": 12,
+          "of": 15,
+          "share": 0.8,
+          "ci95": [
+            0.5481406466534955,
+            0.9295257935638959
+          ]
+        },
+        "good": {
+          "marked": 4,
+          "of": 135,
+          "share": 0.02962962962962963,
+          "ci95": [
+            0.011581269352682073,
+            0.0737072896959028
+          ]
+        }
+      },
+      "gemma": {
+        "errors": {
+          "marked": 9,
+          "of": 15,
+          "share": 0.6,
+          "ci95": [
+            0.357464427565077,
+            0.8017577191740534
+          ]
+        },
+        "good": {
+          "marked": 3,
+          "of": 135,
+          "share": 0.022222222222222223,
+          "ci95": [
+            0.007585775259412838,
+            0.06329787920725997
+          ]
+        }
+      },
+      "app": {
+        "errors": {
+          "marked": 12,
+          "of": 15,
+          "share": 0.8,
+          "ci95": [
+            0.5481406466534955,
+            0.9295257935638959
+          ]
+        },
+        "good": {
+          "marked": 11,
+          "of": 135,
+          "share": 0.08148148148148149,
+          "ci95": [
+            0.046105068600390195,
+            0.14001782252157902
+          ]
+        }
+      },
+      "app or gemma": {
+        "errors": {
+          "marked": 12,
+          "of": 15,
+          "share": 0.8,
+          "ci95": [
+            0.5481406466534955,
+            0.9295257935638959
+          ]
+        },
+        "good": {
+          "marked": 11,
+          "of": 135,
+          "share": 0.08148148148148149,
+          "ci95": [
+            0.046105068600390195,
+            0.14001782252157902
+          ]
+        }
+      }
+    },
+    "new steps": {
+      "step_reason": {
+        "errors": {
+          "marked": 20,
+          "of": 22,
+          "share": 0.9090909090909091,
+          "ci95": [
+            0.7218461934161421,
+            0.9747051037171622
+          ]
+        },
+        "good": {
+          "marked": 34,
+          "of": 98,
+          "share": 0.3469387755102041,
+          "ci95": [
+            0.26008447663750445,
+            0.44534041849375827
+          ]
+        }
+      },
+      "gemini": {
+        "errors": {
+          "marked": 21,
+          "of": 22,
+          "share": 0.9545454545454546,
+          "ci95": [
+            0.7820151050048196,
+            0.9919307806988522
+          ]
+        },
+        "good": {
+          "marked": 15,
+          "of": 98,
+          "share": 0.15306122448979592,
+          "ci95": [
+            0.0950059903962593,
+            0.23729043856793613
+          ]
+        }
+      },
+      "gemma": {
+        "errors": {
+          "marked": 16,
+          "of": 22,
+          "share": 0.7272727272727273,
+          "ci95": [
+            0.5184787630099802,
+            0.8684941798418556
+          ]
+        },
+        "good": {
+          "marked": 22,
+          "of": 98,
+          "share": 0.22448979591836735,
+          "ci95": [
+            0.15318132030764547,
+            0.31658349092862736
+          ]
+        }
+      },
+      "app": {
+        "errors": {
+          "marked": 20,
+          "of": 22,
+          "share": 0.9090909090909091,
+          "ci95": [
+            0.7218461934161421,
+            0.9747051037171622
+          ]
+        },
+        "good": {
+          "marked": 34,
+          "of": 98,
+          "share": 0.3469387755102041,
+          "ci95": [
+            0.26008447663750445,
+            0.44534041849375827
+          ]
+        }
+      },
+      "app or gemma": {
+        "errors": {
+          "marked": 21,
+          "of": 22,
+          "share": 0.9545454545454546,
+          "ci95": [
+            0.7820151050048196,
+            0.9919307806988522
+          ]
+        },
+        "good": {
+          "marked": 36,
+          "of": 98,
+          "share": 0.3673469387755102,
+          "ci95": [
+            0.27858728951874556,
+            0.46611428626168216
+          ]
+        }
+      }
+    },
+    "read before": {
+      "app_words": {
+        "errors": {
+          "marked": 4,
+          "of": 14,
+          "share": 0.2857142857142857,
+          "ci95": [
+            0.11721187910109099,
+            0.5464954117248438
+          ]
+        },
+        "good": {
+          "marked": 3,
+          "of": 186,
+          "share": 0.016129032258064516,
+          "ci95": [
+            0.005500129644394957,
+            0.0463409842105241
+          ]
+        }
+      },
+      "gemini": {
+        "errors": {
+          "marked": 11,
+          "of": 14,
+          "share": 0.7857142857142857,
+          "ci95": [
+            0.5241027622679172,
+            0.9242875166308363
+          ]
+        },
+        "good": {
+          "marked": 0,
+          "of": 186,
+          "share": 0.0,
+          "ci95": [
+            0.0,
+            0.02023581765008302
+          ]
+        }
+      },
+      "gemma": {
+        "errors": {
+          "marked": 6,
+          "of": 14,
+          "share": 0.42857142857142855,
+          "ci95": [
+            0.21380509930400526,
+            0.6740973309713064
+          ]
+        },
+        "good": {
+          "marked": 5,
+          "of": 186,
+          "share": 0.026881720430107527,
+          "ci95": [
+            0.011535565724066332,
+            0.06137574560074341
+          ]
+        }
+      },
+      "app": {
+        "errors": {
+          "marked": 14,
+          "of": 14,
+          "share": 1.0,
+          "ci95": [
+            0.7846829880728186,
+            1.0
+          ]
+        },
+        "good": {
+          "marked": 3,
+          "of": 186,
+          "share": 0.016129032258064516,
+          "ci95": [
+            0.005500129644394957,
+            0.0463409842105241
+          ]
+        }
+      },
+      "app or gemma": {
+        "errors": {
+          "marked": 14,
+          "of": 14,
+          "share": 1.0,
+          "ci95": [
+            0.7846829880728186,
+            1.0
+          ]
+        },
+        "good": {
+          "marked": 7,
+          "of": 186,
+          "share": 0.03763440860215054,
+          "ci95": [
+            0.018347373622032766,
+            0.07563413517266768
+          ]
+        }
+      }
+    }
+  },
+  "1 the app's marks hold on real errors": true,
+  "2 the reader also reads the steps": false,
+  "3 gemma is added for statements": false,
+  "3 gemma is added for steps": false
+}

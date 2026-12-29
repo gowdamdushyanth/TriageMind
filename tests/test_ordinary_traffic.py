@@ -41,7 +41,22 @@ class TestHowUnusual(unittest.TestCase):
         self.assertGreater(values[20:].mean(), values[:20].mean())
 
 
+    def test_the_counts_show_what_one_flow_cannot(self):
+        calm, scan = (flows(60, 2).assign(**dict.fromkeys(o.COUNTS, n)) for n in (2, 60))
+        ordinary, alerts = flows(600, 1).assign(**dict.fromkeys(o.COUNTS, 2)), pd.concat([calm, scan])
+        values, limit = o.how_unusual(ordinary, alerts, self.known)
+        self.assertGreater(values[60:].min(), np.median(values[:60]))
+        without, _ = o.how_unusual(ordinary, alerts, self.known, counts=False)
+        np.testing.assert_allclose(without[:60], without[60:])  # the six fields are the same
+        six = [f[list(o.FIELDS)] for f in (ordinary, alerts)]
+        np.testing.assert_array_equal(without, o.how_unusual(*six, self.known)[0])  # files without counts give what they gave before
+
+
 class TestRecording(unittest.TestCase):
+    def test_a_recording_keeps_the_counts_if_it_has_them(self):
+        self.assertTrue(o.has_counts(o.recording(flows(600, 1).assign(**dict.fromkeys(o.COUNTS, 2)))))
+        self.assertEqual(list(o.recording(flows(600, 1)).columns), list(o.FIELDS))
+
     def test_copies_and_broken_rows_do_not_count(self):
         good = flows(o.LEAST, 1)
         broken = flows(5, 2).assign(dur=-1.0)

@@ -33,6 +33,7 @@ __pycache__/
 !results/all_names_v2/check_answers.npz
 *.parquet
 *.tmp
+*.partial.jsonl
 results/**/_work/
 results/ui_checks/
 

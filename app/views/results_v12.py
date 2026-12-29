@@ -44,6 +44,28 @@ def joined_detector() -> None:
     _source(path)
 
 
+def better_marks() -> None:
+    path = "results/better_new_network_v1/test.json"
+    data, app = store.load(path), store.load("results/better_new_network_v1/app.json")
+    if not data or not app:
+        return
+    st.subheader("Better marks on a new network")
+    live, home = data["mean"]["live home network"], next(r for r in app["app"] if r["network"] == "live home network")
+    st.write(f"On a real home network the app put harmless port scans in the right order, but it marked only {live['attacks half']:.0%} of them. The limit for a mark is now learned from the network's own "
+             f"ordinary traffic. It marks {live['attacks low']:.0%} of the scan flows and {live['ordinary low']:.1%} of the ordinary flows.")
+    ui.text_table(pd.DataFrame([{"network": name, "attacks marked before": f"{part['attacks half']:.1%}", "attacks marked now": f"{part['attacks low']:.1%}", "ordinary flows marked before": f"{part['ordinary half']:.1%}",
+                                 "ordinary flows marked now": f"{part['ordinary low']:.1%}"} for name, part in data["mean"].items()]))
+    st.caption("With 20 answers, mean of 10 repeats. The limit was chosen on 14 other recordings. The idea came from the first result on the home network, so a fresh recording was made (below). "
+               f"Without any answer the app now also uses counts over the last connections. The ROC-AUC on the home network is then {home['alone auc with counts']:.2f}, but no scan flow is marked.")
+    fresh = store.load("results/live_network_v2/summary.json")
+    if fresh:
+        marks = fresh["with_20_answers"]
+        new, old = marks["learned_limit"], marks["limit_0.5"]
+        st.write(f"**A fresh recording of the same home, made after the change:** ROC-AUC {marks['roc_auc']:.2f}. The learned limit marks {new['scans_marked']:.0%} of the scan flows (0.5: {old['scans_marked']:.0%}), "
+                 f"but also {new['ordinary_marked']:.1%} of the ordinary flows (0.5: {old['ordinary_marked']:.1%}). At most 3% were allowed beforehand, so this limit is {fresh['reading']['learned limit']}.")
+    _source(path, "results/better_new_network_v1/app.json", "results/live_network_v2/summary.json")
+
+
 def own_limit() -> None:
     path = "results/guide_deferral_v1/summary.json"
     data = store.load(path)

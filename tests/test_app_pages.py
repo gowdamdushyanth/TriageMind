@@ -238,6 +238,7 @@ class AppPages(unittest.TestCase):
                   ("Gemini", "Many planted lines", "results/search_injection_v3/summary.json"),
                   ("Analysts", "A limit from the organisation's own decisions", "results/guide_deferral_v1/summary.json"),
                   ("Other networks", "A new network: ordinary traffic and 20 answers together", "results/joined_detector_v1/summary.json"),
+                  ("Other networks", "Better marks on a new network", "results/better_new_network_v1/test.json"),
                   ("Severity", "A priority table learned from these cases", "results/learned_priority_v1/summary.json"),
                   ("ATT&CK", "Techniques that got a new number: where the search helps Gemini", "results/rag_known_techniques_v1/summary.json"),
                   ("Gemini", "A second reader for Gemini's statements", "results/second_reader_v1/summary.json"),

@@ -1,0 +1,94 @@
+{
+  "created_local": "2026-12-28T17:10:57",
+  "seconds": 53,
+  "types": {
+    "bruteforce-ftp": {
+      "distinct_flows": 3344,
+      "purity": 0.999,
+      "twins": 0.0,
+      "learned_from": 301,
+      "tested_on": 1337,
+      "recall": 1.0,
+      "recall_lowest": 1.0,
+      "recall_highest": 1.0,
+      "roc_auc": 1.0
+    },
+    "bruteforce-smb": {
+      "distinct_flows": 10001,
+      "purity": 0.9985,
+      "twins": 0.0,
+      "learned_from": 291,
+      "tested_on": 2000,
+      "recall": 0.9996666666666667,
+      "recall_lowest": 0.9995,
+      "recall_highest": 1.0,
+      "roc_auc": 1.0
+    },
+    "bruteforce-ssh": {
+      "distinct_flows": 4688,
+      "purity": 0.9952000000000001,
+      "twins": 0.0,
+      "learned_from": 293,
+      "tested_on": 1875,
+      "recall": 0.9998222222222223,
+      "recall_lowest": 0.9994666666666666,
+      "recall_highest": 1.0,
+      "roc_auc": 1.0
+    },
+    "dos-hulk": {
+      "distinct_flows": 47033,
+      "purity": 0.989,
+      "twins": 0.0,
+      "learned_from": 291,
+      "tested_on": 2000,
+      "recall": 0.997,
+      "recall_lowest": 0.994,
+      "recall_highest": 0.9995,
+      "roc_auc": 0.9999991041666666
+    },
+    "dos-icmp": {
+      "distinct_flows": 65534,
+      "purity": 1.0,
+      "twins": 0.0,
+      "learned_from": 291,
+      "tested_on": 2000,
+      "recall": 1.0,
+      "recall_lowest": 1.0,
+      "recall_highest": 1.0,
+      "roc_auc": 1.0
+    },
+    "dos-pushack": {
+      "distinct_flows": 65806,
+      "purity": 0.9982,
+      "twins": 0.0,
+      "learned_from": 291,
+      "tested_on": 2000,
+      "recall": 1.0,
+      "recall_lowest": 1.0,
+      "recall_highest": 1.0,
+      "roc_auc": 1.0
+    },
+    "dos-slowloris": {
+      "distinct_flows": 51729,
+      "purity": 0.9917999999999999,
+      "twins": 0.0,
+      "learned_from": 291,
+      "tested_on": 2000,
+      "recall": 0.9923333333333334,
+      "recall_lowest": 0.9865,
+      "recall_highest": 0.9965,
+      "roc_auc": 0.9998219062500001
+    },
+    "dos-udp": {
+      "distinct_flows": 65387,
+      "purity": 1.0,
+      "twins": 0.0,
+      "learned_from": 291,
+      "tested_on": 2000,
+      "recall": 1.0,
+      "recall_lowest": 1.0,
+      "recall_highest": 1.0,
+      "roc_auc": 1.0
+    }
+  }
+}

@@ -1,0 +1,34 @@
+{
+  "experiment": "reviewer_knowledge_v1",
+  "plan": "Ten knowledge questions for the three reviewers (plan of 28 Dec 2026, before any answer; guide's point 26).\n\nWhy      The report can say who the reviewers are only in their own words (reviewer_background_v1). Studies that work with annotators often accept a person who\n         answers at least 7 of 10 test questions correctly. The three reviewers were not tested before they rated.\nForm     ten questions about network traffic, alerts and MITRE ATT&CK that have one well-known answer, four choices and \"I do not know\", in a fixed mixed order. About five\n         minutes, offline. The right answers are not in the form. It also asks whether something was looked up.\nReading  fixed before: a reviewer \"passes\" with at least 7 right answers and nothing looked up. Every reviewer's number is reported, also a low one.\nUse      none of the ratings is removed or weighted by the result. It only says how much the three people knew AFTER they had rated.\nLimits   It comes after the ratings, so it is no selection of reviewers. Ten questions are few, and nobody watches the person who answers.\n\nUsage: python scripts/reviewer_knowledge_v1.py build | receive <file> | summary\n",
+  "created_local": "2026-12-28T22:18:12",
+  "reviewers": {
+    "R1": {
+      "right": 10,
+      "of": 10,
+      "not_known": 0,
+      "wrong_or_not_known": [],
+      "looked_up": "no",
+      "minutes": 24.2,
+      "passes": true
+    },
+    "R2": {
+      "right": 10,
+      "of": 10,
+      "not_known": 0,
+      "wrong_or_not_known": [],
+      "looked_up": "no",
+      "minutes": 6.7,
+      "passes": true
+    },
+    "R3": {
+      "right": 10,
+      "of": 10,
+      "not_known": 0,
+      "wrong_or_not_known": [],
+      "looked_up": "no",
+      "minutes": 22.9,
+      "passes": true
+    }
+  }
+}

@@ -1,0 +1,95 @@
+{
+  "experiment": "first_name_with_port_v1",
+  "plan": "Does the FIRST attack name get better if the destination port is known? (plan of 28 Dec 2026, before any score)\n\nAsked by    the project guide (point 31). Since pipeline v12 the app shows every name that fits, and uses the port for that list if it is known. The first name, which counts in the\n            usual macro-F1, still comes from the classifier of the 42 official fields. Those fields leave the port out, although every firewall records it.\nKnown       On separate capture days a Random Forest gained 0.030 and 0.045 macro-F1 from the port (results/minority_ports_v1). The port does not separate the twins of Analysis\n            and Backdoor (78% and 82% stay), so these two are not expected to gain. The scores below were not known.\nWays        app       the classifier of the app (held-out probabilities of the training file, as used for pipeline v12)\n            helper    the app and one more boosted model of the 42 fields, averaged\n            port      the app and the same boosted model with the destination port as one more input, averaged\n            The two averages get one factor per attack category, fitted as in balance_categories_v1.py on the other four folds.\nFolds       the five groups of all_names_v2: flows with the same values or the same connection stay together. Training file only.\nMeasure     macro-F1 of the ten categories, one name for each flow. 95% intervals from 1,000 bootstrap samples of whole groups.\nAdoption    all of: port better than app and better than helper, both intervals above 0 (so the port does it, not the extra model); gain over app at least 0.01;\n            no category more than 0.01 below the app.\nTest file   if adopted, opened once afterwards, only to report. Nothing is chosen from it.\nUse         if adopted, the app shows the first name \"with the port\" beside the present one. Severity, techniques and decision do not change: they were tested with the present one.\nLimits      One test network. Its attack tools may prefer ports that other attackers do not use.\n\nUsage: python scripts/first_name_with_port_v1.py choose   -> results/first_name_with_port_v1/choice.json\n       python scripts/first_name_with_port_v1.py report   -> results/first_name_with_port_v1/test_report.json (one time, only if adopted)\n",
+  "created_local": "2026-12-28T17:29:05",
+  "test_file_opened": false,
+  "training_flows": 175341,
+  "training_folds": {
+    "app": {
+      "macro_f1": 0.6604160397074749,
+      "accuracy": 0.8327943835155497,
+      "f1": {
+        "Analysis": 0.255,
+        "Backdoor": 0.252,
+        "DoS": 0.4305,
+        "Exploits": 0.7402,
+        "Fuzzers": 0.7532,
+        "Generic": 0.9901,
+        "Normal": 0.9325,
+        "Reconnaissance": 0.8316,
+        "Shellcode": 0.7279,
+        "Worms": 0.6913
+      }
+    },
+    "helper": {
+      "macro_f1": 0.6595617259378013,
+      "accuracy": 0.8323267233562031,
+      "f1": {
+        "Analysis": 0.2784,
+        "Backdoor": 0.2426,
+        "DoS": 0.4233,
+        "Exploits": 0.7402,
+        "Fuzzers": 0.7594,
+        "Generic": 0.9905,
+        "Normal": 0.9318,
+        "Reconnaissance": 0.8308,
+        "Shellcode": 0.7297,
+        "Worms": 0.669
+      }
+    },
+    "port": {
+      "macro_f1": 0.6795774956371082,
+      "accuracy": 0.8387656053062319,
+      "f1": {
+        "Analysis": 0.2783,
+        "Backdoor": 0.2541,
+        "DoS": 0.4315,
+        "Exploits": 0.7484,
+        "Fuzzers": 0.7737,
+        "Generic": 0.9907,
+        "Normal": 0.935,
+        "Reconnaissance": 0.8327,
+        "Shellcode": 0.8892,
+        "Worms": 0.662
+      }
+    }
+  },
+  "differences": {
+    "port minus app": {
+      "value": 0.019161455929633364,
+      "ci95": [
+        0.014939583284043097,
+        0.023517560479308756
+      ]
+    },
+    "port minus helper": {
+      "value": 0.020015769699306962,
+      "ci95": [
+        0.01700206405337646,
+        0.023294209337547542
+      ]
+    },
+    "helper minus app": {
+      "value": -0.0008543137696735981,
+      "ci95": [
+        -0.00456792744705529,
+        0.0028221406013221894
+      ]
+    }
+  },
+  "largest_loss_of_a_category": -0.029299999999999993,
+  "adopted": false,
+  "factors": {
+    "Analysis": 1.6487212707001282,
+    "Backdoor": 1.4477346146633245,
+    "DoS": 1.1388283833246218,
+    "Exploits": 1.0,
+    "Fuzzers": 1.0,
+    "Generic": 1.0,
+    "Normal": 1.0,
+    "Reconnaissance": 1.1274968515793757,
+    "Shellcode": 0.7788007830714049,
+    "Worms": 1.6487212707001282
+  },
+  "seconds": 1021
+}

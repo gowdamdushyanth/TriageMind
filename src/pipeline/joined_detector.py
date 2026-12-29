@@ -10,6 +10,12 @@ used too: they show what the same computer did just before. Without them the six
 Test on 14 recordings of two collections that were never used before (scripts/joined_detector_v1.py): mean ROC-AUC 0.98, 0.90 on the hardest one, and 0.97 with
 5% of attacks hidden in the "ordinary" recording; ordinary traffic alone 0.91, 0.77 and 0.74. With the six fields only: 0.95, 0.75 and 0.94. The result puts
 flows in order; on an unknown network every alert still goes to a person.
+
+``attack_limit`` says from which value on a flow is marked as an attack. A fixed 0.5 was too strict for attacks that look like ordinary connections, so the
+limit is learned: the recording is scored in three parts, each by forests that did not see it, and the limit is the value that 1 in 100 of its flows passes, never above
+0.5. Tested once (scripts/better_new_network_v1.py): on a home network 91% of the scan flows marked instead of 64%, with 0.8% of the ordinary flows; on
+GeNIS 98.2% instead of 97.6%, with 0.3%. A fresh recording of the home network (scripts/live_network_v2.py): 96% instead of 90%, but 4.4% of the ordinary flows (0.5: 3.3%),
+more than the 3% allowed beforehand.
 """
 
 from __future__ import annotations
@@ -19,11 +25,12 @@ from typing import Mapping
 import numpy as np
 import pandas as pd
 
-from src.pipeline.local_detector import FIELDS, usable
-from src.pipeline.ordinary_traffic import LEAST, MOST, Fields
+from src.pipeline.local_detector import FIELDS
+from src.pipeline.ordinary_traffic import COUNTS, Fields, has_counts, log_counts, recording, with_counts
 
-COUNTS = ("ct_srv_src", "ct_srv_dst", "ct_dst_ltm", "ct_src_ltm", "ct_src_dport_ltm", "ct_dst_sport_ltm", "ct_dst_src_ltm")
+__all__ = ["COUNTS", "attack_chances", "attack_limit", "flows_to_ask", "has_counts", "marks", "recording", "with_counts"]
 ANSWERS, TREES, WEIGHT = 20, 300, 10.0
+PARTS, HIGHEST = 3, 0.5  # for the limit
 
 
 class Scale:
@@ -33,37 +40,12 @@ class Scale:
         self.counts, both = counts, pd.concat([ordinary[list(FIELDS)], flows[list(FIELDS)]], ignore_index=True)
         self.fields = Fields("B").fit(both)
         if counts:
-            values = self._log(pd.concat([ordinary[list(COUNTS)], flows[list(COUNTS)]], ignore_index=True))
+            values = log_counts(pd.concat([ordinary[list(COUNTS)], flows[list(COUNTS)]], ignore_index=True))
             self.middle, self.width = values.mean(axis=0), np.maximum(values.std(axis=0), 0.1)
-
-    @staticmethod
-    def _log(frame: pd.DataFrame) -> np.ndarray:
-        return np.log1p(frame[list(COUNTS)].to_numpy(float).clip(min=0))
 
     def __call__(self, frame: pd.DataFrame) -> np.ndarray:
         x = self.fields.transform(frame)
-        return np.column_stack([x, (self._log(frame) - self.middle) / self.width]) if self.counts else x
-
-
-def has_counts(*frames: pd.DataFrame) -> bool:
-    return all(set(COUNTS) <= set(f.columns) and np.isfinite(f[list(COUNTS)].to_numpy(float)).all() for f in frames)
-
-
-def with_counts(frame: pd.DataFrame) -> pd.DataFrame:
-    """The usable flows with the six fields, and with the seven counts if every usable flow has them. The index stays."""
-    flows = usable(frame)
-    if not set(COUNTS) <= set(frame.columns):
-        return flows
-    counts = frame.loc[flows.index, list(COUNTS)].apply(pd.to_numeric, errors="coerce")
-    return flows.join(counts) if np.isfinite(counts.to_numpy(float)).all() else flows
-
-
-def recording(frame: pd.DataFrame) -> pd.DataFrame:
-    """The different usable flows of a recording of ordinary traffic, at most as many as were tested."""
-    flows = with_counts(frame).drop_duplicates().reset_index(drop=True)
-    if len(flows) < LEAST:
-        raise ValueError(f"The recording holds {len(flows):,} different usable flows. At least {LEAST} are needed.")
-    return flows if len(flows) <= MOST else flows.sample(MOST, random_state=0).reset_index(drop=True)
+        return np.column_stack([x, (log_counts(frame) - self.middle) / self.width]) if self.counts else x
 
 
 def flows_to_ask(ordinary: pd.DataFrame, flows: pd.DataFrame, count: int = ANSWERS, seed: int = 0, counts: bool | None = None) -> list[int]:
@@ -82,14 +64,35 @@ def flows_to_ask(ordinary: pd.DataFrame, flows: pd.DataFrame, count: int = ANSWE
 
 def attack_chances(ordinary: pd.DataFrame, flows: pd.DataFrame, answers: Mapping[int, bool], seed: int = 0, counts: bool | None = None) -> np.ndarray | None:
     """For every flow a value from 0 to 1, larger = more like an attack. None if no answer is an attack."""
-    from sklearn.ensemble import RandomForestClassifier
-
     rows = np.array(list(answers), int)
     y = np.array([bool(answers[r]) for r in rows], float)
     if not y.any():
         return None
     scale = Scale(ordinary, flows, has_counts(ordinary, flows) if counts is None else counts)
-    known, x = scale(ordinary), scale(flows)
+    x = scale(flows)
+    return _learned(scale(ordinary), x[rows], y, x, seed)
+
+
+def _learned(known: np.ndarray, asked: np.ndarray, y: np.ndarray, x: np.ndarray, seed: int) -> np.ndarray:
+    """The mean of the two forests for ``x``; only the second one if every answer is an attack."""
+    from sklearn.ensemble import RandomForestClassifier
+
     learned = lambda a, b, w, share: RandomForestClassifier(TREES, max_features=share, random_state=seed, n_jobs=1).fit(a, b, sample_weight=w).predict_proba(x)[:, 1]  # noqa: E731
-    both = learned(np.vstack([known, x[rows]]), np.r_[np.zeros(len(known)), y], np.r_[np.full(len(known), WEIGHT / len(known)), np.ones(len(rows))], 0.5)
-    return both if y.all() else (learned(x[rows], y, None, "sqrt") + both) / 2
+    both = learned(np.vstack([known, asked]), np.r_[np.zeros(len(known)), y], np.r_[np.full(len(known), WEIGHT / len(known)), np.ones(len(y))], 0.5)
+    return both if y.all() else (learned(asked, y, None, "sqrt") + both) / 2
+
+
+def attack_limit(ordinary: pd.DataFrame, flows: pd.DataFrame, answers: Mapping[int, bool], seed: int = 0, counts: bool | None = None) -> float:
+    """The value of ``attack_chances`` from which a flow is marked. The answers must hold at least one attack."""
+    rows = np.array(list(answers), int)
+    y = np.array([bool(answers[r]) for r in rows], float)
+    scale = Scale(ordinary, flows, has_counts(ordinary, flows) if counts is None else counts)
+    known, asked = scale(ordinary), scale(flows)[rows]
+    part, held = np.random.default_rng(seed).permutation(len(known)) % PARTS, np.empty(len(known))
+    for p in range(PARTS):
+        held[part == p] = _learned(known[part != p], asked, y, known[part == p], seed)
+    return min(HIGHEST, float(np.quantile(held, 0.99)))
+
+
+def marks(chance: np.ndarray, limit: float) -> np.ndarray:
+    return chance >= limit if limit == HIGHEST else chance > limit

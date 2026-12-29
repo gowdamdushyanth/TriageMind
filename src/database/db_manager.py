@@ -216,7 +216,8 @@ class DatabaseManager:
     # ------------------------------------------------------------------
     # Audit log (added 22 Dec 2026): who did what, and when. Rows are only added, never changed or deleted by the app.
     AUDIT_ACTIONS = ("sign_in", "sign_in_failed", "sign_out", "flow_triage", "batch_triage", "llm_run_approved", "incident_analysis",
-                     "incident_saved", "incident_deleted", "permission_denied", "sign_in_locked", "session_expired", "analyst_decision")
+                     "incident_saved", "incident_deleted", "permission_denied", "sign_in_locked", "session_expired", "analyst_decision",
+                     "machine_list_saved")
 
     def _initialize_audit(self, connection: sqlite3.Connection) -> None:
         connection.execute(
@@ -308,6 +309,35 @@ class DatabaseManager:
             except ValueError:
                 row["reason"] = "(cannot be read with this key)"
         return rows
+
+    # ------------------------------------------------------------------
+    # The organisation's list of machines (added 28 Dec 2026). The whole list is encrypted, because it says where the valuable machines are.
+    # Every saved list is a new row; the newest one counts, and an empty one takes the list back.
+    def _initialize_machines(self, connection: sqlite3.Connection) -> None:
+        connection.execute("CREATE TABLE IF NOT EXISTS machine_lists (list_id INTEGER PRIMARY KEY AUTOINCREMENT, created_at TEXT NOT NULL, username TEXT NOT NULL, machines TEXT NOT NULL)")
+
+    def save_machines(self, user: dict | None, machines: list[dict[str, Any]]) -> bool:
+        try:
+            with self._connection() as connection:
+                self._initialize_machines(connection)
+                connection.execute("INSERT INTO machine_lists (created_at, username, machines) VALUES (?, ?, ?)",
+                                   (datetime.now(timezone.utc).isoformat(timespec="seconds"), str((user or {}).get("username", "unknown"))[:64], encrypt(json.dumps(machines))))
+            return True
+        except (sqlite3.Error, TypeError, ValueError, OSError) as error:
+            print(f"[DatabaseManager] Could not save the list of machines: {error}")
+            return False
+
+    def get_machines(self) -> list[dict[str, Any]]:
+        """The newest saved list, or an empty one."""
+        try:
+            with self._connection() as connection:
+                if not connection.execute("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'machine_lists'").fetchone():
+                    return []  # reading never changes the database
+                row = connection.execute("SELECT machines FROM machine_lists ORDER BY list_id DESC LIMIT 1").fetchone()
+            return json.loads(decrypt(row["machines"])) if row else []
+        except (sqlite3.Error, ValueError) as error:
+            print(f"[DatabaseManager] Could not read the list of machines: {error}")
+            return []
 
     def recent_failures(self, username: str, minutes: int) -> int:
         """Failed sign-ins for this name in the last ``minutes`` minutes (for the lockout in app/views/access.py)."""
