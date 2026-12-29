@@ -22,7 +22,6 @@ if str(ROOT) not in sys.path:
 from src.ai.gemini_response import parse_and_validate_response
 from src.ai.grounding_verifier_v2 import verify_grounded_response_v2
 from src.ai.prompt_builder_v2 import build_grounded_prompt_v2
-from src.risk.abstention import check_abstention
 from src.triage.mitre_retrieval import MitreRetriever
 from src.triage.parser import LogTriageParser
 

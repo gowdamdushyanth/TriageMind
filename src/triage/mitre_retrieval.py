@@ -11,7 +11,6 @@ import hashlib
 import importlib.metadata
 import json
 import os
-import re
 from pathlib import Path
 
 import faiss
@@ -248,10 +247,6 @@ class MitreRetriever:
     def _ensure_lexical_index(self) -> None:
         if getattr(self, "_doc_token_sets", None) is None or len(self._doc_token_sets) != len(self.techniques):
             self._prepare_lexical_index()
-
-    @staticmethod
-    def _tokenize(text: str) -> set[str]:
-        return set(re.findall(r"[a-z0-9]+", text.lower()))
 
     def _keyword_scores(self, query: str) -> np.ndarray:
         self._ensure_lexical_index()

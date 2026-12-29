@@ -1,4 +1,4 @@
-﻿"""Tests for the TriageMind mathematical risk model."""
+"""Tests for the TriageMind mathematical risk model."""
 
 import unittest
 import math

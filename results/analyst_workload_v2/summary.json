@@ -1,0 +1,407 @@
+{
+  "experiment": "analyst_workload_v2",
+  "plan": "Where the alerts of the official test file go with the present decision rule, and what the two thresholds cost (29 Dec 2026).\n\nresults/analyst_workload_v1 describes the decisions before the ratings were used for the techniques. This script gives the same table for the present\nrule. It reads saved answers only: category, confidence and C(x) from results/analyst_workload_v1, the ranking from results/feedback_ranking_v2.\nCheck       with the present thresholds, the decision of every flow equals the saved one\nThresholds  tau from its present value upwards (below it, no ranking was saved), and tau_map in both directions\nThis is a count on data that was used before. Nothing is chosen with it.\n\nUsage: python -I scripts/analyst_workload_v2.py   -> results/analyst_workload_v2/summary.json\n",
+  "flows": 82332,
+  "tau": 0.5342541095652804,
+  "tau_map": 0.4120587921469761,
+  "same_decisions_as_saved": true,
+  "present": {
+    "review_category": {
+      "flows": 13370,
+      "share": 0.16239129378613418,
+      "attacks": 10438,
+      "attack_share": 0.7807030665669409,
+      "right_category": 0.3154824233358265
+    },
+    "review_technique": {
+      "flows": 30980,
+      "share": 0.3762813972695914,
+      "attacks": 23829,
+      "attack_share": 0.7691736604260814,
+      "right_category": 0.7489025177533892
+    },
+    "closed": {
+      "flows": 27344,
+      "share": 0.33211873876500025,
+      "attacks": 656,
+      "attack_share": 0.02399063779988297,
+      "right_category": 0.976009362200117
+    },
+    "recommendation": {
+      "flows": 10638,
+      "share": 0.12920857017927415,
+      "attacks": 10409,
+      "attack_share": 0.9784733972551232,
+      "right_category": 0.8192329385222786
+    },
+    "review_share": 0.5386726910557256,
+    "false_dismissal_rate": 0.014471013853348627,
+    "attacks_recommended": 0.22961704756022236,
+    "attacks_reviewed": 0.755911938586429,
+    "normal_reviewed": 0.2725135135135135
+  },
+  "review_technique_by_category": {
+    "Generic": 18353,
+    "Fuzzers": 9485,
+    "Exploits": 1566,
+    "Analysis": 601,
+    "Shellcode": 516,
+    "DoS": 429,
+    "Backdoor": 30
+  },
+  "generic_flows_reviewed": 0.9899316411424938,
+  "tau_changed": {
+    "0.5342541095652804": {
+      "review_category": {
+        "flows": 13370,
+        "share": 0.16239129378613418,
+        "attacks": 10438,
+        "attack_share": 0.7807030665669409,
+        "right_category": 0.3154824233358265
+      },
+      "review_technique": {
+        "flows": 30980,
+        "share": 0.3762813972695914,
+        "attacks": 23829,
+        "attack_share": 0.7691736604260814,
+        "right_category": 0.7489025177533892
+      },
+      "closed": {
+        "flows": 27344,
+        "share": 0.33211873876500025,
+        "attacks": 656,
+        "attack_share": 0.02399063779988297,
+        "right_category": 0.976009362200117
+      },
+      "recommendation": {
+        "flows": 10638,
+        "share": 0.12920857017927415,
+        "attacks": 10409,
+        "attack_share": 0.9784733972551232,
+        "right_category": 0.8192329385222786
+      },
+      "review_share": 0.5386726910557256,
+      "false_dismissal_rate": 0.014471013853348627,
+      "attacks_recommended": 0.22961704756022236,
+      "attacks_reviewed": 0.755911938586429,
+      "normal_reviewed": 0.2725135135135135
+    },
+    "0.6": {
+      "review_category": {
+        "flows": 17661,
+        "share": 0.2145095467133071,
+        "attacks": 11898,
+        "attack_share": 0.6736877866485477,
+        "right_category": 0.36277673970896324
+      },
+      "review_technique": {
+        "flows": 28893,
+        "share": 0.3509328086284798,
+        "attacks": 23141,
+        "attack_share": 0.8009206382168691,
+        "right_category": 0.7843768386806493
+      },
+      "closed": {
+        "flows": 25729,
+        "share": 0.31250303648642086,
+        "attacks": 425,
+        "attack_share": 0.016518325624781376,
+        "right_category": 0.9834816743752186
+      },
+      "recommendation": {
+        "flows": 10049,
+        "share": 0.12205460817179226,
+        "attacks": 9868,
+        "attack_share": 0.9819882575380635,
+        "right_category": 0.8406806647427605
+      },
+      "review_share": 0.5654423553417869,
+      "false_dismissal_rate": 0.009375275743404217,
+      "attacks_recommended": 0.21768287302567724,
+      "attacks_reviewed": 0.7729418512309185,
+      "normal_reviewed": 0.3112162162162162
+    },
+    "0.7": {
+      "review_category": {
+        "flows": 23925,
+        "share": 0.2905917504736919,
+        "attacks": 14310,
+        "attack_share": 0.5981191222570533,
+        "right_category": 0.4066039707419018
+      },
+      "review_technique": {
+        "flows": 25825,
+        "share": 0.3136690472720206,
+        "attacks": 21968,
+        "attack_share": 0.850648596321394,
+        "right_category": 0.8418973862536302
+      },
+      "closed": {
+        "flows": 23614,
+        "share": 0.286814361366176,
+        "attacks": 189,
+        "attack_share": 0.008003726602862709,
+        "right_category": 0.9919962733971373
+      },
+      "recommendation": {
+        "flows": 8968,
+        "share": 0.10892484088811155,
+        "attacks": 8865,
+        "attack_share": 0.988514719000892,
+        "right_category": 0.8839206066012489
+      },
+      "review_share": 0.6042607977457125,
+      "false_dismissal_rate": 0.004169240271772699,
+      "attacks_recommended": 0.19555722227124328,
+      "attacks_reviewed": 0.800273537456984,
+      "normal_reviewed": 0.3641081081081081
+    },
+    "0.8": {
+      "review_category": {
+        "flows": 29413,
+        "share": 0.3572487003838119,
+        "attacks": 16621,
+        "attack_share": 0.5650902662088192,
+        "right_category": 0.4343317580661612
+      },
+      "review_technique": {
+        "flows": 23022,
+        "share": 0.2796239615216441,
+        "attacks": 20891,
+        "attack_share": 0.9074363652158804,
+        "right_category": 0.9026583268178264
+      },
+      "closed": {
+        "flows": 22102,
+        "share": 0.26844969149297965,
+        "attacks": 65,
+        "attack_share": 0.002940910324857479,
+        "right_category": 0.9970590896751426
+      },
+      "recommendation": {
+        "flows": 7795,
+        "share": 0.0946776466015644,
+        "attacks": 7755,
+        "attack_share": 0.994868505452213,
+        "right_category": 0.9273893521488134
+      },
+      "review_share": 0.636872661905456,
+      "false_dismissal_rate": 0.0014338657019324099,
+      "attacks_recommended": 0.1710712079767052,
+      "attacks_reviewed": 0.8274949263213623,
+      "normal_reviewed": 0.4033243243243243
+    },
+    "0.9": {
+      "review_category": {
+        "flows": 34283,
+        "share": 0.4163994558616334,
+        "attacks": 19439,
+        "attack_share": 0.5670157220779979,
+        "right_category": 0.45529854446810375
+      },
+      "review_technique": {
+        "flows": 20454,
+        "share": 0.2484331730068503,
+        "attacks": 19738,
+        "attack_share": 0.964994622078811,
+        "right_category": 0.9636745868778723
+      },
+      "closed": {
+        "flows": 21442,
+        "share": 0.26043336734198125,
+        "attacks": 6,
+        "attack_share": 0.0002798246432235799,
+        "right_category": 0.9997201753567764
+      },
+      "recommendation": {
+        "flows": 6153,
+        "share": 0.07473400378953506,
+        "attacks": 6149,
+        "attack_share": 0.9993499106127093,
+        "right_category": 0.9858605558264262
+      },
+      "review_share": 0.6648326288684837,
+      "false_dismissal_rate": 0.00013235683402453013,
+      "attacks_recommended": 0.13564369540280596,
+      "attacks_reviewed": 0.8642239477631695,
+      "normal_reviewed": 0.4205405405405405
+    }
+  },
+  "tau_map_changed": {
+    "0.2": {
+      "review_category": {
+        "flows": 13370,
+        "share": 0.16239129378613418,
+        "attacks": 10438,
+        "attack_share": 0.7807030665669409,
+        "right_category": 0.3154824233358265
+      },
+      "review_technique": {
+        "flows": 29641,
+        "share": 0.36001797599961133,
+        "attacks": 22539,
+        "attack_share": 0.7603994467123242,
+        "right_category": 0.7457238284808205
+      },
+      "closed": {
+        "flows": 27344,
+        "share": 0.33211873876500025,
+        "attacks": 656,
+        "attack_share": 0.02399063779988297,
+        "right_category": 0.976009362200117
+      },
+      "recommendation": {
+        "flows": 11977,
+        "share": 0.14547199144925424,
+        "attacks": 11699,
+        "attack_share": 0.9767888452867997,
+        "right_category": 0.8192368706687818
+      },
+      "review_share": 0.5224092697857455,
+      "false_dismissal_rate": 0.014471013853348627,
+      "attacks_recommended": 0.2580737668754963,
+      "attacks_reviewed": 0.7274552192711551,
+      "normal_reviewed": 0.27118918918918916
+    },
+    "0.3": {
+      "review_category": {
+        "flows": 13370,
+        "share": 0.16239129378613418,
+        "attacks": 10438,
+        "attack_share": 0.7807030665669409,
+        "right_category": 0.3154824233358265
+      },
+      "review_technique": {
+        "flows": 29986,
+        "share": 0.3642083272603605,
+        "attacks": 22878,
+        "attack_share": 0.7629560461548722,
+        "right_category": 0.746681784832922
+      },
+      "closed": {
+        "flows": 27344,
+        "share": 0.33211873876500025,
+        "attacks": 656,
+        "attack_share": 0.02399063779988297,
+        "right_category": 0.976009362200117
+      },
+      "recommendation": {
+        "flows": 11632,
+        "share": 0.1412816401885051,
+        "attacks": 11360,
+        "attack_share": 0.9766162310866575,
+        "right_category": 0.8189477303988996
+      },
+      "review_share": 0.5265996210464947,
+      "false_dismissal_rate": 0.014471013853348627,
+      "attacks_recommended": 0.2505956057531104,
+      "attacks_reviewed": 0.734933380393541,
+      "normal_reviewed": 0.27135135135135136
+    },
+    "0.4120587921469761": {
+      "review_category": {
+        "flows": 13370,
+        "share": 0.16239129378613418,
+        "attacks": 10438,
+        "attack_share": 0.7807030665669409,
+        "right_category": 0.3154824233358265
+      },
+      "review_technique": {
+        "flows": 30980,
+        "share": 0.3762813972695914,
+        "attacks": 23829,
+        "attack_share": 0.7691736604260814,
+        "right_category": 0.7489025177533892
+      },
+      "closed": {
+        "flows": 27344,
+        "share": 0.33211873876500025,
+        "attacks": 656,
+        "attack_share": 0.02399063779988297,
+        "right_category": 0.976009362200117
+      },
+      "recommendation": {
+        "flows": 10638,
+        "share": 0.12920857017927415,
+        "attacks": 10409,
+        "attack_share": 0.9784733972551232,
+        "right_category": 0.8192329385222786
+      },
+      "review_share": 0.5386726910557256,
+      "false_dismissal_rate": 0.014471013853348627,
+      "attacks_recommended": 0.22961704756022236,
+      "attacks_reviewed": 0.755911938586429,
+      "normal_reviewed": 0.2725135135135135
+    },
+    "0.5": {
+      "review_category": {
+        "flows": 13370,
+        "share": 0.16239129378613418,
+        "attacks": 10438,
+        "attack_share": 0.7807030665669409,
+        "right_category": 0.3154824233358265
+      },
+      "review_technique": {
+        "flows": 32291,
+        "share": 0.3922047320604382,
+        "attacks": 25093,
+        "attack_share": 0.7770895915270509,
+        "right_category": 0.7515097085875321
+      },
+      "closed": {
+        "flows": 27344,
+        "share": 0.33211873876500025,
+        "attacks": 656,
+        "attack_share": 0.02399063779988297,
+        "right_category": 0.976009362200117
+      },
+      "recommendation": {
+        "flows": 9327,
+        "share": 0.11328523538842734,
+        "attacks": 9145,
+        "attack_share": 0.9804867588720918,
+        "right_category": 0.8200922054251099
+      },
+      "review_share": 0.5545960258465724,
+      "false_dismissal_rate": 0.014471013853348627,
+      "attacks_recommended": 0.20173387452572134,
+      "attacks_reviewed": 0.7837951116209301,
+      "normal_reviewed": 0.27378378378378376
+    },
+    "0.7": {
+      "review_category": {
+        "flows": 13370,
+        "share": 0.16239129378613418,
+        "attacks": 10438,
+        "attack_share": 0.7807030665669409,
+        "right_category": 0.3154824233358265
+      },
+      "review_technique": {
+        "flows": 36301,
+        "share": 0.44090997425059514,
+        "attacks": 28961,
+        "attack_share": 0.79780171345142,
+        "right_category": 0.760667750199719
+      },
+      "closed": {
+        "flows": 27344,
+        "share": 0.33211873876500025,
+        "attacks": 656,
+        "attack_share": 0.02399063779988297,
+        "right_category": 0.976009362200117
+      },
+      "recommendation": {
+        "flows": 5317,
+        "share": 0.06457999319827042,
+        "attacks": 5277,
+        "attack_share": 0.9924769606921197,
+        "right_category": 0.8092909535452323
+      },
+      "review_share": 0.6033012680367293,
+      "false_dismissal_rate": 0.014471013853348627,
+      "attacks_recommended": 0.11640783552457425,
+      "attacks_reviewed": 0.8691211506220771,
+      "normal_reviewed": 0.27762162162162163
+    }
+  }
+}

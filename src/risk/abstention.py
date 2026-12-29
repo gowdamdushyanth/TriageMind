@@ -1,4 +1,4 @@
-﻿"""Confidence-based abstention for TriageMind."""
+"""Confidence-based abstention for TriageMind."""
 
 from dataclasses import dataclass
 import math

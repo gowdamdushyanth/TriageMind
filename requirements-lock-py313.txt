@@ -7,7 +7,7 @@ annotated-doc==0.0.5
 annotated-types==0.8.0
 anyio==4.15.1
 attrs==26.1.0
-certifi==2026.7.22
+certifi==2026.11.20
 cffi==2.1.1
 charset-normalizer==3.5.2
 click==8.5.0
@@ -18,7 +18,7 @@ cryptography==50.0.2
 cycler==0.12.1
 distro==1.9.0
 faiss-cpu==1.15.1
-filelock==4.1.0
+filelock==4.7.0
 fonttools==4.66.1
 fsspec==2026.9.0
 google-auth==2.61.0
@@ -50,7 +50,7 @@ pillow==12.3.0
 protobuf==7.36.2
 pyarrow==25.0.1
 pyasn1_modules==0.4.2
-pyasn1==0.6.4
+pyasn1==0.6.5
 pycparser==3.11
 pydantic_core==2.50.0
 pydantic==2.14.0
@@ -70,7 +70,7 @@ safetensors==0.8.0
 scikit-learn==1.9.1
 scipy==1.18.1
 sentence-transformers==6.1.0
-setuptools==84.0.0
+setuptools==84.2.1
 shap==0.53.0
 shellingham==1.5.4
 six==1.17.0

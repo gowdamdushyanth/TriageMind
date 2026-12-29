@@ -114,19 +114,6 @@ class MitreEnrichment:
             return {}
 
     @classmethod
-    def dataset_status(cls) -> dict[str, Any]:
-        """Return information about whether the dataset loaded successfully."""
-
-        techniques = cls._load_techniques()
-
-        return {
-            "dataset_path": str(cls.DATASET_PATH),
-            "loaded": cls._techniques is not None,
-            "technique_count": len(techniques),
-            "error": cls._dataset_error,
-        }
-
-    @classmethod
     def enrich(
         cls,
         logs: str,

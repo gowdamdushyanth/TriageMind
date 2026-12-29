@@ -10,7 +10,6 @@ import sys
 import tempfile
 import gc
 from pathlib import Path
-from types import SimpleNamespace
 
 ROOT = Path(__file__).resolve().parents[1]
 # These checks test the pages, not the sign-in (tests/test_sign_in.py does that), and never use the real encryption key.

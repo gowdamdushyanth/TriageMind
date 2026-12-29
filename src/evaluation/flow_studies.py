@@ -370,10 +370,3 @@ def paired_reciprocal_rank_test(rr_a: Sequence[float], rr_b: Sequence[float], se
         stat = wilcoxon(a, b, zero_method="wilcox")
         result.update({"wilcoxon_statistic": float(stat.statistic), "wilcoxon_p": float(stat.pvalue)})
     return result
-
-
-def require_complete(load: Callable[[], object]):
-    try:
-        return load()
-    except IncompleteAnnotationError as error:
-        return {"status": "AWAITING_HUMAN_ANNOTATION", "detail": str(error)}

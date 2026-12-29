@@ -39,7 +39,6 @@ import csv
 import hashlib
 import io
 import json
-import sys
 import time
 import zipfile
 from datetime import datetime, timezone

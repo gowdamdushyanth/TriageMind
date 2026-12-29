@@ -1,4 +1,4 @@
-﻿import unittest
+import unittest
 
 from src.risk.abstention import check_abstention, ABSTENTION_MESSAGE
 

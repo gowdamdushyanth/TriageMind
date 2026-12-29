@@ -1,0 +1,25 @@
+{
+  "experiment": "attack_versions_v1",
+  "plan": "Are the techniques of ATT&CK 19.2, which TriageMind uses, still valid in ATT&CK 20.2? (29 Dec 2026)\n\nAll ratings by people belong to version 19.2, so the app keeps it. This script only counts what a change to 20.2 would mean: techniques that were\nwithdrawn, renamed or added, and whether one of them is a technique that people rated. Nothing is chosen with it.\n\nUsage: python -I scripts/compare_attack_versions_v1.py <enterprise-attack-20.2.json>   -> results/attack_versions_v1/summary.json\nThe file: https://raw.githubusercontent.com/mitre-attack/attack-stix-data/master/enterprise-attack/enterprise-attack-20.2.json\n",
+  "sha256_20_2": "3c1241303e9bac247574e1754c37cb0c21358b322fa95e6475c454c279b0a577",
+  "active_19_2": 697,
+  "active_20_2": 706,
+  "withdrawn_since_19_2": {},
+  "all_gone_are_marked_withdrawn": true,
+  "renamed": {},
+  "new": {
+    "T1608.007": "AI Result Poisoning",
+    "T1685.007": "Impair Autonomous Defenses",
+    "T1696": "Anti-Automation Evasion",
+    "T1696.001": "Automate CAPTCHA Completion",
+    "T1696.002": "Avoid CAPTCHA",
+    "T1697": "Steal Application Specific Passwords",
+    "T1698": "Indirect Prompt Injection",
+    "T1699": "Direct Prompt Injection",
+    "T1700": "AI-Enabled Exfiltration"
+  },
+  "description_changed": 187,
+  "rated_techniques": 32,
+  "rated_and_withdrawn": [],
+  "rated_and_renamed": []
+}

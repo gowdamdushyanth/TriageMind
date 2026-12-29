@@ -16,7 +16,6 @@ import platform
 import random
 import sys
 import tempfile
-import zipfile
 from pathlib import Path
 from typing import Any
 
